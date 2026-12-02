@@ -578,6 +578,23 @@ describe('Application : le Rang du jour', () => {
     for (const caseDuRecap of document.querySelectorAll('.recap__taux .comme-toi')) expect(caseDuRecap.textContent).toMatch(/(27|73)\s% comme toi/)
   })
 
+  it('revient à l’accueil au retour sur l’onglet un autre jour, plutôt que de montrer un ancien Duel du jour', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-11-20T10:00:00+01:00'))
+      render(<App memoire={creerMemoire(stockage())} serveur={fauxServeur(null)} />)
+      await lancerLeDuelDuJour()
+      expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
+      // L'onglet reste ouvert une semaine, puis le joueur y revient.
+      vi.setSystemTime(new Date('2026-11-27T08:00:00+01:00'))
+      act(() => void document.dispatchEvent(new Event('visibilitychange')))
+      expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Jouer le Duel du jour n° 14/ })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('n’envoie pas une Partie du jour finie après minuit : ce n’est plus le Duel du jour', async () => {
     const serveur = fauxServeur(null)
     const memoire = creerMemoire(stockage())

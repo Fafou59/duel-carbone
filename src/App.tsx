@@ -80,7 +80,15 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // l'accueil propose le nouveau Duel du jour sans avoir à recharger la page.
   const [jourCourant, setJourCourant] = useState(() => jourDeParis(new Date()))
   useEffect(() => {
-    const relire = () => document.visibilityState === 'visible' && setJourCourant(jourDeParis(new Date()))
+    const relire = () => {
+      if (document.visibilityState !== 'visible') return
+      const jour = jourDeParis(new Date())
+      setJourCourant(jour)
+      // De retour sur l'onglet un autre jour (resté ouvert depuis la veille, ou la semaine dernière) : le Duel du jour
+      // affiché n'est plus celui d'aujourd'hui, on revient à l'accueil, qui propose le nouveau. Pas à minuit pile :
+      // le joueur en pleine Partie peut la finir (elle compte alors pour son jour).
+      setPartie((affichee) => (affichee?.mode === 'jour' && affichee.jour !== jour ? null : affichee))
+    }
     document.addEventListener('visibilitychange', relire)
     // Une seconde après minuit, par prudence (une minuterie peut partir un peu en avance).
     const aMinuit = setTimeout(() => setJourCourant(jourDeParis(new Date())), (secondesAvantMinuitAParis(new Date()) + 1) * 1000)
