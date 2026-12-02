@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CONSEILS } from './donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from './donnees/duels-thematiques.ts'
 import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
@@ -44,6 +44,13 @@ const VALEURS = valeursDe(INSTANTANE)
 type Partie =
   | { mode: 'libre'; duels: DuelDePartie[] }
   | { mode: 'jour'; jour: string; duels: DuelDePartie[]; reponses: string[]; serie: number }
+
+/**
+ * L'entrée de l'historique ajoutée au lancement d'une Partie : le bouton « Retour » du téléphone ramène alors à
+ * l'accueil, au lieu de quitter le jeu. Elle porte cette marque dans `history.state` (l'adresse, elle, ne change pas).
+ */
+const ENTREE_DE_PARTIE = 'duelCarbonePartie'
+const surLEntreeDePartie = () => (window.history.state as Record<string, unknown> | null)?.[ENTREE_DE_PARTIE] === true
 
 export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, serveur: serveurFourni }: Props) {
   // useState(() => …) : la mémoire est créée une seule fois, au premier affichage.
@@ -179,6 +186,44 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     window.scrollTo(0, 0)
   }, [page])
 
+  // Le bouton « Retour » pendant une Partie : quand on quitte l'entrée de la Partie pour celle d'avant, on revient à
+  // l'accueil. Pas quand on ouvre une page à lire, ni quand on en revient par « Retour au jeu » (un lien vers « # »,
+  // qui ajoute une entrée sans marque) : la Partie reste en place. D'où la marque de l'entrée qu'on vient de quitter.
+  const surLaPartieAvant = useRef(false)
+  useEffect(() => {
+    // Un rechargement en pleine Partie garde l'entrée de l'historique, mais pas la Partie : on efface la marque.
+    if (surLEntreeDePartie()) window.history.replaceState(null, '')
+    const auRetour = () => {
+      const quitteLaPartie = surLaPartieAvant.current && !surLEntreeDePartie()
+      surLaPartieAvant.current = surLEntreeDePartie()
+      if (!quitteLaPartie || (window.location.hash !== '' && window.location.hash !== ADRESSES.jeu)) return
+      setPartie(null)
+      setTutoriel(false)
+      window.scrollTo(0, 0)
+    }
+    const auChangementDAncre = () => {
+      surLaPartieAvant.current = surLEntreeDePartie()
+    }
+    window.addEventListener('popstate', auRetour)
+    window.addEventListener('hashchange', auChangementDAncre)
+    return () => {
+      window.removeEventListener('popstate', auRetour)
+      window.removeEventListener('hashchange', auChangementDAncre)
+    }
+  }, [])
+
+  /** Au lancement d'une Partie (sauf si on en rejoue une depuis l'écran de fin) : l'entrée de l'historique. */
+  const entrerDansLaPartie = () => {
+    if (!surLEntreeDePartie()) window.history.pushState({ [ENTREE_DE_PARTIE]: true }, '')
+    surLaPartieAvant.current = true
+  }
+
+  /** La croix de l'en-tête : comme le bouton « Retour » du téléphone, pour ne pas laisser d'entrée en trop derrière. */
+  const quitterLaPartie = () => {
+    if (surLEntreeDePartie()) window.history.back()
+    else revenirALAccueil()
+  }
+
   const lancerPartie = () => {
     // Une Partie sur deux contient un Duel thématique (REGLES.probabiliteDuelThematique),
     // et jamais plus de 3 Parties de suite sans (la garantie, lue dans la mémoire des Parties récentes).
@@ -199,6 +244,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     })
     memoire.enregistrerPartie(duels.map((duel) => cleDePaire(duel.a.id, duel.b.id)))
     setAncienRecord(memoire.meilleurScore())
+    entrerDansLaPartie()
     setPartie({ mode: 'libre', duels })
     setNumero((n) => n + 1)
   }
@@ -223,6 +269,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     const duels = duelsDuJour()
     if (!duels) return
     memoire.commencerPartieDuJour(aujourdhui, duels.map((duel) => `${duel.a.id}>${duel.b.id}`))
+    entrerDansLaPartie()
     setPartie({ mode: 'jour', jour: aujourdhui, duels, reponses: duJour?.reponses ?? [], serie: serie.actuelle + 1 })
     setNumero((n) => n + 1)
   }
@@ -263,6 +310,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Ni sur l'accueil (la vitrine y défile déjà : les deux ensemble, c'était chargé), ni pendant les Duels
   // (elle détournait l'attention des cartes).
   const afficherFrise = enLecture || (partie !== null && partieTerminee === numero)
+  // En pleine Partie, sur le jeu : ni sur l'accueil, ni sur l'écran de fin, ni pendant une lecture.
+  const enDuel = partie !== null && partieTerminee !== numero && !horsDuJeu
 
   const revenirALAccueil = () => {
     setPartie(null)
@@ -280,11 +329,27 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       <header className="entete">
         {/* Le logo et le nom ramènent à l'accueil, d'où qu'on soit (une Partie du jour se reprendra là où elle en était). */}
         <h1>
-          <a className="entete__lien" href={ADRESSES.jeu} onClick={revenirALAccueil}>
+          <a
+            className="entete__lien"
+            href={ADRESSES.jeu}
+            onClick={(evenement) => {
+              // En pleine Partie, sur le jeu : comme la croix (l'ancre ne change pas, rien à ajouter à l'historique).
+              if (page === 'jeu' && surLEntreeDePartie()) {
+                evenement.preventDefault()
+                window.history.back()
+              } else revenirALAccueil()
+            }}
+          >
             <img className="entete__logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="36" height="36" />
             Duel Carbone
           </a>
         </h1>
+        {/* Pendant les Duels seulement (pas sur l'écran de fin) : une croix discrète pour revenir à l'accueil. */}
+        {enDuel && (
+          <button type="button" className="entete__quitter" aria-label="Quitter la partie" onClick={quitterLaPartie}>
+            ✕
+          </button>
+        )}
       </header>
       <main>
         {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}

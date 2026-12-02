@@ -83,13 +83,33 @@ describe('Application : accueil', () => {
     expect(container.querySelector('.entete img')).toHaveAttribute('src', expect.stringMatching(/favicon\.svg$/))
   })
 
-  it('ramène à l’accueil d’un clic sur le logo, même en pleine Partie', () => {
+  it('ramène à l’accueil d’un clic sur le logo, même en pleine Partie', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
-    expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
     expect(screen.getByRole('button', { name: /Duel du jour n° / })).toBeInTheDocument()
+  })
+
+  it('ramène à l’accueil avec le bouton « Retour » du téléphone, au lieu de quitter le jeu', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
+    act(() => window.history.back())
+    await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Partie libre' })).toBeInTheDocument()
+  })
+
+  it('propose une croix pour quitter la Partie, pendant les Duels seulement', async () => {
+    render(<App />)
+    expect(screen.queryByRole('button', { name: 'Quitter la partie' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter la partie' }))
+    await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
+    expect(screen.queryByRole('button', { name: 'Quitter la partie' })).not.toBeInTheDocument()
+    // Rien de plus dans l'historique : un « Retour » de plus ne revient pas dans la Partie.
+    expect(window.history.state).toBeNull()
   })
 
   it('ouvre « Comment ça marche ? » depuis le pied de page, sur tous les écrans, même en pleine Partie', () => {
@@ -160,6 +180,15 @@ describe('Application : page En savoir plus', () => {
     fireEvent.click(screen.getByRole('link', { name: /Retour au jeu/ }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Duel suivant →' })).toBeVisible())
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
+  })
+
+  it('garde aussi la Partie quand on revient de la lecture par le bouton « Retour »', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    window.location.hash = '#en-savoir-plus'
+    await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })
+    act(() => window.history.back())
+    await waitFor(() => expect(screen.getByText('Duel 1/10')).toBeVisible())
   })
 })
 
@@ -615,14 +644,14 @@ describe('Application : mise à jour silencieuse (application installée)', () =
     expect(appliquer).toHaveBeenCalledOnce()
   })
 
-  it('n’interrompt jamais une Partie : la nouvelle version attend le retour à l’accueil', () => {
+  it('n’interrompt jamais une Partie : la nouvelle version attend le retour à l’accueil', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
     const appliquer = vi.fn()
     act(() => signalerNouvelleVersion(appliquer))
     expect(appliquer).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
-    expect(appliquer).toHaveBeenCalledOnce()
+    await waitFor(() => expect(appliquer).toHaveBeenCalledOnce())
   })
 })
 

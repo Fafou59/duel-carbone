@@ -74,7 +74,37 @@ html:has(.duel__suite) {
 }
 
 .entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 12px;
+}
+
+/* La croix pour quitter une Partie : discrète, mais une cible de 44 px, facile à toucher. */
+.entete__quitter {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--discret);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.entete__quitter:hover {
+  color: var(--encre);
+}
+
+.entete__quitter:focus-visible {
+  outline: 3px solid var(--marque);
+  outline-offset: 0;
 }
 
 .entete__lien {
