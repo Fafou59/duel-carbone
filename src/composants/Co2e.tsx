@@ -30,7 +30,8 @@ export function DefinitionCo2e({ niveau: Titre = 'h3' }: { niveau?: 'h3' | 'h4' 
 }
 
 /**
- * « CO2e » suivi d'une pastille « ? » qui ouvre la définition. Un vrai bouton : le clavier et les lecteurs d'écran
+ * « CO2e » suivi d'une pastille « i », grise et discrète, qui ouvre la définition (en vert, un « ? » passait pour un
+ * bouton d'action en trop). Un vrai bouton : le clavier et les lecteurs d'écran
  * y accèdent, et la fenêtre (<dialog>) se ferme avec Échap.
  * La fenêtre est rendue hors de la phrase (createPortal) : sinon, elle hériterait du style du texte qui l'entoure,
  * et une <dialog> n'a pas sa place dans un paragraphe.
@@ -45,7 +46,7 @@ export function Co2e() {
       <span className="co2e">
         <abbr title="équivalent CO2">CO2e</abbr>
         <button type="button" className="co2e__pastille" aria-label="Qu’est-ce que le CO2e ?" onClick={() => fenetre.current?.showModal()}>
-          ?
+          i
         </button>
       </span>
       {createPortal(

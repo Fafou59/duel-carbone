@@ -51,7 +51,7 @@ describe('Accueil : le nouveau joueur (la vitrine)', () => {
     expect(screen.getByRole('button', { name: 'Jouer le Duel du jour n° 12' })).toBeDisabled()
   })
 
-  it('explique le CO2e dans une fenêtre, ouverte par la pastille « ? »', () => {
+  it('explique le CO2e dans une fenêtre, ouverte par la pastille « i »', () => {
     afficher()
     fireEvent.click(screen.getByRole('button', { name: 'Qu’est-ce que le CO2e ?' }))
     const fenetre = screen.getByRole('dialog', { name: 'Définition du CO2e' })

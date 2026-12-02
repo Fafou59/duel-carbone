@@ -44,7 +44,7 @@ for (const theme of ['light', 'dark'] as const) {
       await verifierAccessibilite(page, 'Mentions légales et vie privée')
 
       // Le chemin vers le Mode animation, depuis le pied de page : animer ou rejoindre une Séance.
-      await page.getByRole('contentinfo').getByRole('link', { name: 'Animer ou rejoindre une Séance' }).press('Enter')
+      await page.getByRole('contentinfo').getByRole('link', { name: 'Jouer à plusieurs : anime une Séance en famille, en atelier…' }).press('Enter')
       await expect(page.getByRole('heading', { level: 2, name: 'Animer ou rejoindre une Séance' })).toBeVisible()
       await verifierAccessibilite(page, 'Animer ou rejoindre une Séance')
     })

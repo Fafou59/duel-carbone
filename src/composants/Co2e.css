@@ -6,22 +6,24 @@
   text-decoration: none;
 }
 
-/* La pastille « ? » à côté de CO2e : un vrai bouton, avec une zone de toucher agrandie (34 px). */
+/* La pastille « i » à côté de CO2e : grise et discrète, mais un vrai bouton, avec une zone de toucher agrandie (34 px). */
 .co2e__pastille {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   margin: 0 0 0 4px;
   padding: 0;
-  border: 0;
+  border: 1.5px solid var(--discret);
   border-radius: 999px;
-  background: var(--marque);
-  color: var(--sur-marque);
+  background: none;
+  color: var(--discret);
   font: inherit;
-  font-size: 14px;
-  font-weight: 900;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
   line-height: 1;
   vertical-align: middle;
   cursor: pointer;
@@ -29,7 +31,7 @@
 
 .co2e__pastille::after {
   position: absolute;
-  inset: -6px;
+  inset: -8px;
   content: '';
 }
 

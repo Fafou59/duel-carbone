@@ -447,11 +447,12 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
             Comment ça marche ?
           </button>{' '}
           · <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a> ·{' '}
-          <a href={IMPACT_CO2_DOC}>Chiffres de l’ADEME</a>, sans cookie ni compte
+          <a href={IMPACT_CO2_DOC}>Chiffres de l’ADEME</a>, sans compte ni pistage
         </p>
-        {/* Le Mode animation : faire jouer une salle en direct (atelier, réunion). Discret : peu de joueurs en ont besoin. */}
+        {/* Le Mode animation : jouer en groupe et en direct (famille, atelier, réunion). Tout le texte est dans le lien :
+            seul, en gris, il passait pour une fonction désactivée. */}
         <p>
-          <a href={ADRESSES.seance}>Animer ou rejoindre une Séance</a> : faire jouer une salle sur ses téléphones
+          <a href={ADRESSES.seance}>Jouer à plusieurs : anime une Séance en famille, en atelier…</a>
         </p>
       </footer>
       <Tutoriel ouvert={tutoriel} onFermer={() => setTutoriel(false)} onJouer={lancerPartieDuJour} />
