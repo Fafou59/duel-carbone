@@ -12,7 +12,7 @@ import { attendreLesAnimations, jouerUnDuel, verifierAccessibilite } from './out
 
 /** Joue une Partie libre jusqu'à l'écran de fin, au clavier. */
 async function jouerJusquALaFin(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Partie libre' }).first().click()
+  await page.getByRole('button', { name: 'S’entraîner' }).first().click()
   for (let n = 1; n <= 10; n++) {
     await jouerUnDuel(page, n)
     await page.keyboard.press('Enter')
@@ -51,7 +51,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('Duel : la question, puis la réponse et son explication', async ({ page }) => {
       await page.goto('/')
-      await page.getByRole('button', { name: 'Partie libre' }).first().click()
+      await page.getByRole('button', { name: 'S’entraîner' }).first().click()
       await expect(page.getByText('Duel 1/10', { exact: true })).toBeVisible()
       await verifierAccessibilite(page, 'Duel (question)')
 
@@ -113,7 +113,7 @@ test.describe('zoom à 200 %', () => {
   test('chaque écran se lit sans défiler sur le côté', async ({ page }) => {
     await page.goto('/')
     await sansDefilementHorizontal(page, 'accueil')
-    await page.getByRole('button', { name: 'Partie libre' }).first().click()
+    await page.getByRole('button', { name: 'S’entraîner' }).first().click()
     await jouerUnDuel(page, 1)
     await sansDefilementHorizontal(page, 'Duel (réponse)')
     await page.keyboard.press('Enter')
@@ -139,7 +139,7 @@ test.describe('zoom à 200 %', () => {
    */
   test('chaque titre de Geste tient dans sa colonne du tableau de répartition', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Partie libre' }).first().click()
+    await page.getByRole('button', { name: 'S’entraîner' }).first().click()
     await jouerUnDuel(page, 1)
     await attendreLesAnimations(page)
     const titres = GESTES.map((geste) => geste.titre)
@@ -178,7 +178,7 @@ test.describe('réglage « réduire les animations »', () => {
     await page.waitForTimeout(500)
     expect(await animationsEnCours(page)).toEqual([])
 
-    await page.getByRole('button', { name: 'Partie libre' }).first().click()
+    await page.getByRole('button', { name: 'S’entraîner' }).first().click()
     await jouerUnDuel(page, 1)
     await page.waitForTimeout(500)
     expect(await animationsEnCours(page)).toEqual([])

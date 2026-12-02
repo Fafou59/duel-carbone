@@ -159,7 +159,7 @@ describe('Page Mentions légales et vie privée', () => {
     expect(paragraphe).toHaveTextContent(/pour chaque paire de gestes, combien de réponses et combien de fausses/)
     expect(paragraphe).toHaveTextContent(/Ni tes choix un par un, ni l’heure, ni ton adresse IP, ni aucun identifiant/)
     expect(paragraphe).toHaveTextContent(/dans l’Union européenne/)
-    expect(paragraphe).toHaveTextContent(/La Partie libre fait de même pour la part des réponses .* sans rien pour le Rang du jour/)
+    expect(paragraphe).toHaveTextContent(/L’Entraînement fait de même pour la part des réponses .* sans rien pour le Rang du jour/)
   })
 
   it('explique la mesure d’audience : GoatCounter, sans cookie, des chiffres agrégés', () => {

@@ -12,7 +12,7 @@ Steak ou avocat ? Livraison à domicile ou voiture jusqu'au magasin ? À chaque 
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/accueil-clair.png" alt="L'accueil : « Lequel émet le plus ? » et le bouton du Duel du jour" width="200"> | <img src="docs/captures/duel-clair.png" alt="Un Duel : acheter un manteau ou manger du poulet ?" width="200"> | <img src="docs/captures/reponse-clair.png" alt="La réponse : le manteau émet 148 fois plus que le poulet" width="200"> | <img src="docs/captures/fin-clair.png" alt="L'écran de fin : le score sur 10, la série et le Récapitulatif" width="200"> |
 
-**Chaque jour, un Duel Carbone du jour**, le même pour tous, à partager avec ses proches ; et autant de Parties libres qu'on veut pour s'entraîner. Le jeu existe aussi en thème sombre (captures dans [docs/captures/](docs/captures)).
+**Chaque jour, un Duel Carbone du jour**, le même pour tous, à partager avec ses proches ; et un Entraînement à volonté, des Duels au hasard rejouables autant qu'on veut. Le jeu existe aussi en thème sombre (captures dans [docs/captures/](docs/captures)).
 
 ## Pourquoi ce projet
 

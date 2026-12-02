@@ -63,7 +63,7 @@ Un Geste qui n'est jamais tiré au hasard et n'apparaît que dans un Duel théma
 _À éviter_ : Geste caché, Geste exclu
 
 **Duel thématique** :
-Un Duel choisi et rédigé à la main pour son intérêt pédagogique : un titre et une accroche pour son annonce, un texte explicatif après la réponse. Une Partie libre sur deux en contient un, et jamais plus de 3 Parties de suite sans. La Partie du jour en contient un 2 jours sur 3, jamais plus de 2 jours de suite sans, et chacun passe une fois avant qu'un autre ne revienne ; il est placé au Duel dont la tranche contient son Rapport : c'est sa Difficulté. Il échappe au plafond, aux tranches et au Coefficient d'équilibrage, pas au plancher.
+Un Duel choisi et rédigé à la main pour son intérêt pédagogique : un titre et une accroche pour son annonce, un texte explicatif après la réponse. Un Entraînement sur deux en contient un, et jamais plus de 3 Parties de suite sans. La Partie du jour en contient un 2 jours sur 3, jamais plus de 2 jours de suite sans, et chacun passe une fois avant qu'un autre ne revienne ; il est placé au Duel dont la tranche contient son Rapport : c'est sa Difficulté. Il échappe au plafond, aux tranches et au Coefficient d'équilibrage, pas au plancher.
 _À éviter_ : duel spécial, duel custom
 
 **Coefficient d'équilibrage** :
@@ -78,9 +78,9 @@ _À éviter_ : session, run
 La Partie identique pour tous les joueurs un jour donné, tirée à l'avance dans le calendrier. Elle change à minuit, heure de Paris, ne se joue qu'une fois par appareil et reprend là où le joueur l'a laissée. À l'écran : « Le Duel Carbone du jour n° N ».
 _À éviter_ : défi du jour, quotidienne
 
-**Partie libre** :
-Une Partie tirée au hasard, rejouable à volonté, présentée comme un entraînement. Elle garde son propre record.
-_À éviter_ : mode classique, entraînement (à l'écran seulement)
+**Entraînement** :
+Une Partie tirée au hasard, rejouable à volonté. Elle garde son propre record. Le bouton qui la lance dit « S'entraîner ».
+_À éviter_ : mode classique, mode entraînement, Partie libre (son nom jusqu'en décembre 2026, encore dans des commentaires du code et l'identifiant `libre`)
 
 **Série** :
 Le nombre de jours consécutifs où le joueur a terminé la Partie du jour. Elle retombe à zéro après un jour manqué ; la meilleure série est gardée.
@@ -91,7 +91,7 @@ Le message que le téléphone (ou l'ordinateur) du joueur reçoit chaque matin �
 _À éviter_ : notification, alerte, push (ce sont les moyens techniques)
 
 **Rang du jour** :
-La part des autres joueurs du jour dont le score à la Partie du jour est inférieur ou égal au tien, affichée « Tu as fait mieux ou autant que x % des joueurs ». Il est anonyme : le serveur ne connaît que le nombre de joueurs par score. La Partie libre n'en a pas.
+La part des autres joueurs du jour dont le score à la Partie du jour est inférieur ou égal au tien, affichée « Tu as fait mieux ou autant que x % des joueurs ». Il est anonyme : le serveur ne connaît que le nombre de joueurs par score. L'Entraînement n'en a pas.
 _À éviter_ : percentile, classement
 
 **Conseil** :
@@ -137,7 +137,7 @@ La manière de jouer à Duel Carbone en groupe et en direct : un Animateur proje
 _À éviter_ : mode Kahoot, mode quiz, mode multijoueur
 
 **Séance** :
-Une animation en direct, de l'affichage du code d'entrée aux résultats finaux. Ses Duels sont tirés comme ceux d'une Partie libre, avec toujours un Duel thématique ; mais une Séance n'est pas une Partie : elle se joue à plusieurs, au rythme de l'Animateur.
+Une animation en direct, de l'affichage du code d'entrée aux résultats finaux. Ses Duels sont tirés comme ceux d'un Entraînement, avec toujours un Duel thématique ; mais une Séance n'est pas une Partie : elle se joue à plusieurs, au rythme de l'Animateur.
 _À éviter_ : session, salle, partie en direct, quiz
 
 **Animateur** :

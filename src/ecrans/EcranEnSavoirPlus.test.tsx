@@ -126,7 +126,7 @@ describe('Page En savoir plus', () => {
     expect(paragraphe).toHaveTextContent(`jamais plus de ${REGLES.duelDuJour.joursMaxSansDuelThematique} jours de suite sans`)
     expect(paragraphe).toHaveTextContent('chacun revient à son tour')
     expect(paragraphe).toHaveTextContent(
-      `En Partie libre, c'est une Partie sur deux, et jamais plus de ${REGLES.partiesMaxSansDuelThematique} Parties de suite sans`,
+      `À l'Entraînement, c'est une Partie sur deux, et jamais plus de ${REGLES.partiesMaxSansDuelThematique} Parties de suite sans`,
     )
     // Les exemples de Gestes réservés en sont vraiment.
     expect(paragraphe).toHaveTextContent("comme l'eau du robinet ou les recherches sur le web")

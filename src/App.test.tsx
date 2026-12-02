@@ -43,7 +43,7 @@ describe('Application', () => {
 
   it('lance une Partie libre depuis l’accueil, en un clic', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Lequel émet le plus ?' })).toBeInTheDocument()
   })
@@ -53,7 +53,7 @@ describe('Application : mémoire locale', () => {
   it('retient les 10 paires de la Partie lancée, pour les éviter ensuite', () => {
     const memoire = creerMemoire(stockage())
     render(<App memoire={memoire} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(memoire.pairesRecentes().size).toBe(10)
   })
 
@@ -61,13 +61,13 @@ describe('Application : mémoire locale', () => {
     const s = stockage()
     creerMemoire(s).enregistrerScore(8)
     render(<App memoire={creerMemoire(s)} />)
-    expect(screen.getByText('Ton record en Partie libre : 8/10')).toBeInTheDocument()
+    expect(screen.getByText('Ton record à l’entraînement : 8/10')).toBeInTheDocument()
   })
 
   it('reste jouable sans stockage', () => {
     render(<App memoire={creerMemoire(null)} />)
     expect(screen.queryByText(/record/i)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
   })
 })
@@ -85,7 +85,7 @@ describe('Application : accueil', () => {
 
   it('ramène à l’accueil d’un clic sur le logo, même en pleine Partie', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
     await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
@@ -94,17 +94,17 @@ describe('Application : accueil', () => {
 
   it('ramène à l’accueil avec le bouton « Retour » du téléphone, au lieu de quitter le jeu', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     act(() => window.history.back())
     await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
-    expect(screen.getByRole('button', { name: 'Partie libre' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
   })
 
   it('propose une croix pour quitter la Partie, pendant les Duels seulement', async () => {
     render(<App />)
     expect(screen.queryByRole('button', { name: 'Quitter la partie' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     fireEvent.click(screen.getByRole('button', { name: 'Quitter la partie' }))
     await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Quitter la partie' })).not.toBeInTheDocument()
@@ -114,7 +114,7 @@ describe('Application : accueil', () => {
 
   it('ouvre « Comment ça marche ? » depuis le pied de page, sur tous les écrans, même en pleine Partie', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
     expect(screen.getByRole('button', { name: 'Duel suivant →' })).toBeInTheDocument()
     fireEvent.click(within(screen.getByRole('contentinfo')).getByRole('button', { name: 'Comment ça marche ?' }))
@@ -147,7 +147,7 @@ describe('Application : page En savoir plus', () => {
     window.location.hash = '#en-savoir-plus'
     render(<App />)
     expect(screen.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Partie libre' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'S’entraîner' })).not.toBeInTheDocument()
     expect(document.title).toBe(TITRE_EN_SAVOIR_PLUS)
     // La frise d'icônes accompagne la lecture.
     expect(document.querySelector('.frise')).toBeInTheDocument()
@@ -164,13 +164,13 @@ describe('Application : page En savoir plus', () => {
     fireEvent.click(screen.getAllByRole('link', { name: 'En savoir plus' })[0])
     expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: /Retour au jeu/ }))
-    expect(await screen.findByRole('button', { name: 'Partie libre' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
     expect(document.title).toBe(TITRE_ACCUEIL)
   })
 
   it('garde la Partie en cours pendant la lecture des sources', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     // Le joueur répond au Duel 1 : la révélation s'affiche.
     fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
     const suivant = screen.getByRole('button', { name: 'Duel suivant →' })
@@ -184,7 +184,7 @@ describe('Application : page En savoir plus', () => {
 
   it('garde aussi la Partie quand on revient de la lecture par le bouton « Retour »', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     window.location.hash = '#en-savoir-plus'
     await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })
     act(() => window.history.back())
@@ -203,7 +203,7 @@ describe('Application : page Mentions légales et vie privée', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Qui est responsable, et sur quelle base' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'adresser une plainte à la CNIL' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Partie libre' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'S’entraîner' })).not.toBeInTheDocument()
     expect(document.title).toBe(TITRE_MENTIONS_LEGALES)
   })
 
@@ -216,12 +216,12 @@ describe('Application : page Mentions légales et vie privée', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toHaveFocus()
     expect(document.title).toBe(TITRE_EN_SAVOIR_PLUS)
     fireEvent.click(screen.getByRole('link', { name: /Retour au jeu/ }))
-    expect(await screen.findByRole('button', { name: 'Partie libre' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
   })
 
   it('garde la Partie en cours pendant la lecture', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
     const suivant = screen.getByRole('button', { name: 'Duel suivant →' })
     fireEvent.click(screen.getByRole('link', { name: 'Mentions légales' }))
@@ -245,7 +245,7 @@ describe('Application : animer ou rejoindre une Séance', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Animer ou rejoindre une Séance' })).toHaveFocus()
     expect(document.title).toBe(TITRE_CHOIX_SEANCE)
     expect(screen.getByRole('link', { name: 'Créer une Séance' })).toHaveAttribute('href', '#animer')
-    expect(screen.queryByRole('button', { name: 'Partie libre' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'S’entraîner' })).not.toBeInTheDocument()
   })
 
   it('mène le Participant à la page du téléphone, avec le code tapé', () => {
@@ -279,7 +279,7 @@ describe('Application : le Duel Carbone du jour', () => {
   it('propose le Duel Carbone du jour, numéroté, et la Partie libre', async () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     expect(await boutonDuJour()).toHaveTextContent('Jouer le Duel du jour n° 7')
-    expect(screen.getByRole('button', { name: 'Partie libre' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
   })
 
   it('donne les mêmes Duels sur deux appareils différents, le même jour', async () => {
@@ -322,7 +322,7 @@ describe('Application : le Duel Carbone du jour', () => {
     }
     expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
     expect(screen.getByText(/Série : 1 jour d'affilée/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Partie libre' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
   })
 
@@ -364,7 +364,7 @@ describe('Application : le Duel Carbone du jour', () => {
   it('à la fin d’une Partie libre, propose d’abord le Duel du jour, qui se lance d’un clic', async () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     await boutonDuJour()
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     for (let i = 0; i < 10; i++) {
       fermerAnnonce()
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
@@ -379,7 +379,7 @@ describe('Application : le Duel Carbone du jour', () => {
     const { container } = render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     await boutonDuJour()
     expect(container.querySelector('.frise')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     for (let i = 0; i < 10; i++) {
       fermerAnnonce()
       expect(container.querySelector('.frise')).not.toBeInTheDocument()
@@ -409,7 +409,7 @@ describe('Application : le Duel Carbone du jour', () => {
   it('écarte de la Partie libre les Duels du jour des 10 derniers jours, aujourd’hui compris (issue 127)', async () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     await boutonDuJour() // le calendrier est arrivé
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     const duJour = pairesDesDerniersJours(await chargerCalendrier(), JOUR)
     expect(duJour).toHaveLength(100)
     const ecartees = vi.mocked(genererPartie).mock.lastCall?.[0].pairesRecentes ?? new Set()
@@ -527,7 +527,7 @@ describe('Application : le Rang du jour', () => {
     const serveur = fauxServeur(effectifsAutourDe(5))
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} />)
     await screen.findByRole('button', { name: /Jouer le Duel du jour/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     jouerDixDuels()
     expect(screen.getByRole('heading', { name: 'Partie terminée !' })).toBeInTheDocument()
     expect(serveur.envoyer).not.toHaveBeenCalled()
@@ -593,7 +593,7 @@ describe('Application : le Rang du jour', () => {
     serveur.envoyerReponses.mockImplementation(async () => comptes(clesDeLaPartie, 11, 8))
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} />)
     await screen.findByRole('button', { name: /Jouer le Duel du jour/ })
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     await waitFor(() => expect(serveur.lireTaux).toHaveBeenCalledTimes(1))
     jouerDixDuels()
     expect(screen.getByRole('heading', { name: 'Partie terminée !' })).toBeInTheDocument()
@@ -646,7 +646,7 @@ describe('Application : mise à jour silencieuse (application installée)', () =
 
   it('n’interrompt jamais une Partie : la nouvelle version attend le retour à l’accueil', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     const appliquer = vi.fn()
     act(() => signalerNouvelleVersion(appliquer))
     expect(appliquer).not.toHaveBeenCalled()
@@ -697,7 +697,7 @@ describe('Application : le Conseil de fin de Partie', () => {
     const dejaVus = CONSEILS.slice(0, 5).map((c) => c.id)
     for (const id of dejaVus) memoire.noterConseil(id)
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     jouerDixDuels()
     const nouveau = creerMemoire(s).conseilsRecents().at(-1)!
     expect(dejaVus).not.toContain(nouveau)

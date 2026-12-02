@@ -132,7 +132,7 @@ test('la Partie libre : le Taux d’erreur à la révélation et un seul envoi �
     return route.fulfill({ json: { paires: comptesDe(cles) } })
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Partie libre' }).first().click()
+  await page.getByRole('button', { name: 'S’entraîner' }).first().click()
   const bon = await jouerUnDuel(page, 1)
   await expect(page.locator('.duel__verdict .comme-toi')).toContainText(new RegExp(`^, ${bon ? 30 : 70}\\s% comme toi`))
   await page.keyboard.press('Enter')

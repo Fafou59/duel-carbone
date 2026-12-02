@@ -30,7 +30,7 @@ export type PropsFin = {
   total: number
   /** Le record d'avant cette Partie (null : première Partie, ou pas de mémoire locale). */
   ancienRecord?: number | null
-  /** « Rejouer » (Partie libre), ou « Partie libre » après le Duel du jour. */
+  /** « Rejouer » (Partie libre), ou « S’entraîner » après le Duel du jour. */
   onRejouer: () => void
   /**
    * La fin du Duel du jour : son numéro, la série et le Rang du jour (null tant que le serveur n'a pas répondu,
@@ -237,7 +237,7 @@ export function EcranFin({
         <div className="fin__entrainement">
           <p>Envie de t’entraîner pour le Duel de demain ?</p>
           <button type="button" className="bouton bouton--secondaire" onClick={onRejouer}>
-            Partie libre
+            S’entraîner
           </button>
         </div>
       )}

@@ -104,9 +104,9 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Chaque jour, le Duel Carbone du jour propose la même Partie à tous les joueurs : elle change à minuit, heure
-          de Paris, et ne se joue qu'une fois. Ses Duels sont tirés à l'avance, selon les mêmes règles que la Partie
-          libre, que tu peux rejouer à volonté pour t'entraîner. Un même Duel ne revient pas avant{' '}
-          {MEMOIRE_DU_CALENDRIER} jours dans le Duel du jour, ni avant {PARTIES_MEMORISEES} Parties en Partie libre,
+          de Paris, et ne se joue qu'une fois. Ses Duels sont tirés à l'avance, selon les mêmes règles que
+          l'Entraînement, que tu peux rejouer à volonté. Un même Duel ne revient pas avant{' '}
+          {MEMOIRE_DU_CALENDRIER} jours dans le Duel du jour, ni avant {PARTIES_MEMORISEES} Parties à l'Entraînement,
           qui évite aussi les Duels du jour récents.
         </p>
         <p>
@@ -120,7 +120,7 @@ const PARTIES: PartieDeLecture[] = [
           Le Duel du jour contient un Duel ★ {FREQUENCE_THEMATIQUE_DU_JOUR}, et jamais plus de{' '}
           {REGLES.duelDuJour.joursMaxSansDuelThematique} jours de suite sans : un piège choisi à la main pour ce
           qu'il nous apprend, annoncé quand tu arrives dessus, et expliqué après ta réponse. Et chacun revient à son
-          tour, une fois que tous les autres sont passés. En Partie libre, c'est {FREQUENCE_THEMATIQUE}, et jamais
+          tour, une fois que tous les autres sont passés. À l'Entraînement, c'est {FREQUENCE_THEMATIQUE}, et jamais
           plus de {REGLES.partiesMaxSansDuelThematique} Parties de suite sans. Un Duel ★ prend la place que lui
           donne son écart : un piège serré tombe en fin de Partie. Certains gestes, comme l'eau du robinet ou les
           recherches sur le web, ne servent qu'à ces Duels.
@@ -135,11 +135,11 @@ const PARTIES: PartieDeLecture[] = [
           Une fois ton Duel du jour joué, le Rang du jour te dit où tu te situes : « Tu as fait mieux ou autant que
           x % des joueurs jusqu’ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
           bouge au fil de la journée. Il n’apparaît qu’à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la
-          journée, et seule la première Partie du jour de chaque appareil compte, si elle se termine avant minuit. La
-          Partie libre n’a pas de Rang.
+          journée, et seule la première Partie du jour de chaque appareil compte, si elle se termine avant minuit. L’Entraînement
+          n’a pas de Rang.
         </p>
         <p>
-          Dans le Duel du jour comme en Partie libre, chaque réponse dévoile aussi la part des réponses identiques à la
+          Dans le Duel du jour comme à l’Entraînement, chaque réponse dévoile aussi la part des réponses identiques à la
           tienne : « 72&nbsp;%
           comme toi », avec une petite barre. Si tu as trouvé, c’est la part des bonnes réponses ; si tu t’es trompé,
           celle des réponses fausses. Elle compte toutes les réponses données à cette paire de gestes, quel que soit le
@@ -193,7 +193,7 @@ const PARTIES: PartieDeLecture[] = [
           aucun téléphone, la Séance sert aussi de discussion collective : la salle débat de chaque Duel à voix haute.
         </p>
         <p>
-          Une Séance compte {REGLES.nombreDeDuels} Duels, tirés comme une Partie libre, du plus facile au plus serré,
+          Une Séance compte {REGLES.nombreDeDuels} Duels, tirés comme ceux de l'Entraînement, du plus facile au plus serré,
           avec toujours un Duel ★. L'Animateur peut choisir un classement : chacun prend alors un pseudo, et à partir de{' '}
           {REGLES.seance.participantsPourUnClassement} Participants le classement s'affiche entre les Duels, avec des
           médailles pour les trois premières places à la fin (les ex aequo partagent la leur). Une Séance ne compte ni pour ta série, ni pour ton record ; ses réponses s'ajoutent à la

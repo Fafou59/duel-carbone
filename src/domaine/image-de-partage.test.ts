@@ -52,9 +52,9 @@ describe("L'image de partage, au format Story", () => {
     for (const score of [0, 5, 9]) for (const ligne of couperEnDeux(messageDeScore(score, 10))) expect(ligne.length).toBeLessThanOrEqual(38)
   })
 
-  it('écrit « Partie libre » à la place du numéro du jour, sans série', () => {
+  it('écrit « Entraînement » à la place du numéro du jour, sans série', () => {
     const lesTextes = textes(miseEnPageDeLImage(LIBRE))
-    expect(lesTextes).toContain('Partie libre')
+    expect(lesTextes).toContain('Entraînement')
     expect(lesTextes.join(' ')).not.toMatch(/Série|du jour/)
   })
 

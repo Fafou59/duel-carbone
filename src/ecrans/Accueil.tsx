@@ -73,7 +73,7 @@ function Presentation() {
 const Record = ({ record }: { record: number | null }) =>
   record === null ? null : (
     <p className="accueil__discret">
-      Ton record en Partie libre : {record}/{NOMBRE_DE_DUELS}
+      Ton record à l’entraînement : {record}/{NOMBRE_DE_DUELS}
     </p>
   )
 
@@ -114,7 +114,7 @@ function AccueilNouveau(props: PropsAccueil) {
       <section className="accueil__libre">
         <p>Envie de t’entraîner avant le Duel du jour ?</p>
         <button type="button" className="bouton bouton--secondaire" onClick={onPartieLibre}>
-          Partie libre
+          S’entraîner
         </button>
         <Record record={record} />
       </section>
@@ -197,7 +197,7 @@ function TableauDeBord(props: PropsAccueil) {
           <section className="accueil__carte accueil__libre">
             <p>Envie de t’entraîner pour le Duel de demain ?</p>
             <button type="button" className="bouton accueil__gros" onClick={onPartieLibre}>
-              Partie libre
+              S’entraîner
             </button>
             <Record record={record} />
           </section>
@@ -241,9 +241,9 @@ function TableauDeBord(props: PropsAccueil) {
           <p className="accueil__libre-discret">
             ou{' '}
             <button type="button" className="lien-bouton" onClick={onPartieLibre}>
-              une Partie libre
+              entraîne-toi
             </button>{' '}
-            pour t’entraîner
+            avant
           </p>
         </>
       )}
