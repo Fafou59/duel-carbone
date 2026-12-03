@@ -11,7 +11,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('un Conseil sous le partage, et son lien vers l’ADEME au clavier', async ({ page }) => {
       await page.goto('/')
-      await page.getByRole('button', { name: 'Partie libre' }).first().click()
+      await page.getByRole('button', { name: 'S’entraîner' }).first().click()
       for (let n = 1; n <= 10; n++) {
         await jouerUnDuel(page, n)
         await page.keyboard.press('Enter')

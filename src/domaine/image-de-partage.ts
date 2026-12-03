@@ -146,7 +146,7 @@ export function miseEnPageDeLImage({ numero, score, bonnes, serie = 0 }: Donnees
     // La carte du score.
     // Sans série (Partie libre, ou première fois), la carte s'arrête sous les cases, sans vide en bas.
     { sorte: 'rectangle', x: 90, y: 650, largeur: 900, hauteur: avecSerie ? 740 : 660, rayon: 48, couleur: c.carte, bordure: c.ligne },
-    texte(duJour ? `Duel du jour n° ${numero}` : 'Partie libre', 760, 54, 700, c.marque),
+    texte(duJour ? `Duel du jour n° ${numero}` : 'Entraînement', 760, 54, 700, c.marque),
     // Le score en grand, puis « /10 » plus petit : les deux se touchent un peu à droite du centre.
     texte(String(score), 1010, 280, 900, c.encre, { x: CENTRE + 40, alignement: 'right' }),
     texte(`/${NOMBRE_DE_DUELS}`, 1010, 110, 800, c.encre, { x: CENTRE + 40, alignement: 'left' }),

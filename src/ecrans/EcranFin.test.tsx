@@ -135,7 +135,7 @@ describe('Fin du Duel du jour : cap sur le partage', () => {
   it('propose ensuite la Partie libre, pour s’entraîner', () => {
     const { onRejouer } = finDuJour()
     expect(screen.getByText('Envie de t’entraîner pour le Duel de demain ?')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(onRejouer).toHaveBeenCalledOnce()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
   })

@@ -43,7 +43,7 @@ const PARTIES: PartieDeLecture[] = [
           {REGLES.nombreDeDuels} ; pour chaque paire de gestes, combien de réponses et combien de fausses, tous jours
           confondus. Ni tes choix un par un, ni l’heure, ni ton adresse IP, ni aucun identifiant : personne, pas même
           nous, ne peut savoir qui a répondu quoi. Ces chiffres sont gardés chez Cloudflare, dans l’Union européenne.
-          La Partie libre fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
+          L’Entraînement fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
           {REGLES.nombreDeDuels} Duels et tes choix à la fin), sans rien pour le Rang du jour. Sans réseau, le jeu marche
           tout autant.
         </p>

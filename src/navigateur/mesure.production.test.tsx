@@ -115,7 +115,7 @@ describe('La mesure d’audience depuis l’accueil', () => {
 
   it('compte une Partie libre lancée depuis l’accueil', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(recus()).toEqual(['partie_lancee/libre'])
   })
 

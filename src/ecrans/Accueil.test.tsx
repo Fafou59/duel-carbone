@@ -34,7 +34,7 @@ describe('Accueil : le nouveau joueur (la vitrine)', () => {
     const a = afficher()
     fireEvent.click(screen.getByRole('button', { name: 'Jouer le Duel du jour n° 12' }))
     fireEvent.click(screen.getByRole('button', { name: 'Comment ça marche ?' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
     expect(a.onJouerDuJour).toHaveBeenCalled()
     expect(a.onTutoriel).toHaveBeenCalled()
     expect(a.onPartieLibre).toHaveBeenCalled()
@@ -51,7 +51,7 @@ describe('Accueil : le nouveau joueur (la vitrine)', () => {
     expect(screen.getByRole('button', { name: 'Jouer le Duel du jour n° 12' })).toBeDisabled()
   })
 
-  it('explique le CO2e dans une fenêtre, ouverte par la pastille « ? »', () => {
+  it('explique le CO2e dans une fenêtre, ouverte par la pastille « i »', () => {
     afficher()
     fireEvent.click(screen.getByRole('button', { name: 'Qu’est-ce que le CO2e ?' }))
     const fenetre = screen.getByRole('dialog', { name: 'Définition du CO2e' })
@@ -85,7 +85,7 @@ describe('Accueil : le joueur qui a joué aujourd’hui (le tableau de bord)', (
     fireEvent.click(screen.getByRole('button', { name: 'Revoir mon Récapitulatif' }))
     expect(a.onRevoir).toHaveBeenCalled()
     expect(screen.getByText('Envie de t’entraîner pour le Duel de demain ?')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Partie libre' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
   })
 })
 
@@ -98,7 +98,7 @@ describe('Accueil : le joueur qui a joué hier, pas encore aujourd’hui', () =>
     fireEvent.click(screen.getByRole('button', { name: 'Jouer le Duel du jour n° 12' }))
     expect(a.onJouerDuJour).toHaveBeenCalled()
     // La Partie libre passe en retrait : un simple lien.
-    fireEvent.click(screen.getByRole('button', { name: 'une Partie libre' }))
+    fireEvent.click(screen.getByRole('button', { name: 'entraîne-toi' }))
     expect(a.onPartieLibre).toHaveBeenCalled()
   })
 })

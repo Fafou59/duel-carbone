@@ -41,7 +41,7 @@ test.describe('sans JavaScript', () => {
 
 test('avec JavaScript, la présentation laisse la place au jeu', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Partie libre' }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'S’entraîner' }).first()).toBeVisible()
   await expect(page.getByText(/active JavaScript/)).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 })

@@ -70,7 +70,7 @@ Pensé pour un projecteur en 16:9 ; le classement final tient sans défiler de 1
 ### Le téléphone du Participant
 L'écran de jeu actuel, avec ces ajustements :
 
-- **Accès depuis le jeu** (28/11) : le lien du pied de page « Animer ou rejoindre une Séance » ouvre `#seance`, une page à deux choix : « J'ai un code » (champ du code, qui mène à `#rejoindre/<code>`) ou « J'anime » (« Créer une Séance », `#animer`).
+- **Accès depuis le jeu** (28/11) : le lien du pied de page « Animer ou rejoindre une Séance » (« Jouer à plusieurs : anime une Séance en famille, en atelier… » depuis le 02/12 : en gris, l'ancien libellé passait pour une fonction désactivée) ouvre `#seance`, une page à deux choix : « J'ai un code » (champ du code, qui mène à `#rejoindre/<code>`) ou « J'anime » (« Créer une Séance », `#animer`).
 - **Rejoindre** : code rempli par le QR code (sinon à taper), pseudo (« 20 caractères au plus (n/20). Il est effacé à la fin de la Séance. »), « Rejoindre » ; frise d'icônes fixe en bas, qui continue sur l'attente.
 - **Attente** : « C'est bon, Camille ! Regarde l'écran : la Séance va bientôt commencer. »
 - **Duel** : après le choix, la carte reste marquée « Ton choix », l'autre s'estompe, et un bandeau en bas (à la place de « Duel suivant ») : « ✓ Réponse envoyée · 6/24 ont répondu · Regarde l'écran ».
