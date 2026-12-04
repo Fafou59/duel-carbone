@@ -21,6 +21,7 @@ import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
 import { ADRESSES, usePage } from './navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
+import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import { appliquerNouvelleVersion, useNouvelleVersion } from './navigateur/mise-a-jour.ts'
 import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
 
@@ -419,6 +420,9 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 memoire.terminerPartieDuJour(partie.jour, score)
                 setActualisation((n) => n + 1)
                 setPartieTerminee(numero)
+                // La série vient d'avancer : on demande au navigateur de ne pas effacer la mémoire du jeu (#160).
+                // Jamais au lancement (Firefox ouvre une fenêtre) ; le jeu ne change pas, quelle que soit la réponse.
+                if (premiereFin) void demanderMemoireDurable()
                 if (!premiereFin || partie.jour !== aujourdhui) return
                 const numeroDeLaPartie = numero
                 serveur.envoyer(numeroDuJour(partie.jour), choix).then((recus) => {
