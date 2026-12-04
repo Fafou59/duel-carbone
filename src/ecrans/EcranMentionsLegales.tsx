@@ -31,7 +31,8 @@ const PARTIES: PartieDeLecture[] = [
         <p>
           Sans cookie, sans compte. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta
           série, les derniers Duels joués et les derniers Conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à
-          l’invitation à installer le jeu ou au Rappel du matin sont gardés dans ton navigateur, sur cet appareil. Ils ne sont envoyés nulle part.
+          l’invitation à installer le jeu ou au Rappel du matin et, sur Firefox, le fait que le jeu t’a déjà demandé de garder sa
+          mémoire (pour ne pas te le redemander) sont gardés dans ton navigateur, sur cet appareil. Ils ne sont envoyés nulle part.
         </p>
         <p>
           Pour le Rang du jour et la part des réponses identiques à la tienne, le jeu échange deux fois avec son serveur

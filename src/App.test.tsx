@@ -8,6 +8,7 @@ import { pairesDesDerniersJours } from './domaine/calendrier.ts'
 import { genererPartie } from './domaine/generateur.ts'
 import type { ComptesDesPaires } from './domaine/taux-d-erreur.ts'
 import { creerMemoire, type Stockage } from './navigateur/memoire.ts'
+import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import type { ReponseDeFin } from './navigateur/rang-du-jour.ts'
 import { signalerNouvelleVersion } from './navigateur/mise-a-jour.ts'
 import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
@@ -17,6 +18,9 @@ vi.mock('./domaine/generateur.ts', async (importOriginal) => {
   const original = await importOriginal<typeof import('./domaine/generateur.ts')>()
   return { ...original, genererPartie: vi.fn(original.genererPartie) }
 })
+
+// La demande de mémoire durable, observée : on vérifie seulement quand l'application la fait (#160).
+vi.mock('./navigateur/memoire-durable.ts', () => ({ demanderMemoireDurable: vi.fn(async () => 'sans-demande') }))
 
 /** Un faux localStorage, partagé entre deux affichages de l'application (comme avant et après un rechargement). */
 function stockage(): Stockage {
@@ -473,6 +477,21 @@ describe('Application : le Rang du jour', () => {
       score === 0 ? /Revanche demain/ : score === 10 ? /Sans-faute/ : /mieux ou autant que 75 % des joueurs jusqu’ici/
     expect(await screen.findByText(attendu)).toBeInTheDocument()
     expect(memoire.partieDuJour(JOUR)?.compte).toBe(true)
+  })
+
+  it('demande une mémoire durable à la première fin du Duel du jour, jamais au lancement ni en le revoyant', async () => {
+    vi.mocked(demanderMemoireDurable).mockClear()
+    const s = stockage()
+    const premier = render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} serveur={fauxServeur(null)} />)
+    await lancerLeDuelDuJour()
+    expect(demanderMemoireDurable).not.toHaveBeenCalled()
+    jouerDixDuels()
+    expect(demanderMemoireDurable).toHaveBeenCalledOnce()
+    premier.unmount()
+    render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} serveur={fauxServeur(null)} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon Récapitulatif' }))
+    expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(demanderMemoireDurable).toHaveBeenCalledOnce()
   })
 
   it('ne renvoie rien quand on revoit le Récapitulatif : il relit les Effectifs', async () => {
