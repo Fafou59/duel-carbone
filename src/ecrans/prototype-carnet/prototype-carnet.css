@@ -128,7 +128,7 @@
   font-weight: 700;
 }
 
-/* ─── Variante A : grille et fenêtre ─── */
+/* ─── Deuxième tour (D et E) : compteur de C, invitation de A ─── */
 .pca h2 {
   margin: 8px 0;
 }
@@ -167,7 +167,12 @@
   margin: 0;
 }
 
-.pca__grille {
+.pcd__rayon h3 {
+  margin: 20px 0 8px;
+  font-size: 18px;
+}
+
+.pcd__grille {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
   gap: 8px;
@@ -176,7 +181,7 @@
   list-style: none;
 }
 
-.pca__tuile {
+.pcd__tuile {
   position: relative;
   display: grid;
   place-items: center;
@@ -190,22 +195,12 @@
   cursor: pointer;
 }
 
-.pca__tuile:focus-visible {
+.pcd__tuile:focus-visible {
   outline: 3px solid var(--marque);
   outline-offset: 2px;
 }
 
-.pca__tuile--cachee {
-  border-style: dashed;
-  background: transparent;
-  color: var(--discret);
-  font-size: 22px;
-  font-weight: 700;
-  cursor: default;
-}
-
-.pca__point,
-.pcc__point {
+.pcd__point {
   position: absolute;
   top: 4px;
   right: 4px;
@@ -216,8 +211,35 @@
   box-shadow: 0 0 0 2px var(--carte);
 }
 
-.pca__fenetre {
-  position: fixed;
+/* L'ombre d'un Geste à découvrir : la forme de son icône, sans couleur (C). */
+.pcd__tuile--ombre {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+}
+
+.pcd__tuile--ombre img {
+  filter: brightness(0);
+  opacity: 0.18;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pcd__tuile--ombre img {
+    filter: brightness(0) invert(1);
+    opacity: 0.16;
+  }
+}
+
+/* La fiche se tire au doigt : pas de sélection de texte pendant le geste, à la souris. */
+.pcd__fenetre {
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.pcd__astuce {
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: center;
 }
 
 .pca__fermer {
@@ -245,156 +267,6 @@
   cursor: default;
 }
 
-/* ─── Variante B : rayons par Thématique ─── */
-.pcb h2 {
-  margin: 8px 0 4px;
-}
-
-.pcb__total {
-  margin: 0 0 16px;
-  font-size: 18px;
-}
-
-.pcb__rayon {
-  margin-bottom: 18px;
-}
-
-.pcb__rayon h3 {
-  margin: 0 0 4px;
-  font-size: 18px;
-}
-
-.pcb__barre {
-  height: 4px;
-  margin-bottom: 8px;
-  border-radius: 2px;
-  background: var(--ligne);
-}
-
-.pcb__barre span {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--marque);
-}
-
-.pcb__rangee {
-  display: flex;
-  gap: 8px;
-  margin: 0 -16px;
-  padding: 4px 16px 10px;
-  overflow-x: auto;
-  list-style: none;
-  scroll-padding: 16px;
-  scroll-snap-type: x proximity;
-}
-
-.pcb__tuile {
-  position: relative;
-  display: grid;
-  flex: none;
-  gap: 4px;
-  justify-items: center;
-  width: 96px;
-  padding: 10px 6px;
-  border: 2px solid var(--ligne);
-  border-radius: 14px;
-  background: var(--carte);
-  color: var(--encre);
-  text-align: center;
-  text-decoration: none;
-  scroll-snap-align: start;
-}
-
-.pcb__rangee li {
-  flex: none;
-}
-
-.pcb__tuile:focus-visible {
-  outline: 3px solid var(--marque);
-  outline-offset: 2px;
-}
-
-.pcb__icone {
-  font-size: 40px;
-  line-height: 1;
-}
-
-.pcb__nom {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.25;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.pcb__tuile--cachee {
-  border-style: dashed;
-  background: transparent;
-  color: var(--discret);
-}
-
-.pcb__tuile--cachee .pcb__icone {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.pcb__nouveau {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  margin: 0;
-  font-size: 10px;
-  translate: -50% 0;
-}
-
-.pcb__compte {
-  margin-top: 24px;
-  color: var(--discret);
-}
-
-.pcb--fiche {
-  display: grid;
-  gap: 12px;
-}
-
-.pcb--fiche > p {
-  margin: 0;
-  font-weight: 700;
-}
-
-.pcb__voisins {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.pcb__voisin {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 2px solid var(--ligne);
-  border-radius: 14px;
-  color: var(--encre);
-  text-decoration: none;
-}
-
-.pcb__voisin small {
-  color: var(--marque);
-  font-weight: 700;
-}
-
-.pcb__voisin--suivant {
-  grid-column: 2;
-  text-align: right;
-}
-
-/* ─── Variante C : fiche ouverte au-dessus ─── */
 .pcc__tete {
   display: flex;
   align-items: baseline;
@@ -413,92 +285,6 @@
 
 .pcc__total b {
   font-size: 28px;
-}
-
-.pcc__pastille {
-  display: inline-block;
-  margin: 6px 0 14px;
-  padding: 2px 6px 2px 12px;
-  border-radius: 999px;
-  background: var(--carte);
-  color: var(--discret);
-  font-size: 14px;
-}
-
-.pcc__panneau {
-  scroll-margin-top: 12px;
-  padding: 16px;
-  border: 3px solid var(--marque);
-  border-radius: 20px;
-  background: var(--fond);
-  touch-action: pan-y;
-}
-
-.pcc__panneau--vide {
-  display: grid;
-  gap: 12px;
-  border-color: var(--ligne);
-}
-
-.pcc__panneau--vide p {
-  margin: 0;
-}
-
-.pcc__grille {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 4px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pcc__tuile {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  background: var(--carte);
-  font-size: 28px;
-  cursor: pointer;
-}
-
-.pcc__tuile:focus-visible {
-  outline: 3px solid var(--marque);
-  outline-offset: 1px;
-}
-
-.pcc__tuile--choisie {
-  border-color: var(--marque);
-}
-
-.pcc__point {
-  top: 2px;
-  right: 2px;
-  width: 8px;
-  height: 8px;
-}
-
-/* L'ombre d'un Geste à découvrir : la forme de son icône, sans couleur. */
-.pcc__tuile--ombre {
-  background: transparent;
-  cursor: default;
-}
-
-.pcc__tuile--ombre img {
-  filter: brightness(0);
-  opacity: 0.18;
-}
-
-@media (prefers-color-scheme: dark) {
-  .pcc__tuile--ombre img {
-    filter: brightness(0) invert(1);
-    opacity: 0.16;
-  }
 }
 
 /* ─── Les entrées de l'accueil ─── */

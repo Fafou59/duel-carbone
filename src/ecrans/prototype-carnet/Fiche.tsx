@@ -2,31 +2,28 @@
  * PROTOTYPE (jetable) : le contenu de la fiche d'un Geste découvert, le même dans les trois variantes. Seul ce qui
  * l'entoure change (une fenêtre, une page, un panneau ouvert au-dessus de la grille).
  *
- * Ce qu'elle montre est déjà décidé (issue 109) : icône, libellé, Empreinte carbone, Répartition, Conseil lié s'il
- * existe, lien vers la page ADEME.
+ * Ce qu'elle montre (issue 109) : icône, libellé, Empreinte carbone, Répartition, lien vers la page ADEME. Le Conseil
+ * lié est retiré au deuxième tour : il chargeait la fiche, et l'on ne comprenait pas pourquoi certains Gestes en ont
+ * un et d'autres non.
  */
-import { Conseil } from '../../composants/Conseil.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { formaterEmpreinte } from '../../domaine/format.ts'
 import { lignesRepartition, type GesteCalcule } from '../../domaine/geste.ts'
-import { conseilDe, thematiqueDe } from './etat.ts'
+import { thematiqueDe } from './etat.ts'
 
 type Props = {
   geste: GesteCalcule
   nouveau: boolean
   /** L'identifiant du titre, pour nommer la fenêtre ou la page qui l'entoure. */
   idTitre: string
-  /** La Répartition et le Conseil repliés (variante C, où la fiche reste au-dessus de la grille). */
-  repartitionRepliee?: boolean
   /** Le niveau du titre (h2 dans une page, h3 dans un panneau). */
   niveau?: 'h2' | 'h3'
 }
 
-export function ContenuFiche({ geste, nouveau, idTitre, repartitionRepliee = false, niveau = 'h2' }: Props) {
+export function ContenuFiche({ geste, nouveau, idTitre, niveau = 'h2' }: Props) {
   const Titre = niveau
   const lignes = lignesRepartition(geste)
   const max = Math.max(...lignes.map((l) => Math.abs(l.valeur)), 0)
-  const conseil = conseilDe(geste.id)
 
   const repartition =
     lignes.length > 0 ? (
@@ -75,26 +72,10 @@ export function ContenuFiche({ geste, nouveau, idTitre, repartitionRepliee = fal
         <span className="pc-discret">Empreinte carbone</span>
         <b>{formaterEmpreinte(geste.empreinte)}</b>
       </p>
-      {repartitionRepliee ? (
-        <details className="pc-fiche__details">
-          <summary>D’où viennent ces émissions ?</summary>
-          {repartition}
-        </details>
-      ) : (
-        <section aria-label="D’où viennent ces émissions ?">
-          <p className="pc-fiche__intertitre">D’où viennent ces émissions ?</p>
-          {repartition}
-        </section>
-      )}
-      {conseil &&
-        (repartitionRepliee ? (
-          <details className="pc-fiche__details">
-            <summary>💡 Un conseil</summary>
-            <Conseil conseil={conseil} onLien={() => {}} />
-          </details>
-        ) : (
-          <Conseil conseil={conseil} onLien={() => {}} />
-        ))}
+      <section aria-label="D’où viennent ces émissions ?">
+        <p className="pc-fiche__intertitre">D’où viennent ces émissions ?</p>
+        {repartition}
+      </section>
       <p className="pc-fiche__ademe">
         <a href={geste.equivalent.url} target="_blank" rel="noopener noreferrer">
           {geste.horsAdeme ? 'Lire la méthode de l’estimation' : `Voir « ${geste.equivalent.nom} » sur Impact CO2 (ADEME)`}

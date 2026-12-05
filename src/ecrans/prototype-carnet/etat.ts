@@ -1,23 +1,26 @@
 /**
  * PROTOTYPE (jetable, branche prototype/carnet, issue 165) : l'écran du Carnet des Gestes.
  *
- * Trois variantes de la page #carnet, choisies par « ?variante=A|B|C » dans l'adresse (la barre noire en bas de
+ * Les variantes de la page #carnet, choisies par « ?variante=D|E » dans l'adresse (la barre noire en bas de
  * l'écran la change), avec un Carnet de démonstration dont on choisit la taille (« ?carnet=47 »). Rien n'est gardé :
  * le Carnet est tiré d'une graine fixe, toujours le même pour une taille donnée.
  */
 import { useSyncExternalStore } from 'react'
-import { CONSEILS } from '../../donnees/conseils.ts'
 import { GESTES_CALCULES, INSTANTANE } from '../../donnees/index.ts'
 import { THEMATIQUES } from '../../donnees/referentiel.ts'
-import { conseilAffiche, valeursDe, type ConseilAffiche } from '../../domaine/conseils.ts'
 import type { GesteCalcule } from '../../domaine/geste.ts'
 import { hasardReproductible, melanger } from '../../domaine/hasard.ts'
 
-export type Variante = 'A' | 'B' | 'C'
+/**
+ * Deuxième tour (retours de Fabien sur le premier, du 05/12) : une seule page, qui reprend la grille d'icônes sans
+ * texte (A), les ombres (C), la fiche en fenêtre sans Conseil (A) qu'on parcourt en glissant le doigt (C),
+ * l'invitation au Compte de A et le compteur de C. Seule question encore ouverte : ranger ou non par Thématique.
+ * Le premier tour (variantes A, B, C) reste dans l'historique de la branche (commit d77a0ef).
+ */
+export type Variante = 'D' | 'E'
 export const VARIANTES: { cle: Variante; nom: string }[] = [
-  { cle: 'A', nom: 'Grille et fenêtre (ordre du catalogue)' },
-  { cle: 'B', nom: 'Rayons par Thématique, fiche en page' },
-  { cle: 'C', nom: 'Fiche ouverte au-dessus, ordre de découverte' },
+  { cle: 'D', nom: 'Une grille par Thématique' },
+  { cle: 'E', nom: 'Une seule grille (ordre du catalogue)' },
 ]
 export const TAILLES = [0, 12, 47, 120, GESTES_CALCULES.length]
 
@@ -33,8 +36,7 @@ const surveiller = (prevenir: () => void) => {
 const parametre = (nom: string) => new URLSearchParams(window.location.search).get(nom)
 
 const lireVariante = (): Variante => {
-  const v = parametre('variante')
-  return v === 'B' || v === 'C' ? v : 'A'
+  return parametre('variante') === 'E' ? 'E' : 'D'
 }
 const lireTaille = (): number => {
   const n = Number(parametre('carnet') ?? 47)
@@ -42,10 +44,18 @@ const lireTaille = (): number => {
 }
 
 export const useVariante = () => useSyncExternalStore(surveiller, lireVariante)
+
+/** L'entrée de l'accueil et la ligne de fin de Partie, encore à choisir : celles du premier tour (« ?accroche=A|B|C »). */
+export type Accroche = 'A' | 'B' | 'C'
+const lireAccroche = (): Accroche => {
+  const a = parametre('accroche')
+  return a === 'B' || a === 'C' ? a : 'A'
+}
+export const useAccroche = () => useSyncExternalStore(surveiller, lireAccroche)
 export const useTaille = () => useSyncExternalStore(surveiller, lireTaille)
 
 /** Change un paramètre de l'adresse sans recharger la page ni toucher à l'ancre (#carnet…). */
-export function changerParametre(nom: 'variante' | 'carnet', valeur: string) {
+export function changerParametre(nom: 'variante' | 'carnet' | 'accroche', valeur: string) {
   const adresse = new URL(window.location.href)
   adresse.searchParams.set(nom, valeur)
   window.history.replaceState(window.history.state, '', adresse)
@@ -106,14 +116,6 @@ export const PAR_THEMATIQUE: { nom: string; gestes: GesteCalcule[] }[] = (() => 
   for (const g of GESTES_CALCULES) rayons.get(thematiqueDe(g))?.push(g)
   return [...rayons].filter(([, gestes]) => gestes.length > 0).map(([nom, gestes]) => ({ nom, gestes }))
 })()
-
-const VALEURS = valeursDe(INSTANTANE)
-
-/** Le Conseil lié à un Geste, s'il en a un (le premier Conseil qu'il amène en fin de Partie). */
-export function conseilDe(id: string): ConseilAffiche | null {
-  const conseil = CONSEILS.find((c) => c.declencheurs.includes(id))
-  return conseil ? conseilAffiche(conseil, VALEURS) : null
-}
 
 export const geste = (id: string): GesteCalcule => GESTES_CALCULES.find((g) => g.id === id)!
 

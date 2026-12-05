@@ -1,14 +1,14 @@
 /**
- * PROTOTYPE (jetable) : les deux chemins vers le Carnet, un par variante.
+ * PROTOTYPE (jetable) : les deux chemins vers le Carnet, en trois façons (A, B, C) : le premier tour, pas encore tranché.
  * - l'entrée de l'accueil (« Carnet : 47 / 132 ») ;
  * - la ligne de fin de Partie (« 3 nouveaux Gestes dans ton Carnet »). Ici, les « nouveaux » sont simplement les
  *   3 premiers Gestes de la Partie : le vrai calcul viendra avec la mémoire du Carnet.
  */
 import { Icone } from '../../composants/Icone.tsx'
-import { geste, useCarnet, useVariante } from './etat.ts'
+import { geste, useAccroche, useCarnet } from './etat.ts'
 
 export function EntreeCarnet() {
-  const variante = useVariante()
+  const variante = useAccroche()
   const carnet = useCarnet()
   const { size: n } = carnet.decouverts
 
@@ -56,7 +56,7 @@ export function EntreeCarnet() {
 }
 
 export function LigneFinCarnet({ gestes }: { gestes: string[] }) {
-  const variante = useVariante()
+  const variante = useAccroche()
   const carnet = useCarnet()
   const nouveaux = [...new Set(gestes)].slice(0, 3)
   const n = nouveaux.length

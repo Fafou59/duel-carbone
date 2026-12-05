@@ -1,12 +1,11 @@
 /**
- * PROTOTYPE (jetable, branche prototype/carnet, issue 165) : la page #carnet en trois variantes, et la barre noire
- * qui passe de l'une à l'autre (« ?variante=A|B|C ») et change la taille du Carnet de démonstration (« ?carnet=47 »).
+ * PROTOTYPE (jetable, branche prototype/carnet, issue 165) : la page #carnet, deuxième tour (variantes D et E), et la
+ * barre noire qui passe de l'une à l'autre (« ?variante=D|E »), change la taille du Carnet de démonstration
+ * (« ?carnet=47 ») et l'accroche de l'accueil et de fin de Partie (« ?accroche=A|B|C », celles du premier tour).
  */
 import { useEffect } from 'react'
-import { VarianteA } from './VarianteA.tsx'
-import { VarianteB } from './VarianteB.tsx'
-import { VarianteC } from './VarianteC.tsx'
-import { changerParametre, TAILLES, useCarnet, useTaille, useVariante, VARIANTES } from './etat.ts'
+import { Carnet } from './Carnet.tsx'
+import { changerParametre, TAILLES, useAccroche, useCarnet, useTaille, useVariante, VARIANTES } from './etat.ts'
 import './prototype-carnet.css'
 
 export function PrototypeCarnet() {
@@ -14,15 +13,14 @@ export function PrototypeCarnet() {
   const carnet = useCarnet()
   // Une variante neuve à chaque changement (key) : pas de fenêtre restée ouverte d'une variante à l'autre.
   const cle = `${variante}-${carnet.ordre.length}`
-  if (variante === 'B') return <VarianteB key={cle} carnet={carnet} />
-  if (variante === 'C') return <VarianteC key={cle} carnet={carnet} />
-  return <VarianteA key={cle} carnet={carnet} />
+  return <Carnet key={cle} carnet={carnet} parThematique={variante === 'D'} />
 }
 
 /** La barre du prototype, sur toutes les pages (l'accueil et la fin de Partie ont aussi leurs variantes). */
 export function BarrePrototype() {
   const variante = useVariante()
   const taille = useTaille()
+  const accroche = useAccroche()
   const i = VARIANTES.findIndex((v) => v.cle === variante)
   const tourner = (pas: number) => changerParametre('variante', VARIANTES[(i + pas + VARIANTES.length) % VARIANTES.length].cle)
 
@@ -30,7 +28,7 @@ export function BarrePrototype() {
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
-      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], dialog, #pcc-panneau')) return
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], dialog')) return
       if (e.key === 'ArrowLeft') tourner(-1)
       if (e.key === 'ArrowRight') tourner(1)
     }
@@ -60,6 +58,14 @@ export function BarrePrototype() {
               {t} Gestes
             </option>
           ))}
+        </select>
+      </label>
+      <label>
+        <span className="visuellement-cache">Entrée de l’accueil et ligne de fin de Partie</span>
+        <select value={accroche} onChange={(e) => changerParametre('accroche', e.target.value)}>
+          <option value="A">Accroches A</option>
+          <option value="B">Accroches B</option>
+          <option value="C">Accroches C</option>
         </select>
       </label>
       {!window.location.hash.startsWith('#carnet') && (
