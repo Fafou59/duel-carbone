@@ -19,6 +19,7 @@ import { EcranPartie } from './ecrans/EcranPartie.tsx'
 import { EcranEnSavoirPlus } from './ecrans/EcranEnSavoirPlus.tsx'
 import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
+import { BarrePrototype, PrototypeCarnet } from './ecrans/prototype-carnet/PrototypeCarnet.tsx'
 import { ADRESSES, usePage } from './navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
@@ -80,7 +81,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Une page à lire, par-dessus le jeu (qui reste en place, caché).
   const enLecture = page === 'enSavoirPlus' || page === 'mentionsLegales'
   // Une page hors du jeu (à lire, ou le choix entre animer et rejoindre une Séance) : le jeu reste en place, caché.
-  const horsDuJeu = enLecture || page === 'seance'
+  const horsDuJeu = enLecture || page === 'seance' || page === 'carnet'
   // « Comment ça marche ? » : le tutoriel, ouvert par-dessus l'écran en cours.
   const [tutoriel, setTutoriel] = useState(false)
 
@@ -182,6 +183,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       enSavoirPlus: TITRE_EN_SAVOIR_PLUS,
       mentionsLegales: TITRE_MENTIONS_LEGALES,
       seance: TITRE_CHOIX_SEANCE,
+      carnet: 'Carnet des Gestes · Duel Carbone',
     }
     document.title = titres[page] ?? TITRE_ACCUEIL
     window.scrollTo(0, 0)
@@ -356,6 +358,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
         {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
         {page === 'mentionsLegales' && <EcranMentionsLegales />}
         {page === 'seance' && <EcranChoixSeance />}
+        {page === 'carnet' && <PrototypeCarnet />}
         {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}
         <div hidden={horsDuJeu}>
           {!partie && (
@@ -459,6 +462,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
           <a href={ADRESSES.seance}>Jouer à plusieurs : anime une Séance en famille, en atelier…</a>
         </p>
       </footer>
+      <BarrePrototype />
       <Tutoriel ouvert={tutoriel} onFermer={() => setTutoriel(false)} onJouer={lancerPartieDuJour} />
     </div>
   )

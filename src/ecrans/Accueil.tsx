@@ -9,6 +9,7 @@ import { texteDePartageDuJour } from '../domaine/partage.ts'
 import { NOMBRE_DE_DUELS } from '../domaine/partie.ts'
 import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
 import { partager, type ResultatPartage } from '../navigateur/partager.ts'
+import { EntreeCarnet } from './prototype-carnet/Accroches.tsx'
 import './Accueil.css'
 
 /**
@@ -118,6 +119,8 @@ function AccueilNouveau(props: PropsAccueil) {
         </button>
         <Record record={record} />
       </section>
+      {/* PROTOTYPE (branche prototype/carnet) : l'entrée du Carnet. */}
+      <EntreeCarnet />
     </div>
   )
 }
@@ -247,6 +250,9 @@ function TableauDeBord(props: PropsAccueil) {
           </p>
         </>
       )}
+
+      {/* PROTOTYPE (branche prototype/carnet) : l'entrée du Carnet. */}
+      <EntreeCarnet />
 
       {/* Après la Partie libre : le principe du jeu, comme pour un nouveau joueur. */}
       <section className="accueil__presentation">

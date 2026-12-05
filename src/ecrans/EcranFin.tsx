@@ -4,6 +4,7 @@ import { Conseil } from '../composants/Conseil.tsx'
 import { InvitationInstallation } from '../composants/InvitationInstallation.tsx'
 import { InvitationRappel } from '../composants/InvitationRappel.tsx'
 import { Recapitulatif } from '../composants/Recapitulatif.tsx'
+import { LigneFinCarnet } from './prototype-carnet/Accroches.tsx'
 import { RangDuJour } from '../composants/RangDuJour.tsx'
 import type { ConseilAffiche } from '../domaine/conseils.ts'
 import { texteDePartage, texteDePartageDuJour } from '../domaine/partage.ts'
@@ -223,6 +224,8 @@ export function EcranFin({
       </div>
       {/* Le Conseil, sous les boutons de partage (prototype du 22/11, variante A : le Rang reste sous le score,
           le partage à portée de pouce). */}
+      {/* PROTOTYPE (branche prototype/carnet) : les Gestes découverts pendant la Partie. */}
+      <LigneFinCarnet gestes={lignes.flatMap((l) => [l.plus.id, l.moins.id])} />
       {conseilAffiche && <Conseil conseil={conseilAffiche} />}
       {!partieDuJour && duJour?.situation === 'joue' && (
         <p className="fin__complement">
