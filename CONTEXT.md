@@ -137,8 +137,16 @@ Ce qui relie une adresse e-mail à la Progression d'un joueur, pour la retrouver
 _À éviter_ : profil, inscription, identifiant, login
 
 **Progression** :
-Ce que garde un Compte : les Parties du jour terminées et leurs scores (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, et le Carnet des Gestes.
+Ce que garde un Compte : les Parties du jour terminées et leurs scores (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, et le Carnet.
 _À éviter_ : sauvegarde, statistiques, données
+
+**Carnet** :
+La liste des Gestes découverts par un joueur, comptée sur le catalogue actuel : un Geste qui entre au catalogue y apparaît en silhouette, un Geste qui en sort n'est plus compté. Il fait partie de la Progression ; son écran s'intitule « Carnet des Gestes ».
+_À éviter_ : collection, album, pokédex, encyclopédie, inventaire
+
+**Geste découvert** :
+Un Geste dont l'Empreinte carbone a été révélée au joueur dans un Duel, qu'il ait bien répondu ou non. Un Duel quitté avant sa révélation ne fait rien découvrir, pas plus qu'un Geste seulement cité dans un Conseil. Un Geste dont la Quantité change reste le même Geste, toujours découvert. Une Séance ne fait rien découvrir, ni à l'Animateur ni aux Participants.
+_À éviter_ : débloqué, gagné, capturé, vu
 
 **Code de connexion** :
 Les 6 chiffres envoyés par e-mail pour se connecter à un Compte, ou pour le créer : c'est le même geste.
