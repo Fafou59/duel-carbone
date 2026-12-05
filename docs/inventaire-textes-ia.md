@@ -11,6 +11,7 @@ Les marqueurs et leurs sources sont dans la recherche [`docs/recherches/marqueur
 - **Un texte**, c'est un bouton, un titre, une phrase isolée ou un paragraphe. Un paragraphe signalé est cité par le passage en cause.
 - **Force du signe** : **fort** quand la tournure se voit à la première lecture, ou quand plusieurs signes s'empilent ; **léger** quand elle ne gênerait pas seule, mais compte parce qu'elle se répète ailleurs.
 - **Aucun signe n'est une preuve.** Un deux-points ou une question peuvent être de l'auteur. Ce qui trahit l'IA, c'est la densité et la répétition d'un écran à l'autre (voir la recherche, « Ce qui ne prouve rien »).
+- **Tous les signes ne sont pas aussi bien sourcés.** La recherche a relu en entier les deux pages de Wikipédia et les études publiées sur arXiv (révision anglaise 1389557581 du 4 décembre 2026, révision française 240703969 du 25 octobre 2026). Deux signes très présents dans le jeu en sortent affaiblis ; ils sont signalés là où ils comptent : le deux-points d'annonce (DP), qui ne vient que de guides d'écriture, et l'opposition « idée reçue, puis démenti » (NM, IR), que Wikipédia juge courante dans les textes qui démontent des idées reçues, c'est-à-dire le format même d'un quiz.
 
 ## La grille
 
@@ -32,9 +33,9 @@ Les marqueurs et leurs sources sont dans la recherche [`docs/recherches/marqueur
 
 ## Ce qui ressort
 
-1. **Le deux-points est partout.** Environ 300 des 1 000 fragments extraits en contiennent un. Pris un par un, ils sont corrects ; à la chaîne, ils donnent au jeu une seule et même cadence : constat, deux-points, révélation.
+1. **Le deux-points est partout.** Environ 300 des 1 000 fragments extraits en contiennent un. Pris un par un, ils sont corrects ; à la chaîne, ils donnent au jeu une seule et même cadence : constat, deux-points, révélation. Ce signe-là est une déduction de cet inventaire : ni Wikipédia ni les études ne citent le deux-points d'annonce (seuls des guides d'écriture le font). C'est la répétition qui gêne, pas le signe.
 2. **Des moules repris d'un Duel thématique à l'autre.** « Même X, même Y… mais pas le même Z » (4 accroches) ; « …pèsent presque pareil. Tout l'écart se joue à l'étape agricole » (4 explications) ; « Tout se joue », « l'essentiel se joue » (10 fois) ; « On imagine souvent… / On voit passer… / On parle beaucoup… / a mauvaise réputation, mais… » (4 fois).
-3. **Le contraste par la négation** (NM), le tic le plus cité par la recherche : une dizaine de fois, dont la phrase relevée par le bêta-testeur.
+3. **Le contraste par la négation** (NM), le tic le plus cité par la recherche : une dizaine de fois, dont la phrase relevée par le bêta-testeur. Dans les explications des Duels thématiques, il tient en partie au format (démentir une intuition) ; le signe compte surtout quand la tournure revient à l'identique, ou hors de ce format (tutoriel, En savoir plus).
 4. **Des phrases recopiées mot pour mot d'un écran à l'autre** : « Une Séance fait jouer toute une salle en direct : l'Animateur projette les Duels, chacun répond sur son téléphone » (2 fois à l'identique, 4 en variante) ; « Pour un atelier, une Fresque du Climat ou une réunion d'équipe » (3) ; « sans compte » (6) ; « fabrication, transport, usage, fin de vie » (4) ; « Ouvre l'œil » (2) ; « choisi à la main » (2) ; « ordres de grandeur » (6) ; « place au(x) » (4).
 5. **Les 47 phrases de la Séance** se lisent comme un lot généré : même gabarit, mêmes exhortations, deux phrases en double à l'identique.
 6. **Des maximes en fin de texte** (CH) : la morale qui referme le paragraphe, souvent dans En savoir plus et les Duels thématiques.
@@ -135,7 +136,7 @@ Classés par vue (combien de joueurs les lisent) puis par force des signes. Une 
 | Les géants : vaches contre écrans | Explication : « Le numérique est pourtant compté avec la fabrication… : le parc bovin français le dépasse encore » | IR · léger | |
 | Tente ou chambre ? | Explication : « Mais le trajet compte souvent bien plus que l'hébergement : » | CH · léger | Morale qui élargit. |
 | Chercher ou écrire ? | Explication : « Pour l'un comme pour l'autre, l'essentiel ne vient pas de l'électricité, mais de la construction du matériel » | NM, EM, RE · léger | |
-| Le menu fast-food | Explication : « Et côté santé, l'eau l'emporte encore : » | CH · léger | |
+| Le menu fast-food | Explication : « Et côté santé, l'eau l'emporte encore : les recommandations nutritionnelles conseillent de limiter les boissons sucrées. » | CH · léger ; T9 de la recherche | Attribution floue : quelles recommandations ? Seul texte du jeu à citer une source sans la nommer. |
 | Le match des burgers | Explication : « Après la ferme, les deux burgers pèsent presque pareil… Tout l'écart se joue à l'étape agricole, celle des ingrédients » | RE · **fort** | Copie du croissant, mot pour mot. |
 | Un demi ou un verre de vin ? | Explication : « Tout est une histoire de quantité : … Quoi qu'il en soit, n'oublie pas : l'abus d'alcool… » | EM, DP · léger | La mention sur l'alcool est obligatoire ; « Quoi qu'il en soit » ne l'est pas. |
 | Un jeu, combien de steaks ? | Explication : « Une estimation large : » | DP · léger | |
@@ -295,14 +296,15 @@ Classés par vue (combien de joueurs les lisent) puis par force des signes. Une 
 
 ## Ce que la grille de la recherche ajoute
 
-Passé à la grille de la recherche, le jeu montre quatre signes de plus, qui touchent l'ensemble des textes plutôt qu'un texte en particulier.
+Passé à la grille de la recherche, le jeu montre cinq signes de plus, qui touchent l'ensemble des textes plutôt qu'un texte en particulier.
 
 - **Majuscules aux mots du glossaire (P2).** Duel, Partie, Série, Joker, Séance, Participant, Classement, Récapitulatif, Rappel, Conseil prennent une majuscule partout. C'est un choix de `CONTEXT.md`, pas un oubli, mais la page d'aide de Wikipédia en français range les « majuscules superflues » parmi les indices. À trancher par l'auteur : garder la convention dans le code et le glossaire, et l'alléger à l'écran ?
-- **Un même objet nommé de deux façons (T6).** « data-centers » (Duels thématiques, Répartition) et « centres de données » (En savoir plus) ; « un mail » (En savoir plus) et « e-mail » partout ailleurs.
+- **Apostrophes mélangées (P6), signe d'une voix qui change (S4).** Les Conseils, le tutoriel et l'accueil n'emploient que l'apostrophe typographique (’) ; les Duels thématiques, En savoir plus et les Mentions légales emploient surtout l'apostrophe droite ('), avec des passages en ’ (16 contre 79 dans les Duels thématiques, 32 contre 98 dans En savoir plus, 8 contre 78 dans les Mentions légales). Sur une même page, l'apostrophe change d'un paragraphe à l'autre : la trace visible de plusieurs passes d'écriture. À uniformiser à la réécriture, quelle que soit l'apostrophe retenue.
+- **Un même objet nommé de deux façons (T6).** « data-centers » (Duels thématiques, Répartition) et « centres de données » (En savoir plus) ; « un mail » (En savoir plus) et « e-mail » partout ailleurs. Signe faible selon la recherche (un francophone apprend à varier), mais un vrai défaut de clarté pour une interface.
 - **Vouvoiement dans un jeu qui tutoie (V4).** Les titres des liens des Conseils sont ceux des pages de Nos Gestes Climat (« Et si vous réduisiez votre consommation de café ? », « Avez-vous mesuré l'impact de votre voyage ? ») : ils ne sont pas de nous, mais le joueur les lit sous un Conseil qui le tutoie.
 - **Emoji de décoration (P4)**, rares : 🏆 au bout du message de score 9 ou 10, 🌍 dans le texte de partage. Les autres (🔥 série, 🃏 Joker, ⚔️ de la notification) ont un rôle dans le jeu.
 
-Rien en V1 à V3 (vocabulaire, connecteurs de dissertation), P1 (aucun tiret cadratin), P3 (les guillemets sont français) ni P5 (pas de gras en série).
+Rien en V1 à V3 (vocabulaire, connecteurs de dissertation), P1 (aucun tiret cadratin), P3 (les guillemets sont français) ni P5 (pas de gras en série). Rien non plus pour les codes ajoutés par la relecture des sources : V5 (lien flou), V6 (injonction : le seul « il faut » de l'accueil ne fait pas une série), T7 (éviter « être » : « la fabrication représente 99 % » est une tournure normale devant un pourcentage), T8 (précaution corrective : « Ce n'est pas un partenariat avec l'ADEME » signale un vrai fait). T9 (attribution floue) se trouve une fois, dans le Duel du menu fast-food.
 
 ## Correspondance avec la grille de la recherche
 
@@ -310,17 +312,18 @@ La grille de cet inventaire est plus fine sur les tournures, parce que les texte
 
 | Code ici | Code de la recherche | Note |
 | --- | --- | --- |
-| DP | T4 (annonce à deux-points ou question-réponse) | |
-| NM | T1 (fausse opposition) | |
+| DP | T4 (annonce à deux-points ou question-réponse) | Le deux-points d'annonce n'est pas sourcé par Wikipédia ni par les études : déduction de cet inventaire, appuyée sur sa fréquence dans le jeu. |
+| NM | T1 (fausse opposition) | Wikipédia (en) note que le tour est courant dans les textes qui démontent des idées reçues : à relativiser dans les Duels thématiques. |
 | PA | T2, S3 | Parallélisme et antithèse : pas de code à part dans la recherche ; déduction de cet inventaire. |
 | TR | T2 (triade) | |
 | SU | aucun | Déduction de cet inventaire : effet de suspense répété. |
-| CH | T5 (chute ou morale) | |
-| RQ | T4 | |
-| IR | T1 | Variante : on pose l'idée reçue pour la démentir. |
+| CH | T5 (chute ou morale) | Le résumé final est un indice « historique » sur Wikipédia (en) ; la morale plaquée reste citée. |
+| RQ | T4 | Le titre en forme de question est sourcé par Wikipédia (fr). |
+| IR | T1 | Variante : on pose l'idée reçue pour la démentir. Même réserve que NM. |
 | EM | V1, T3 | Ici, l'emphase passe par des tournures (« tout se joue ») plus que par des mots. |
 | RE | S3 (gabarit répété) | |
 | CO | S1 (ton édifiant), S2 (phrase creuse) | |
 | PU | S1 (ton promotionnel) | |
 | JA | aucun | Propre au projet : le texte reprend la règle écrite pour le code. |
-| (pas de code ici) | P2, T6, V4, P4 | Voir « Ce que la grille de la recherche ajoute ». |
+| (pas de code ici) | P2, P4, P6, S4, T6, T9, V4 | Voir « Ce que la grille de la recherche ajoute ». |
+| (rien relevé) | V1 à V3, V5, V6, T7, T8, P1, P3, P5 | Voir la même section. |
