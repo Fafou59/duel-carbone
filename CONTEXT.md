@@ -75,7 +75,7 @@ Une suite de 10 Duels au terme de laquelle le joueur obtient un score final.
 _À éviter_ : session, run
 
 **Partie du jour** :
-La Partie identique pour tous les joueurs un jour donné, tirée à l'avance dans le calendrier. Elle change à minuit, heure de Paris, ne se joue qu'une fois par appareil et reprend là où le joueur l'a laissée. À l'écran : « Le Duel Carbone du jour n° N ».
+La Partie identique pour tous les joueurs un jour donné, tirée à l'avance dans le calendrier. Elle change à minuit, heure de Paris, ne se joue qu'une fois par appareil (une fois par Compte quand le joueur est connecté) et reprend là où le joueur l'a laissée. À l'écran : « Le Duel Carbone du jour n° N ».
 _À éviter_ : défi du jour, quotidienne
 
 **Entraînement** :
@@ -129,6 +129,24 @@ _À éviter_ : jeu du curseur, devinette
 **Comparateur** :
 La page qui exprime l'Empreinte carbone d'un Geste choisi en nombre d'autres Gestes (« Paris–New York = x steaks »).
 _À éviter_ : convertisseur, calculateur
+
+## Compte
+
+**Compte** :
+Ce qui relie une adresse e-mail à la Progression d'un joueur, pour la retrouver sur tous ses appareils. Il est facultatif : le jeu se joue entièrement sans.
+_À éviter_ : profil, inscription, identifiant, login
+
+**Progression** :
+Ce que garde un Compte : les Parties du jour terminées et leurs scores (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, et le Carnet des Gestes.
+_À éviter_ : sauvegarde, statistiques, données
+
+**Code de connexion** :
+Les 6 chiffres envoyés par e-mail pour se connecter à un Compte, ou pour le créer : c'est le même geste.
+_À éviter_ : code de vérification, OTP, mot de passe
+
+**Connexion** :
+Le fait, pour un appareil, d'être relié à un Compte après un Code de connexion juste, jusqu'à la déconnexion.
+_À éviter_ : session (déjà écarté pour la Partie et la Séance : le mot les confondrait), login
 
 ## Mode animation
 
