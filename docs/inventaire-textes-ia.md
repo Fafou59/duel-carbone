@@ -37,7 +37,7 @@ Les marqueurs et leurs sources sont dans la recherche [`docs/recherches/marqueur
 2. **Des moules repris d'un Duel thématique à l'autre.** « Même X, même Y… mais pas le même Z » (4 accroches) ; « …pèsent presque pareil. Tout l'écart se joue à l'étape agricole » (4 explications) ; « Tout se joue », « l'essentiel se joue » (10 fois) ; « On imagine souvent… / On voit passer… / On parle beaucoup… / a mauvaise réputation, mais… » (4 fois).
 3. **Le contraste par la négation** (NM), le tic le plus cité par la recherche : une dizaine de fois, dont la phrase relevée par le bêta-testeur. Dans les explications des Duels thématiques, il tient en partie au format (démentir une intuition) ; le signe compte surtout quand la tournure revient à l'identique, ou hors de ce format (tutoriel, En savoir plus).
 4. **Des phrases recopiées mot pour mot d'un écran à l'autre** : « Une Séance fait jouer toute une salle en direct : l'Animateur projette les Duels, chacun répond sur son téléphone » (2 fois à l'identique, 4 en variante) ; « Pour un atelier, une Fresque du Climat ou une réunion d'équipe » (3) ; « sans compte » (6) ; « fabrication, transport, usage, fin de vie » (4) ; « Ouvre l'œil » (2) ; « choisi à la main » (2) ; « ordres de grandeur » (6) ; « place au(x) » (4).
-5. **Les 47 phrases de la Séance** se lisent comme un lot généré : même gabarit, mêmes exhortations, deux phrases en double à l'identique.
+5. **Les 45 phrases de la Séance** se lisent comme un lot généré : même gabarit, mêmes exhortations, deux phrases en double à l'identique.
 6. **Des maximes en fin de texte** (CH) : la morale qui referme le paragraphe, souvent dans En savoir plus et les Duels thématiques.
 7. **Du jargon de développeur traduit** (JA) : la phrase relevée par le bêta-testeur vient presque mot pour mot du commentaire du code (« les chiffres ne sont jamais écrits en dur », `src/donnees/conseils.ts`).
 8. **Pas de tiret cadratin** (aucun), presque pas de vocabulaire « IA » (« crucial », « essentiel » adjectif, « plonger »…) : le vocabulaire est sain, ce sont la syntaxe et le rythme qui trahissent.
@@ -251,7 +251,7 @@ Classés par vue (combien de joueurs les lisent) puis par force des signes. Une 
 
 ### Les phrases de la Séance (entre deux Duels)
 
-`src/domaine/seance-phrases.ts`, 47 phrases en 5 séries (seul en tête, à égalité en tête, podium, milieu, dernier). **Signes sur l'ensemble : CO, RE, DP, fort.** Toutes suivent le gabarit « situation : exhortation ! », avec un stock de formules de coach qui tournent.
+`src/domaine/seance-phrases.ts`, 45 phrases en 5 séries de 9 (seul en tête, à égalité en tête, podium, milieu, dernier). **Signes sur l'ensemble : CO, RE, DP, fort.** Toutes suivent le gabarit « situation : exhortation ! », avec un stock de formules de coach qui tournent.
 
 | Phrase | Signes | Remarque |
 | --- | --- | --- |
