@@ -63,6 +63,13 @@
   font-weight: 700;
 }
 
+/* Le Joker du palier : sous la série, en texte normal (une bonne nouvelle, pas un détail). */
+.fin__joker {
+  max-width: 34em;
+  margin: -4px 0 8px;
+  text-align: center;
+}
+
 .fin__gros {
   padding: 15px 26px;
   font-size: 18px;

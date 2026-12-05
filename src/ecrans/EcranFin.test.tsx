@@ -384,3 +384,59 @@ describe('Fin de Partie : le Conseil', () => {
     expect(partage.compareDocumentPosition(conseil) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
+
+describe('Fin du Duel du jour : le Joker du palier', () => {
+  const finAvecJoker = (joker?: { palier: 'gagne' | 'maximum'; expliquer: boolean }) =>
+    render(
+      <EcranFin
+        lignes={LIGNES}
+        score={7}
+        total={10}
+        onRejouer={() => {}}
+        onPartager={async () => 'copie'}
+        partieDuJour={{ numero: 12, serie: 7, joker }}
+      />,
+    )
+
+  it('« Tu gagnes un Joker ! », expliqué la première fois', () => {
+    finAvecJoker({ palier: 'gagne', expliquer: true })
+    const annonce = screen.getByText('Tu gagnes un Joker !').closest('p')
+    expect(annonce).toHaveTextContent('Si tu manques un jour, il protégera ta Série tout seul')
+    expect(annonce).toHaveTextContent('tu peux en garder 3')
+  })
+
+  it('sans l’explication les fois suivantes', () => {
+    finAvecJoker({ palier: 'gagne', expliquer: false })
+    expect(screen.getByText('Tu gagnes un Joker !').closest('p')).not.toHaveTextContent('protégera')
+  })
+
+  it('au maximum : « Tu as déjà 3 Jokers, le maximum »', () => {
+    finAvecJoker({ palier: 'maximum', expliquer: false })
+    expect(screen.getByText('Tu as déjà 3 Jokers, le maximum.')).toBeInTheDocument()
+  })
+
+  it('rien hors palier', () => {
+    finAvecJoker()
+    expect(screen.queryByText(/Joker/)).not.toBeInTheDocument()
+  })
+
+  it('rien dans le texte partagé ni dans l’image', async () => {
+    const onPartager = vi.fn<(texte: string) => Promise<ResultatPartage>>(async () => 'copie')
+    const fabriquer = vi.fn(async () => new Blob())
+    render(
+      <EcranFin
+        lignes={LIGNES}
+        score={7}
+        total={10}
+        onRejouer={() => {}}
+        onPartager={onPartager}
+        partageImage={{ fichierPartageable: () => true, fabriquer, partager: async () => 'partage' }}
+        partieDuJour={{ numero: 12, serie: 7, joker: { palier: 'gagne', expliquer: true } }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Défier mes proches' }))
+    await waitFor(() => expect(onPartager).toHaveBeenCalled())
+    expect(onPartager.mock.calls[0][0]).not.toMatch(/Joker|🃏/)
+    expect(JSON.stringify(fabriquer.mock.calls)).not.toMatch(/joker/i)
+  })
+})

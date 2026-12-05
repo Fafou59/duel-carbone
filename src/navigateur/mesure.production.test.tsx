@@ -10,6 +10,8 @@ import { genererPartie } from '../domaine/generateur.ts'
 import { hasardReproductible } from '../domaine/hasard.ts'
 import App from '../App.tsx'
 import { EcranPartie } from '../ecrans/EcranPartie.tsx'
+import { EcranFin } from '../ecrans/EcranFin.tsx'
+import { lignesDuRecapitulatif } from '../domaine/recapitulatif.ts'
 import { creerMemoire, type Stockage } from './memoire.ts'
 import { partager } from './partager.ts'
 import { contenant } from '../test/texte.ts'
@@ -77,6 +79,18 @@ describe('La mesure d’audience d’une Partie', () => {
     render(<EcranPartie mode="jour" serie={5} duels={DUELS} onRejouer={() => {}} />)
     jouerDuels(0, 10)
     expect(recus()).toEqual(['partie_lancee/jour', 'serie/5', 'partie_terminee/jour', 'duree_partie/0m00-0m30'])
+  })
+
+  it('compte les jours que des Jokers viennent de protéger, une seule fois, avec le lancement', () => {
+    render(<EcranPartie mode="jour" serie={9} jokersUtilises={2} duels={DUELS} onRejouer={() => {}} />)
+    jouerDuels(0, 10)
+    expect(recus()).toEqual([
+      'partie_lancee/jour',
+      'serie/9',
+      'joker/utilise/2',
+      'partie_terminee/jour',
+      'duree_partie/0m00-0m30',
+    ])
   })
 
   it('ne compte pas de série pour une Partie libre', () => {
@@ -150,12 +164,44 @@ describe('La mesure d’audience depuis l’accueil', () => {
     expect(recus()).toEqual(['partie_lancee/jour', 'serie/1'])
   })
 
+  it('compte le Joker qui a protégé la veille : la série continue, et le retour n’est pas un « joué hier »', async () => {
+    const memoire = creerMemoire(stockage())
+    // 7 jours joués (un Joker gagné au 7e), le 19 manqué : le 20, le Joker protège le 19.
+    for (const jour of ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18'])
+      memoire.terminerPartieDuJour(jour, 6)
+    render(<App memoire={memoire} aujourdhui="2026-11-20" />)
+    await lancerLeDuelDuJour()
+    expect(recus()).toEqual(['partie_lancee/jour', 'serie/8', 'joker/utilise/1'])
+  })
+
   it('ne recompte pas la série quand on reprend un Duel du jour interrompu', async () => {
     const memoire = creerMemoire(stockage())
     memoire.terminerPartieDuJour('2026-11-19', 7)
     memoire.enregistrerReponseDuJour('2026-11-20', 'inconnu')
     render(<App memoire={memoire} aujourdhui="2026-11-20" />)
     await lancerLeDuelDuJour()
+    expect(recus()).toEqual([])
+  })
+})
+
+describe('La mesure d’audience des Jokers à l’écran de fin', () => {
+  const lignes = lignesDuRecapitulatif(
+    DUELS,
+    DUELS.map((duel) => plusEmetteur(duel).id),
+  )
+  const fin = (joker?: { palier: 'gagne' | 'maximum'; expliquer: boolean }) => (
+    <EcranFin lignes={lignes} score={10} total={10} onRejouer={() => {}} partieDuJour={{ numero: 12, serie: 7, joker }} />
+  )
+
+  it('compte un Joker gagné, une seule fois même si l’écran se redessine', () => {
+    const { rerender } = render(fin({ palier: 'gagne', expliquer: true }))
+    rerender(fin({ palier: 'gagne', expliquer: true }))
+    expect(recus()).toEqual(['joker/gagne'])
+  })
+
+  it('ne compte rien au palier quand le joueur a déjà le maximum de Jokers, ni hors palier', () => {
+    render(fin({ palier: 'maximum', expliquer: false }))
+    render(fin())
     expect(recus()).toEqual([])
   })
 })

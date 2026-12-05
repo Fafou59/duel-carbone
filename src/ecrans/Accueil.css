@@ -224,6 +224,20 @@
   font-size: 18px;
 }
 
+/* Les Jokers en réserve, sous « Série de N jours » : même couleur que le texte (le fond orangé est déjà clair). */
+.accueil__jokers {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+/* « 🃏 Ton Joker a protégé ta Série hier » : au-dessus de la série, le temps de la journée. */
+.accueil__protection {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
 .accueil__flamme {
   font-size: 40px;
   line-height: 1;

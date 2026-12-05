@@ -347,6 +347,51 @@ describe('Application : le Duel Carbone du jour', () => {
     expect(screen.getByText('8/10')).toBeInTheDocument()
   })
 
+  it('au retour après un jour manqué, le Joker protège la série ; au 7e jour joué, un Joker est gagné', async () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    // Du 7 au 13 novembre : 7 jours, un Joker. Le 14 à 18, encore 5 jours ; le 19 est manqué.
+    for (let jour = 7; jour <= 18; jour++) memoire.terminerPartieDuJour(`2026-11-${String(jour).padStart(2, '0')}`, 7)
+    const accueil = render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
+    expect(await boutonDuJour()).toHaveTextContent('Jouer le Duel du jour n° 7')
+    expect(screen.getByText('Ton Joker a protégé ta Série hier')).toBeInTheDocument()
+    expect(screen.getByText(/Série de 12 jours\./)).toBeInTheDocument()
+    fireEvent.click(await boutonDuJour())
+    for (let i = 0; i < 10; i++) {
+      fermerAnnonce()
+      fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
+      fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
+    }
+    // 12 jours, un jour protégé, un jour joué : 13. Pas de palier, donc pas de Joker gagné.
+    expect(screen.getByText(/Série : 13 jours d'affilée/)).toBeInTheDocument()
+    expect(screen.queryByText(/Joker/)).not.toBeInTheDocument()
+    accueil.unmount()
+    // Le lendemain, le message est passé, et le Joker dépensé.
+    render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-21" />)
+    expect(await screen.findByText(/Série de 13 jours\./)).toBeInTheDocument()
+    expect(screen.queryByText(/Joker/)).not.toBeInTheDocument()
+  })
+
+  it('annonce le Joker gagné au palier à la fin du Duel du jour, mais pas quand on revoit son Récapitulatif', async () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    for (let jour = 14; jour <= 19; jour++) memoire.terminerPartieDuJour(`2026-11-${jour}`, 7)
+    render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
+    fireEvent.click(await boutonDuJour())
+    for (let i = 0; i < 10; i++) {
+      fermerAnnonce()
+      fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
+      fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
+    }
+    expect(screen.getByText('Tu gagnes un Joker !').closest('p')).toHaveTextContent('protégera ta Série')
+    // Retour à l'accueil : le Joker est à côté de la série.
+    fireEvent.click(screen.getByRole('link', { name: /Duel Carbone/ }))
+    expect(await screen.findByText(/🃏 1 Joker/)).toBeInTheDocument()
+    fireEvent.click(await boutonDuJour())
+    expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(screen.queryByText('Tu gagnes un Joker !')).not.toBeInTheDocument()
+  })
+
   it('montre la grille du Duel du jour joué, une case par réponse', async () => {
     const s = stockage()
     const partie = render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)

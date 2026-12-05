@@ -41,10 +41,13 @@ type Props = {
 const VALEURS = valeursDe(INSTANTANE)
 
 /** La Partie en cours : la Partie du jour (avec son jour et ses réponses déjà données) ou une Partie libre. */
-/** La Partie affichée. Pour celle du jour, `serie` est la série en la comptant, figée au lancement (mesure d'audience). */
+/**
+ * La Partie affichée. Pour celle du jour, `serie` est la série en la comptant, et `jokersUtilises` le nombre de jours
+ * manqués que des Jokers protègent : tous deux figés au lancement (mesure d'audience).
+ */
 type Partie =
   | { mode: 'libre'; duels: DuelDePartie[] }
-  | { mode: 'jour'; jour: string; duels: DuelDePartie[]; reponses: string[]; serie: number }
+  | { mode: 'jour'; jour: string; duels: DuelDePartie[]; reponses: string[]; serie: number; jokersUtilises: number }
 
 /**
  * L'entrée de l'historique ajoutée au lancement d'une Partie : le bouton « Retour » du téléphone ramène alors à
@@ -68,6 +71,11 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const [comptes, setComptes] = useState<{ numero: number; paires: ComptesDesPaires } | null>(null)
   // Le numéro de la dernière Partie terminée : son écran de fin est affiché, ses Duels sont joués.
   const [partieTerminee, setPartieTerminee] = useState<number | null>(null)
+  // Le Joker du palier, à la première fin du Duel du jour (gagné, ou rien car déjà au maximum), et le numéro de cette
+  // Partie : on ne l'annonce qu'une fois, pas quand le joueur revoit son Récapitulatif.
+  const [jokerDeFin, setJokerDeFin] = useState<{ numero: number; palier: 'gagne' | 'maximum'; expliquer: boolean } | null>(
+    null,
+  )
   // Le record actuel de la Partie libre (affiché sur l'accueil), et celui d'avant la Partie en cours.
   const [record, setRecord] = useState(() => memoire.meilleurScore())
   const [ancienRecord, setAncienRecord] = useState<number | null>(null)
@@ -271,7 +279,14 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     if (!duels) return
     memoire.commencerPartieDuJour(aujourdhui, duels.map((duel) => `${duel.a.id}>${duel.b.id}`))
     entrerDansLaPartie()
-    setPartie({ mode: 'jour', jour: aujourdhui, duels, reponses: duJour?.reponses ?? [], serie: serie.actuelle + 1 })
+    setPartie({
+      mode: 'jour',
+      jour: aujourdhui,
+      duels,
+      reponses: duJour?.reponses ?? [],
+      serie: serie.actuelle + 1,
+      jokersUtilises: serie.joursProteges.length,
+    })
     setNumero((n) => n + 1)
   }
 
@@ -367,6 +382,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               rang={rangDu(aujourdhui)}
               scoreHier={scoreHier}
               serie={serie.actuelle}
+              jokers={serie.jokers}
+              joursProteges={serie.joursProteges.length}
               record={record}
               calendrierPret={calendrier !== null}
               onJouerDuJour={lancerPartieDuJour}
@@ -410,6 +427,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               key={numero}
               mode="jour"
               serie={partie.serie}
+              jokersUtilises={partie.jokersUtilises}
               duels={partie.duels}
               reponsesInitiales={partie.reponses}
               onReponse={(idChoisi) => memoire.enregistrerReponseDuJour(partie.jour, idChoisi)}
@@ -417,7 +435,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 // La première fin de la Partie du jour (pas quand on la revoit), et le jour même : le score part au
                 // serveur du Rang du jour, une seule fois, sans nouvel essai. S'il ne répond pas, rien ne s'affiche.
                 const premiereFin = memoire.partieDuJour(partie.jour)?.score == null
-                memoire.terminerPartieDuJour(partie.jour, score)
+                const { joker, expliquer } = memoire.terminerPartieDuJour(partie.jour, score)
+                if (premiereFin && joker) setJokerDeFin({ numero, palier: joker, expliquer })
                 setActualisation((n) => n + 1)
                 setPartieTerminee(numero)
                 // La série vient d'avancer : on demande au navigateur de ne pas effacer la mémoire du jeu (#160).
@@ -437,7 +456,12 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               onRejouer={lancerPartie}
               tauxDErreur={tauxDe}
               fin={{
-                partieDuJour: { numero: numeroDuJour(partie.jour), serie: serie.actuelle, rang: rangDu(partie.jour) },
+                partieDuJour: {
+                  numero: numeroDuJour(partie.jour),
+                  serie: serie.actuelle,
+                  rang: rangDu(partie.jour),
+                  joker: jokerDeFin?.numero === numero ? jokerDeFin : undefined,
+                },
                 conseil: conseilDeFin(partie.jour),
               }}
             />

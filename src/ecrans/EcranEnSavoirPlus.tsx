@@ -132,6 +132,16 @@ const PARTIES: PartieDeLecture[] = [
           fabriqués, alors que les autres sont des inventaires des émissions en France.
         </p>
         <p>
+          Chaque Duel du jour terminé fait grandir ta Série : le nombre de Duels du jour joués d’affilée. Si tu manques
+          un jour, elle retombe à zéro, sauf si un Joker la protège. Tu gagnes un Joker tous les{' '}
+          {REGLES.serie.palierDuJoker} jours de Série ({REGLES.serie.palierDuJoker}, {2 * REGLES.serie.palierDuJoker},{' '}
+          {3 * REGLES.serie.palierDuJoker} jours…), et tu peux en garder {REGLES.serie.jokersMaximum}. Il sert tout seul,
+          un par jour manqué, et seulement s’il sauve ta Série : si tu manques plus de jours que tu n’as de Jokers, elle
+          repart de zéro et tes Jokers restent pour la suivante. Un jour protégé ne casse pas la Série, mais ne la fait
+          pas avancer : 10 jours joués, un jour protégé puis un jour joué, cela fait 11. Ta Série et tes Jokers sont
+          gardés dans ton navigateur, sur cet appareil.
+        </p>
+        <p>
           Une fois ton Duel du jour joué, le Rang du jour te dit où tu te situes : « Tu as fait mieux ou autant que
           x % des joueurs jusqu’ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
           bouge au fil de la journée. Il n’apparaît qu’à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la

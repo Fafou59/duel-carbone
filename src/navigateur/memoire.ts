@@ -1,7 +1,7 @@
 /**
  * La mémoire du jeu, sur l'appareil du joueur (localStorage) : son meilleur score et les paires
  * de ses dernières Parties libres, sa Partie du jour (pour la reprendre ou revoir son résultat),
- * sa série et les derniers Conseils de fin de Partie qu'il a vus. Pas de compte, pas de cookie, aucune donnée personnelle. Seuls les choix de la Partie du jour partent,
+ * sa série (les jours joués, ses Jokers et les jours qu'ils ont protégés) et les derniers Conseils de fin de Partie qu'il a vus. Pas de compte, pas de cookie, aucune donnée personnelle. Seuls les choix de la Partie du jour partent,
  * une fois, au serveur du Rang du jour (rang-du-jour.ts), qui n'en garde que le score.
  *
  * Le stockage peut manquer (navigation privée stricte), refuser d'écrire (mémoire pleine)
@@ -9,7 +9,9 @@
  * dans tous ces cas, le jeu continue, simplement sans mémoire.
  */
 import { CONSEILS_RECENTS } from '../domaine/conseils.ts'
-import { decalerJour } from '../domaine/jour.ts'
+import { REGLES } from '../domaine/regles.ts'
+import { decalerJour, jourDeParis, joursEntre, PREMIER_JOUR } from '../domaine/jour.ts'
+import { jokersDeLancement, joursDeSuite, serieDu, terminerLeJour, type JokerDuPalier } from '../domaine/serie.ts'
 import { PARTIES_MEMORISEES } from './taille-memoire.ts'
 
 export { PARTIES_MEMORISEES }
@@ -30,33 +32,67 @@ export const CLE_MEMOIRE = 'duel-carbone/memoire'
  */
 type DuJour = { jour: string; duels?: string[]; reponses: string[]; score: number | null; compte?: true; conseil?: string }
 
-/** La série : combien de jours de suite la Partie du jour a été terminée, et le dernier de ces jours. */
-type Serie = { longueur: number; dernierJour: string }
-
 /**
  * Ce qui est enregistré. Le numéro de version permet de faire évoluer le format sans tout casser :
  * la version 2 (Partie du jour, série) garde le record et les paires récentes de la version 1.
  * Les Conseils récents s'y sont ajoutés sans changer de version : absents, la liste est simplement vide.
+ *
+ * La version 3 (les Jokers, issue 108) ne retient plus la série comme « longueur + dernier jour », mais comme des
+ * faits : les jours joués, les jours protégés par un Joker, et le nombre de Jokers. La série se recalcule à partir
+ * d'eux (domaine/serie.ts). C'est le format que le Compte réunira d'un appareil à l'autre (ADR 0009) : le lot qui
+ * l'ouvre n'aura qu'à ajouter le score de chaque jour joué.
  */
 type Contenu = {
-  version: 2
+  version: 3
   meilleurScore: number | null
   partiesRecentes: string[][]
   duJour: DuJour | null
-  serie: Serie | null
+  /** Les jours dont le Duel du jour a été terminé (AAAA-MM-JJ, du plus ancien au plus récent). */
+  joursJoues: string[]
+  /** Les jours manqués qu'un Joker a protégés (du plus ancien au plus récent). */
+  joursProteges: string[]
+  /** Les Jokers en réserve (de 0 à REGLES.serie.jokersMaximum). */
+  jokers: number
+  /** Le premier Joker gagné a été expliqué à l'écran de fin (on ne le réexplique plus). */
+  jokerExplique: boolean
   meilleureSerie: number
   /** Les identifiants des Conseils vus dans les dernières Parties (du plus ancien au plus récent). */
   conseilsRecents: string[]
 }
 
 const VIDE: Contenu = {
-  version: 2,
+  version: 3,
   meilleurScore: null,
   partiesRecentes: [],
   duJour: null,
-  serie: null,
+  joursJoues: [],
+  joursProteges: [],
+  jokers: 0,
+  jokerExplique: false,
   meilleureSerie: 0,
   conseilsRecents: [],
+}
+
+/** La série vue un jour donné, telle que l'affichent l'accueil et l'écran de fin. */
+export type SerieDuJoueur = {
+  /** La série en cours (0 après un jour manqué que rien n'a protégé). */
+  actuelle: number
+  meilleure: number
+  /** Les Jokers en réserve, une fois comptés ceux qui protègent les jours manqués juste avant aujourd'hui. */
+  jokers: number
+  /**
+   * Les jours manqués juste avant aujourd'hui que des Jokers protègent (le Duel du jour n'est pas encore joué) :
+   * « 🃏 Ton Joker a protégé ta Série hier ». Vide sinon.
+   */
+  joursProteges: string[]
+}
+
+/** Ce que la fin du Duel du jour a changé aux Jokers, pour l'écran de fin. */
+export type FinDuJour = {
+  /** Un Joker gagné au palier, rien car le joueur en a déjà le maximum, ou pas de palier. */
+  joker: JokerDuPalier
+  /** Le premier Joker gagné : l'écran de fin explique à quoi il sert. */
+  expliquer: boolean
 }
 
 export type Memoire = {
@@ -76,8 +112,11 @@ export type Memoire = {
   commencerPartieDuJour: (jour: string, duels: string[]) => void
   /** Retient une réponse de la Partie du jour, dès qu'elle est donnée (une Partie de la veille est oubliée). */
   enregistrerReponseDuJour: (jour: string, idChoisi: string) => void
-  /** La Partie du jour est terminée : son score, et la série qui avance d'un jour. */
-  terminerPartieDuJour: (jour: string, score: number) => void
+  /**
+   * La Partie du jour est terminée : son score, et la série qui avance d'un jour (les Jokers qui la sauvent sont
+   * dépensés, celui d'un palier est gagné). Rend ce qui a changé aux Jokers, pour l'écran de fin.
+   */
+  terminerPartieDuJour: (jour: string, score: number) => FinDuJour
   /** Le serveur du Rang du jour a compté le score de la Partie du jour de ce jour-là. */
   noterScoreCompte: (jour: string) => void
   /** Les Conseils vus dans les dernières Parties, à ne pas remontrer tout de suite. */
@@ -87,14 +126,26 @@ export type Memoire = {
    * jour, aussi comme Conseil de ce Duel-là.
    */
   noterConseil: (id: string, jourDuDuel?: string) => void
-  /** La série actuelle (0 après un jour manqué) et la meilleure série. */
-  serie: (aujourdhui: string) => { actuelle: number; meilleure: number }
+  /** La série actuelle (0 après un jour manqué que rien n'a protégé), la meilleure série et les Jokers. */
+  serie: (aujourdhui: string) => SerieDuJoueur
 }
 
-export function creerMemoire(stockage: Stockage | null = stockageDuNavigateur()): Memoire {
+/**
+ * `quelJour` : le jour qu'il est (heure de Paris), remplaçable dans les tests. La mémoire ne s'en sert qu'une fois,
+ * pour passer un ancien format au nouveau (les Jokers de la mise en production dépendent de la série *en cours*).
+ */
+export function creerMemoire(
+  stockage: Stockage | null = stockageDuNavigateur(),
+  quelJour: () => string = () => jourDeParis(new Date()),
+): Memoire {
   const lire = (): Contenu => {
     try {
-      return valider(JSON.parse(stockage?.getItem(CLE_MEMOIRE) ?? 'null'))
+      const brut: unknown = JSON.parse(stockage?.getItem(CLE_MEMOIRE) ?? 'null')
+      const contenu = valider(brut, quelJour)
+      // Un ancien format vient d'être converti : on l'écrit aussitôt, pour que la conversion (et les Jokers de la
+      // mise en production) n'ait lieu qu'une seule fois.
+      if (estUnObjet(brut) && brut.version !== 3) ecrire(contenu)
+      return contenu
     } catch {
       return VIDE
     }
@@ -147,9 +198,8 @@ export function creerMemoire(stockage: Stockage | null = stockageDuNavigateur())
       const contenu = lire()
       const enCours = contenu.duJour?.jour === jour ? contenu.duJour : null
       const reponses = enCours?.reponses ?? []
-      const { serie } = contenu
-      const longueur =
-        serie?.dernierJour === jour ? serie.longueur : serie?.dernierJour === decalerJour(jour, -1) ? serie.longueur + 1 : 1
+      const { faits, joker } = terminerLeJour(contenu, jour)
+      const expliquer = joker === 'gagne' && !contenu.jokerExplique
       ecrire({
         ...contenu,
         duJour: {
@@ -160,9 +210,13 @@ export function creerMemoire(stockage: Stockage | null = stockageDuNavigateur())
           // Le Conseil peut être noté juste avant (l'écran de fin s'affiche dans le même temps) : on le garde.
           ...(enCours?.conseil && { conseil: enCours.conseil }),
         },
-        serie: { longueur, dernierJour: jour },
-        meilleureSerie: Math.max(contenu.meilleureSerie, longueur),
+        joursJoues: faits.joursJoues as string[],
+        joursProteges: faits.joursProteges as string[],
+        jokers: faits.jokers,
+        jokerExplique: contenu.jokerExplique || expliquer,
+        meilleureSerie: Math.max(contenu.meilleureSerie, serieDu(faits, jour).actuelle),
       })
+      return { joker, expliquer }
     },
     noterScoreCompte: (jour) => {
       const contenu = lire()
@@ -178,27 +232,44 @@ export function creerMemoire(stockage: Stockage | null = stockageDuNavigateur())
       ecrire({ ...contenu, conseilsRecents, duJour })
     },
     serie: (aujourdhui) => {
-      const { serie, meilleureSerie } = lire()
-      const enCours = serie && (serie.dernierJour === aujourdhui || serie.dernierJour === decalerJour(aujourdhui, -1))
-      return { actuelle: enCours ? serie.longueur : 0, meilleure: meilleureSerie }
+      const contenu = lire()
+      const { actuelle, jokers, joursProteges } = serieDu(contenu, aujourdhui)
+      return { actuelle, meilleure: Math.max(contenu.meilleureSerie, actuelle), jokers, joursProteges }
     },
   }
 }
 
-/** On ne fait jamais confiance à ce qu'on relit : tout ce qui n'a pas la forme attendue est ignoré. */
-function valider(brut: unknown): Contenu {
-  if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return VIDE
-  const { meilleurScore, partiesRecentes, duJour, serie, meilleureSerie, conseilsRecents } = brut as Record<string, unknown>
+const estUnObjet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+
+/**
+ * On ne fait jamais confiance à ce qu'on relit : tout ce qui n'a pas la forme attendue est ignoré.
+ * Un contenu d'avant la version 3 est converti : les jours de sa série en cours se retrouvent (ils se suivent, il
+ * n'y avait pas encore de Joker), et il reçoit les Jokers de la mise en production (un par tranche de 7 jours de
+ * cette série, si elle est toujours en cours aujourd'hui).
+ */
+function valider(brut: unknown, quelJour: () => string): Contenu {
+  if (!estUnObjet(brut)) return VIDE
+  const { meilleurScore, partiesRecentes, duJour, meilleureSerie, conseilsRecents } = brut
   const nombre = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
   const jour = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)
   const textes = (x: unknown): x is string[] => Array.isArray(x) && x.every((t) => typeof t === 'string')
-  const objet = (x: unknown): Record<string, unknown> | null =>
-    typeof x === 'object' && x !== null && !Array.isArray(x) ? (x as Record<string, unknown>) : null
+  // Une liste de jours, sans doublon et dans l'ordre du calendrier ; tout ce qui n'est pas un jour est écarté.
+  const jours = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter(jour))].sort() : [])
+  const objet = (x: unknown): Record<string, unknown> | null => (estUnObjet(x) ? x : null)
   const partiesValides = Array.isArray(partiesRecentes) && partiesRecentes.every(textes)
   const j = objet(duJour)
-  const s = objet(serie)
+  const { jokersMaximum } = REGLES.serie
+  const serie =
+    brut.version === 3
+      ? {
+          joursJoues: jours(brut.joursJoues),
+          joursProteges: jours(brut.joursProteges),
+          jokers: nombre(brut.jokers) ? Math.min(jokersMaximum, Math.max(0, Math.floor(brut.jokers))) : 0,
+          jokerExplique: brut.jokerExplique === true,
+        }
+      : serieDAvantLesJokers(objet(brut.serie), quelJour())
   return {
-    version: 2,
+    version: 3,
     meilleurScore: nombre(meilleurScore) ? meilleurScore : null,
     partiesRecentes: partiesValides ? (partiesRecentes as string[][]) : [],
     duJour:
@@ -212,10 +283,26 @@ function valider(brut: unknown): Contenu {
             ...(typeof j.conseil === 'string' && { conseil: j.conseil }),
           }
         : null,
-    serie: s && nombre(s.longueur) && jour(s.dernierJour) ? { longueur: s.longueur, dernierJour: s.dernierJour } : null,
+    ...serie,
     meilleureSerie: nombre(meilleureSerie) ? meilleureSerie : 0,
     conseilsRecents: textes(conseilsRecents) ? conseilsRecents.slice(-CONSEILS_RECENTS) : [],
   }
+}
+
+/**
+ * La série d'une mémoire d'avant les Jokers (version 2 : `{ longueur, dernierJour }`) : ses jours se suivent, on
+ * les retrouve donc tous. Une longueur absurde (modifiée à la main) est ramenée à ce qui est possible depuis le
+ * premier Duel du jour. Les Jokers de la mise en production ne vont qu'à une série encore en cours.
+ */
+function serieDAvantLesJokers(serie: Record<string, unknown> | null, aujourdhui: string) {
+  const sans = { joursJoues: [], joursProteges: [], jokers: 0, jokerExplique: false }
+  const { longueur, dernierJour } = serie ?? {}
+  if (typeof longueur !== 'number' || !Number.isFinite(longueur)) return sans
+  if (typeof dernierJour !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dernierJour)) return sans
+  const possible = Math.max(0, joursEntre(PREMIER_JOUR, dernierJour) + 1)
+  const n = Math.min(Math.max(0, Math.floor(longueur)), possible)
+  const enCours = dernierJour === aujourdhui || dernierJour === decalerJour(aujourdhui, -1)
+  return { ...sans, joursJoues: joursDeSuite(dernierJour, n), jokers: jokersDeLancement(enCours ? n : 0) }
 }
 
 /** Le simple fait de lire window.localStorage peut lever une erreur (cookies bloqués, par exemple). */
