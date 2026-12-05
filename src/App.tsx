@@ -19,6 +19,7 @@ import { EcranPartie } from './ecrans/EcranPartie.tsx'
 import { EcranEnSavoirPlus } from './ecrans/EcranEnSavoirPlus.tsx'
 import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
+import { PrototypeSurvie } from './ecrans/prototype-survie/PrototypeSurvie.tsx'
 import { ADRESSES, usePage } from './navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
@@ -80,7 +81,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Une page à lire, par-dessus le jeu (qui reste en place, caché).
   const enLecture = page === 'enSavoirPlus' || page === 'mentionsLegales'
   // Une page hors du jeu (à lire, ou le choix entre animer et rejoindre une Séance) : le jeu reste en place, caché.
-  const horsDuJeu = enLecture || page === 'seance'
+  // PROTOTYPE (branche prototype/survie-ecrans) : la page #survie.
+  const horsDuJeu = enLecture || page === 'seance' || page === 'survie'
   // « Comment ça marche ? » : le tutoriel, ouvert par-dessus l'écran en cours.
   const [tutoriel, setTutoriel] = useState(false)
 
@@ -182,6 +184,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       enSavoirPlus: TITRE_EN_SAVOIR_PLUS,
       mentionsLegales: TITRE_MENTIONS_LEGALES,
       seance: TITRE_CHOIX_SEANCE,
+      survie: 'Survie (prototype) · Duel Carbone',
     }
     document.title = titres[page] ?? TITRE_ACCUEIL
     window.scrollTo(0, 0)
@@ -356,6 +359,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
         {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
         {page === 'mentionsLegales' && <EcranMentionsLegales />}
         {page === 'seance' && <EcranChoixSeance />}
+        {page === 'survie' && <PrototypeSurvie />}
         {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}
         <div hidden={horsDuJeu}>
           {!partie && (
@@ -374,6 +378,14 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               onRevoir={lancerPartieDuJour}
               onTutoriel={() => setTutoriel(true)}
             />
+          )}
+          {/* PROTOTYPE (branche prototype/survie-ecrans) : l'entrée de la Survie. */}
+          {!partie && (
+            <p className="ps-entree">
+              <a className="bouton" href="#survie">
+                ⚔️ Essayer la Survie (prototype)
+              </a>
+            </p>
           )}
           {partie?.mode === 'libre' && (
             <EcranPartie

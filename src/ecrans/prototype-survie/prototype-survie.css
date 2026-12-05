@@ -1,0 +1,1015 @@
+/* PROTOTYPE (jetable, branche prototype/survie-ecrans, issue 168) : les écrans propres à la Survie. */
+
+:root {
+  /* Le Boss : un or sombre en clair, un or vif en sombre, toujours avec un texte foncé dessus. */
+  --boss: #c99400;
+  --boss-texte: #8a6400;
+  --sur-boss: #1d1a10;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --boss: #f2c443;
+    --boss-texte: #f2c443;
+  }
+}
+
+/* La place de la barre du prototype, sous le pied de page. */
+.page:has(.ps-barre) {
+  padding-bottom: 120px;
+}
+
+.ps-lien-bouton {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--marque);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ps-bouton-boss {
+  background: var(--boss);
+  color: var(--sur-boss);
+}
+
+.ps-record-battu {
+  color: var(--boss-texte);
+  font-weight: 800;
+}
+
+.ps-etiquette-boss {
+  --c: var(--boss);
+  background: var(--boss);
+  color: var(--sur-boss);
+}
+
+.ps-fin__sous-titre {
+  margin: 20px 0 6px;
+  font-size: 18px;
+}
+
+/* ─── Suivi A : la barre de Palier ─── */
+.ps-suivi-a__barre {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) 1.6fr;
+  gap: 4px;
+  margin: 6px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-suivi-a__case {
+  display: grid;
+  place-items: center;
+  height: 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ps-suivi-a__case--boss {
+  --c: var(--boss);
+  height: 20px;
+  margin-top: -5px;
+  border-radius: 6px;
+  background: var(--boss);
+}
+
+.ps-suivi-a__case--a-venir {
+  opacity: 0.3;
+}
+
+.ps-suivi-a__case--courante {
+  box-shadow:
+    0 0 0 2px var(--fond),
+    0 0 0 4px var(--c);
+}
+
+.ps-suivi-a__record {
+  margin: 0 0 10px;
+  color: var(--discret);
+  font-size: 14px;
+  text-align: right;
+}
+
+/* ─── Suivi B : le compteur ─── */
+.ps-suivi-b {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ps-suivi-b__haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ps-suivi-b__compteur {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.ps-suivi-b__compteur b {
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-suivi-b__compteur b {
+    animation: ps-saut 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+
+@keyframes ps-saut {
+  0% {
+    transform: scale(0.6);
+  }
+}
+
+.ps-suivi-b__compteur span {
+  color: var(--discret);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ps-suivi-b__palier {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.ps-suivi-b__nom {
+  font-weight: 800;
+}
+
+.ps-suivi-b__pastilles {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.ps-pastille {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--discret);
+  border-radius: 50%;
+}
+
+.ps-pastille--faite {
+  border-color: var(--marque);
+  background: var(--marque);
+}
+
+.ps-pastille--courante {
+  border-color: var(--encre);
+  box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--encre);
+}
+
+.ps-pastille--boss {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-color: var(--boss);
+  font-size: 12px;
+}
+
+.ps-pastille--boss.ps-pastille--courante {
+  background: var(--boss);
+  box-shadow: 0 0 0 2px var(--fond), 0 0 0 4px var(--boss);
+}
+
+.ps-suivi-b__jauge {
+  position: relative;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 5px;
+  background: var(--ligne);
+}
+
+.ps-suivi-b__rempli {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: var(--marque);
+  transition: width 0.5s;
+}
+
+.ps-suivi-b__rempli--battu {
+  background: var(--boss);
+}
+
+.ps-suivi-b__drapeau {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ps-suivi-b__record {
+  margin: 0;
+  color: var(--discret);
+  font-size: 14px;
+}
+
+/* ─── Suivi C : le sentier ─── */
+.ps-sentier {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 8px -16px 12px;
+  padding: 10px 16px 14px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.ps-sentier__pas {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.ps-sentier__pas--a-venir {
+  opacity: 0.28;
+}
+
+.ps-sentier__pas--courant {
+  box-shadow:
+    0 0 0 2px var(--fond),
+    0 0 0 4px var(--c);
+}
+
+.ps-sentier__pas--boss {
+  --c: var(--boss);
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--boss);
+  font-size: 14px;
+}
+
+.ps-sentier__palier {
+  flex: none;
+  margin: 0 2px 0 6px;
+  color: var(--discret);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ps-sentier__drapeau {
+  position: absolute;
+  top: -16px;
+  left: 6px;
+  font-size: 16px;
+}
+
+.ps-suivi-c__battu {
+  margin: -6px 0 10px;
+  font-size: 14px;
+}
+
+/* ─── Boss A : la carte et son bandeau ─── */
+.ps-annonce-a {
+  width: min(420px, calc(100% - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  background: var(--carte);
+  color: var(--encre);
+  text-align: center;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 40%);
+}
+
+.ps-annonce-a::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.ps-annonce-a__bandeau {
+  margin: 0;
+  padding: 10px;
+  background: var(--boss);
+  color: var(--sur-boss);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ps-annonce-a__contenu {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px 18px 22px;
+}
+
+.ps-annonce-a__type {
+  margin: 0;
+  color: var(--thematique-texte);
+  font-weight: 800;
+}
+
+.ps-annonce-a__duo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.ps-annonce-a__duo small,
+.ps-annonce-a__duo .icone {
+  font-size: 14px;
+}
+
+.ps-annonce-a__duo img {
+  width: 48px;
+  height: 48px;
+}
+
+.ps-annonce-a__nom {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.ps-annonce-a__texte {
+  margin: 0 0 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-annonce-a[open] {
+    animation: ps-tombe 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+}
+
+@keyframes ps-tombe {
+  0% {
+    transform: translateY(-40px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* ─── Boss B : plein écran ─── */
+.ps-annonce-b {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(circle at 50% 30%, #4a3a0c, #120f06 70%);
+  color: #fff7dc;
+}
+
+.ps-annonce-b::backdrop {
+  background: #000;
+}
+
+.ps-annonce-b__contenu {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 100%;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.ps-annonce-b__palier {
+  margin: 0;
+  color: #e9d38f;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ps-annonce-b__titre {
+  display: grid;
+  margin: 0;
+  color: #f2c443;
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ps-annonce-b__couronne {
+  font-size: 56px;
+}
+
+.ps-annonce-b__duo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0;
+}
+
+.ps-annonce-b__duo span {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  background: #fff7dc;
+}
+
+.ps-annonce-b__duo img {
+  width: 60px;
+  height: 60px;
+}
+
+.ps-annonce-b__duo b {
+  color: #f2c443;
+  font-size: 22px;
+}
+
+.ps-annonce-b__nom {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ps-annonce-b__texte {
+  max-width: 340px;
+  margin: 0 0 12px;
+  color: #efe6c8;
+}
+
+.ps-annonce-b__bouton {
+  justify-self: center;
+  padding: 14px 30px;
+  font-size: 18px;
+}
+
+.ps-annonce-b__bouton:focus-visible {
+  outline-color: #f2c443;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-annonce-b[open] .ps-annonce-b__titre {
+    animation: ps-frappe 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  .ps-annonce-b[open] .ps-annonce-b__duo,
+  .ps-annonce-b[open] .ps-annonce-b__nom,
+  .ps-annonce-b[open] .ps-annonce-b__texte,
+  .ps-annonce-b[open] .ps-annonce-b__bouton {
+    animation: ps-monte 0.5s 0.6s ease-out both;
+  }
+}
+
+@keyframes ps-frappe {
+  0% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes ps-monte {
+  0% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+body:has(.ps-annonce-a[open], .ps-annonce-b[open]) {
+  overflow: hidden;
+}
+
+/* ─── Boss C : dans le Duel ─── */
+.ps-annonce-c {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 2px solid var(--boss);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--boss) 12%, var(--carte));
+}
+
+.ps-annonce-c p {
+  margin: 0;
+}
+
+.ps-annonce-c__titre {
+  color: var(--boss-texte);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ps-annonce-c__type {
+  color: var(--thematique-texte);
+  text-transform: none;
+}
+
+.ps-annonce-c__nom {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ps-annonce-c__texte {
+  font-size: 15px;
+}
+
+.ps-partie--encadree .carte {
+  border-color: var(--boss);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--boss) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-annonce-c {
+    animation: ps-tombe 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+}
+
+/* ─── Palier A : l'écran « Palier 3 » ─── */
+.ps-palier-a {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-height: 60svh;
+  align-content: center;
+  text-align: center;
+}
+
+.ps-palier-a__battu {
+  margin: 0;
+  color: var(--boss-texte);
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.ps-palier-a__titre {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ps-palier-a__titre:focus,
+.ps-palier-c h2:focus,
+.fin h2:focus {
+  outline: none;
+}
+
+.ps-palier-a__titre b {
+  display: block;
+  font-size: 110px;
+  font-weight: 900;
+}
+
+.ps-palier-a__texte {
+  max-width: 320px;
+  margin: 0;
+  color: var(--discret);
+}
+
+.ps-palier-a__temps {
+  width: 160px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--marque);
+  transform-origin: left;
+  animation: ps-temps linear both;
+}
+
+@keyframes ps-temps {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.ps-palier-a__actions {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-palier-a__titre b {
+    animation: ps-frappe 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+
+/* ─── Palier B : dans la révélation du Boss ─── */
+.ps-palier-b {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.ps-palier-b__bandeau {
+  margin: 0;
+  color: var(--boss-texte);
+  font-weight: 800;
+}
+
+/* ─── Palier C : le bilan du Palier ─── */
+.ps-palier-c {
+  display: grid;
+  gap: 10px;
+}
+
+.ps-palier-c h2 {
+  margin: 0;
+}
+
+.ps-palier-c__duels {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-palier-c__duels li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--carte);
+}
+
+.ps-palier-c__duels img {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+}
+
+.ps-palier-c__marque {
+  color: var(--bon);
+  font-weight: 900;
+}
+
+.ps-palier-c__boss {
+  border: 2px solid var(--boss);
+}
+
+.ps-palier-c__boss small {
+  flex-basis: 100%;
+  color: var(--discret);
+}
+
+.ps-palier-c__serie {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+.ps-palier-c__serie b {
+  font-size: 28px;
+}
+
+.ps-palier-c__suite {
+  margin: 0;
+  color: var(--discret);
+}
+
+/* ─── Fin A ─── */
+.ps-fin-a__palier {
+  margin: -4px 0 0;
+  color: var(--boss-texte);
+  font-weight: 800;
+}
+
+.ps-fin-a__rate {
+  display: block;
+  max-width: 420px;
+}
+
+.ps-fin-a__explication {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.ps-fin-a__deplier {
+  margin-top: 12px;
+}
+
+/* ─── Fin B ─── */
+.ps-fin-b__score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+}
+
+.ps-fin-b__score p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ps-fin-b__score b {
+  font-size: 64px;
+  font-weight: 900;
+}
+
+.ps-fin-b__palier {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--boss);
+  color: var(--sur-boss);
+}
+
+.ps-fin-b__jauges {
+  display: grid;
+  gap: 4px;
+  max-width: 420px;
+}
+
+.ps-fin-b__jauges p {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 2em;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 14px;
+}
+
+.ps-fin-b__jauge {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--ligne);
+}
+
+.ps-fin-b__barre {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--marque);
+}
+
+.ps-fin-b__barre--record {
+  background: var(--boss);
+}
+
+.ps-fin-b__barre--ancien {
+  background: var(--discret);
+}
+
+.ps-fin-b__rate {
+  margin-top: 8px;
+  padding: 4px 14px 10px;
+  border: 3px solid var(--mauvais);
+  border-radius: 16px;
+  background: var(--carte);
+}
+
+.ps-fin-b__duo {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+}
+
+.ps-fin-b__geste {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.ps-fin-b__geste img {
+  width: 52px;
+  height: 52px;
+}
+
+.ps-fin-b__geste small {
+  font-weight: 800;
+}
+
+.ps-fin-b__geste--choisi small {
+  color: var(--mauvais);
+}
+
+.ps-fin-b__geste--bon small {
+  color: var(--bon);
+}
+
+.ps-fin-b__fois {
+  display: grid;
+}
+
+.ps-fin-b__fois b {
+  font-size: 22px;
+}
+
+.ps-fin-b__fois small {
+  color: var(--discret);
+}
+
+.ps-fin-b__paliers {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ps-fin-b__palier-recap {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--carte);
+}
+
+.ps-fin-b__palier-recap summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ps-fin-b__palier-recap[open] summary {
+  margin-bottom: 8px;
+}
+
+.ps-fin-b__marques {
+  display: flex;
+  gap: 3px;
+}
+
+.ps-marque {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.ps-marque--bon {
+  background: var(--bon);
+}
+
+.ps-marque--mauvais {
+  background: var(--mauvais);
+}
+
+.ps-fin-b__boss-nom {
+  flex-basis: 100%;
+  color: var(--discret);
+}
+
+/* ─── La barre du prototype ─── */
+.ps-barre {
+  position: fixed;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 50;
+  display: grid;
+  gap: 4px;
+  width: min(440px, calc(100% - 16px));
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 14px;
+}
+
+/* Pendant la révélation, « Duel suivant » est fixé en bas : la barre passe au-dessus. */
+html:has(.duel__suite) .ps-barre {
+  bottom: calc(var(--hauteur-suite, 96px) + 6px);
+}
+
+.ps-barre__aide {
+  justify-self: center;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #5a1d9e;
+}
+
+.ps-barre__ligne {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px;
+  border-radius: 999px;
+  background: #111;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+}
+
+.ps-barre__ligne > button,
+.ps-barre__reglages summary {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #333;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ps-barre__reglages summary::-webkit-details-marker {
+  display: none;
+}
+
+.ps-barre__nom {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.ps-barre__nom small {
+  color: #bbb;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.ps-barre__nom b {
+  color: #f2c443;
+}
+
+.ps-barre__panneau {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  gap: 8px;
+  width: min(320px, calc(100vw - 16px));
+  padding: 12px;
+  border-radius: 16px;
+  background: #111;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+}
+
+.ps-barre__panneau label {
+  display: grid;
+  gap: 2px;
+  color: #ccc;
+  font-size: 12px;
+}
+
+.ps-barre__panneau select {
+  padding: 6px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.ps-barre__panneau .ps-barre__case {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #fff;
+  font-size: 14px;
+}
+
+/* L'entrée du prototype, sous l'accueil. */
+.ps-entree {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.ps-entree .bouton {
+  display: inline-block;
+  background: var(--boss);
+  color: var(--sur-boss);
+  text-decoration: none;
+}
+
+.ps-annonce-b__noms {
+  max-width: 340px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ps-annonce-b__noms small {
+  color: #e9d38f;
+  font-weight: 400;
+}

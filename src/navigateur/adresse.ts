@@ -12,7 +12,7 @@
  */
 import { useSyncExternalStore } from 'react'
 
-export type Page = 'jeu' | 'enSavoirPlus' | 'mentionsLegales' | 'seance' | 'animer' | 'rejoindre'
+export type Page = 'jeu' | 'enSavoirPlus' | 'mentionsLegales' | 'seance' | 'animer' | 'rejoindre' | 'survie'
 
 /** L'adresse (relative) de chaque page, pour les liens. */
 export const ADRESSES: Record<Page, string> = {
@@ -22,6 +22,8 @@ export const ADRESSES: Record<Page, string> = {
   seance: '#seance',
   animer: '#animer',
   rejoindre: '#rejoindre',
+  // PROTOTYPE (branche prototype/survie-ecrans) : une Survie jouable, pour choisir ses écrans.
+  survie: '#survie',
 }
 
 /** L'ancienne adresse de la page (quand elle s'appelait « Sources et méthode ») : les liens déjà partagés marchent. */
@@ -32,6 +34,7 @@ const pageActuelle = (): Page => {
   if (ancre === ADRESSES.enSavoirPlus || ancre === ANCIENNE_ADRESSE) return 'enSavoirPlus'
   if (ancre === ADRESSES.mentionsLegales) return 'mentionsLegales'
   if (ancre === ADRESSES.seance) return 'seance'
+  if (ancre === ADRESSES.survie) return 'survie'
   if (ancre === ADRESSES.rejoindre || ancre.startsWith(`${ADRESSES.rejoindre}/`)) return 'rejoindre'
   return ancre === ADRESSES.animer ? 'animer' : 'jeu'
 }
