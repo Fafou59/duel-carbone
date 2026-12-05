@@ -12,7 +12,7 @@ import App from '../App.tsx'
 import { EcranPartie } from '../ecrans/EcranPartie.tsx'
 import { EcranFin } from '../ecrans/EcranFin.tsx'
 import { lignesDuRecapitulatif } from '../domaine/recapitulatif.ts'
-import { creerMemoire, type Stockage } from './memoire.ts'
+import { CLE_MEMOIRE, creerMemoire, type Stockage } from './memoire.ts'
 import { partager } from './partager.ts'
 import { contenant } from '../test/texte.ts'
 
@@ -170,6 +170,29 @@ describe('La mesure d’audience depuis l’accueil', () => {
     for (const jour of ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18'])
       memoire.terminerPartieDuJour(jour, 6)
     render(<App memoire={memoire} aujourdhui="2026-11-20" />)
+    await lancerLeDuelDuJour()
+    expect(recus()).toEqual(['partie_lancee/jour', 'serie/8', 'joker/utilise/1'])
+  })
+
+  it('mesure la même série qu’avant la Progression en faits (lot 1 de l’issue 163), avec une mémoire de la version 3', async () => {
+    // Le 20/11 : 7 jours joués jusqu'au 18, le 19 manqué, un Joker en réserve. Avant la version 4 : serie/8 et un Joker.
+    const ancienne: Stockage = stockage()
+    ancienne.setItem(
+      CLE_MEMOIRE,
+      JSON.stringify({
+        version: 3,
+        meilleurScore: null,
+        partiesRecentes: [],
+        duJour: null,
+        joursJoues: ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18'],
+        joursProteges: [],
+        jokers: 1,
+        jokerExplique: true,
+        meilleureSerie: 7,
+        conseilsRecents: [],
+      }),
+    )
+    render(<App memoire={creerMemoire(ancienne)} aujourdhui="2026-11-20" />)
     await lancerLeDuelDuJour()
     expect(recus()).toEqual(['partie_lancee/jour', 'serie/8', 'joker/utilise/1'])
   })
