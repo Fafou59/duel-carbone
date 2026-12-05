@@ -82,12 +82,24 @@ _À éviter_ : défi du jour, quotidienne
 Une Partie tirée au hasard, rejouable à volonté. Elle garde son propre record. Le bouton qui la lance dit « S'entraîner ».
 _À éviter_ : mode classique, mode entraînement, Partie libre (son nom jusqu'en décembre 2026, encore dans des commentaires du code et l'identifiant `libre`)
 
+**Survie** :
+La manière de jouer où les Duels s'enchaînent, de plus en plus serrés, jusqu'à la première erreur ; chaque tentative est aussi une Survie (« ta meilleure Survie »). Son score est le nombre de Duels gagnés d'affilée. Ce n'est pas une Partie : elle n'a pas de nombre de Duels fixé.
+_À éviter_ : Mode survie (le nom du chantier), série (réservé à la Série), run, streak, combo, mode infini
+
+**Palier** :
+Une étape de la Survie : une suite de Duels dont la Difficulté monte, close par un Boss. Le dernier Palier se répète tant que le joueur ne se trompe pas. Après un Boss battu, le Palier suivant repart un peu plus facile qu'il ne s'est fini.
+_À éviter_ : niveau (déjà écarté pour la Difficulté), étage, monde, vague
+
+**Boss** :
+Le Duel qui clôt un Palier de la Survie, annoncé comme tel et au moins aussi difficile que les Duels du Palier : parfois un Duel thématique, le plus souvent un Duel tiré au hasard. Le battre fait passer au Palier suivant ; le rater met fin à la Survie, comme toute erreur.
+_À éviter_ : gardien, Duel de fin de palier, chef
+
 **Série** :
 Le nombre de Parties du jour terminées d'affilée. Un jour manqué la remet à zéro, sauf s'il est protégé par un Joker : il ne la casse pas, mais ne la fait pas avancer non plus (10 jours joués, un jour protégé, puis un jour joué : Série de 11). La meilleure Série est gardée.
 _À éviter_ : streak, combo
 
 **Joker** :
-Ce qui protège la Série d'un jour manqué. Le joueur en gagne un à chaque palier de 7 jours de Série et un à la création de son Compte, et en garde 3 au plus. Il sert tout seul, un par jour manqué, et seulement s'il sauve la Série : si les jours manqués sont plus nombreux que les Jokers, la Série retombe à zéro et les Jokers restent.
+Ce qui protège la Série d'un jour manqué. Le joueur en gagne un tous les 7 jours de Série et un à la création de son Compte, et en garde 3 au plus. Il sert tout seul, un par jour manqué, et seulement s'il sauve la Série : si les jours manqués sont plus nombreux que les Jokers, la Série retombe à zéro et les Jokers restent.
 _À éviter_ : gel, bouclier, vie, joker de Série
 
 **Rappel** :
@@ -141,7 +153,7 @@ Ce qui relie une adresse e-mail à la Progression d'un joueur, pour la retrouver
 _À éviter_ : profil, inscription, identifiant, login
 
 **Progression** :
-Ce que garde un Compte : les Parties du jour terminées et leurs scores, les jours protégés par un Joker et les Jokers restants (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, et le Carnet.
+Ce que garde un Compte : les Parties du jour terminées et leurs scores, les jours protégés par un Joker et les Jokers restants (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, le record de Survie, et le Carnet.
 _À éviter_ : sauvegarde, statistiques, données
 
 **Carnet** :
