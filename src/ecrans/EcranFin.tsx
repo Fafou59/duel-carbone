@@ -11,8 +11,10 @@ import { messageDeScore, type LigneRecapitulatif } from '../domaine/recapitulati
 import type { DonneesImage } from '../domaine/image-de-partage.ts'
 import type { DuelDePartie } from '../domaine/partie.ts'
 import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
+import { REGLES } from '../domaine/regles.ts'
 import { CommeToi } from '../composants/CommeToi.tsx'
 import { fabriquerImageDePartage } from '../navigateur/image-de-partage.ts'
+import { mesurer } from '../navigateur/mesure.ts'
 import {
   partager,
   partagerImage,
@@ -35,8 +37,15 @@ export type PropsFin = {
   /**
    * La fin du Duel du jour : son numéro, la série et le Rang du jour (null tant que le serveur n'a pas répondu,
    * ou s'il ne répond pas). Sans elle, c'est la fin d'une Partie libre, qui n'a pas de Rang.
+   * `joker` : la série vient d'atteindre un palier (7, 14, 21… jours) ; un Joker est gagné (expliqué la première
+   * fois), ou rien, car le joueur en a déjà le maximum. Jamais dans le texte ni l'image de partage.
    */
-  partieDuJour?: { numero: number; serie: number; rang?: Rang | null }
+  partieDuJour?: {
+    numero: number
+    serie: number
+    rang?: Rang | null
+    joker?: { palier: 'gagne' | 'maximum'; expliquer: boolean }
+  }
   /** À la fin d'une Partie libre : où en est le Duel du jour, pour y inviter s'il n'est pas encore joué. */
   duJour?: { numero: number; situation: 'aJouer' | 'enCours' | 'joue'; onJouer: () => void }
   /**
@@ -144,6 +153,15 @@ export function EcranFin({
     if (conseilAffiche) onConseilVu.current?.(conseilAffiche.id)
   }, [conseilAffiche])
 
+  // Un Joker gagné est compté une seule fois, à son apparition (la mesure d'audience, navigateur/mesure.ts).
+  const jokerGagne = partieDuJour?.joker?.palier === 'gagne'
+  const jokerCompte = useRef(false)
+  useEffect(() => {
+    if (!jokerGagne || jokerCompte.current) return
+    jokerCompte.current = true
+    mesurer('joker/gagne')
+  }, [jokerGagne])
+
   // Le Duel du jour reste à jouer (ou à finir) : il passe devant « Rejouer ».
   const inviterAuDuJour = !partieDuJour && duJour && duJour.situation !== 'joue' ? duJour : null
 
@@ -164,6 +182,7 @@ export function EcranFin({
           Prochain Duel du jour dans <CompteARebours />
         </p>
       )}
+      {partieDuJour?.joker && <JokerDuPalier {...partieDuJour.joker} />}
       {!partieDuJour &&
         ancienRecord !== null &&
         (score > ancienRecord ? (
@@ -250,5 +269,32 @@ export function EcranFin({
         }}
       />
     </section>
+  )
+}
+
+/**
+ * Le Joker du palier, sous la série : « Tu gagnes un Joker ! », avec, la première fois, ce qu'il fait ; ou « Tu as
+ * déjà 3 Jokers, le maximum ».
+ */
+function JokerDuPalier({ palier, expliquer }: { palier: 'gagne' | 'maximum'; expliquer: boolean }) {
+  const { jokersMaximum } = REGLES.serie
+  return (
+    <p className="fin__joker">
+      <span aria-hidden="true">🃏 </span>
+      {palier === 'gagne' ? (
+        <>
+          <b>Tu gagnes un Joker !</b>
+          {expliquer && (
+            <>
+              {' '}
+              Si tu manques un jour, il protégera ta Série tout seul : un Joker par jour manqué, et tu peux en garder{' '}
+              {jokersMaximum}.
+            </>
+          )}
+        </>
+      ) : (
+        <>Tu as déjà {jokersMaximum} Jokers, le maximum.</>
+      )}
+    </p>
   )
 }

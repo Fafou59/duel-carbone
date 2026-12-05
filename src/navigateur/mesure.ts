@@ -38,6 +38,8 @@ export type Evenement =
   | `rejouer/${Mode}`
   | `duree_partie/${Tranche}`
   | `serie/${SerieMesuree}`
+  | `joker/utilise/${number}`
+  | 'joker/gagne'
   | 'partage'
   | 'partage/image'
   | `erreur/${Plantage}`
@@ -207,7 +209,10 @@ function environnementReel(): Environnement {
 /**
  * Les événements d'une Partie : lancée (à l'affichage du premier Duel), terminée (à l'écran de fin), et sa durée.
  * Au lancement du Duel du jour, aussi la série en cours (`serie` : les jours d'affilée en comptant
- * celui-ci), pour mesurer le retour des joueurs.
+ * celui-ci), pour mesurer le retour des joueurs ; et, si des Jokers viennent de protéger la série, le nombre de
+ * jours protégés (`jokersUtilises`, de 1 à 3). Un seul `joker/utilise/<n>` par lancement, quel que soit n : le taux
+ * de retour du PRD, (`partie_lancee/jour` − `serie/1` − `joker/utilise/*`) / `partie_lancee/jour`, retire ainsi
+ * chaque retour sauvé par un Joker une fois et une seule.
  *
  * - Une Partie reprise (Partie du jour interrompue) a déjà été comptée au lancement : on ne compte que sa fin,
  *   sans sa durée, qui ne serait que celle de la fin de Partie. Sa série non plus n'est pas recomptée.
@@ -218,11 +223,13 @@ export function useMesureDePartie({
   reprise,
   terminee,
   serie = 1,
+  jokersUtilises = 0,
 }: {
   mode: Mode
   reprise: boolean
   terminee: boolean
   serie?: number
+  jokersUtilises?: number
 }) {
   // Ce qu'on savait au premier affichage : une Partie déjà finie (qu'on revoit) n'envoie rien.
   const dejaTerminee = useRef(terminee)
@@ -234,8 +241,10 @@ export function useMesureDePartie({
     if (reprise || debut.current !== null) return
     debut.current = Date.now()
     mesurer(`partie_lancee/${mode}`)
-    if (mode === 'jour') mesurer(`serie/${serieMesuree(serie)}`)
-  }, [mode, reprise, serie])
+    if (mode !== 'jour') return
+    mesurer(`serie/${serieMesuree(serie)}`)
+    if (jokersUtilises > 0) mesurer(`joker/utilise/${jokersUtilises}`)
+  }, [mode, reprise, serie, jokersUtilises])
 
   useEffect(() => {
     if (!terminee || dejaTerminee.current || comptee.current) return

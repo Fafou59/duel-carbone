@@ -33,6 +33,10 @@ export type PropsAccueil = {
   scoreHier?: number
   /** La série en cours (en jours d'affilée). */
   serie: number
+  /** Les Jokers en réserve (affichés à côté de la série dès qu'il y en a un). */
+  jokers?: number
+  /** Les jours manqués juste avant aujourd'hui que des Jokers protègent, le Duel du jour n'étant pas encore joué. */
+  joursProteges?: number
   /** Le record en Partie libre (null : aucune Partie libre terminée). */
   record: number | null
   /** Faux tant que le calendrier des Duels du jour n'est pas chargé. */
@@ -48,6 +52,7 @@ export type PropsAccueil = {
 // Espace insécable entre le nombre et l'unité : « 2 t » ne se coupe jamais en fin de ligne.
 const enTonnes = (kg: number) => formaterEmpreinte(kg, { co2e: false }).replace(' ', ' ')
 const jours = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
+const jokersEnLettres = (n: number) => `${n} Joker${n > 1 ? 's' : ''}`
 
 /** « dimanche 22 novembre » */
 const formaterJour = (jour: string) =>
@@ -125,6 +130,7 @@ function AccueilNouveau(props: PropsAccueil) {
 /** L'accueil d'un joueur qui revient : le tableau de bord du jour, sur un seul écran. */
 function TableauDeBord(props: PropsAccueil) {
   const { jour, numero, situation, resultat, rang = null, scoreHier, serie, record, calendrierPret } = props
+  const { jokers = 0, joursProteges = 0 } = props
   const { onJouerDuJour, onPartieLibre, onRevoir, onPartager = partager } = props
   // Résultat du dernier partage, pour afficher une confirmation (ou le texte, si la copie a échoué).
   const [partage, setPartage] = useState<ResultatPartage | null>(null)
@@ -183,7 +189,10 @@ function TableauDeBord(props: PropsAccueil) {
             <p className="accueil__ligne">
               <span>
                 <b>🔥 {jours(serie)}</b>
-                <small>de série</small>
+                <small>
+                  de série
+                  {jokers > 0 && <> · 🃏 {jokersEnLettres(jokers)}</>}
+                </small>
               </span>
               <span>
                 <b>
@@ -204,13 +213,27 @@ function TableauDeBord(props: PropsAccueil) {
         </>
       ) : (
         <>
-          {/* Hier joué, aujourd'hui pas encore : la série est en jeu, on la met en avant. */}
+          {/* De retour après un jour manqué, avant de jouer : les Jokers ont protégé la série (ils ne sont dépensés
+              pour de bon qu'à la fin du Duel du jour). */}
+          {joursProteges > 0 && (
+            <p className="accueil__protection">
+              <span aria-hidden="true">🃏 </span>
+              {joursProteges === 1 ? 'Ton Joker a protégé ta Série hier' : `Tes ${joursProteges} Jokers ont protégé ta Série`}
+            </p>
+          )}
+          {/* Hier joué (ou protégé), aujourd'hui pas encore : la série est en jeu, on la met en avant. */}
           <section className="accueil__serie">
             <p className="accueil__flamme" aria-hidden="true">
               🔥
             </p>
             <p>
               <b>Série de {jours(serie)}.</b> Ne la casse pas !
+              {jokers > 0 && (
+                <small className="accueil__jokers">
+                  <span aria-hidden="true">🃏 </span>
+                  {jokersEnLettres(jokers)} en réserve
+                </small>
+              )}
             </p>
           </section>
           <section className="accueil__carte accueil__carte--jour">

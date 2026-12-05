@@ -16,6 +16,8 @@ type Props = {
   mode?: Mode
   /** Partie du jour : la série en comptant celle-ci (1 le premier jour), lue au lancement pour la mesure d'audience. */
   serie?: number
+  /** Partie du jour : les jours manqués que des Jokers viennent de protéger, lus au lancement (mesure d'audience). */
+  jokersUtilises?: number
   onRejouer: () => void
   /** Le record d'avant cette Partie, affiché à la fin. */
   ancienRecord?: number | null
@@ -35,6 +37,7 @@ export function EcranPartie({
   duels,
   mode = 'libre',
   serie,
+  jokersUtilises,
   onRejouer: relancer,
   ancienRecord = null,
   onTerminee,
@@ -51,7 +54,7 @@ export function EcranPartie({
 
   // Mesure d'audience (navigateur/mesure.ts) : Partie lancée (et la série, pour le Duel du jour), terminée,
   // sa durée, et « Rejouer ».
-  useMesureDePartie({ mode, reprise: reponsesInitiales.length > 0, terminee: etat.phase === 'fin', serie })
+  useMesureDePartie({ mode, reprise: reponsesInitiales.length > 0, terminee: etat.phase === 'fin', serie, jokersUtilises })
   const onRejouer = () => {
     mesurer(`rejouer/${mode}`)
     relancer()

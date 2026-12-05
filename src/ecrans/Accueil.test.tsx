@@ -102,3 +102,40 @@ describe('Accueil : le joueur qui a joué hier, pas encore aujourd’hui', () =>
     expect(a.onPartieLibre).toHaveBeenCalled()
   })
 })
+
+describe('Accueil : les Jokers de la Série', () => {
+  const resultat = { score: 7, bonnes: Array<boolean>(10).fill(true) }
+
+  it('n’en parle pas tant que le joueur n’en a aucun', () => {
+    afficher({ situation: 'aujourdhui', resultat, serie: 4, jokers: 0 })
+    expect(screen.queryByText(/Joker/)).not.toBeInTheDocument()
+    afficher({ situation: 'hier', serie: 3 })
+    expect(screen.queryByText(/Joker/)).not.toBeInTheDocument()
+  })
+
+  it('montre le nombre de Jokers à côté de la série, une fois le Duel du jour joué', () => {
+    afficher({ situation: 'aujourdhui', resultat, serie: 12, jokers: 2 })
+    expect(screen.getByText('🔥 12 jours').parentElement).toHaveTextContent('de série · 🃏 2 Jokers')
+  })
+
+  it('et quand la série est en jeu (singulier compris)', () => {
+    afficher({ situation: 'hier', serie: 7, jokers: 1 })
+    expect(screen.getByText(/Série de 7 jours\./).closest('p')).toHaveTextContent('1 Joker en réserve')
+  })
+
+  it('au retour après un jour manqué, avant de jouer : le Joker a protégé la série hier', () => {
+    afficher({ situation: 'hier', serie: 10, jokers: 0, joursProteges: 1 })
+    expect(screen.getByText('Ton Joker a protégé ta Série hier')).toBeInTheDocument()
+    expect(screen.getByText(/Série de 10 jours\./)).toBeInTheDocument()
+  })
+
+  it('plusieurs jours manqués : « Tes 2 Jokers ont protégé ta Série »', () => {
+    afficher({ situation: 'enCours', serie: 10, jokers: 1, joursProteges: 2 })
+    expect(screen.getByText('Tes 2 Jokers ont protégé ta Série')).toBeInTheDocument()
+  })
+
+  it('ne le redit pas une fois le Duel du jour joué', () => {
+    afficher({ situation: 'aujourdhui', resultat, serie: 11, jokers: 0, joursProteges: 0 })
+    expect(screen.queryByText(/a protégé|ont protégé/)).not.toBeInTheDocument()
+  })
+})

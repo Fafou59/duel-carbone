@@ -103,6 +103,16 @@ export const REGLES = {
   },
 
   /**
+   * La Série et ses Jokers (issue 108, PRD : lignes Série et Joker). Un Joker se gagne à chaque palier de la Série
+   * (7, 14, 21… jours) et protège la Série d'un jour manqué ; on en garde 3 au plus. Comme le Rang, hors de
+   * l'empreinte du tirage (equilibrage.ts) : ces chiffres ne changent rien aux Duels tirés.
+   */
+  serie: {
+    palierDuJoker: 7,
+    jokersMaximum: 3,
+  },
+
+  /**
    * La courbe de difficulté : une tranche de Rapport par Duel, du Duel 1 au Duel 10.
    * Elle part du plafond (un premier Duel d'échauffement) et se resserre vite.
    * Les étiquettes facile (1-3), moyen (4-6), difficile (7-9) et ultime (10) regroupent ces tranches.
