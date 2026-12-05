@@ -1013,3 +1013,84 @@ html:has(.duel__suite) .ps-barre {
   color: #e9d38f;
   font-weight: 400;
 }
+
+/* ─── Version 2 (retours de Fabien) ─── */
+
+/* L'enjeu du Boss, sous l'accroche : la seule phrase en or. */
+.ps-annonce-b__texte {
+  margin-bottom: 0;
+}
+
+.ps-annonce-b__enjeu {
+  max-width: 340px;
+  margin: 0 0 12px;
+  color: #f2c443;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-annonce-b[open] .ps-annonce-b__noms,
+  .ps-annonce-b[open] .ps-annonce-b__enjeu {
+    animation: ps-monte 0.4s 0.75s ease-out both;
+  }
+}
+
+/* Le sentier du seul Palier en cours : 5 Duels reliés par un trait, puis le Boss. */
+.ps-sentier--palier {
+  position: relative;
+  justify-content: space-between;
+  margin: 10px 0 14px;
+  padding: 14px 4px 6px;
+  overflow: visible;
+}
+
+.ps-sentier--palier::before {
+  position: absolute;
+  top: calc(14px + 13px);
+  right: 18px;
+  left: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ligne);
+  content: '';
+}
+
+.ps-sentier--palier .ps-sentier__pas {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+
+.ps-sentier--palier .ps-sentier__pas--boss {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 19px;
+}
+
+.ps-sentier--palier .ps-sentier__pas--a-venir {
+  opacity: 1;
+  background: var(--fond);
+  box-shadow: inset 0 0 0 2px var(--c);
+  color: transparent;
+}
+
+.ps-sentier--palier .ps-sentier__pas--boss.ps-sentier__pas--a-venir {
+  background: color-mix(in srgb, var(--boss) 18%, var(--fond));
+  color: inherit;
+}
+
+/* L'écran « Palier 3 » : la phrase devient le message principal. */
+.ps-palier-a__texte {
+  max-width: 300px;
+  color: var(--encre);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-palier-a__texte {
+    animation: ps-monte 0.4s 0.35s ease-out both;
+  }
+}
