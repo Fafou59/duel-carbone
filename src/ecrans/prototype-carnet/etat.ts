@@ -19,8 +19,8 @@ import { hasardReproductible, melanger } from '../../domaine/hasard.ts'
  */
 export type Variante = 'D' | 'E'
 export const VARIANTES: { cle: Variante; nom: string }[] = [
+  { cle: 'E', nom: 'Une seule grille (ordre du catalogue), retenue' },
   { cle: 'D', nom: 'Une grille par Thématique' },
-  { cle: 'E', nom: 'Une seule grille (ordre du catalogue)' },
 ]
 export const TAILLES = [0, 12, 47, 120, GESTES_CALCULES.length]
 
@@ -36,7 +36,8 @@ const surveiller = (prevenir: () => void) => {
 const parametre = (nom: string) => new URLSearchParams(window.location.search).get(nom)
 
 const lireVariante = (): Variante => {
-  return parametre('variante') === 'E' ? 'E' : 'D'
+  // E par défaut : la grille unique, retenue par Fabien au troisième tour.
+  return parametre('variante') === 'D' ? 'D' : 'E'
 }
 const lireTaille = (): number => {
   const n = Number(parametre('carnet') ?? 47)

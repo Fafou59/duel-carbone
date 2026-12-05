@@ -1,6 +1,7 @@
 /**
  * PROTOTYPE (jetable) : glisser le doigt sur la fiche d'un Geste (deuxième tour, demande de Fabien) :
- * - vers la gauche : le Geste précédent ; vers la droite : le suivant ;
+ * - vers la gauche : le Geste suivant ; vers la droite : le précédent (comme une galerie de photos ; Fabien avait
+ *   d'abord demandé l'inverse, puis l'a corrigé au troisième tour) ;
  * - vers le haut ou vers le bas : la fiche se ferme.
  *
  * Inspiré de src/navigateur/glisser.ts (glisser vers le bas pour fermer une fenêtre) : la fiche suit le doigt, et ne
@@ -16,8 +17,8 @@ const SEUIL_PX = 80
 const VITESSE = 0.6
 const SEUIL_DIRECTION_PX = 10
 
-/** Le sens du doigt qui mène au Geste précédent : la gauche, comme l'a demandé Fabien. Inverser ici au besoin. */
-const PRECEDENT_VERS_LA_GAUCHE = true
+/** Le sens du doigt qui mène au Geste précédent : la droite, comme dans une galerie de photos. */
+const PRECEDENT_VERS_LA_GAUCHE = false
 
 export type Actions = { precedent: (() => void) | null; suivant: (() => void) | null; fermer: () => void }
 

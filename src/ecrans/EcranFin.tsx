@@ -224,8 +224,6 @@ export function EcranFin({
       </div>
       {/* Le Conseil, sous les boutons de partage (prototype du 22/11, variante A : le Rang reste sous le score,
           le partage à portée de pouce). */}
-      {/* PROTOTYPE (branche prototype/carnet) : les Gestes découverts pendant la Partie. */}
-      <LigneFinCarnet gestes={lignes.flatMap((l) => [l.plus.id, l.moins.id])} />
       {conseilAffiche && <Conseil conseil={conseilAffiche} />}
       {!partieDuJour && duJour?.situation === 'joue' && (
         <p className="fin__complement">
@@ -236,6 +234,9 @@ export function EcranFin({
           à installer sans lui. À la fin d'une Partie libre, seulement la ligne de l'ordinateur et son QR code (#103) :
           un joueur qui ne fait que des Parties libres sur PC le découvre aussi ; sur téléphone, rien. */}
       {partieDuJour ? <InvitationRappel /> : <InvitationInstallation surOrdinateurSeulement />}
+      {/* PROTOTYPE (branche prototype/carnet) : les Gestes découverts pendant la Partie, après le Conseil et les
+          invitations (choix de Fabien au troisième tour). */}
+      <LigneFinCarnet gestes={lignes.flatMap((l) => [l.plus.id, l.moins.id])} />
       {partieDuJour && (
         <div className="fin__entrainement">
           <p>Envie de t’entraîner pour le Duel de demain ?</p>

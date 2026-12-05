@@ -2,8 +2,8 @@
  * PROTOTYPE (jetable), deuxième tour : la page du Carnet telle que Fabien l'a composée à partir du premier tour.
  * - le compteur global en haut à droite du titre (C), puis l'invitation au Compte en carte (A) ;
  * - une grille d'icônes sans texte (A), les Gestes à découvrir en ombre (C) ;
- * - la fiche en fenêtre (A), sans Conseil, qu'on parcourt en glissant le doigt (C) : gauche, précédent ; droite,
- *   suivant ; haut ou bas, fermer. Les boutons et les flèches du clavier restent, pour qui ne peut pas glisser.
+ * - la fiche en fenêtre (A), sans Conseil, qu'on parcourt en glissant le doigt (C) : gauche, suivant ; droite,
+ *   précédent ; haut ou bas, fermer. Les boutons et les flèches du clavier restent, pour qui ne peut pas glisser.
  *
  * La seule différence entre D et E : D range les Gestes par Thématique (une grille par Thématique, sans compteur ni
  * barre de progression, tout visible sans défilement de côté) ; E garde une seule grille, dans l'ordre du catalogue.
