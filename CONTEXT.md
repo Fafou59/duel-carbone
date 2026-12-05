@@ -83,8 +83,12 @@ Une Partie tirée au hasard, rejouable à volonté. Elle garde son propre record
 _À éviter_ : mode classique, mode entraînement, Partie libre (son nom jusqu'en décembre 2026, encore dans des commentaires du code et l'identifiant `libre`)
 
 **Série** :
-Le nombre de jours consécutifs où le joueur a terminé la Partie du jour. Elle retombe à zéro après un jour manqué ; la meilleure série est gardée.
+Le nombre de Parties du jour terminées d'affilée. Un jour manqué la remet à zéro, sauf s'il est protégé par un Joker : il ne la casse pas, mais ne la fait pas avancer non plus (10 jours joués, un jour protégé, puis un jour joué : Série de 11). La meilleure Série est gardée.
 _À éviter_ : streak, combo
+
+**Joker** :
+Ce qui protège la Série d'un jour manqué. Le joueur en gagne un à chaque palier de 7 jours de Série et un à la création de son Compte, et en garde 3 au plus. Il sert tout seul, un par jour manqué, et seulement s'il sauve la Série : si les jours manqués sont plus nombreux que les Jokers, la Série retombe à zéro et les Jokers restent.
+_À éviter_ : gel, bouclier, vie, joker de Série
 
 **Rappel** :
 Le message que le téléphone (ou l'ordinateur) du joueur reçoit chaque matin à 7 h, heure de Paris, pour annoncer que la Partie du jour est prête. Le même pour tous, il ne dévoile rien des Duels. Le joueur le demande lui-même et peut l'arrêter à tout moment. Appelé « Rappel du matin » à l'écran.
@@ -137,7 +141,7 @@ Ce qui relie une adresse e-mail à la Progression d'un joueur, pour la retrouver
 _À éviter_ : profil, inscription, identifiant, login
 
 **Progression** :
-Ce que garde un Compte : les Parties du jour terminées et leurs scores (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, et le Carnet.
+Ce que garde un Compte : les Parties du jour terminées et leurs scores, les jours protégés par un Joker et les Jokers restants (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, et le Carnet.
 _À éviter_ : sauvegarde, statistiques, données
 
 **Carnet** :
