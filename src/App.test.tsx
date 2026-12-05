@@ -4,7 +4,7 @@ import App from './App'
 import { redigerConseil, valeursDe } from './domaine/conseils.ts'
 import { CONSEILS } from './donnees/conseils.ts'
 import { chargerCalendrier, INSTANTANE } from './donnees/index.ts'
-import { pairesDesDerniersJours } from './domaine/calendrier.ts'
+import { codesDuCalendrier, pairesDesDerniersJours } from './domaine/calendrier.ts'
 import { genererPartie } from './domaine/generateur.ts'
 import type { ComptesDesPaires } from './domaine/taux-d-erreur.ts'
 import { creerMemoire, type Stockage } from './navigateur/memoire.ts'
@@ -472,6 +472,50 @@ describe('Application : le Duel Carbone du jour', () => {
   })
 })
 
+describe('Application : le Carnet se remplit sans rien afficher (lot 1 de l’issue 163)', () => {
+  const JOUR = '2026-11-20'
+  const jouerUnDuel = () => {
+    const annonce = screen.queryByRole('button', { name: 'Au Duel !' })
+    if (annonce) fireEvent.click(annonce)
+    fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
+  }
+
+  it('découvre les deux Gestes d’un Duel du jour dès sa révélation, pas avant', async () => {
+    const memoire = creerMemoire(stockage())
+    render(<App memoire={memoire} aujourdhui={JOUR} />)
+    const bouton = await screen.findByRole('button', { name: /Duel du jour n° 7/ })
+    await waitFor(() => expect(bouton).toBeEnabled())
+    fireEvent.click(bouton)
+    expect(memoire.carnet()).toEqual([])
+    jouerUnDuel()
+    const [premier] = codesDuCalendrier(await chargerCalendrier(), JOUR)!
+    expect(memoire.carnet()).toEqual(premier.split('>').sort())
+  })
+
+  it('découvre aussi les Gestes d’un Duel d’Entraînement révélé', () => {
+    const memoire = creerMemoire(stockage())
+    render(<App memoire={memoire} />)
+    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    jouerUnDuel()
+    const duel = vi.mocked(genererPartie).mock.results.at(-1)?.value[0]
+    expect(memoire.carnet()).toEqual([duel.a.id, duel.b.id].sort())
+  })
+
+  it('reprend une fois, à l’arrivée du calendrier, les Gestes des Parties du jour d’une ancienne mémoire', async () => {
+    const s = stockage()
+    // Une mémoire de la version 3 : le Duel du jour de la veille terminé, rien d'autre.
+    s.setItem(
+      'duel-carbone/memoire',
+      JSON.stringify({ version: 3, joursJoues: ['2026-11-19'], joursProteges: [], jokers: 0, partiesRecentes: [], duJour: null }),
+    )
+    const memoire = creerMemoire(s)
+    render(<App memoire={memoire} aujourdhui={JOUR} />)
+    const veille = codesDuCalendrier(await chargerCalendrier(), '2026-11-19')!
+    await waitFor(() => expect(memoire.carnet()).toEqual([...new Set(veille.flatMap((code) => code.split('>')))].sort()))
+    expect(screen.getByText(/Série/)).toBeInTheDocument()
+  })
+})
+
 describe('Application : le Rang du jour', () => {
   const JOUR = '2026-11-20'
   const NUMERO = 7
@@ -521,7 +565,7 @@ describe('Application : le Rang du jour', () => {
     const attendu =
       score === 0 ? /Revanche demain/ : score === 10 ? /Sans-faute/ : /mieux ou autant que 75 % des joueurs jusqu’ici/
     expect(await screen.findByText(attendu)).toBeInTheDocument()
-    expect(memoire.partieDuJour(JOUR)?.compte).toBe(true)
+    expect(memoire.partieDuJour(JOUR)?.compteAuRang).toBe(true)
   })
 
   it('demande une mémoire durable à la première fin du Duel du jour, jamais au lancement ni en le revoyant', async () => {

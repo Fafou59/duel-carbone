@@ -4,7 +4,7 @@ import { DUELS_THEMATIQUES } from './donnees/duels-thematiques.ts'
 import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
 import { Tutoriel } from './composants/Tutoriel.tsx'
 import { Frise } from './composants/Vitrine.tsx'
-import { duelsDepuisCodes, pairesDesDerniersJours, partieDuJour, type Calendrier } from './domaine/calendrier.ts'
+import { codesDuCalendrier, duelsDepuisCodes, pairesDesDerniersJours, partieDuJour, type Calendrier } from './domaine/calendrier.ts'
 import { choisirConseil, conseilAffiche, valeursDe } from './domaine/conseils.ts'
 import { estBonChoix } from './domaine/duel.ts'
 import { cleDePaire, genererPartie } from './domaine/generateur.ts'
@@ -131,7 +131,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     const memorise = memoire.partieDuJour(jour)
     const score = effectifs.score ?? memorise?.score
     if (score == null) return null
-    return rangDuJour({ effectifs: effectifs.effectifs, score, compte: effectifs.score !== undefined || memorise?.compte === true })
+    return rangDuJour({ effectifs: effectifs.effectifs, score, compte: effectifs.score !== undefined || memorise?.compteAuRang === true })
   }
 
   // Le Rang du jour se relit à chaque affichage (le chiffre bouge au fil de la journée) : sur l'accueil une fois le
@@ -182,6 +182,15 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       actif = false
     }
   }, [])
+
+  // Le Carnet de départ, une seule fois (lot 1 de l'issue 163) : la mémoire reprend les Gestes des Parties du jour
+  // qu'elle connaissait avant d'avoir un Carnet, d'après le calendrier. Rien ne s'affiche.
+  useEffect(() => {
+    if (calendrier) memoire.amorcerLeCarnet((jour) => codesDuCalendrier(calendrier, jour))
+  }, [calendrier, memoire])
+
+  /** Un Duel vient d'être révélé (Partie du jour ou Entraînement) : ses deux Gestes sont découverts (le Carnet). */
+  const decouvrirLeDuel = (duel: DuelDePartie) => memoire.decouvrirGestes([duel.a.id, duel.b.id])
 
   // À chaque changement de page : le titre de l'onglet, et retour en haut de l'écran.
   // Sur l'accueil, celui de index.html, que Google lit aussi une fois le jeu affiché (src/referencement.ts).
@@ -397,6 +406,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               key={numero}
               duels={partie.duels}
               ancienRecord={ancienRecord}
+              onReponse={(_, duel) => decouvrirLeDuel(duel)}
               onTerminee={(score, choix) => {
                 terminerPartieLibre(score)
                 setPartieTerminee(numero)
@@ -430,7 +440,10 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               jokersUtilises={partie.jokersUtilises}
               duels={partie.duels}
               reponsesInitiales={partie.reponses}
-              onReponse={(idChoisi) => memoire.enregistrerReponseDuJour(partie.jour, idChoisi)}
+              onReponse={(idChoisi, duel) => {
+                memoire.enregistrerReponseDuJour(partie.jour, idChoisi)
+                decouvrirLeDuel(duel)
+              }}
               onTerminee={(score, choix) => {
                 // La première fin de la Partie du jour (pas quand on la revoit), et le jour même : le score part au
                 // serveur du Rang du jour, une seule fois, sans nouvel essai. S'il ne répond pas, rien ne s'affiche.
