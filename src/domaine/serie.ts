@@ -110,3 +110,28 @@ export function jokersDeLancement(serieEnCours: number): number {
 export function joursDeSuite(dernier: string, longueur: number): string[] {
   return Array.from({ length: Math.max(0, longueur) }, (_, i) => decalerJour(dernier, i - longueur + 1))
 }
+
+/**
+ * La plus longue Série que racontent ces faits, du premier jour joué au dernier : c'est la meilleure Série, recalculée
+ * (rien à retenir à part). Même règle que `serieDu` : un jour joué compte, un jour protégé se saute, un jour manqué
+ * l'arrête. Les Jokers en réserve n'y sont pour rien : ils ne protègent que les jours manqués juste avant aujourd'hui,
+ * et la Série en cours, qui en tient compte, est comparée à part.
+ */
+export function meilleureSerieDes(faits: FaitsDeSerie): number {
+  const joues = [...new Set(faits.joursJoues)].sort()
+  const proteges = new Set(faits.joursProteges)
+  // Entre deux jours joués, la Série continue si tous les jours qui les séparent sont protégés (ou s'il n'y en a pas).
+  const toutProtegeEntre = (avant: string, apres: string) => {
+    for (let jour = decalerJour(avant, 1); jour < apres; jour = decalerJour(jour, 1)) if (!proteges.has(jour)) return false
+    return true
+  }
+  let meilleure = 0
+  let enCours = 0
+  let precedent: string | null = null
+  for (const jour of joues) {
+    enCours = precedent !== null && toutProtegeEntre(precedent, jour) ? enCours + 1 : 1
+    meilleure = Math.max(meilleure, enCours)
+    precedent = jour
+  }
+  return meilleure
+}

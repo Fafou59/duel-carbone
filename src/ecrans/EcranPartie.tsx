@@ -25,8 +25,11 @@ type Props = {
   onTerminee?: (score: number, choix: string[]) => void
   /** Les réponses déjà données d'une Partie interrompue (Partie du jour) : on reprend au Duel suivant. */
   reponsesInitiales?: string[]
-  /** Appelé à chaque nouvelle réponse, pour la retenir aussitôt (et pouvoir reprendre la Partie). */
-  onReponse?: (idChoisi: string) => void
+  /**
+   * Appelé à chaque nouvelle réponse, pour la retenir aussitôt (et pouvoir reprendre la Partie), avec le Duel qu'elle
+   * vient de révéler (ses deux Gestes sont alors découverts : le Carnet).
+   */
+  onReponse?: (idChoisi: string, duel: DuelDePartie) => void
   /** Ce que l'écran de fin doit savoir du Duel du jour (voir EcranFin) : c'est lui qu'on termine, ou celui qui reste à jouer. */
   fin?: Pick<PropsFin, 'partieDuJour' | 'duJour' | 'conseil'>
   /** Le Taux d'erreur d'un Duel, en pour cent, ou null s'il n'y a rien à afficher (ADR 0006). */
@@ -65,8 +68,8 @@ export function EcranPartie({
   useEffect(() => {
     if (etat.reponses.length <= signalees.current) return
     signalees.current = etat.reponses.length
-    onReponse?.(etat.reponses[etat.reponses.length - 1].idChoisi)
-  }, [etat.reponses, onReponse])
+    onReponse?.(etat.reponses[etat.reponses.length - 1].idChoisi, duels[etat.reponses.length - 1])
+  }, [etat.reponses, onReponse, duels])
 
   // Les icônes du Duel suivant se téléchargent pendant qu'on joue celui-ci : elles s'afficheront sans attendre.
   // (preload ajoute <link rel="preload"> dans la page ; le navigateur ne télécharge chaque fichier qu'une fois.)
