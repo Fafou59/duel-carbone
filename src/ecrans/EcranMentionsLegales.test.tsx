@@ -175,6 +175,15 @@ describe('Page Mentions légales et vie privée', () => {
     const paragraphe = screen.getByText(/Pour savoir si le jeu plaît/)
     expect(paragraphe).toHaveTextContent(/sans cookie/)
     expect(paragraphe).toHaveTextContent(/chiffres agrégés/)
-    expect(paragraphe).toHaveTextContent(/ni ton score ni tes réponses/)
+    expect(paragraphe).toHaveTextContent(/ni le score de tes Parties ni tes réponses/)
+  })
+
+  it('dit ce que la Survie envoie : ses réponses par 10 pour le Taux d’erreur, et son score à la mesure', () => {
+    render(<EcranMentionsLegales />)
+    expect(screen.getByText(/La Survie aussi/)).toHaveTextContent(/ses Duels et tes choix par 10, et le reste à la fin/)
+    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(
+      /une Survie lancée et terminée, avec son nombre de Duels gagnés d'affilée/,
+    )
+    expect(screen.getByText(/Rien ne part sans toi/)).toHaveTextContent(/pour une Survie, le nombre de Duels gagnés/)
   })
 })
