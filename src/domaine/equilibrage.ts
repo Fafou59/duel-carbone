@@ -32,14 +32,15 @@ export function empreinteDuTirage(gestes: GesteCalcule[], thematiques: DuelThema
     .map((g) => [g.id, g.empreinte, g.nature, g.parcours ?? null] as const)
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   const paires = thematiques.map((t) => cleDePaire(t.a, t.b)).sort()
-  // Les seuils du Rang du jour, du Taux d'erreur, les limites d'une Séance et les Jokers de la Série ne changent rien
-  // au tirage : ils restent hors de l'empreinte (sinon, les modifier forcerait à recalibrer, et donc à tirer à nouveau
-  // les Parties du jour).
+  // Les seuils du Rang du jour, du Taux d'erreur, les limites d'une Séance, les Jokers de la Série et la courbe de la
+  // Survie ne changent rien au tirage des Parties : ils restent hors de l'empreinte (sinon, les modifier forcerait à
+  // recalibrer, et donc à tirer à nouveau les Parties du jour).
   const {
     rangDuJour: _horsTirage,
     tauxDErreur: _horsTirageAussi,
     seance: _horsTirageEncore,
     serie: _horsTirageToujours,
+    survie: _horsTirageSurvie,
     ...reglesDuTirage
   } = REGLES
   return fnv1a(JSON.stringify({ regles: reglesDuTirage, gestes: donnees, ...(paires.length ? { thematiques: paires } : {}) }))
