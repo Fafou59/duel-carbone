@@ -30,7 +30,7 @@ Inspirée de « Higher or Lower », sans en garder la chaîne (le Geste qui rest
 | Courbe | une tranche de Rapport par Duel, en dents de scie : chaque Palier repart une ou deux tranches sous son Boss (tableau ci-dessous). Les tranches sont celles des Duels 1 à 10 d'une Partie (`REGLES.tranchesParDuel`) |
 | Boss | **4 fois sur 10 un Duel thématique**, tiré au hasard à chaque Boss, sans garantie : les Duels thématiques restent exceptionnels. Sinon, un Duel tiré au hasard dans la tranche du Boss (une au-dessus du haut du Palier). Le Boss thématique est de Difficulté moyenne ou difficile aux Paliers 1 et 2, difficile ou ultime à partir du Palier 3, choisi d'après son Rapport ; chacun passe à son tour dans son groupe avant de revenir (tour gardé dans le navigateur). Exclus de fait : les 5 Duels thématiques faciles et « Robinet contre bouteille » (×2 430) |
 | Duels thématiques | seulement en Boss, jamais ailleurs dans la Survie. Les Gestes réservés n'apparaissent donc qu'avec leur Duel thématique |
-| Tirage des autres Duels | indépendants les uns des autres, comme dans l'Entraînement (Geste d'abord, Coefficient d'équilibrage, plancher, plafond, Combinaisons interdites, Parcours). En plus : **aucun Geste deux fois** dans une même Survie (tient jusqu'au 55e Duel environ ; au-delà, la règle se relâche) et **jamais les mêmes Natures** que le Duel précédent |
+| Tirage des autres Duels | indépendants les uns des autres, comme dans l'Entraînement (Geste d'abord, Coefficient d'équilibrage, plancher, plafond, Combinaisons interdites, Parcours). Comme dans une Partie, **jamais deux fois la même paire** dans une même Survie ; s'il ne reste plus de paire dans la tranche, la plus proche. Un même Geste peut revenir, et deux Duels de suite peuvent opposer les mêmes Natures : les règles « aucun Geste deux fois » et « jamais les mêmes Natures que le Duel précédent », pensées pour une chaîne où un Geste reste en jeu, ont été abandonnées à la construction (08/12/2026) |
 | Reprise | une Survie interrompue reprend au même Duel, sur le même appareil |
 | Record | Duels gagnés d'affilée et Palier atteint, gardés dans le navigateur ; dans la Progression du Compte, le meilleur des deux appareils |
 | Carnet | chaque Geste dont l'Empreinte est révélée devient un Geste découvert |
@@ -68,7 +68,7 @@ Inspirée de « Higher or Lower », sans en garder la chaîne (le Geste qui rest
 | Survie médiane | 7 Duels |
 | 1 Survie sur 10 dépasse | 15 Duels |
 
-**Le recalage** : `survie/terminee/<score>` donne directement la part des Survies qui dépassent chaque Duel. Quelques semaines après la mise en production, on la compare à ces jalons et l'on retouche les tranches de `REGLES.survie` (les joueurs de Survie, déjà habitués au jeu, réussiront sans doute mieux que la moyenne).
+**Le recalage** : `survie/terminee/<score>` donne directement la part des Survies qui dépassent chaque Duel. Quelques semaines après la mise en production, on la compare à ces jalons et l'on retouche les tranches de `REGLES.survie` (les joueurs de Survie, déjà habitués au jeu, réussiront sans doute mieux que la moyenne). `npm run simuler:survie` rejoue la courbe de `REGLES.survie` sur le vrai catalogue et la compare à ces jalons (à la construction, le 08/12 : 75 % au premier Boss, 58 % le battent, 21 % au Palier 3, 1 sur 30 au Palier 4, 1 sur 360 au Palier 5, médiane de 7 Duels) ; un test vérifie qu'elle s'en écarte peu.
 
 ## 5. Écrans
 
