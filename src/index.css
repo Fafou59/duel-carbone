@@ -16,6 +16,10 @@
   /* Duel thématique : un fond bleu sous du texte blanc, et un bleu lisible pour du texte sur la page. */
   --thematique: #2563b0;
   --thematique-texte: #2563b0;
+  /* La Survie et son Boss : un or sombre en clair, un or vif en sombre, toujours avec un texte foncé dessus. */
+  --boss: #c99400;
+  --boss-texte: #8a6400;
+  --sur-boss: #1d1a10;
   color-scheme: light dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.45;
@@ -33,6 +37,8 @@
     --bon: #5fd08f;
     --mauvais: #ff8a80;
     --thematique-texte: #8db8ff;
+    --boss: #f2c443;
+    --boss-texte: #f2c443;
   }
 }
 
@@ -166,6 +172,19 @@ html:has(.duel__suite) {
 
 .bouton--secondaire {
   border: 2px solid var(--ligne);
+  background: transparent;
+  color: var(--encre);
+}
+
+/* Le bouton qui lance une Survie : l'or, la couleur de la Survie et de son Boss. */
+.bouton--survie {
+  background: var(--boss);
+  color: var(--sur-boss);
+}
+
+/* Au même rang que l'Entraînement (avant le Duel du jour) : un contour doré, sans fond. */
+.bouton--survie.bouton--secondaire {
+  border-color: var(--boss);
   background: transparent;
   color: var(--encre);
 }
