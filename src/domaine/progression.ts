@@ -11,7 +11,8 @@
  * Les règles de fusion sont ici, en fonctions pures (ni navigateur ni stockage), pour que le serveur du Compte
  * (lot 3) applique exactement les mêmes. Chacune est de l'une de trois sortes :
  * - ce qui ne fait que grandir se **réunit** (le Carnet, les Parties du jour terminées, les jours protégés) ;
- * - un record se garde **au plus haut** (le record d'Entraînement, la meilleure Série d'avant, les Jokers) ;
+ * - un record se garde **au plus haut** (le record d'Entraînement, celui de Survie, la meilleure Série d'avant, les
+ *   Jokers) ;
  * - un total se **recalcule** à partir des faits (la Série, la meilleure Série).
  * Réunir et garder le plus haut ont une qualité précieuse : fusionner deux fois, ou dans n'importe quel ordre, donne
  * le même résultat. Un envoi coupé par le réseau peut donc repartir tel quel la fois suivante, sans rien compter
@@ -54,6 +55,11 @@ export type Progression = {
   /** Le record d'Entraînement (score sur 10), null tant qu'aucun Entraînement n'est terminé. */
   recordEntrainement: number | null
   /**
+   * Le record de Survie : le plus de Duels gagnés d'affilée, null tant qu'aucune Survie n'est terminée. Le Palier
+   * atteint s'en déduit (survie.ts, palierAtteint) : un seul nombre à garder, et à fusionner.
+   */
+  recordSurvie: number | null
+  /**
    * Le Carnet : les identifiants des Gestes découverts, dans l'ordre alphabétique. Un Geste retiré du catalogue y
    * reste (sans être compté) : s'il revient, il est de nouveau découvert (résolution de l'issue 109).
    */
@@ -66,6 +72,7 @@ export const PROGRESSION_VIDE: Progression = {
   jokers: 0,
   meilleureSerieDAvant: 0,
   recordEntrainement: null,
+  recordSurvie: null,
   carnet: [],
 }
 
@@ -91,7 +98,7 @@ const auPlusHaut = (a: number | null, b: number | null): number | null => (a ===
  * - les Parties du jour terminées : l'union des jours ; pour un jour joué des deux côtés, `laPartieRetenue` ;
  * - les jours protégés : l'union, sauf les jours joués d'un côté ou de l'autre (un jour joué l'emporte sur le même
  *   jour protégé : le joueur a bel et bien joué ce jour-là) ;
- * - les Jokers, le record d'Entraînement et la meilleure Série d'avant : le plus haut.
+ * - les Jokers, les records d'Entraînement et de Survie, et la meilleure Série d'avant : le plus haut.
  * Le résultat est rangé (listes triées, sans doublon) : fusionner avec la Progression vide range donc une Progression.
  */
 export function fusionnerProgressions(a: Progression, b: Progression): Progression {
@@ -107,6 +114,7 @@ export function fusionnerProgressions(a: Progression, b: Progression): Progressi
     jokers: Math.max(a.jokers, b.jokers),
     meilleureSerieDAvant: Math.max(a.meilleureSerieDAvant, b.meilleureSerieDAvant),
     recordEntrainement: auPlusHaut(a.recordEntrainement, b.recordEntrainement),
+    recordSurvie: auPlusHaut(a.recordSurvie, b.recordSurvie),
     carnet: reunir(a.carnet, b.carnet),
   }
 }
@@ -178,6 +186,8 @@ export function lireProgression(brut: unknown): Progression {
     jokers: entier(brut.jokers, 0, serie.jokersMaximum) ?? 0,
     meilleureSerieDAvant: entier(brut.meilleureSerieDAvant, 0, Number.MAX_SAFE_INTEGER) ?? 0,
     recordEntrainement: entier(brut.recordEntrainement, 0, nombreDeDuels),
+    // Une Progression d'avant la Survie n'a pas de record de Survie : null.
+    recordSurvie: entier(brut.recordSurvie, 0, Number.MAX_SAFE_INTEGER),
     carnet: Array.isArray(brut.carnet) ? brut.carnet.filter(estUnIdentifiant) : [],
   })
 }

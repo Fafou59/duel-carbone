@@ -13,12 +13,14 @@ import { NOMBRE_DE_DUELS, type DuelDePartie } from './domaine/partie.ts'
 import { rangDuJour, type Effectifs } from './domaine/rang-du-jour.ts'
 import type { LigneRecapitulatif } from './domaine/recapitulatif.ts'
 import { cleDuDuel, tauxDErreur, type ComptesDesPaires } from './domaine/taux-d-erreur.ts'
+import { codeDuDuel, duelsDeSurvieDepuisCodes, tirerDuelDeSurvie, type DuelDeSurvie } from './domaine/survie.ts'
 import { doitForcerUnDuelThematique } from './domaine/thematiques.ts'
 import { Accueil, type Situation } from './ecrans/Accueil.tsx'
 import { EcranPartie } from './ecrans/EcranPartie.tsx'
 import { EcranEnSavoirPlus } from './ecrans/EcranEnSavoirPlus.tsx'
 import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
+import { EcranSurvie } from './ecrans/survie/EcranSurvie.tsx'
 import { ADRESSES, usePage } from './navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
@@ -40,14 +42,16 @@ type Props = {
 /** Les valeurs de l'Instantané d'où sont calculés les chiffres des Conseils. */
 const VALEURS = valeursDe(INSTANTANE)
 
-/** La Partie en cours : la Partie du jour (avec son jour et ses réponses déjà données) ou une Partie libre. */
 /**
- * La Partie affichée. Pour celle du jour, `serie` est la série en la comptant, et `jokersUtilises` le nombre de jours
- * manqués que des Jokers protègent : tous deux figés au lancement (mesure d'audience).
+ * Ce qui est affiché à la place de l'accueil : une Partie libre, la Partie du jour ou une Survie. Pour la Partie du
+ * jour, `serie` est la série en la comptant, et `jokersUtilises` le nombre de jours manqués que des Jokers protègent :
+ * tous deux figés au lancement (mesure d'audience). Pour la Survie, ses Duels déjà tirés, ses réponses déjà données
+ * (une Survie reprise) et le record d'avant elle.
  */
 type Partie =
   | { mode: 'libre'; duels: DuelDePartie[] }
   | { mode: 'jour'; jour: string; duels: DuelDePartie[]; reponses: string[]; serie: number; jokersUtilises: number }
+  | { mode: 'survie'; duels: DuelDeSurvie[]; reponses: string[]; record: number | null }
 
 /**
  * L'entrée de l'historique ajoutée au lancement d'une Partie : le bouton « Retour » du téléphone ramène alors à
@@ -79,6 +83,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Le record actuel de la Partie libre (affiché sur l'accueil), et celui d'avant la Partie en cours.
   const [record, setRecord] = useState(() => memoire.meilleurScore())
   const [ancienRecord, setAncienRecord] = useState<number | null>(null)
+  // Le record de Survie (affiché sur l'accueil), relu à la fin de chaque Survie.
+  const [recordSurvie, setRecordSurvie] = useState(() => memoire.recordSurvie())
   // Le calendrier des Parties du jour, chargé à part (null tant qu'il arrive).
   const [calendrier, setCalendrier] = useState<Calendrier | null>(null)
   // Relu après chaque Partie du jour terminée.
@@ -154,7 +160,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // revoit, ou libre) : les 10 paires partent au serveur, qui rend leurs comptes. C'est ce chiffre-là qu'affiche la
   // révélation.
   useEffect(() => {
-    if (!partie) return
+    // La Survie lira ses Taux d'erreur au fil des Duels (lot 3 de l'issue 169).
+    if (!partie || partie.mode === 'survie') return
     let actif = true
     const numeroDeLaPartie = numero
     serveur.lireTaux(partie.duels.map(cleDuDuel)).then((paires) => {
@@ -300,6 +307,56 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   }
 
   /**
+   * La Survie (PRD docs/prd-survie.md) : celle restée en cours sur cet appareil reprend au même Duel ; sinon, une
+   * nouvelle commence, avec son premier Duel tiré et gardé aussitôt. Une Survie dont un Geste a quitté le catalogue
+   * depuis ne peut pas reprendre : elle est oubliée, sans compter.
+   */
+  const lancerSurvie = () => {
+    const gardee = memoire.survieEnCours()
+    let duels: DuelDeSurvie[] | null = null
+    if (gardee) {
+      try {
+        duels = duelsDeSurvieDepuisCodes(gardee.duels, GESTES_CALCULES, DUELS_THEMATIQUES)
+      } catch {
+        memoire.oublierSurvie()
+      }
+    }
+    const reponses = duels && gardee ? gardee.reponses : []
+    if (!duels) {
+      const premier = tirerDuelDeSurvie({
+        index: 0,
+        precedents: [],
+        gestes: GESTES_CALCULES,
+        thematiques: DUELS_THEMATIQUES,
+        coefficients: CALIBRAGE.coefficients,
+        tourDesBoss: memoire.tourDesBoss(),
+      }).duel
+      memoire.commencerSurvie(codeDuDuel(premier))
+      duels = [premier]
+    }
+    entrerDansLaPartie()
+    setPartie({ mode: 'survie', duels, reponses, record: memoire.recordSurvie() })
+    setNumero((n) => n + 1)
+  }
+
+  /** Le Duel suivant de la Survie : tiré, puis gardé aussitôt avec le tour des Boss (recharger n'y change rien). */
+  const tirerDuelSuivant = (index: number, precedents: DuelDeSurvie[]): DuelDeSurvie => {
+    const { duel, tourDesBoss } = tirerDuelDeSurvie({
+      index,
+      precedents,
+      gestes: GESTES_CALCULES,
+      thematiques: DUELS_THEMATIQUES,
+      coefficients: CALIBRAGE.coefficients,
+      tourDesBoss: memoire.tourDesBoss(),
+    })
+    memoire.ajouterDuelDeSurvie(codeDuDuel(duel), tourDesBoss)
+    return duel
+  }
+
+  /** Ce que l'accueil et la fin du Duel du jour savent de la Survie, pour la proposer. */
+  const survie = { enCours: memoire.survieEnCours() !== null, record: recordSurvie, onLancer: lancerSurvie }
+
+  /**
    * Le Conseil de fin de Partie (issue 88) : pour un Duel du jour qu'on revoit, celui qui a déjà été montré ;
    * sinon un nouveau, choisi d'après les Duels de la Partie (domaine/conseils.ts), jamais l'un des derniers vus.
    */
@@ -371,7 +428,12 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
         </h1>
         {/* Pendant les Duels seulement (pas sur l'écran de fin) : une croix discrète pour revenir à l'accueil. */}
         {enDuel && (
-          <button type="button" className="entete__quitter" aria-label="Quitter la partie" onClick={quitterLaPartie}>
+          <button
+            type="button"
+            className="entete__quitter"
+            aria-label={partie?.mode === 'survie' ? 'Quitter la Survie' : 'Quitter la partie'}
+            onClick={quitterLaPartie}
+          >
             ✕
           </button>
         )}
@@ -399,6 +461,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               onPartieLibre={lancerPartie}
               onRevoir={lancerPartieDuJour}
               onTutoriel={() => setTutoriel(true)}
+              survie={survie}
             />
           )}
           {partie?.mode === 'libre' && (
@@ -476,7 +539,29 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                   joker: jokerDeFin?.numero === numero ? jokerDeFin : undefined,
                 },
                 conseil: conseilDeFin(partie.jour),
+                survie,
               }}
+            />
+          )}
+          {partie?.mode === 'survie' && (
+            <EcranSurvie
+              key={numero}
+              duels={partie.duels}
+              reponsesInitiales={partie.reponses}
+              record={partie.record}
+              tirerSuivant={tirerDuelSuivant}
+              onReponse={(idChoisi, _duel, bonne, score) => {
+                memoire.enregistrerReponseDeSurvie(idChoisi)
+                // La première erreur finit la Survie aussitôt, avant même l'écran de fin : recharger la page ne permet
+                // pas d'y échapper. Le record avance s'il est battu.
+                if (!bonne) {
+                  memoire.terminerSurvie(score)
+                  setRecordSurvie(memoire.recordSurvie())
+                }
+              }}
+              onTerminee={() => setPartieTerminee(numero)}
+              onRejouer={lancerSurvie}
+              fin={{ conseil: conseilDeFin() }}
             />
           )}
         </div>

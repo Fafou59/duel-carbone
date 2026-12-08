@@ -29,8 +29,9 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Sans cookie, sans compte. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta
-          série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu’ils ont protégés), les Gestes
+          Sans cookie, sans compte. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
+          cours (pour la reprendre au même Duel), ton record de Survie et les Boss thématiques déjà croisés (pour ne pas te
+          les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu’ils ont protégés), les Gestes
           que tu as découverts dans les Duels, les derniers Duels joués et les derniers Conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à
           l’invitation à installer le jeu ou au Rappel du matin et, sur Firefox, le fait que le jeu t’a déjà demandé de garder sa
           mémoire (pour ne pas te le redemander) sont gardés dans ton navigateur, sur cet appareil. Ils ne sont envoyés nulle part.

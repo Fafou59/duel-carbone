@@ -122,7 +122,14 @@ describe('Page Mentions légales et vie privée', () => {
 
   it('dit ce qui reste du Duel Carbone du jour sur l’appareil', () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/ta Partie du jour \(pour la reprendre ou revoir ton résultat\), ta série/)).toBeInTheDocument()
+    expect(screen.getByText(/ta Partie du jour \(pour la reprendre ou revoir ton résultat\), ta Survie/)).toBeInTheDocument()
+  })
+
+  it('dit ce que la Survie garde sur l’appareil', () => {
+    render(<EcranMentionsLegales />)
+    expect(screen.getByText(/Sans cookie, sans compte/)).toHaveTextContent(
+      /ta Survie en cours \(pour la reprendre au même Duel\), ton record de Survie et les Boss thématiques déjà croisés/,
+    )
   })
 
   it('dit ce que l’invitation à installer garde et compte', () => {

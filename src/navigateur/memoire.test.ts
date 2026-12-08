@@ -104,6 +104,11 @@ describe('Mémoire locale : robustesse', () => {
     memoire.enregistrerPartie(['a|b'])
     memoire.enregistrerReponseDuJour('2026-11-20', 'steak-boeuf')
     memoire.decouvrirGestes(['steak-boeuf', 'avocat'])
+    memoire.commencerSurvie('a>b')
+    memoire.terminerSurvie(0)
+    memoire.commencerSurvie('steak-boeuf>avocat')
+    memoire.enregistrerReponseDeSurvie('steak-boeuf')
+    memoire.ajouterDuelDeSurvie('c>d', { 'moyen-difficile': ['c|d'] })
     expect(JSON.parse(s.donnees.get(CLE_MEMOIRE)!)).toEqual({
       version: 4,
       progression: {
@@ -112,6 +117,7 @@ describe('Mémoire locale : robustesse', () => {
         jokers: 0,
         meilleureSerieDAvant: 0,
         recordEntrainement: 5,
+        recordSurvie: 0,
         carnet: ['avocat', 'steak-boeuf'],
       },
       duJour: { jour: '2026-11-20', reponses: ['steak-boeuf'] },
@@ -119,6 +125,8 @@ describe('Mémoire locale : robustesse', () => {
       conseilsRecents: [],
       jokerExplique: false,
       carnetDeDepartFait: true,
+      survie: { duels: ['steak-boeuf>avocat', 'c>d'], reponses: ['steak-boeuf'] },
+      tourDesBoss: { 'moyen-difficile': ['c|d'] },
     })
   })
 
@@ -574,5 +582,99 @@ describe('Mémoire locale : le Carnet des Gestes découverts', () => {
       memoire.amorcerLeCarnet(calendrier)
       expect(memoire.carnet()).toEqual([])
     })
+  })
+})
+
+describe('Mémoire locale : la Survie', () => {
+  it('n’a ni Survie en cours, ni record, ni tour des Boss au départ', () => {
+    const memoire = creerMemoire(stockage())
+    expect(memoire.survieEnCours()).toBeNull()
+    expect(memoire.recordSurvie()).toBeNull()
+    expect(memoire.tourDesBoss()).toEqual({})
+  })
+
+  it('garde chaque Duel dès qu’il est tiré, et chaque réponse dès qu’elle est donnée', () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    memoire.commencerSurvie('a>b')
+    memoire.enregistrerReponseDeSurvie('a')
+    memoire.ajouterDuelDeSurvie('c>d', {})
+    // Relu par une autre mémoire : c'est ce que retrouve un onglet rouvert.
+    expect(creerMemoire(s).survieEnCours()).toEqual({ duels: ['a>b', 'c>d'], reponses: ['a'] })
+  })
+
+  it('ne retient pas une réponse à un Duel qui n’est pas encore tiré', () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerSurvie('a>b')
+    memoire.enregistrerReponseDeSurvie('a')
+    memoire.enregistrerReponseDeSurvie('b')
+    expect(memoire.survieEnCours()?.reponses).toEqual(['a'])
+  })
+
+  it('garde le tour des Boss avec le Duel tiré, d’une Survie à l’autre', () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerSurvie('a>b')
+    memoire.ajouterDuelDeSurvie('c>d', { 'moyen-difficile': ['c|d'] })
+    memoire.terminerSurvie(1)
+    memoire.commencerSurvie('e>f')
+    expect(memoire.tourDesBoss()).toEqual({ 'moyen-difficile': ['c|d'] })
+  })
+
+  it('efface la Survie finie, et ne fait avancer le record que s’il est battu', () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerSurvie('a>b')
+    memoire.terminerSurvie(12)
+    expect(memoire.survieEnCours()).toBeNull()
+    expect(memoire.recordSurvie()).toBe(12)
+    memoire.terminerSurvie(4)
+    expect(memoire.recordSurvie()).toBe(12)
+    memoire.terminerSurvie(17)
+    expect(memoire.recordSurvie()).toBe(17)
+    // Le record est un fait de la Progression (le Compte le gardera) ; le reste ne quitte pas l'appareil.
+    expect(memoire.progression().recordSurvie).toBe(17)
+  })
+
+  it('remplace une Survie restée en cours par une nouvelle, et sait l’oublier', () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerSurvie('a>b')
+    memoire.commencerSurvie('c>d')
+    expect(memoire.survieEnCours()).toEqual({ duels: ['c>d'], reponses: [] })
+    memoire.oublierSurvie()
+    expect(memoire.survieEnCours()).toBeNull()
+  })
+
+  it('relit sans rien perdre une mémoire version 4 d’avant la Survie', () => {
+    const avant = creerMemoire(stockage())
+    avant.enregistrerScore(7)
+    const s = stockage()
+    const contenu = JSON.parse(JSON.stringify({ version: 4, progression: avant.progression(), duJour: null, partiesRecentes: [], conseilsRecents: [], jokerExplique: false, carnetDeDepartFait: true }))
+    delete contenu.progression.recordSurvie
+    s.donnees.set(CLE_MEMOIRE, JSON.stringify(contenu))
+    const memoire = creerMemoire(s)
+    expect(memoire.meilleurScore()).toBe(7)
+    expect(memoire.recordSurvie()).toBeNull()
+    expect(memoire.survieEnCours()).toBeNull()
+  })
+
+  it('écarte une Survie ou un tour des Boss abîmés', () => {
+    const s = stockage()
+    s.donnees.set(
+      CLE_MEMOIRE,
+      JSON.stringify({
+        version: 4,
+        survie: { duels: ['a>b'], reponses: ['a', 'b'] },
+        tourDesBoss: { 'moyen-difficile': ['x|y'], 'difficile-ultime': 'rien' },
+      }),
+    )
+    const memoire = creerMemoire(s)
+    expect(memoire.survieEnCours()).toBeNull()
+    expect(memoire.tourDesBoss()).toEqual({ 'moyen-difficile': ['x|y'] })
+  })
+
+  it('fonctionne sans stockage : la Survie se joue quand même, sans mémoire', () => {
+    const memoire = creerMemoire(enPanne)
+    memoire.commencerSurvie('a>b')
+    memoire.terminerSurvie(3)
+    expect(memoire.recordSurvie()).toBeNull()
   })
 })

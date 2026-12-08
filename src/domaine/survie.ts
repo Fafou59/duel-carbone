@@ -26,6 +26,7 @@ import {
 import type { GesteCalcule } from './geste.ts'
 import type { SourceDeHasard } from './hasard.ts'
 import type { DuelDePartie, Reponse } from './partie.ts'
+import { lignesDuRecapitulatif, type LigneRecapitulatif } from './recapitulatif.ts'
 import { REGLES, type PalierDeSurvie } from './regles.ts'
 import { positionDuDuelThematique, redigerTexte, type DuelThematique } from './thematiques.ts'
 
@@ -236,6 +237,40 @@ export const scoreDeSurvie = (etat: EtatSurvie): number => etat.reponses.filter(
  * Duel 13, le premier du Palier 3 : « Palier 3 atteint ». Il se déduit du score, d'où une mesure qui n'envoie que lui.
  */
 export const palierAtteint = (score: number): number => palierDu(score)
+
+/** Les lignes du Récapitulatif d'une Survie, avec la Difficulté de chaque Duel dans la courbe de la Survie. */
+export function lignesDeSurvie(etat: EtatSurvie): LigneRecapitulatif[] {
+  const lignes = lignesDuRecapitulatif(
+    etat.duels.slice(0, etat.reponses.length),
+    etat.reponses.map((r) => r.idChoisi),
+  )
+  return lignes.map((ligne, i) => ({ ...ligne, difficulte: etat.duels[i].difficulte }))
+}
+
+/** Un Duel tel que la mémoire le garde : « idA>idB », dans l'ordre d'affichage. */
+export const codeDuDuel = (duel: DuelDePartie): string => `${duel.a.id}>${duel.b.id}`
+
+/**
+ * Les Duels d'une Survie gardée par la mémoire (codes « idA>idB »). Un Boss dont la paire est celle d'un Duel
+ * thématique retrouve ses textes et sa Difficulté ; les autres Duels, la Difficulté de leur place. Un Geste retiré du
+ * catalogue depuis : une erreur (la Survie ne peut pas reprendre).
+ */
+export function duelsDeSurvieDepuisCodes(codes: readonly string[], gestes: GesteCalcule[], thematiques: DuelThematique[]): DuelDeSurvie[] {
+  const parCle = new Map(thematiques.map((t) => [cleDePaire(t.a, t.b), t]))
+  return codes.map((code, index) => {
+    const [a, b] = code.split('>').map((id) => {
+      const geste = gestes.find((g) => g.id === id)
+      if (!geste) throw new Error(`Geste « ${id} » absent du catalogue`)
+      return geste
+    })
+    const t = estBoss(index) ? parCle.get(cleDePaire(a.id, b.id)) : undefined
+    const difficulte = t ? difficulteDuThematique(t, gestes) : null
+    if (t && difficulte) {
+      return { a, b, difficulte, thematique: { titre: t.titre, accroche: t.accroche, texte: redigerTexte(t, gestes) } }
+    }
+    return { a, b, difficulte: difficulteDu(index) }
+  })
+}
 
 /**
  * Reprend une Survie interrompue (onglet fermé) : on rejoue les réponses déjà données sur les Duels gardés, et le

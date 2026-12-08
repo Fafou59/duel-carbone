@@ -8,6 +8,8 @@ import { formaterEmpreinte } from '../domaine/format.ts'
 import { texteDePartageDuJour } from '../domaine/partage.ts'
 import { NOMBRE_DE_DUELS } from '../domaine/partie.ts'
 import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
+import { texteDuRecord } from '../domaine/survie-phrases.ts'
+import type { PropositionDeSurvie } from './EcranFin.tsx'
 import { partager, type ResultatPartage } from '../navigateur/partager.ts'
 import './Accueil.css'
 
@@ -45,6 +47,11 @@ export type PropsAccueil = {
   onPartieLibre: () => void
   onRevoir: () => void
   onTutoriel: () => void
+  /**
+   * La Survie (PRD de la Survie, section 5) : tant que le Duel du jour n'est pas joué, au même rang que l'Entraînement ;
+   * ensuite, mise en avant. Sans elle, l'Entraînement seul.
+   */
+  survie?: PropositionDeSurvie
   /** Comment partager (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
   onPartager?: (texte: string) => Promise<ResultatPartage>
 }
@@ -82,6 +89,13 @@ const Record = ({ record }: { record: number | null }) =>
     </p>
   )
 
+/** Le record de Survie, sous son bouton : « Ton record de Survie : 12 Duels d'affilée, Palier 3 ». */
+const RecordSurvie = ({ survie }: { survie: PropositionDeSurvie }) =>
+  survie.record === null ? null : <p className="accueil__discret">Ton record de Survie : {texteDuRecord(survie.record)}</p>
+
+/** Le libellé du bouton de la Survie : une Survie restée en cours se reprend au même Duel. */
+const lancerOuReprendre = (survie: PropositionDeSurvie) => (survie.enCours ? 'Reprendre ma Survie' : 'Lancer une Survie')
+
 /**
  * La grille du résultat du jour : une case verte marquée ✓ par bonne réponse, rouge marquée ✗ sinon.
  * Le symbole double la couleur : un daltonien distingue mal le vert du rouge.
@@ -100,7 +114,7 @@ function Grille({ score, bonnes }: { score: number; bonnes: boolean[] }) {
 
 /** L'accueil d'un nouveau joueur : la vitrine, qui tient sur un écran de téléphone. */
 function AccueilNouveau(props: PropsAccueil) {
-  const { numero, situation, calendrierPret, record, onJouerDuJour, onPartieLibre, onTutoriel } = props
+  const { numero, situation, calendrierPret, record, onJouerDuJour, onPartieLibre, onTutoriel, survie } = props
   return (
     <div className="accueil accueil--nouveau">
       {/* Le premier écran : tout ce qu'il faut pour se lancer, sans faire défiler. */}
@@ -115,13 +129,22 @@ function AccueilNouveau(props: PropsAccueil) {
         </button>
       </section>
 
-      {/* Sous la ligne de flottaison : la Partie libre. */}
+      {/* Sous la ligne de flottaison : la Partie libre et la Survie, au même rang (le Duel du jour prime). */}
       <section className="accueil__libre">
-        <p>Envie de t’entraîner avant le Duel du jour ?</p>
-        <button type="button" className="bouton bouton--secondaire" onClick={onPartieLibre}>
-          S’entraîner
-        </button>
+        <p>{survie ? 'Envie de t’échauffer avant le Duel du jour ?' : 'Envie de t’entraîner avant le Duel du jour ?'}</p>
+        <div className="accueil__boutons">
+          <button type="button" className="bouton bouton--secondaire" onClick={onPartieLibre}>
+            S’entraîner
+          </button>
+          {survie && (
+            <button type="button" className="bouton bouton--secondaire bouton--survie" onClick={survie.onLancer}>
+              <span aria-hidden="true">👑 </span>
+              {lancerOuReprendre(survie)}
+            </button>
+          )}
+        </div>
         <Record record={record} />
+        {survie && <RecordSurvie survie={survie} />}
       </section>
     </div>
   )
@@ -131,7 +154,7 @@ function AccueilNouveau(props: PropsAccueil) {
 function TableauDeBord(props: PropsAccueil) {
   const { jour, numero, situation, resultat, rang = null, scoreHier, serie, record, calendrierPret } = props
   const { jokers = 0, joursProteges = 0 } = props
-  const { onJouerDuJour, onPartieLibre, onRevoir, onPartager = partager } = props
+  const { onJouerDuJour, onPartieLibre, onRevoir, onPartager = partager, survie } = props
   // Résultat du dernier partage, pour afficher une confirmation (ou le texte, si la copie a échoué).
   const [partage, setPartage] = useState<ResultatPartage | null>(null)
   // Le même texte qu'à la fin du Duel du jour : l'accroche, le score et la grille.
@@ -202,14 +225,34 @@ function TableauDeBord(props: PropsAccueil) {
               </span>
             </p>
           </section>
-          {/* Le Duel du jour est joué : la Partie libre passe au premier plan. */}
-          <section className="accueil__carte accueil__libre">
-            <p>Envie de t’entraîner pour le Duel de demain ?</p>
-            <button type="button" className="bouton accueil__gros" onClick={onPartieLibre}>
-              S’entraîner
-            </button>
-            <Record record={record} />
-          </section>
+          {survie ? (
+            /* Le Duel du jour est joué : la Survie passe au premier plan, dans sa couleur ; l'Entraînement en dessous. */
+            <section className="accueil__carte accueil__libre accueil__survie">
+              <p>Envie de continuer ? Des Duels de plus en plus serrés, jusqu’à la première erreur.</p>
+              <button type="button" className="bouton bouton--survie accueil__gros" onClick={survie.onLancer}>
+                <span aria-hidden="true">👑 </span>
+                {lancerOuReprendre(survie)}
+              </button>
+              <RecordSurvie survie={survie} />
+              <p className="accueil__libre-discret">
+                ou{' '}
+                <button type="button" className="lien-bouton" onClick={onPartieLibre}>
+                  entraîne-toi
+                </button>{' '}
+                pour le Duel de demain
+              </p>
+              <Record record={record} />
+            </section>
+          ) : (
+            /* Le Duel du jour est joué : la Partie libre passe au premier plan. */
+            <section className="accueil__carte accueil__libre">
+              <p>Envie de t’entraîner pour le Duel de demain ?</p>
+              <button type="button" className="bouton accueil__gros" onClick={onPartieLibre}>
+                S’entraîner
+              </button>
+              <Record record={record} />
+            </section>
+          )}
         </>
       ) : (
         <>
@@ -260,13 +303,21 @@ function TableauDeBord(props: PropsAccueil) {
               </span>
             </p>
           </section>
-          {/* La Partie libre, en retrait : on préfère que le joueur fasse d'abord son Duel du jour. */}
+          {/* La Partie libre et la Survie, en retrait : on préfère que le joueur fasse d'abord son Duel du jour. */}
           <p className="accueil__libre-discret">
             ou{' '}
             <button type="button" className="lien-bouton" onClick={onPartieLibre}>
               entraîne-toi
             </button>{' '}
             avant
+            {survie && (
+              <>
+                , ou{' '}
+                <button type="button" className="lien-bouton" onClick={survie.onLancer}>
+                  {survie.enCours ? 'reprends ta Survie' : 'tente une Survie'}
+                </button>
+              </>
+            )}
           </p>
         </>
       )}
