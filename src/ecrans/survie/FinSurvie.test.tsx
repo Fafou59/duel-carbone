@@ -1,0 +1,55 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
+import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
+import { moinsEmetteur, plusEmetteur } from '../../domaine/duel.ts'
+import { hasardReproductible } from '../../domaine/hasard.ts'
+import { lignesDeSurvie, reprendreSurvie, tirerDuelDeSurvie, type DuelDeSurvie, type TourDesBoss } from '../../domaine/survie.ts'
+import type { ResultatPartage } from '../../navigateur/partager.ts'
+import { FinSurvie } from './FinSurvie.tsx'
+
+/** Les lignes d'une Survie terminée au Duel 8 (7 Duels gagnés, puis l'erreur), tirée avec le vrai tirage. */
+function lignesDeTest() {
+  const hasard = hasardReproductible(5)
+  const duels: DuelDeSurvie[] = []
+  let tour: TourDesBoss = {}
+  for (let index = 0; index < 8; index++) {
+    const tire = tirerDuelDeSurvie({
+      index,
+      precedents: duels,
+      gestes: GESTES_CALCULES,
+      thematiques: DUELS_THEMATIQUES,
+      coefficients: CALIBRAGE.coefficients,
+      tourDesBoss: tour,
+      hasard,
+    })
+    duels.push(tire.duel)
+    tour = tire.tourDesBoss
+  }
+  const choix = duels.map((d, i) => (i < 7 ? plusEmetteur(d).id : moinsEmetteur(d).id))
+  const etat = reprendreSurvie(duels, choix)
+  if (!etat) throw new Error('Survie de test illisible')
+  return lignesDeSurvie(etat)
+}
+
+describe('La fin de la Survie : défier ses proches', () => {
+  const afficher = (resultat: ResultatPartage) => {
+    const onPartager = vi.fn(async () => resultat)
+    render(<FinSurvie refTitre={() => {}} lignes={lignesDeTest()} ancienRecord={null} onRejouer={() => {}} onPartager={onPartager} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Défier mes proches' }))
+    return onPartager
+  }
+
+  it('partage le texte de la Survie : les Duels d’affilée, le Palier, et le lien ?ref=survie', async () => {
+    const onPartager = afficher('copie')
+    expect(onPartager).toHaveBeenCalledWith(expect.stringContaining("7 Duels d'affilée, Palier 2"))
+    expect(onPartager).toHaveBeenCalledWith(expect.stringContaining('https://duelcarbone.fr/?ref=survie'))
+    expect(await screen.findByText('✓ Score copié ! Colle-le dans un message pour défier tes proches.')).toBeInTheDocument()
+  })
+
+  it('montre le texte à copier si la copie automatique échoue', async () => {
+    afficher('echec')
+    expect(await screen.findByText("La copie automatique n'a pas fonctionné. Voici le texte à copier :")).toBeInTheDocument()
+    expect(screen.getByText(/Sauras-tu tenir plus longtemps/)).toBeInTheDocument()
+  })
+})
