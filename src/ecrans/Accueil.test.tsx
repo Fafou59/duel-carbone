@@ -139,3 +139,43 @@ describe('Accueil : les Jokers de la Série', () => {
     expect(screen.queryByText(/a protégé|ont protégé/)).not.toBeInTheDocument()
   })
 })
+
+describe('Accueil : la Survie', () => {
+  const survie = (champs: Partial<{ enCours: boolean; record: number | null }> = {}) => ({
+    enCours: false,
+    record: null,
+    onLancer: vi.fn(),
+    ...champs,
+  })
+
+  it('avant le Duel du jour, au même rang que l’Entraînement : deux boutons côte à côte', () => {
+    const s = survie({ record: 12 })
+    afficher({ survie: s })
+    const lancer = screen.getByRole('button', { name: 'Lancer une Survie' })
+    expect(lancer).toHaveClass('bouton--secondaire')
+    expect(screen.getByRole('button', { name: 'S’entraîner' })).toHaveClass('bouton--secondaire')
+    expect(screen.getByText("Ton record de Survie : 12 Duels d'affilée, Palier 3")).toBeInTheDocument()
+    fireEvent.click(lancer)
+    expect(s.onLancer).toHaveBeenCalled()
+  })
+
+  it('propose de reprendre une Survie restée en cours', () => {
+    afficher({ survie: survie({ enCours: true }) })
+    expect(screen.getByRole('button', { name: 'Reprendre ma Survie' })).toBeInTheDocument()
+  })
+
+  it('en retrait sur le tableau de bord, tant que le Duel du jour reste à jouer', () => {
+    const s = survie()
+    afficher({ situation: 'hier', serie: 3, survie: s })
+    fireEvent.click(screen.getByRole('button', { name: 'tente une Survie' }))
+    expect(s.onLancer).toHaveBeenCalled()
+  })
+
+  it('mise en avant, dans sa couleur, une fois le Duel du jour joué', () => {
+    afficher({ situation: 'aujourdhui', serie: 3, resultat: { score: 8, bonnes: [] }, survie: survie() })
+    const lancer = screen.getByRole('button', { name: 'Lancer une Survie' })
+    expect(lancer).toHaveClass('bouton--survie')
+    expect(lancer).not.toHaveClass('bouton--secondaire')
+    expect(screen.getByRole('button', { name: 'entraîne-toi' })).toBeInTheDocument()
+  })
+})

@@ -101,3 +101,17 @@
   margin: 0;
   font-weight: 800;
 }
+
+/* Après le Duel du jour : la Survie mise en avant, dans sa couleur ; l'Entraînement reste en dessous, en lien. */
+.fin__survie {
+  border-color: var(--boss);
+}
+
+.fin__survie p {
+  font-weight: 400;
+}
+
+.fin__survie-record {
+  color: var(--discret);
+  font-size: 14px;
+}
