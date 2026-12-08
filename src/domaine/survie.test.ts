@@ -9,7 +9,10 @@ import type { DuelDePartie } from './partie.ts'
 import { REGLES } from './regles.ts'
 import {
   avancerSurvie,
+  codeDuDuel,
   demarrerSurvie,
+  duelsDeSurvieDepuisCodes,
+  lignesDeSurvie,
   difficulteDu,
   estBoss,
   palierAtteint,
@@ -327,5 +330,36 @@ describe('Reprendre une Survie interrompue', () => {
 
   it('ne reprend rien sans Duel', () => {
     expect(reprendreSurvie([], [])).toBeNull()
+  })
+})
+
+describe('La Survie gardée par la mémoire, puis relue', () => {
+  it('retrouve les Duels, la Difficulté de leur place et les textes d’un Boss thématique', () => {
+    const t = DUELS_THEMATIQUES.find((d) => d.titre === 'Poisson ou viande ?')!
+    // Cinq Duels ordinaires, puis le Boss thématique du Palier 1.
+    const codes = [...Array.from({ length: 5 }, () => 'steak-boeuf>pates'), `${t.a}>${t.b}`]
+    const duels = duelsDeSurvieDepuisCodes(codes, GESTES_CALCULES, DUELS_THEMATIQUES)
+    expect(duels[0].difficulte).toBe('facile')
+    expect(duels[5].thematique?.titre).toBe('Poisson ou viande ?')
+    expect(duels[5].difficulte).toBe('difficile')
+    expect(duels.map(codeDuDuel)).toEqual(codes)
+  })
+
+  it('refuse une Survie dont un Geste a quitté le catalogue', () => {
+    expect(() => duelsDeSurvieDepuisCodes(['geste-disparu>pates'], GESTES_CALCULES, [])).toThrow()
+  })
+
+  it('donne au Récapitulatif la Difficulté de chaque Duel dans la courbe de la Survie', () => {
+    const duel = (a: number, b: number, difficulte: 'facile' | 'moyen'): DuelDeSurvie => ({ a: RICHE[a], b: RICHE[b], difficulte })
+    let etat = demarrerSurvie(duel(0, 60, 'facile'))
+    etat = avancerSurvie(etat, { type: 'choisir', idGeste: 'g60' })
+    etat = avancerSurvie(etat, { type: 'suivant', duel: duel(1, 10, 'moyen') })
+    etat = avancerSurvie(etat, { type: 'choisir', idGeste: 'g1' })
+    etat = avancerSurvie(etat, { type: 'suivant' })
+    const lignes = lignesDeSurvie(etat)
+    expect(lignes.map((l) => [l.numero, l.difficulte, l.bonne])).toEqual([
+      [1, 'facile', true],
+      [2, 'moyen', false],
+    ])
   })
 })
