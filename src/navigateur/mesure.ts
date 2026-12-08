@@ -48,6 +48,7 @@ export type Evenement =
   | 'conseil/lien'
   | `seance/${'creee' | 'rejointe'}`
   | `seance/terminee/${number}`
+  | `compte/${'formulaire' | 'code-demande' | 'cree' | 'connecte' | 'deconnecte' | 'plafond'}`
 
 /** Les plantages comptés : une erreur de script, ou une promesse rejetée que personne n'a rattrapée. */
 export type Plantage = 'script' | 'promesse'

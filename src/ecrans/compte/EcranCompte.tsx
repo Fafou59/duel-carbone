@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } fr
 import { COMPTE, estUneAdresse, lireCode, normaliserAdresse, PHRASE_DU_PLAFOND } from '../../domaine/compte.ts'
 import { ADRESSES } from '../../navigateur/adresse.ts'
 import { serveurDuCompte, type EtatDuCompte, type ServeurDuCompte } from '../../navigateur/compte.ts'
+import { mesurer as mesurerPourDeVrai, type Evenement } from '../../navigateur/mesure.ts'
 import { verificationTurnstile, type Verification, type Widget } from '../../navigateur/turnstile.ts'
 import './EcranCompte.css'
 
@@ -22,6 +23,8 @@ type Props = {
   verification?: Verification
   /** Prévient le jeu quand l'appareil se connecte ou se déconnecte (l'entrée de l'accueil change de texte). */
   onEtat?: (etat: EtatDuCompte) => void
+  /** La mesure d'audience (remplaçable dans les tests) : par défaut, GoatCounter, sur l'adresse publique seulement. */
+  mesurer?: (evenement: Evenement) => void
 }
 
 /** Le message sous le formulaire : une information (status) ou un problème (alert), lu par les lecteurs d'écran. */
@@ -29,7 +32,12 @@ type Message = { sorte: 'info' | 'probleme'; texte: string } | null
 
 const SANS_REPONSE = 'Le serveur ne répond pas. Réessaie dans un moment ; tu peux continuer à jouer sans compte.'
 
-export function EcranCompte({ serveur: serveurFourni, verification = verificationTurnstile, onEtat }: Props) {
+export function EcranCompte({
+  serveur: serveurFourni,
+  verification = verificationTurnstile,
+  onEtat,
+  mesurer = mesurerPourDeVrai,
+}: Props) {
   const [serveur] = useState(() => serveurFourni ?? serveurDuCompte())
   // undefined : on attend le serveur ; null : Compte indisponible (fermé, hors ligne).
   const [etat, setEtat] = useState<EtatDuCompte | null | undefined>(undefined)
@@ -38,11 +46,17 @@ export function EcranCompte({ serveur: serveurFourni, verification = verificatio
 
   useEffect(() => {
     let actif = true
-    void serveur.etat().then((e) => actif && setEtat(e))
+    void serveur.etat().then((e) => {
+      if (!actif) return
+      setEtat(e)
+      // La mesure compte les ouvertures du formulaire (pas celles d'un appareil déjà connecté) : rapportée aux Codes
+      // demandés puis aux Connexions, elle dit où l'on abandonne. Rien sur la personne : seulement le nom de l'étape.
+      if (e && !e.connecte) mesurer('compte/formulaire')
+    })
     return () => {
       actif = false
     }
-  }, [serveur])
+  }, [serveur, mesurer])
 
   // À l'ouverture de la page, le lecteur d'écran (et le clavier) partent de son titre.
   useEffect(() => titre.current?.focus(), [])
@@ -75,7 +89,11 @@ export function EcranCompte({ serveur: serveurFourni, verification = verificatio
           serveur={serveur}
           cleDeSite={etat.cleDeSite}
           verification={verification}
-          onConnecte={(nouveau, cree) => changerDEtat(nouveau, cree ? 'C’est fait : ton compte est créé.' : 'Te revoilà : cet appareil est connecté.')}
+          mesurer={mesurer}
+          onConnecte={(nouveau, cree) => {
+            mesurer(cree ? 'compte/cree' : 'compte/connecte')
+            changerDEtat(nouveau, cree ? 'C’est fait : ton compte est créé.' : 'Te revoilà : cet appareil est connecté.')
+          }}
         />
       )}
       {etat?.connecte && (
@@ -83,7 +101,10 @@ export function EcranCompte({ serveur: serveurFourni, verification = verificatio
           serveur={serveur}
           adresse={etat.adresse}
           bienvenue={bienvenue}
-          onDeconnecte={() => changerDEtat({ connecte: false, cleDeSite: etat.cleDeSite })}
+          onDeconnecte={() => {
+            mesurer('compte/deconnecte')
+            changerDEtat({ connecte: false, cleDeSite: etat.cleDeSite })
+          }}
         />
       )}
       <p>
@@ -98,11 +119,13 @@ function Connexion({
   serveur,
   cleDeSite,
   verification,
+  mesurer,
   onConnecte,
 }: {
   serveur: ServeurDuCompte
   cleDeSite: string | null
   verification: Verification
+  mesurer: (evenement: Evenement) => void
   onConnecte: (etat: EtatDuCompte, cree: boolean) => void
 }) {
   const id = useId()
@@ -151,10 +174,16 @@ function Connexion({
     // Un jeton ne sert qu'une fois : quoi qu'il arrive, on en redemande un.
     widget?.recommencer()
     if (reponse === 'envoye') {
+      // Compté même quand le serveur n'a rien envoyé (limite par adresse) : sa réponse est la même, exprès.
+      mesurer('compte/code-demande')
       setAdresse(propre)
       setCode('')
       setEtape('code')
-    } else if (reponse === 'plafond') setMessage({ sorte: 'probleme', texte: PHRASE_DU_PLAFOND })
+    } else if (reponse === 'plafond') {
+      // Le plafond du jour atteint : un nombre à surveiller, pour savoir quand passer à l'offre payante de Brevo.
+      mesurer('compte/plafond')
+      setMessage({ sorte: 'probleme', texte: PHRASE_DU_PLAFOND })
+    }
     else if (reponse === 'verification') setMessage({ sorte: 'probleme', texte: 'La vérification anti-robots n’a pas abouti. Réessaie.' })
     else setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
   }

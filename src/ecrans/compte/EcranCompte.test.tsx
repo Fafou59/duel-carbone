@@ -27,9 +27,9 @@ function fausseVerification() {
   return { verification, recommencer, retirer }
 }
 
-async function afficher(serveur = fauxServeur(), verification = fausseVerification().verification) {
+async function afficher(serveur = fauxServeur(), verification = fausseVerification().verification, mesurer = vi.fn()) {
   const onEtat = vi.fn()
-  render(<EcranCompte serveur={serveur} verification={verification} onEtat={onEtat} />)
+  render(<EcranCompte serveur={serveur} verification={verification} onEtat={onEtat} mesurer={mesurer} />)
   await screen.findByRole('heading', { level: 2 })
   // Le serveur a répondu, puis Turnstile s'est affiché : on laisse passer ces deux étapes.
   await act(async () => {})
@@ -148,5 +148,49 @@ describe('« Retrouver ma progression »', () => {
     await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
     expect(await screen.findByRole('heading', { name: 'Retrouver ma progression' })).toBeInTheDocument()
     expect(onEtat).toHaveBeenLastCalledWith({ connecte: false, cleDeSite: 'cle' })
+  })
+})
+
+describe('La mesure d’audience du Compte', () => {
+  it('compte l’ouverture du formulaire, le Code demandé, puis le Compte créé', async () => {
+    const mesurer = vi.fn()
+    await afficher(fauxServeur(), undefined, mesurer)
+    expect(mesurer.mock.calls).toEqual([['compte/formulaire']])
+    await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple.fr')
+    await taper(screen.getByLabelText('Le code reçu par e-mail'), '123456')
+    await screen.findByRole('heading', { name: 'Mon compte' })
+    expect(mesurer.mock.calls).toEqual([['compte/formulaire'], ['compte/code-demande'], ['compte/cree']])
+  })
+
+  it('distingue la Connexion à un Compte qui existait déjà', async () => {
+    const mesurer = vi.fn()
+    const serveur = fauxServeur({ seConnecter: vi.fn(async (adresse: string) => ({ nouveau: false, adresse })) })
+    await afficher(serveur, undefined, mesurer)
+    await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple.fr')
+    await taper(screen.getByLabelText('Le code reçu par e-mail'), '123456')
+    await screen.findByRole('heading', { name: 'Mon compte' })
+    expect(mesurer.mock.calls).toEqual([['compte/formulaire'], ['compte/code-demande'], ['compte/connecte']])
+  })
+
+  it('compte le plafond du jour, et pas de Code demandé', async () => {
+    const mesurer = vi.fn()
+    await afficher(fauxServeur({ demanderUnCode: vi.fn(async () => 'plafond' as const) }), undefined, mesurer)
+    await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple.fr')
+    await screen.findByRole('alert')
+    expect(mesurer.mock.calls).toEqual([['compte/formulaire'], ['compte/plafond']])
+  })
+
+  it('compte la Déconnexion, mais pas l’ouverture de la page d’un appareil déjà connecté', async () => {
+    const mesurer = vi.fn()
+    await afficher(fauxServeur({}, { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' }), undefined, mesurer)
+    expect(mesurer).not.toHaveBeenCalled()
+    await cliquer(await screen.findByRole('button', { name: 'Me déconnecter' }))
+    expect(mesurer.mock.calls).toEqual([['compte/deconnecte']])
+  })
+
+  it('ne compte rien quand le Compte est fermé', async () => {
+    const mesurer = vi.fn()
+    await afficher(fauxServeur({}, null), undefined, mesurer)
+    expect(mesurer).not.toHaveBeenCalled()
   })
 })
