@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CONSEILS } from './donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from './donnees/duels-thematiques.ts'
 import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
@@ -24,9 +24,14 @@ import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import { appliquerNouvelleVersion, useNouvelleVersion } from './navigateur/mise-a-jour.ts'
 import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
+import { serveurDuCompte, type EtatDuCompte, type ServeurDuCompte } from './navigateur/compte.ts'
 
 import { IMPACT_CO2_DOC } from './liens.ts'
-import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
+import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
+
+// « Retrouver ma progression » (#compte, ADR 0009) : chargée à part, seulement quand on l'ouvre. Un joueur qui ne se
+// sert pas du Compte ne télécharge jamais son code.
+const EcranCompte = lazy(() => import('./ecrans/compte/EcranCompte.tsx').then((m) => ({ default: m.EcranCompte })))
 
 type Props = {
   /** La mémoire locale (remplaçable dans les tests) : par défaut, le localStorage du navigateur. */
@@ -35,6 +40,8 @@ type Props = {
   aujourdhui?: string
   /** Le serveur du Rang du jour (remplaçable dans les tests) : par défaut, /api/rang-du-jour. */
   serveur?: ServeurDuRang
+  /** Le serveur du Compte (remplaçable dans les tests) : par défaut, /api/compte. */
+  compte?: ServeurDuCompte
 }
 
 /** Les valeurs de l'Instantané d'où sont calculés les chiffres des Conseils. */
@@ -56,10 +63,21 @@ type Partie =
 const ENTREE_DE_PARTIE = 'duelCarbonePartie'
 const surLEntreeDePartie = () => (window.history.state as Record<string, unknown> | null)?.[ENTREE_DE_PARTIE] === true
 
-export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, serveur: serveurFourni }: Props) {
+export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, serveur: serveurFourni, compte: compteFourni }: Props) {
   // useState(() => …) : la mémoire est créée une seule fois, au premier affichage.
   const [memoire] = useState(() => memoireFournie ?? creerMemoire())
   const [serveur] = useState(() => serveurFourni ?? serveurDuRang())
+  const [serveurCompte] = useState(() => compteFourni ?? serveurDuCompte())
+  // Le Compte : null tant que le serveur n'a pas dit qu'il est ouvert (et pour toujours s'il est fermé, ou hors
+  // ligne). L'accueil n'affiche « Retrouver ma progression » qu'une fois la réponse arrivée : jamais de fenêtre.
+  const [compte, setCompte] = useState<EtatDuCompte | null>(null)
+  useEffect(() => {
+    let actif = true
+    void serveurCompte.etat().then((etat) => actif && setCompte(etat))
+    return () => {
+      actif = false
+    }
+  }, [serveurCompte])
   // Les derniers Effectifs reçus du serveur du Rang du jour, et le jour auquel ils se rapportent.
   // `score` : présent quand ils répondent à l'envoi du score (le joueur y est donc compté, même sans mémoire locale).
   const [effectifs, setEffectifs] = useState<{ jour: string; effectifs: Effectifs; score?: number } | null>(null)
@@ -88,7 +106,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Une page à lire, par-dessus le jeu (qui reste en place, caché).
   const enLecture = page === 'enSavoirPlus' || page === 'mentionsLegales'
   // Une page hors du jeu (à lire, ou le choix entre animer et rejoindre une Séance) : le jeu reste en place, caché.
-  const horsDuJeu = enLecture || page === 'seance'
+  const horsDuJeu = enLecture || page === 'seance' || page === 'compte'
   // « Comment ça marche ? » : le tutoriel, ouvert par-dessus l'écran en cours.
   const [tutoriel, setTutoriel] = useState(false)
 
@@ -199,6 +217,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       enSavoirPlus: TITRE_EN_SAVOIR_PLUS,
       mentionsLegales: TITRE_MENTIONS_LEGALES,
       seance: TITRE_CHOIX_SEANCE,
+      compte: TITRE_COMPTE,
     }
     document.title = titres[page] ?? TITRE_ACCUEIL
     window.scrollTo(0, 0)
@@ -380,6 +399,11 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
         {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
         {page === 'mentionsLegales' && <EcranMentionsLegales />}
         {page === 'seance' && <EcranChoixSeance />}
+        {page === 'compte' && (
+          <Suspense fallback={null}>
+            <EcranCompte serveur={serveurCompte} onEtat={setCompte} />
+          </Suspense>
+        )}
         {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}
         <div hidden={horsDuJeu}>
           {!partie && (
@@ -399,6 +423,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               onPartieLibre={lancerPartie}
               onRevoir={lancerPartieDuJour}
               onTutoriel={() => setTutoriel(true)}
+              compte={compte}
             />
           )}
           {partie?.mode === 'libre' && (

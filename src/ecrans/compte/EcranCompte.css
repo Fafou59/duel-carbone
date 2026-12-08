@@ -1,0 +1,106 @@
+/* « Retrouver ma progression » : le même gabarit que « Animer ou rejoindre une Séance » (une colonne, des cartes). */
+/* « minmax(0, 1fr) » : la colonne peut rétrécir sous la largeur naturelle des champs, pour tenir à 320 px de large
+   (zoom à 200 %, e2e/accessibilite.spec.ts). */
+.compte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 68ch;
+  padding: 8px 0;
+}
+
+.compte h2 {
+  margin: 8px 0 0;
+  font-size: 26px;
+}
+
+.compte h2:focus {
+  outline: none;
+}
+
+.compte p {
+  margin: 0;
+}
+
+.compte__chapo {
+  color: var(--discret);
+  font-size: 18px;
+}
+
+.compte__carte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  justify-items: start;
+  padding: 16px;
+  border: 1px solid var(--ligne);
+  border-radius: 16px;
+  background: var(--carte);
+}
+
+.compte__carte label {
+  font-weight: 700;
+}
+
+/* L'adresse d'un Compte peut être longue : elle se coupe plutôt que de déborder. */
+.compte__carte b {
+  overflow-wrap: anywhere;
+}
+
+/* Le champ et son bouton, côte à côte (le bouton passe dessous sur un écran très étroit). */
+.compte__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.compte__ligne input {
+  /* Sans largeur propre (un champ vaut sinon 20 caractères), il prend la place que lui laisse le bouton. */
+  flex: 1 1 16ch;
+  width: 0;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--ligne);
+  border-radius: 12px;
+  background: var(--fond);
+  color: var(--encre);
+  font: inherit;
+  font-size: 18px;
+}
+
+/* Le Code : en gros chiffres espacés, faciles à relire. */
+.compte__ligne .compte__code {
+  flex-basis: 9ch;
+  font: 800 22px/1.2 ui-monospace, monospace;
+  letter-spacing: 0.2em;
+}
+
+.compte__ligne input:focus-visible {
+  outline: 3px solid var(--marque);
+  outline-offset: 2px;
+}
+
+.compte__aide {
+  color: var(--discret);
+  font-size: 15px;
+}
+
+/* Turnstile : une case de 65 px de haut au plus, qui reste vide quand il n'a rien à montrer. */
+.compte__verification:empty {
+  display: none;
+}
+
+.compte__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compte__message:empty {
+  display: none;
+}
+
+.compte__message p {
+  font-weight: 700;
+}

@@ -8,6 +8,8 @@ import { formaterEmpreinte } from '../domaine/format.ts'
 import { texteDePartageDuJour } from '../domaine/partage.ts'
 import { NOMBRE_DE_DUELS } from '../domaine/partie.ts'
 import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
+import { ADRESSES } from '../navigateur/adresse.ts'
+import type { EtatDuCompte } from '../navigateur/compte.ts'
 import { partager, type ResultatPartage } from '../navigateur/partager.ts'
 import './Accueil.css'
 
@@ -47,6 +49,8 @@ export type PropsAccueil = {
   onTutoriel: () => void
   /** Comment partager (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
   onPartager?: (texte: string) => Promise<ResultatPartage>
+  /** Le Compte facultatif, si le serveur l'a dit ouvert (sinon null : pas d'entrée « Retrouver ma progression »). */
+  compte?: EtatDuCompte | null
 }
 
 // Espace insécable entre le nombre et l'unité : « 2 t » ne se coupe jamais en fin de ligne.
@@ -98,6 +102,19 @@ function Grille({ score, bonnes }: { score: number; bonnes: boolean[] }) {
   )
 }
 
+/**
+ * L'entrée permanente et discrète du Compte facultatif (ADR 0009), en bas de l'accueil : un lien, jamais une fenêtre.
+ * Absente si le Compte est fermé ou si le serveur ne répond pas.
+ */
+function EntreeDuCompte({ compte }: { compte?: EtatDuCompte | null }) {
+  if (!compte || (!compte.connecte && !compte.cleDeSite)) return null
+  return (
+    <p className="accueil__compte">
+      <a href={ADRESSES.compte}>{compte.connecte ? 'Mon compte' : 'Retrouver ma progression'}</a>
+    </p>
+  )
+}
+
 /** L'accueil d'un nouveau joueur : la vitrine, qui tient sur un écran de téléphone. */
 function AccueilNouveau(props: PropsAccueil) {
   const { numero, situation, calendrierPret, record, onJouerDuJour, onPartieLibre, onTutoriel } = props
@@ -123,6 +140,7 @@ function AccueilNouveau(props: PropsAccueil) {
         </button>
         <Record record={record} />
       </section>
+      <EntreeDuCompte compte={props.compte} />
     </div>
   )
 }
@@ -275,6 +293,7 @@ function TableauDeBord(props: PropsAccueil) {
       <section className="accueil__presentation">
         <Presentation />
       </section>
+      <EntreeDuCompte compte={props.compte} />
     </div>
   )
 }
