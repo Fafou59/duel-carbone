@@ -12,6 +12,7 @@ import {
   codeDuDuel,
   demarrerSurvie,
   duelsDeSurvieDepuisCodes,
+  envoiDeSurvie,
   lignesDeSurvie,
   difficulteDu,
   estBoss,
@@ -361,5 +362,25 @@ describe('La Survie gardée par la mémoire, puis relue', () => {
       [1, 'facile', true],
       [2, 'moyen', false],
     ])
+  })
+})
+
+describe('Les réponses de la Survie envoyées pour le Taux d’erreur', () => {
+  const codes = Array.from({ length: 25 }, (_, k) => `g${k}>g${k + 30}`)
+  const reponses = (n: number) => codes.slice(0, n).map((code) => code.split('>')[1])
+
+  it('envoie les 10 derniers Duels à chaque dizaine, et rien entre deux', () => {
+    expect(envoiDeSurvie(codes, reponses(9), false)).toBeNull()
+    expect(envoiDeSurvie(codes, reponses(10), false)).toEqual({ duels: codes.slice(0, 10), choix: reponses(10) })
+    expect(envoiDeSurvie(codes, reponses(14), false)).toBeNull()
+    expect(envoiDeSurvie(codes, reponses(20), false)).toEqual({ duels: codes.slice(10, 20), choix: reponses(20).slice(10) })
+  })
+
+  it('à la fin, envoie seulement ce qui ne l’a pas encore été', () => {
+    expect(envoiDeSurvie(codes, reponses(1), true)).toEqual({ duels: codes.slice(0, 1), choix: reponses(1) })
+    expect(envoiDeSurvie(codes, reponses(23), true)).toEqual({ duels: codes.slice(20, 23), choix: reponses(23).slice(20) })
+    // Tombé pile au 20e Duel : la dizaine part une seule fois.
+    expect(envoiDeSurvie(codes, reponses(20), true)).toEqual({ duels: codes.slice(10, 20), choix: reponses(20).slice(10) })
+    expect(envoiDeSurvie(codes, [], true)).toBeNull()
   })
 })

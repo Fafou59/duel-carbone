@@ -5,7 +5,8 @@ import { genererPartie } from './generateur.ts'
 import { hasardReproductible } from './hasard.ts'
 import { plusEmetteur, moinsEmetteur, type Duel } from './duel.ts'
 import { REGLES } from './regles.ts'
-import { cleDuDuel, partCommeToi, phraseCommeToi, reponsesDeLaPartie, reponsesDUnePartieLibre, sontDesComptes, tauxDErreur } from './taux-d-erreur.ts'
+import { codeDuDuel, envoiDeSurvie, tirerDuelDeSurvie, type DuelDeSurvie, type TourDesBoss } from './survie.ts'
+import { cleDuDuel, partCommeToi, phraseCommeToi, reponsesDeLaPartie, reponsesEnvoyees, sontDesComptes, tauxDErreur } from './taux-d-erreur.ts'
 
 const geste = (id: string) => {
   const trouve = GESTES_CALCULES.find((g) => g.id === id)
@@ -93,8 +94,54 @@ describe('les Parties libres, telles que le serveur les vérifie (issue 122, ét
       })
       const codes = duels.map((d) => `${d.a.id}>${d.b.id}`)
       const choix = duels.map((d, i) => (i % 2 ? plusEmetteur(d).id : moinsEmetteur(d).id))
-      expect(reponsesDUnePartieLibre(codes, choix, GESTES_CALCULES, DUELS_THEMATIQUES), `graine ${graine}`).not.toBeNull()
+      expect(reponsesEnvoyees(codes, choix, GESTES_CALCULES, DUELS_THEMATIQUES), `graine ${graine}`).not.toBeNull()
       recentes = new Set([...recentes, ...duels.map(cleDuDuel)].slice(-60))
     }
+  })
+})
+
+describe('les réponses d’une Survie, telles que le serveur les vérifie (issue 169)', () => {
+  it('accepte chaque envoi des Survies que le jeu peut tirer, par 10 puis le reste', () => {
+    for (let graine = 1; graine <= 40; graine++) {
+      const hasard = hasardReproductible(graine)
+      const duels: DuelDeSurvie[] = []
+      let tourDesBoss: TourDesBoss = {}
+      // Une Survie de 13 à 52 Duels : jusqu'au Palier 9, où le dernier Palier se répète.
+      const longueur = 13 + graine
+      for (let index = 0; index < longueur; index++) {
+        const tire = tirerDuelDeSurvie({
+          index,
+          precedents: duels,
+          gestes: GESTES_CALCULES,
+          thematiques: DUELS_THEMATIQUES,
+          coefficients: CALIBRAGE.coefficients,
+          tourDesBoss,
+          hasard,
+        })
+        duels.push(tire.duel)
+        tourDesBoss = tire.tourDesBoss
+      }
+      const codes = duels.map(codeDuDuel)
+      // Le joueur trouve tout, sauf le dernier Duel : la fin de sa Survie.
+      const choix = duels.map((d, i) => (i < longueur - 1 ? plusEmetteur(d).id : moinsEmetteur(d).id))
+      for (let repondus = 1; repondus <= longueur; repondus++) {
+        const envoi = envoiDeSurvie(codes, choix.slice(0, repondus), repondus === longueur)
+        if (!envoi) continue
+        const reponses = reponsesEnvoyees(envoi.duels, envoi.choix, GESTES_CALCULES, DUELS_THEMATIQUES)
+        expect(reponses, `graine ${graine}, ${repondus} Duels`).not.toBeNull()
+        expect(reponses?.at(-1)?.fausse).toBe(repondus === longueur)
+      }
+    }
+  })
+
+  it('refuse un envoi vide, ou de plus de 10 Duels', () => {
+    expect(reponsesEnvoyees([], [], GESTES_CALCULES, DUELS_THEMATIQUES)).toBeNull()
+    const partie = genererPartie({ gestes: GESTES_CALCULES, thematiques: DUELS_THEMATIQUES, hasard: hasardReproductible(3) })
+    const autre = genererPartie({ gestes: GESTES_CALCULES, thematiques: DUELS_THEMATIQUES, hasard: hasardReproductible(4) })
+    const codes = [...partie, autre.find((d) => !partie.some((p) => cleDuDuel(p) === cleDuDuel(d)))!].map(codeDuDuel)
+    const choix = codes.map((c) => c.split('>')[0])
+    expect(codes).toHaveLength(11)
+    expect(reponsesEnvoyees(codes, choix, GESTES_CALCULES, DUELS_THEMATIQUES)).toBeNull()
+    expect(reponsesEnvoyees(codes.slice(0, 3), choix.slice(0, 3), GESTES_CALCULES, DUELS_THEMATIQUES)).not.toBeNull()
   })
 })
