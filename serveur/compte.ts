@@ -190,8 +190,10 @@ const estUneCleDEssai = (secret: string) => /^[123]x0{20,}/.test(secret)
  * peut appeler l'adresse sans lui. C'est cette vérification, côté serveur, qui compte. Le nom d'hôte rendu par
  * Cloudflare doit être celui du site qui demande : un jeton résolu ailleurs (sur un autre site qui aurait copié notre
  * clé de site) est refusé. On n'envoie pas l'adresse IP du joueur (facultative).
+ *
+ * Rend null si le jeton est bon, sinon la raison du refus (codes d'erreur de Cloudflare, noms de site).
  */
-export async function verifierTurnstile(jeton: string, secret: string, hote: string, transport: Transport): Promise<boolean> {
+export async function verifierTurnstile(jeton: string, secret: string, hote: string, transport: Transport): Promise<string | null> {
   try {
     const reponse = await transport(
       new Request(TURNSTILE, {
@@ -202,20 +204,20 @@ export async function verifierTurnstile(jeton: string, secret: string, hote: str
     )
     const verdict = (await reponse.json()) as { success?: unknown; hostname?: unknown; 'error-codes'?: unknown }
     const hoteAttendu = estUneCleDEssai(secret) ? 'example.com' : hote
-    if (verdict.success === true && verdict.hostname === hoteAttendu) return true
+    if (verdict.success === true && verdict.hostname === hoteAttendu) return null
     // La raison du refus, pour pouvoir la comprendre : les codes d'erreur de Cloudflare (« invalid-input-secret »,
     // « timeout-or-duplicate »…) et les noms de site. Ni le jeton, ni le secret, ni rien sur la personne.
     const erreurs = Array.isArray(verdict['error-codes']) ? verdict['error-codes'].filter((e) => typeof e === 'string').join(', ') : ''
     const recu = typeof verdict.hostname === 'string' ? verdict.hostname : '?'
-    console.warn(
-      `Compte : Turnstile refuse la vérification (${verdict.success === true ? 'jeton valable' : 'jeton refusé'} ; ` +
-        `erreurs : ${erreurs || 'aucune'} ; site attendu ${hoteAttendu}, reçu ${recu}).`,
-    )
-    return false
+    const raison =
+      `${verdict.success === true ? 'jeton valable' : 'jeton refusé'} ; ` +
+      `erreurs : ${erreurs || 'aucune'} ; site attendu ${hoteAttendu}, reçu ${recu}`
+    console.warn(`Compte : Turnstile refuse la vérification (${raison}).`)
+    return raison
   } catch {
     // Cloudflare injoignable : pas de Code pour l'instant ; le jeu, lui, se joue normalement.
     console.warn('Compte : Turnstile ne répond pas.')
-    return false
+    return 'Turnstile ne répond pas'
   }
 }
 
@@ -334,7 +336,11 @@ async function demanderUnCode(
   if (typeof jeton !== 'string' || jeton.length === 0 || jeton.length > LONGUEUR_MAX_DU_JETON) return erreur(400, 'vérification manquante')
 
   // 1. Turnstile : un robot n'ira pas plus loin. Cette étape ne dépend pas de l'adresse : elle ne trahit rien.
-  if (!(await verifierTurnstile(jeton, secret, new URL(requete.url).hostname, transport))) {
+  const refus = await verifierTurnstile(jeton, secret, new URL(requete.url).hostname, transport)
+  if (refus !== null) {
+    // Sur un aperçu, la réponse dit aussi pourquoi : de quoi comprendre un réglage de travers sans fouiller les
+    // journaux. En production, rien de plus que le refus.
+    if (env.COMPTE_ENVOIS === 'essai') return json(403, { erreur: 'vérification refusée', raison: refus })
     return erreur(403, 'vérification refusée')
   }
 

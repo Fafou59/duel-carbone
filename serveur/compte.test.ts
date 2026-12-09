@@ -235,6 +235,17 @@ describe('demander un Code', () => {
     expect(m.emails).toHaveLength(0)
   })
 
+  it('sur un aperçu, dit pourquoi Turnstile refuse ; en production, seulement le refus', async () => {
+    const apercu = monde({ COMPTE_ENVOIS: 'essai' })
+    apercu.turnstileRepondPour('site-copieur.example')
+    expect(await (await apercu.demander('joueur@exemple.fr')).json()).toEqual({
+      erreur: 'vérification refusée',
+      raison: 'jeton valable ; erreurs : aucune ; site attendu duelcarbone.fr, reçu site-copieur.example',
+    })
+    const production = monde()
+    expect(await (await production.demander('joueur@exemple.fr', { jeton: 'jeton-de-robot' })).json()).toEqual({ erreur: 'vérification refusée' })
+  })
+
   it('accepte « example.com » avec la clé secrète d’essai de Cloudflare (en local et dans les tests)', async () => {
     const m = monde({ TURNSTILE_CLE_SECRETE: '1x0000000000000000000000000000000AA' })
     m.turnstileRepondPour('example.com')
