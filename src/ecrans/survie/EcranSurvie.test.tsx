@@ -167,14 +167,14 @@ describe('La Survie à l’écran : le Boss et le passage de Palier', () => {
 })
 
 describe('La Survie à l’écran : la fin à la première erreur', () => {
-  it('finit à la première erreur : score, Palier atteint, message et Duel raté', () => {
+  it('finit à la première erreur : score, message et Duel raté, sans le Palier atteint', () => {
     const { duels, tirerSuivant } = survieDeTest()
     const onTerminee = vi.fn()
     render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onTerminee={onTerminee} onRejouer={() => {}} />)
     for (let i = 0; i < 3; i++) jouer(duels[i], true)
     jouer(duels[3], false)
     expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
-    expect(screen.getByText('Palier 1 atteint')).toBeInTheDocument()
+    expect(screen.queryByText(/Palier \d+ atteint/)).not.toBeInTheDocument()
     expect(screen.getByText('Tombé avant le premier Boss, au Duel 4. La prochaine sera la bonne !')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: "Le Duel qui t'a eu" })).toBeInTheDocument()
     expect(onTerminee).toHaveBeenCalledWith(3)
@@ -189,7 +189,7 @@ describe('La Survie à l’écran : la fin à la première erreur', () => {
     affronterLeBoss()
     jouer(duels[5], false)
     expect(screen.getByText('Le Boss du Palier 1 a eu raison de toi.')).toBeInTheDocument()
-    expect(screen.getByText("Ton record : 12 Duels d'affilée, Palier 3")).toBeInTheDocument()
+    expect(screen.getByText("Ton record : 12 Duels d'affilée")).toBeInTheDocument()
   })
 
   it('fête un nouveau record', () => {
@@ -197,7 +197,7 @@ describe('La Survie à l’écran : la fin à la première erreur', () => {
     render(<EcranSurvie duels={duels.slice(0, 1)} record={1} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
     for (let i = 0; i < 3; i++) jouer(duels[i], true)
     jouer(duels[3], false)
-    expect(screen.getByText("🏆 Nouveau record ! (ancien : 1 Duel d'affilée, Palier 1)")).toBeInTheDocument()
+    expect(screen.getByText("🏆 Nouveau record ! (ancien : 1 Duel d'affilée)")).toBeInTheDocument()
   })
 
   it('réduit le Récapitulatif aux 10 derniers Duels au-delà de 10, et les montre tous à la demande', () => {

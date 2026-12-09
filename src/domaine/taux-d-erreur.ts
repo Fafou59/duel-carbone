@@ -75,12 +75,16 @@ const estUnCodeDeDuel = (brut: unknown): brut is string =>
   typeof brut === 'string' && brut.length <= 200 && /^[a-z0-9-]+>[a-z0-9-]+$/.test(brut)
 
 /**
- * Les 10 Duels d'une Partie libre envoyés par le jeu (« idA>idB », dans l'ordre), ou null s'ils ne peuvent pas venir
- * d'un vrai tirage : pas 10 Duels, Geste inconnu, paire injouable, ou la même paire deux fois. Sert à la fin d'une
- * Partie libre et à la création d'une Séance, dont l'ordinateur de l'Animateur tire les Duels (ADR 0007).
+ * Les Duels envoyés par le jeu (« idA>idB », dans l'ordre), ou null s'ils ne peuvent pas venir d'un vrai tirage : pas
+ * le bon nombre, Geste inconnu, paire injouable, ou la même paire deux fois.
  */
-export function duelsDUnePartieLibre(codes: unknown, gestes: GesteCalcule[], thematiques: DuelThematique[]): DuelDePartie[] | null {
-  if (!Array.isArray(codes) || codes.length !== NOMBRE_DE_DUELS || !codes.every(estUnCodeDeDuel)) return null
+function duelsJouables(
+  codes: unknown,
+  gestes: GesteCalcule[],
+  thematiques: DuelThematique[],
+  nombreAdmis: (n: number) => boolean,
+): DuelDePartie[] | null {
+  if (!Array.isArray(codes) || !nombreAdmis(codes.length) || !codes.every(estUnCodeDeDuel)) return null
   let duels: DuelDePartie[]
   try {
     duels = duelsDepuisCodes(codes, gestes, thematiques)
@@ -92,28 +96,41 @@ export function duelsDUnePartieLibre(codes: unknown, gestes: GesteCalcule[], the
 }
 
 /**
- * Ce que le serveur compte à la fin d'une Partie libre (issue 122, étape 2) : les 10 Duels joués (« idA>idB ») et
- * les 10 Gestes choisis. null si l'envoi ne peut pas venir d'une vraie Partie : Duels refusés par
- * duelsDUnePartieLibre, ou un choix qui n'est aucun des deux Gestes.
+ * Les 10 Duels d'une Partie libre envoyés par le jeu (« idA>idB », dans l'ordre), ou null s'ils ne peuvent pas venir
+ * d'un vrai tirage : pas 10 Duels, Geste inconnu, paire injouable, ou la même paire deux fois. Sert à la création
+ * d'une Séance, dont l'ordinateur de l'Animateur tire les Duels (ADR 0007).
  */
-export function reponsesDUnePartieLibre(
+export const duelsDUnePartieLibre = (codes: unknown, gestes: GesteCalcule[], thematiques: DuelThematique[]): DuelDePartie[] | null =>
+  duelsJouables(codes, gestes, thematiques, (n) => n === NOMBRE_DE_DUELS)
+
+/**
+ * Ce que le serveur compte quand le jeu envoie des réponses pour le Taux d'erreur : les Duels joués (« idA>idB ») et
+ * les Gestes choisis, de 1 à 10. Les 10 Duels d'une Partie libre, à sa fin (issue 122, étape 2) ; ceux d'une Survie,
+ * par 10 au fil des Duels, puis le reste à la fin (PRD docs/prd-survie.md). null si l'envoi ne peut pas venir d'une
+ * vraie Partie : Duels qui n'ont pas pu être tirés, ou un choix qui n'est aucun des deux Gestes.
+ */
+export function reponsesEnvoyees(
   codes: unknown,
   choix: unknown,
   gestes: GesteCalcule[],
   thematiques: DuelThematique[],
 ): { cle: string; fausse: boolean }[] | null {
   if (!Array.isArray(choix) || !choix.every((c) => typeof c === 'string')) return null
-  const duels = duelsDUnePartieLibre(codes, gestes, thematiques)
-  return duels && reponsesDeLaPartie(duels, choix)
+  const duels = duelsJouables(codes, gestes, thematiques, (n) => n >= 1 && n <= NOMBRE_DE_DUELS)
+  return duels && reponsesDesDuels(duels, choix)
 }
 
-/**
- * Ce que le serveur compte à la fin d'une Partie : pour chaque Duel, sa clé et si la réponse était fausse.
- * null si les choix ne correspondent pas aux Duels (un Geste choisi qui n'est ni l'un ni l'autre, par exemple).
- */
-export function reponsesDeLaPartie(duels: DuelDePartie[], choix: readonly string[]): { cle: string; fausse: boolean }[] | null {
-  if (duels.length !== NOMBRE_DE_DUELS || choix.length !== NOMBRE_DE_DUELS) return null
+/** Pour chaque Duel, sa clé et si la réponse était fausse ; null si un choix n'est aucun des deux Gestes. */
+function reponsesDesDuels(duels: DuelDePartie[], choix: readonly string[]): { cle: string; fausse: boolean }[] | null {
+  if (choix.length !== duels.length) return null
   const reponses = duels.map((duel, i) => ({ duel, choisi: choix[i] }))
   if (reponses.some(({ duel, choisi }) => choisi !== duel.a.id && choisi !== duel.b.id)) return null
   return reponses.map(({ duel, choisi }) => ({ cle: cleDuDuel(duel), fausse: !estBonChoix(duel, choisi) }))
 }
+
+/**
+ * Ce que le serveur compte à la fin d'une Partie du jour : pour chaque Duel, sa clé et si la réponse était fausse.
+ * null si les choix ne correspondent pas aux 10 Duels (un Geste choisi qui n'est ni l'un ni l'autre, par exemple).
+ */
+export const reponsesDeLaPartie = (duels: DuelDePartie[], choix: readonly string[]): { cle: string; fausse: boolean }[] | null =>
+  duels.length === NOMBRE_DE_DUELS ? reponsesDesDuels(duels, choix) : null

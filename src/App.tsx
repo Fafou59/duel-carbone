@@ -13,7 +13,7 @@ import { NOMBRE_DE_DUELS, type DuelDePartie } from './domaine/partie.ts'
 import { rangDuJour, type Effectifs } from './domaine/rang-du-jour.ts'
 import type { LigneRecapitulatif } from './domaine/recapitulatif.ts'
 import { cleDuDuel, tauxDErreur, type ComptesDesPaires } from './domaine/taux-d-erreur.ts'
-import { codeDuDuel, duelsDeSurvieDepuisCodes, tirerDuelDeSurvie, type DuelDeSurvie } from './domaine/survie.ts'
+import { codeDuDuel, duelsDeSurvieDepuisCodes, envoiDeSurvie, tirerDuelDeSurvie, type DuelDeSurvie } from './domaine/survie.ts'
 import { doitForcerUnDuelThematique } from './domaine/thematiques.ts'
 import { Accueil, type Situation } from './ecrans/Accueil.tsx'
 import { EcranPartie } from './ecrans/EcranPartie.tsx'
@@ -23,6 +23,7 @@ import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
 import { EcranSurvie } from './ecrans/survie/EcranSurvie.tsx'
 import { ADRESSES, usePage } from './navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
+import { mesurer, scoreDeSurvieMesure } from './navigateur/mesure.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import { appliquerNouvelleVersion, useNouvelleVersion } from './navigateur/mise-a-jour.ts'
 import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
@@ -156,16 +157,20 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     }
   }, [relireLeRang, numero, aujourdhui, serveur])
 
+  /** Des comptes reçus du serveur pour la Partie n° `numeroDeLaPartie`, ajoutés à ceux déjà reçus pour elle. */
+  const ajouterComptes = (numeroDeLaPartie: number, paires: ComptesDesPaires) =>
+    setComptes((avant) => ({ numero: numeroDeLaPartie, paires: { ...(avant?.numero === numeroDeLaPartie ? avant.paires : {}), ...paires } }))
+
   // Le Taux d'erreur de chaque Duel se lit une fois, au lancement de la Partie (du jour, quand on la reprend ou la
   // revoit, ou libre) : les 10 paires partent au serveur, qui rend leurs comptes. C'est ce chiffre-là qu'affiche la
-  // révélation.
+  // révélation. Une Survie lit ici ses derniers Duels (le premier, ou ceux d'une Survie reprise), puis chaque Duel
+  // suivant dès qu'il est tiré (tirerDuelSuivant).
   useEffect(() => {
-    // La Survie lira ses Taux d'erreur au fil des Duels (lot 3 de l'issue 169).
-    if (!partie || partie.mode === 'survie') return
+    if (!partie) return
     let actif = true
     const numeroDeLaPartie = numero
-    serveur.lireTaux(partie.duels.map(cleDuDuel)).then((paires) => {
-      if (actif && paires) setComptes({ numero: numeroDeLaPartie, paires })
+    serveur.lireTaux(partie.duels.slice(-NOMBRE_DE_DUELS).map(cleDuDuel)).then((paires) => {
+      if (actif && paires) ajouterComptes(numeroDeLaPartie, paires)
     })
     return () => {
       actif = false
@@ -333,6 +338,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       }).duel
       memoire.commencerSurvie(codeDuDuel(premier))
       duels = [premier]
+      // Une Survie reprise a déjà été comptée à son lancement (PRD docs/prd-survie.md, section 6).
+      mesurer('survie/lancee')
     }
     entrerDansLaPartie()
     setPartie({ mode: 'survie', duels, reponses, record: memoire.recordSurvie() })
@@ -350,7 +357,34 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       tourDesBoss: memoire.tourDesBoss(),
     })
     memoire.ajouterDuelDeSurvie(codeDuDuel(duel), tourDesBoss)
+    // Son Taux d'erreur, pour la révélation : lu dès le tirage, pendant que le joueur lit le Duel.
+    const numeroDeLaPartie = numero
+    serveur.lireTaux([cleDuDuel(duel)]).then((paires) => {
+      if (paires) ajouterComptes(numeroDeLaPartie, paires)
+    })
     return duel
+  }
+
+  /**
+   * Une réponse de Survie : gardée aussitôt, ses Gestes découverts (le Carnet), ses réponses envoyées pour le Taux
+   * d'erreur par 10 Duels, puis le reste à la fin (envoiDeSurvie). La première erreur finit la Survie tout de suite,
+   * avant même l'écran de fin : recharger la page ne permet pas d'y échapper. Le record avance s'il est battu.
+   */
+  const repondreEnSurvie = (idChoisi: string, duel: DuelDeSurvie, bonne: boolean, score: number) => {
+    memoire.enregistrerReponseDeSurvie(idChoisi)
+    decouvrirLeDuel(duel)
+    const enCours = memoire.survieEnCours()
+    const envoi = enCours && envoiDeSurvie(enCours.duels, enCours.reponses, !bonne)
+    if (envoi) {
+      const numeroDeLaPartie = numero
+      serveur.envoyerReponses(envoi.duels, envoi.choix).then((paires) => {
+        if (paires) ajouterComptes(numeroDeLaPartie, paires)
+      })
+    }
+    if (bonne) return
+    memoire.terminerSurvie(score)
+    setRecordSurvie(memoire.recordSurvie())
+    mesurer(`survie/terminee/${scoreDeSurvieMesure(score)}`)
   }
 
   /** Ce que l'accueil et la fin du Duel du jour savent de la Survie, pour la proposer. */
@@ -477,7 +511,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 // (issue 122, étape 2). Rien n'est envoyé pour le Rang du jour. S'il ne répond pas, rien ne s'affiche.
                 const numeroDeLaPartie = numero
                 serveur.envoyerReponses(partie.duels.map((d) => `${d.a.id}>${d.b.id}`), choix).then((paires) => {
-                  if (paires) setComptes((avant) => ({ numero: numeroDeLaPartie, paires: { ...(avant?.numero === numeroDeLaPartie ? avant.paires : {}), ...paires } }))
+                  if (paires) ajouterComptes(numeroDeLaPartie, paires)
                 })
               }}
               onRejouer={lancerPartie}
@@ -526,7 +560,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                   setEffectifs({ jour: partie.jour, effectifs: recus.effectifs, score })
                   // Les Taux d'erreur à jour, réponses du joueur comprises : le Récapitulatif les affiche.
                   const paires = recus.paires
-                  if (paires) setComptes((avant) => ({ numero: numeroDeLaPartie, paires: { ...(avant?.numero === numeroDeLaPartie ? avant.paires : {}), ...paires } }))
+                  if (paires) ajouterComptes(numeroDeLaPartie, paires)
                 })
               }}
               onRejouer={lancerPartie}
@@ -550,17 +584,10 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               reponsesInitiales={partie.reponses}
               record={partie.record}
               tirerSuivant={tirerDuelSuivant}
-              onReponse={(idChoisi, _duel, bonne, score) => {
-                memoire.enregistrerReponseDeSurvie(idChoisi)
-                // La première erreur finit la Survie aussitôt, avant même l'écran de fin : recharger la page ne permet
-                // pas d'y échapper. Le record avance s'il est battu.
-                if (!bonne) {
-                  memoire.terminerSurvie(score)
-                  setRecordSurvie(memoire.recordSurvie())
-                }
-              }}
+              onReponse={repondreEnSurvie}
               onTerminee={() => setPartieTerminee(numero)}
               onRejouer={lancerSurvie}
+              tauxDErreur={tauxDe}
               fin={{ conseil: conseilDeFin() }}
             />
           )}

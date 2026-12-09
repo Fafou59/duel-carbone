@@ -9,8 +9,9 @@
  *   jour et le Taux d'erreur à jour de ces paires ;
  * - GET /api/taux-d-erreur?paires=… : au lancement d'une Partie, les comptes de ses 10 paires (issue 107) ;
  * - POST /api/taux-d-erreur { duels, choix } : à la fin d'une Partie libre, ses 10 Duels (« idA>idB ») et les 10
- *   Gestes choisis. Le serveur vérifie que chaque paire a pu être jouée (domaine/taux-d-erreur.ts), recalcule les
- *   bonnes réponses, compte, et renvoie les comptes à jour (issue 122, étape 2).
+ *   Gestes choisis ; au fil d'une Survie, ses Duels par 10, puis le reste à la fin (de 1 à 10 Duels, issue 169). Le
+ *   serveur vérifie que chaque paire a pu être jouée (domaine/taux-d-erreur.ts), recalcule les bonnes réponses,
+ *   compte, et renvoie les comptes à jour (issue 122, étape 2).
  *
  * Le serveur ne sait rien du joueur : il ne lit ni ne garde son adresse IP, et n'enregistre ni l'heure ni ses choix
  * un par un, seulement des totaux. Le jeu calcule lui-même son Rang et les Taux d'erreur (src/domaine/).
@@ -21,7 +22,7 @@ import { partieDuJour, type Calendrier } from '../src/domaine/calendrier.ts'
 import { jourDeParis, numeroDuJour } from '../src/domaine/jour.ts'
 import { NOMBRE_DE_DUELS } from '../src/domaine/partie.ts'
 import { scoreDesChoix } from '../src/domaine/rang-du-jour.ts'
-import { estUneCleDePaire, reponsesDeLaPartie, reponsesDUnePartieLibre } from '../src/domaine/taux-d-erreur.ts'
+import { estUneCleDePaire, reponsesDeLaPartie, reponsesEnvoyees } from '../src/domaine/taux-d-erreur.ts'
 import { DUELS_THEMATIQUES } from '../src/donnees/duels-thematiques.ts'
 import { compterDesReponses, compterUnePartieDuJour, lireComptes, lireEffectifs, type BaseD1 } from './base.ts'
 
@@ -107,12 +108,13 @@ export async function traiterRequete(requete: Request, env: Environnement, maint
         if (typeof cles === 'string') return erreur(400, cles)
         return json(200, { paires: await lireComptes(base, cles) })
       }
-      // La fin d'une Partie libre (issue 122, étape 2) : ses 10 Duels (« idA>idB ») et les 10 Gestes choisis. Le
-      // serveur vérifie que chaque paire a pu être jouée, recalcule les bonnes réponses, et compte.
+      // La fin d'une Partie libre (issue 122, étape 2) : ses 10 Duels (« idA>idB ») et les 10 Gestes choisis ; ou
+      // une Survie, par 10 Duels au fil de la Survie, puis le reste à la fin (issue 169). Le serveur vérifie que chaque
+      // paire a pu être jouée, recalcule les bonnes réponses, et compte.
       const corps = await lireJson(requete)
       if (typeof corps === 'string') return erreur(400, corps)
-      const reponses = reponsesDUnePartieLibre(corps.duels, corps.choix, GESTES_CALCULES, DUELS_THEMATIQUES)
-      if (reponses === null) return erreur(422, 'ces Duels ou ces choix ne viennent pas d’une Partie libre')
+      const reponses = reponsesEnvoyees(corps.duels, corps.choix, GESTES_CALCULES, DUELS_THEMATIQUES)
+      if (reponses === null) return erreur(422, 'ces Duels ou ces choix ne viennent pas d’une Partie')
       return json(200, { paires: await compterDesReponses(base, reponses) })
     } catch (panne) {
       console.error('Taux d’erreur : la base D1 ne répond pas.', panne)

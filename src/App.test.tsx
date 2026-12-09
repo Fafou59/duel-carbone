@@ -870,8 +870,41 @@ describe('Application : la Survie', () => {
     expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Quitter la Survie' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
-    expect(await screen.findByText("Ton record de Survie : 2 Duels d'affilée, Palier 1")).toBeInTheDocument()
+    expect(await screen.findByText("Ton record de Survie : 2 Duels d'affilée")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lancer une Survie' })).toBeInTheDocument()
+  })
+
+  it('remplit le Carnet et envoie ses réponses pour le Taux d’erreur par 10 Duels, puis le reste à la fin', async () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    const serveur = {
+      envoyer: vi.fn(async () => null),
+      lire: vi.fn(async () => null),
+      lireTaux: vi.fn(async (_cles: string[]) => null),
+      envoyerReponses: vi.fn(async (_duels: string[], _choix: string[]) => null),
+    }
+    render(<App memoire={memoire} aujourdhui="2026-11-20" serveur={serveur} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
+    const premier = duelEnCours(s)
+    // 12 Duels gagnés (deux Boss compris), puis l'erreur au 13e.
+    for (let i = 0; i < 12; i++) {
+      const boss = screen.queryByRole('button', { name: 'Affronter le Boss' })
+      if (boss) fireEvent.click(boss)
+      repondre(s, true)
+      fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
+      const passage = screen.queryByRole('button', { name: "C'est parti →" })
+      if (passage) fireEvent.click(passage)
+    }
+    const codes = creerMemoire(s).survieEnCours()!.duels
+    repondre(s, false)
+
+    expect(memoire.carnet()).toEqual(expect.arrayContaining([premier.a.id, premier.b.id]))
+    expect(serveur.envoyerReponses).toHaveBeenCalledTimes(2)
+    expect(serveur.envoyerReponses.mock.calls[0][0]).toEqual(codes.slice(0, 10))
+    expect(serveur.envoyerReponses.mock.calls[1][0]).toEqual(codes.slice(10, 13))
+    expect(serveur.envoyerReponses.mock.calls[1][1]).toHaveLength(3)
+    // Le Taux d'erreur de chaque Duel est lu : le premier au lancement, puis chacun dès qu'il est tiré.
+    await waitFor(() => expect(serveur.lireTaux).toHaveBeenCalledTimes(13))
   })
 
   it('est proposée en retrait tant que le Duel du jour n’est pas joué, puis mise en avant une fois joué', async () => {

@@ -5,6 +5,7 @@ import { enMinuscule, formaterDate, formaterEmpreinte } from '../domaine/format.
 import { REGLES } from '../domaine/regles.ts'
 import { HEURE_DU_RAPPEL } from '../domaine/rappel.ts'
 import { MEMOIRE_DU_CALENDRIER } from '../domaine/calendrier.ts'
+import { DUELS_PAR_PALIER } from '../domaine/survie.ts'
 import { PARTIES_MEMORISEES } from '../navigateur/taille-memoire.ts'
 import { APPELS, DATE_DU_DECOMPTE, DEBUT_DU_PROJET, HYPOTHESES, JETONS } from '../donnees/empreinte-ia.ts'
 import { empreinteDeLaCreation } from '../domaine/empreinte-ia.ts'
@@ -67,6 +68,12 @@ const ECONOMIE_VEGETARIENNE = 2 * 52 * (REPAS_BOEUF.empreinte - REPAS_VEGETARIEN
 
 const PREMIERE_TRANCHE = REGLES.tranchesParDuel[0]
 const DERNIERE_TRANCHE = REGLES.tranchesParDuel[REGLES.tranchesParDuel.length - 1]
+
+// La Survie (PRD docs/prd-survie.md), lue dans les règles : ses Paliers, et ses Boss ★ (« 4 fois sur 10 »).
+const PALIERS_DE_SURVIE = REGLES.survie.paliers
+const DERNIER_PALIER = PALIERS_DE_SURVIE[PALIERS_DE_SURVIE.length - 1]
+const BOSS_THEMATIQUE = `${nombre(REGLES.survie.probabiliteBossThematique * 10)} fois sur 10`
+const enOu = (difficultes: readonly string[]) => difficultes.join(' ou ')
 
 const UNITE_DU_STEAK = STEAK.equivalent.unite ?? 'unité'
 
@@ -156,6 +163,31 @@ const PARTIES: PartieDeLecture[] = [
           jour, dans un sens ou dans l’autre (le jean face au pull, ou le pull face au jean). Ce sont des réponses et
           non des joueurs : on peut retomber sur une même paire. Elle n’apparaît qu’à partir de{' '}
           {REGLES.tauxDErreur.reponsesMinimum} réponses.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'survie',
+    titre: 'La Survie',
+    contenu: (
+      <>
+        <p>
+          La Survie enchaîne les Duels jusqu'à ta première erreur : ton score est le nombre de Duels gagnés d'affilée.
+          Les Duels vont par Paliers : {DUELS_PAR_PALIER - 1} Duels de plus en plus serrés, puis un Boss, le{' '}
+          {DUELS_PAR_PALIER}e Duel. Réussis-le pour passer au Palier suivant. Le Palier 1 commence par les Duels les plus
+          faciles d'une Partie ; au Palier {PALIERS_DE_SURVIE.length}, qui se répète tant que tu ne te trompes pas, les
+          Duels sont aussi serrés que les derniers d'une Partie.
+        </p>
+        <p>
+          Le Boss est un Duel ★ {BOSS_THEMATIQUE}, de Difficulté {enOu(PALIERS_DE_SURVIE[0].bossThematique)} aux premiers
+          Paliers, {enOu(DERNIER_PALIER.bossThematique)} ensuite : chacun revient à son tour. Sinon, c'est un Duel tiré
+          au hasard, plus serré que ceux de son Palier. Une même paire de gestes ne revient jamais dans une Survie.
+        </p>
+        <p>
+          Si tu fermes le jeu, ta Survie t'attend : elle reprend au même Duel. Ton record, en Duels d'affilée, est
+          gardé dans ton navigateur, sur cet appareil. La Survie ne compte ni pour ta Série ni pour le Rang du jour, mais
+          ses réponses s'ajoutent à la part des réponses de chaque paire de gestes, comme celles de l'Entraînement.
         </p>
       </>
     ),

@@ -291,3 +291,26 @@ export function reprendreSurvie(duels: readonly DuelDeSurvie[], idsChoisis: read
   }
   return etat
 }
+
+/** Les réponses partent au serveur par paquets d'au plus 10 Duels : ce qu'il accepte en un envoi. */
+export const DUELS_PAR_ENVOI = 10
+
+/**
+ * Les réponses de la Survie à envoyer pour le Taux d'erreur, juste après une réponse (PRD docs/prd-survie.md,
+ * section 4) : les 10 derniers Duels à chaque dizaine, puis, à la fin, ceux qui n'ont pas encore été envoyés. Ainsi,
+ * une longue Survie abandonnée en route ne perd pas tout, et aucun Duel n'est envoyé deux fois. null : rien à envoyer.
+ *
+ * `codes` et `reponses` sont ceux de la mémoire (« idA>idB » et Gestes choisis), réponse qui vient d'être donnée comprise.
+ */
+export function envoiDeSurvie(
+  codes: readonly string[],
+  reponses: readonly string[],
+  terminee: boolean,
+): { duels: string[]; choix: string[] } | null {
+  const repondus = reponses.length
+  if (repondus === 0) return null
+  const dizaine = repondus % DUELS_PAR_ENVOI === 0
+  if (!dizaine && !terminee) return null
+  const debut = dizaine ? repondus - DUELS_PAR_ENVOI : repondus - (repondus % DUELS_PAR_ENVOI)
+  return { duels: codes.slice(debut, repondus), choix: reponses.slice(debut, repondus) }
+}

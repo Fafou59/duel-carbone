@@ -154,7 +154,7 @@ describe('Accueil : la Survie', () => {
     const lancer = screen.getByRole('button', { name: 'Lancer une Survie' })
     expect(lancer).toHaveClass('bouton--secondaire')
     expect(screen.getByRole('button', { name: 'S’entraîner' })).toHaveClass('bouton--secondaire')
-    expect(screen.getByText("Ton record de Survie : 12 Duels d'affilée, Palier 3")).toBeInTheDocument()
+    expect(screen.getByText("Ton record de Survie : 12 Duels d'affilée")).toBeInTheDocument()
     fireEvent.click(lancer)
     expect(s.onLancer).toHaveBeenCalled()
   })

@@ -16,8 +16,8 @@ describe('Les textes de la Survie', () => {
   })
 
   it('écrit le record avec son Palier, au singulier comme au pluriel', () => {
-    expect(texteDuRecord(17)).toBe("17 Duels d'affilée, Palier 3")
-    expect(texteDuRecord(1)).toBe("1 Duel d'affilée, Palier 1")
+    expect(texteDuRecord(17)).toBe("17 Duels d'affilée")
+    expect(texteDuRecord(1)).toBe("1 Duel d'affilée")
     expect(enDuels(0)).toBe('0 Duel')
   })
 })

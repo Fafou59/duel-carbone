@@ -47,8 +47,9 @@ const PARTIES: PartieDeLecture[] = [
           confondus. Ni tes choix un par un, ni l’heure, ni ton adresse IP, ni aucun identifiant : personne, pas même
           nous, ne peut savoir qui a répondu quoi. Ces chiffres sont gardés chez Cloudflare, dans l’Union européenne.
           L’Entraînement fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
-          {REGLES.nombreDeDuels} Duels et tes choix à la fin), sans rien pour le Rang du jour. Sans réseau, le jeu marche
-          tout autant.
+          {REGLES.nombreDeDuels} Duels et tes choix à la fin), sans rien pour le Rang du jour. La Survie aussi : la paire
+          de chaque Duel quand il arrive, puis ses Duels et tes choix par {REGLES.nombreDeDuels}, et le reste à la fin.
+          Sans réseau, le jeu marche tout autant.
         </p>
         <p>
           Pour que le jeu marche sans réseau (et s'installe sur ton écran d'accueil), ton navigateur garde aussi une
@@ -57,8 +58,8 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Rien ne part sans toi : quand tu défies tes proches, c'est toi qui choisis où envoyer le texte. Il ne contient
-          que ton score, une case verte ou rouge par Duel et le lien du jeu, jamais le nom des gestes : il ne gâche pas
-          la Partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
+          que ton score, une case verte ou rouge par Duel et le lien du jeu (pour une Survie, le nombre de Duels gagnés
+          d'affilée), jamais le nom des gestes : il ne gâche pas la Partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
           informations, et ne part que là où tu l'envoies.
         </p>
         <p>
@@ -67,10 +68,10 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Pour savoir si le jeu plaît, nous comptons les visites et quelques moments de jeu (une Partie lancée, terminée
-          et sa durée approximative, la longueur de ta série quand tu lances le Duel du jour, « Rejouer », un partage en texte ou en image, le lien « En savoir plus » d'un Conseil, l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur, la proposition du Rappel du matin et sa réponse (acceptée, refusée ou bloquée par le navigateur), l'ouverture du jeu depuis un Rappel, les Séances du Mode animation créées, rejointes et terminées, avec leur nombre de Participants, et les plantages du jeu, sans leur détail) avec{' '}
+          et sa durée approximative, la longueur de ta série quand tu lances le Duel du jour, « Rejouer », un partage en texte ou en image, le lien « En savoir plus » d'un Conseil, l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur, la proposition du Rappel du matin et sa réponse (acceptée, refusée ou bloquée par le navigateur), l'ouverture du jeu depuis un Rappel, les Séances du Mode animation créées, rejointes et terminées, avec leur nombre de Participants, une Survie lancée et terminée, avec son nombre de Duels gagnés d'affilée, et les plantages du jeu, sans leur détail) avec{' '}
           <a href={GOATCOUNTER}>GoatCounter</a>, une mesure
           d'audience sans cookie ni identifiant. Elle ne donne que des chiffres agrégés : elle ne peut pas te suivre
-          d'un site à l'autre, n'enregistre pas ton adresse IP, et ni ton score ni tes réponses ne lui sont envoyés. Si
+          d'un site à l'autre, n'enregistre pas ton adresse IP, et ni le score de tes Parties ni tes réponses ne lui sont envoyés. Si
           ton navigateur la bloque, le jeu marche tout autant.
         </p>
       </>

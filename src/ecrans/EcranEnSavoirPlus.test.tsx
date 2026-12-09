@@ -99,6 +99,16 @@ describe('Page En savoir plus', () => {
     expect(container.querySelectorAll('img')).toHaveLength(0)
   })
 
+  it('explique la Survie : Paliers, Boss, reprise et record, d’après les règles', () => {
+    render(<EcranEnSavoirPlus />)
+    expect(screen.getByRole('heading', { name: 'La Survie' })).toBeInTheDocument()
+    expect(screen.getByText(/La Survie enchaîne les Duels/)).toHaveTextContent(/5 Duels de plus en plus serrés, puis un Boss, le 6e Duel/)
+    expect(screen.getByText(/Le Boss est un Duel ★/)).toHaveTextContent(
+      /4 fois sur 10, de Difficulté moyen ou difficile aux premiers Paliers, difficile ou ultime ensuite/,
+    )
+    expect(screen.getByText(/ta Survie t'attend/)).toHaveTextContent(/ne compte ni pour ta Série ni pour le Rang du jour/)
+  })
+
   it('définit le CO2e, comme la fenêtre de l’accueil', () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getByRole('heading', { name: "L'unité : le CO2e" })).toBeInTheDocument()
@@ -210,6 +220,7 @@ describe('Page En savoir plus', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Pourquoi Duel Carbone ?',
       'Les règles du jeu',
+      'La Survie',
       'Les Conseils de fin de Partie',
       'Jouer à plusieurs : le Mode animation',
       "D'où viennent les chiffres",

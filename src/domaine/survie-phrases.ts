@@ -57,5 +57,5 @@ export function messageDeFinDeSurvie(score: number): string {
   return `Tombé au Duel ${placeDansLePalier(score) + 1} du Palier ${palier}, sur la route du Boss.`
 }
 
-/** Le record tel qu'on le lit : « 12 Duels d'affilée, Palier 3 ». */
-export const texteDuRecord = (record: number): string => `${enDuels(record)} d'affilée, Palier ${palierDu(record)}`
+/** Le record tel qu'on le lit : « 12 Duels d'affilée », sans le Palier, pour un affichage plus léger. */
+export const texteDuRecord = (record: number): string => `${enDuels(record)} d'affilée`
