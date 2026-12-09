@@ -79,7 +79,8 @@
   // Les aperçus ne lancent ni la tâche planifiée ni la file du Rappel (Cloudflare ne le permet pas) : RAPPEL_ESSAI
   // y ouvre une adresse d'essai, qui envoie le Rappel tout de suite à l'appareil qui le demande (serveur/rappel.ts).
   "previews": {
-    "vars": { "RAPPEL_ESSAI": "oui" },
+    // PROTOTYPE_CLE : le prototype jetable de connexion par clé d'accès (serveur/prototype-cle.ts), jamais en production.
+    "vars": { "RAPPEL_ESSAI": "oui", "PROTOTYPE_CLE": "oui" },
     "durable_objects": { "bindings": [{ "name": "SEANCE", "class_name": "Seance" }] },
     "d1_databases": [
       {

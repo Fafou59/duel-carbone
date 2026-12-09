@@ -45,7 +45,7 @@ export default defineConfig({
     {
       command:
         'npx wrangler d1 migrations apply BASE --local && ' +
-        `npx wrangler dev --port ${PORT_DU_WORKER} --var SEANCE_SANS_JURIDICTION:oui --show-interactive-dev-session=false`,
+        `npx wrangler dev --port ${PORT_DU_WORKER} --var SEANCE_SANS_JURIDICTION:oui --var PROTOTYPE_CLE:oui --show-interactive-dev-session=false`,
       url: `http://localhost:${PORT_DU_WORKER}`,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

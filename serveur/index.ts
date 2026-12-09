@@ -14,13 +14,14 @@
  */
 import { ancreDuCheminCourt } from '../src/domaine/adresse-courte.ts'
 import { traiterRequete, type Environnement } from './api.ts'
+import { traiterLePrototype, type EnvironnementDuPrototype } from './prototype-cle.ts'
 import { envoyerLesLots, planifierLeRappel, traiterLeRappel, type EnvironnementDuRappel, type Lot } from './rappel.ts'
 import { traiterUneSeance, type EnvironnementDesSeances } from './seance-api.ts'
 
 // Cloudflare trouve la classe du Durable Object parmi ce qu'exporte le Worker (wrangler.jsonc, « exports »).
 export { Seance } from './seance.ts'
 
-type Tout = Environnement & EnvironnementDesSeances & EnvironnementDuRappel
+type Tout = Environnement & EnvironnementDesSeances & EnvironnementDuRappel & EnvironnementDuPrototype
 
 /**
  * duelcarbone.fr/rejoindre (et /rejoindre/<code>), l'adresse à taper sous le QR code : une redirection vers la page
@@ -35,6 +36,7 @@ function redirigerLAdresseCourte(requete: Request): Response | null {
 export default {
   fetch: async (requete: Request, env: Tout, ctx: ExecutionContext): Promise<Response> =>
     redirigerLAdresseCourte(requete) ??
+    (await traiterLePrototype(requete, env)) ?? // PROTOTYPE jetable : clé d'accès
     (await traiterLeRappel(requete, env, ctx)) ??
     (await traiterUneSeance(requete, env)) ??
     traiterRequete(requete, env),

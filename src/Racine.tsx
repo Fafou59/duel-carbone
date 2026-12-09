@@ -11,9 +11,31 @@ const TelephoneParticipant = lazy(() =>
   import('./ecrans/participant/TelephoneParticipant.tsx').then((m) => ({ default: m.TelephoneParticipant })),
 )
 
+// PROTOTYPE jetable : la connexion par clé d'accès (#prototype-cle).
+const PrototypeCle = lazy(() => import('./prototype-cle/EcranPrototypeCle.tsx').then((m) => ({ default: m.EcranPrototypeCle })))
+
 /** Le jeu, l'écran de l'Animateur (un écran projeté, sans l'en-tête ni le pied de page du jeu) ou le téléphone d'un Participant. */
 export function Racine() {
   const page = usePage()
-  if (page !== 'animer' && page !== 'rejoindre') return <App />
+  if (page === 'prototypeCle') {
+    return (
+      <Suspense fallback={null}>
+        <PrototypeCle />
+      </Suspense>
+    )
+  }
+  if (page !== 'animer' && page !== 'rejoindre') {
+    return (
+      <>
+        <App />
+        {/* PROTOTYPE : le jeu installé n'a pas de barre d'adresse, il faut un lien pour y ouvrir la page d'essai. */}
+        {page === 'jeu' && (
+          <p className="page">
+            <a href="#prototype-cle">Prototype : connexion par clé d’accès</a>
+          </p>
+        )}
+      </>
+    )
+  }
   return <Suspense fallback={null}>{page === 'animer' ? <ModeAnimation /> : <TelephoneParticipant />}</Suspense>
 }
