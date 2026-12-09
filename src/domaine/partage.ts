@@ -1,5 +1,4 @@
 import { NOMBRE_DE_DUELS } from './partie.ts'
-import { texteDuRecord } from './survie-phrases.ts'
 
 /**
  * L'adresse publique du jeu, celle qu'on partage. On ne lit pas l'adresse de la page en cours :
@@ -48,13 +47,14 @@ export function texteDePartageDuJour({
 
 /**
  * Le texte de partage d'une Survie (PRD docs/prd-survie.md, section 4) : texte seul, ni grille ni image pour
- * l'instant. Le lien porte ?ref=survie, pour compter les arrivées par ce partage (la mesure efface ensuite ce ?ref).
+ * l'instant, et seulement le nombre de Duels d'affilée (pas le Palier, pour rester léger). Le lien porte ?ref=survie,
+ * pour compter les arrivées par ce partage (la mesure efface ensuite ce ?ref).
  *
- *     Survie Duel Carbone 👑
- *     17 Duels d'affilée, Palier 3
- *     Sauras-tu tenir plus longtemps ?
+ *     J'ai survécu 17 duels d'affilée 👑
+ *     Sauras-tu faire mieux ?
  *     https://duelcarbone.fr/?ref=survie
  */
 export function texteDePartageDeSurvie(score: number): string {
-  return ['Survie Duel Carbone 👑', texteDuRecord(score), 'Sauras-tu tenir plus longtemps ?', `${ADRESSE_DU_JEU}/?ref=survie`].join('\n')
+  const duels = `${score} duel${score > 1 ? 's' : ''}`
+  return [`J'ai survécu ${duels} d'affilée 👑`, 'Sauras-tu faire mieux ?', `${ADRESSE_DU_JEU}/?ref=survie`].join('\n')
 }

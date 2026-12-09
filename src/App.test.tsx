@@ -870,7 +870,7 @@ describe('Application : la Survie', () => {
     expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Quitter la Survie' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
-    expect(await screen.findByText("Ton record de Survie : 2 Duels d'affilée, Palier 1")).toBeInTheDocument()
+    expect(await screen.findByText("Ton record de Survie : 2 Duels d'affilée")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lancer une Survie' })).toBeInTheDocument()
   })
 

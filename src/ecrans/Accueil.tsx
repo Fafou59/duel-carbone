@@ -89,7 +89,7 @@ const Record = ({ record }: { record: number | null }) =>
     </p>
   )
 
-/** Le record de Survie, sous son bouton : « Ton record de Survie : 12 Duels d'affilée, Palier 3 ». */
+/** Le record de Survie, sous son bouton : « Ton record de Survie : 12 Duels d'affilée ». */
 const RecordSurvie = ({ survie }: { survie: PropositionDeSurvie }) =>
   survie.record === null ? null : <p className="accueil__discret">Ton record de Survie : {texteDuRecord(survie.record)}</p>
 

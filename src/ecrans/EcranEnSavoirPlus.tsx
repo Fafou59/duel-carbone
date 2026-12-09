@@ -185,7 +185,7 @@ const PARTIES: PartieDeLecture[] = [
           au hasard, plus serré que ceux de son Palier. Une même paire de gestes ne revient jamais dans une Survie.
         </p>
         <p>
-          Si tu fermes le jeu, ta Survie t'attend : elle reprend au même Duel. Ton record, en Duels et en Palier, est
+          Si tu fermes le jeu, ta Survie t'attend : elle reprend au même Duel. Ton record, en Duels d'affilée, est
           gardé dans ton navigateur, sur cet appareil. La Survie ne compte ni pour ta Série ni pour le Rang du jour, mais
           ses réponses s'ajoutent à la part des réponses de chaque paire de gestes, comme celles de l'Entraînement.
         </p>

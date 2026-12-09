@@ -1,7 +1,7 @@
 /**
- * La fin de la Survie (PRD docs/prd-survie.md, section 5), avec les priorités de la fin d'une Partie : le score et le
- * Palier atteint, un message, le record ; « Le Duel qui t'a eu », qui rouvre son explication ; « Rejouer une Survie »,
- * « Défier mes proches » (un texte seul, « 17 Duels d'affilée, Palier 3 », avec un lien ?ref=survie), le Conseil
+ * La fin de la Survie (PRD docs/prd-survie.md, section 5), avec les priorités de la fin d'une Partie : le score (les
+ * Duels d'affilée, sans le Palier, pour rester léger), un message, le record ; « Le Duel qui t'a eu », qui rouvre son explication ; « Rejouer une Survie »,
+ * « Défier mes proches » (un texte seul, « J'ai survécu 17 duels d'affilée 👑 », avec un lien ?ref=survie), le Conseil
  * (choisi d'après les Gestes du Duel raté), puis le Récapitulatif, réduit aux 10 derniers Duels au-delà de 10 (ceux
  * qui mènent à l'erreur), avec « Voir les 17 Duels ».
  */
@@ -16,7 +16,7 @@ import { formaterMultiple, queDevant } from '../../domaine/format.ts'
 import type { DuelDePartie } from '../../domaine/partie.ts'
 import { texteDePartageDeSurvie } from '../../domaine/partage.ts'
 import type { LigneRecapitulatif } from '../../domaine/recapitulatif.ts'
-import { estBoss, palierAtteint } from '../../domaine/survie.ts'
+import { estBoss } from '../../domaine/survie.ts'
 import { enDuels, messageDeFinDeSurvie, texteDuRecord } from '../../domaine/survie-phrases.ts'
 import { partager, type ResultatPartage } from '../../navigateur/partager.ts'
 import '../EcranFin.css'
@@ -77,9 +77,6 @@ export function FinSurvie({
       <p className="fin__score">
         {score}
         <span> {score > 1 ? 'Duels' : 'Duel'} d'affilée</span>
-      </p>
-      <p className="survie__fin-palier">
-        <span aria-hidden="true">👑 </span>Palier {palierAtteint(score)} atteint
       </p>
       <p className="fin__message">{messageDeFinDeSurvie(score)}</p>
       {ancienRecord !== null &&

@@ -59,7 +59,7 @@ const PARTIES: PartieDeLecture[] = [
         <p>
           Rien ne part sans toi : quand tu défies tes proches, c'est toi qui choisis où envoyer le texte. Il ne contient
           que ton score, une case verte ou rouge par Duel et le lien du jeu (pour une Survie, le nombre de Duels gagnés
-          d'affilée et le Palier atteint), jamais le nom des gestes : il ne gâche pas la Partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
+          d'affilée), jamais le nom des gestes : il ne gâche pas la Partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
           informations, et ne part que là où tu l'envoies.
         </p>
         <p>

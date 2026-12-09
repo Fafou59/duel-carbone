@@ -285,12 +285,6 @@ body:has(.survie__annonce[open]) {
 }
 
 /* ─── La fin de la Survie ─── */
-.survie__fin-palier {
-  margin: -4px 0 0;
-  color: var(--boss-texte);
-  font-weight: 800;
-}
-
 .survie__fin-sous-titre {
   margin: 20px 0 6px;
   font-size: 18px;

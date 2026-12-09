@@ -33,13 +33,14 @@ describe('Texte de partage du Duel du jour', () => {
 })
 
 describe('Texte de partage d’une Survie', () => {
-  it('donne les Duels d’affilée, le Palier atteint, le défi et le lien marqué ?ref=survie', () => {
+  it('donne les duels d’affilée, sans le Palier, le défi et le lien marqué ?ref=survie', () => {
     expect(texteDePartageDeSurvie(17)).toBe(
-      ['Survie Duel Carbone 👑', "17 Duels d'affilée, Palier 3", 'Sauras-tu tenir plus longtemps ?', 'https://duelcarbone.fr/?ref=survie'].join('\n'),
+      ["J'ai survécu 17 duels d'affilée 👑", 'Sauras-tu faire mieux ?', 'https://duelcarbone.fr/?ref=survie'].join('\n'),
     )
   })
 
-  it('accorde « Duel » au singulier', () => {
-    expect(texteDePartageDeSurvie(1)).toContain("1 Duel d'affilée, Palier 1")
+  it('accorde « duel » au singulier', () => {
+    expect(texteDePartageDeSurvie(1)).toContain("J'ai survécu 1 duel d'affilée 👑")
+    expect(texteDePartageDeSurvie(0)).toContain("J'ai survécu 0 duel d'affilée 👑")
   })
 })

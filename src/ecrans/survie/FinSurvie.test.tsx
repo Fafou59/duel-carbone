@@ -40,9 +40,9 @@ describe('La fin de la Survie : défier ses proches', () => {
     return onPartager
   }
 
-  it('partage le texte de la Survie : les Duels d’affilée, le Palier, et le lien ?ref=survie', async () => {
+  it('partage le texte de la Survie : les duels d’affilée et le lien ?ref=survie', async () => {
     const onPartager = afficher('copie')
-    expect(onPartager).toHaveBeenCalledWith(expect.stringContaining("7 Duels d'affilée, Palier 2"))
+    expect(onPartager).toHaveBeenCalledWith(expect.stringContaining("J'ai survécu 7 duels d'affilée 👑"))
     expect(onPartager).toHaveBeenCalledWith(expect.stringContaining('https://duelcarbone.fr/?ref=survie'))
     expect(await screen.findByText('✓ Score copié ! Colle-le dans un message pour défier tes proches.')).toBeInTheDocument()
   })
@@ -50,6 +50,6 @@ describe('La fin de la Survie : défier ses proches', () => {
   it('montre le texte à copier si la copie automatique échoue', async () => {
     afficher('echec')
     expect(await screen.findByText("La copie automatique n'a pas fonctionné. Voici le texte à copier :")).toBeInTheDocument()
-    expect(screen.getByText(/Sauras-tu tenir plus longtemps/)).toBeInTheDocument()
+    expect(screen.getByText(/Sauras-tu faire mieux/)).toBeInTheDocument()
   })
 })

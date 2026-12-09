@@ -105,7 +105,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.keyboard.press('Enter')
     await expect(page.getByText('✓ Score copié !', { exact: false })).toBeVisible()
     const copie = await page.evaluate(() => navigator.clipboard.readText())
-    expect(copie).toContain("6 Duels d'affilée, Palier 2")
+    expect(copie).toContain("J'ai survécu 6 duels d'affilée 👑")
     expect(copie).toContain('https://duelcarbone.fr/?ref=survie')
     await verifierAccessibilite(page, 'Survie : fin, score copié')
     // Le focus revient au début de l'écran, pour la suite au clavier.
@@ -121,7 +121,7 @@ for (const theme of ['light', 'dark'] as const) {
     // Retour à l'accueil par le logo : le record s'affiche à côté du bouton de la Survie.
     await page.getByRole('link', { name: 'Duel Carbone' }).press('Enter')
     await expect(page.getByRole('button', { name: /^Jouer le Duel du jour/ })).toBeEnabled()
-    await expect(page.getByText(/6 Duels d.affilée, Palier 2/)).toBeVisible()
+    await expect(page.getByText("Ton record de Survie : 6 Duels d'affilée", { exact: true })).toBeVisible()
     await verifierAccessibilite(page, 'accueil, avec le record de Survie')
   })
 }
