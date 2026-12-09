@@ -92,9 +92,13 @@ export function lireMessageDuClient(texte: unknown): MessageDuClient | null {
 /** Ce que voient tous les écrans. */
 type VueCommune = {
   code: string
-  /** L'Animateur a-t-il choisi un Classement ? (Les Participants donnent alors un pseudo.) */
+  /**
+   * Vrai pour toute nouvelle Séance (le Classement est systématique, issue 179), faux pour une Séance « sans
+   * classement » créée avant ce changement et encore en cours. Gardé dans le message : les anciennes versions du jeu,
+   * encore en cache sur des appareils, s'en servent pour savoir s'il faut demander un pseudo.
+   */
   avecClassement: boolean
-  /** Le Classement est-il en jeu : choisi, et au moins 2 Participants (classementEnJeu, src/domaine/seance.ts) ? */
+  /** Le Classement est-il en jeu : au moins 2 Participants (classementEnJeu, src/domaine/seance.ts) ? */
   classementEnJeu: boolean
   /** La Séance est fermée (3 h après sa création) : plus personne ne rejoint, plus rien n'avance. */
   fermee: boolean
@@ -113,7 +117,7 @@ export type VueAnimateur = VueCommune & {
   participants: { numero: number; pseudo: string | null }[]
   /** Au Duel en cours (ou dernier lancé) : les numéros de ceux qui ont répondu, dans l'ordre des réponses. */
   repondus: number[]
-  /** Le Classement de toute la salle, seulement aux étapes classement et fin, et si l'Animateur l'a choisi. */
+  /** Le Classement de toute la salle, seulement aux étapes classement et fin, et s'il est en jeu. */
   classement: LigneDeClassement[] | null
 }
 
@@ -127,8 +131,8 @@ export type VueParticipant = VueCommune & {
     choix: (string | null)[]
     score: ScoreDeSeance
     /**
-     * Sa ligne du Classement, seulement aux étapes classement et fin, et si l'Animateur l'a choisi ; avec le nombre
-     * de Participants qui ont un moins bon score (`derriere`), pour la phrase du téléphone (« dernier » :
+     * Sa ligne du Classement, seulement aux étapes classement et fin, et s'il est en jeu ; avec le nombre de
+     * Participants qui ont un moins bon score (`derriere`), pour la phrase du téléphone (« dernier » :
      * domaine/seance-phrases.ts), sans rien dévoiler des autres.
      */
     place: PlaceDuParticipant | null

@@ -13,7 +13,7 @@ import { EcranPartie } from '../ecrans/EcranPartie.tsx'
 import { EcranFin } from '../ecrans/EcranFin.tsx'
 import { lignesDuRecapitulatif } from '../domaine/recapitulatif.ts'
 import { CLE_MEMOIRE, creerMemoire, type Stockage } from './memoire.ts'
-import { partager } from './partager.ts'
+import { partager, partagerLeLien } from './partager.ts'
 import { contenant } from '../test/texte.ts'
 
 // Le navigateur simulé par Vitest (jsdom), qui permet de changer l'adresse de la page.
@@ -240,6 +240,13 @@ describe('La mesure d’audience du partage', () => {
   it('compte un score copié', async () => {
     await partager(TEXTE, { tactile: false, writeText: async () => {} })
     expect(recus()).toEqual(['partage'])
+  })
+
+  it('ne compte pas le lien d’une Séance : l’événement est réservé au partage du jeu', async () => {
+    const lien = 'https://duelcarbone.fr/rejoindre/K7RM4P'
+    expect(await partagerLeLien(lien, { tactile: true, share: async () => {} })).toBe('partage')
+    expect(await partagerLeLien(lien, { tactile: false, writeText: async () => {} })).toBe('copie')
+    expect(recus()).toEqual([])
   })
 
   it('ne compte ni un partage annulé, ni un échec', async () => {

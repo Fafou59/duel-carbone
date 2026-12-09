@@ -23,6 +23,16 @@ export async function partager(texte: string, env: Environnement = environnement
   return resultat
 }
 
+/**
+ * Partage ou copie le lien d'une Séance, de la même façon. Pas compté dans la mesure d'audience : l'événement
+ * « partage » dit combien de joueurs font connaître le jeu, pas combien d'Animateurs invitent leur salle.
+ */
+export const partagerLeLien = (adresse: string, env: Environnement = environnementReel()): Promise<ResultatPartage> =>
+  partagerOuCopier(adresse, env)
+
+/** L'appareil se sert-il surtout au doigt ? Le bouton annonce alors « Partager », et « Copier » sur un ordinateur. */
+export const estTactile = (): boolean => environnementReel().tactile
+
 async function partagerOuCopier(texte: string, env: Environnement): Promise<ResultatPartage> {
   // Sur ordinateur, Windows et macOS proposent aussi un menu de partage, mais peu pratique :
   // on lui préfère la copie, plus attendue. Le menu natif est réservé aux appareils tactiles.

@@ -29,6 +29,7 @@ import { ADRESSES, adresseDeRejoindre } from '../../navigateur/adresse.ts'
 import type { Memoire } from '../../navigateur/memoire.ts'
 import type { Evenement } from '../../navigateur/mesure.ts'
 import type { ConnexionDeSeance, EtatDeConnexion, ServeurDesSeances } from '../../navigateur/seance.ts'
+import { LienDeSeance } from './LienDeSeance.tsx'
 import { QrCode } from './QrCode.tsx'
 import '../EcranPartie.css'
 
@@ -57,9 +58,9 @@ type Props = {
   mesurer: (evenement: Evenement) => void
   /** « Rejouer une nouvelle Séance » (à la fin, ou une Séance fermée). */
   onNouvelle: () => void
-  /** Abandonner cette Séance (avant le premier Duel) pour revenir à la page d'explication. */
+  /** Abandonner cette Séance (avant le premier Duel) pour revenir à l'écran de création. */
   onAbandon: () => void
-  /** La Séance n'existe plus (effacée) ou refuse le jeton : retour à la page d'explication. */
+  /** La Séance n'existe plus (effacée) ou refuse le jeton : retour à l'écran de création. */
   onPerdue: () => void
 }
 
@@ -298,7 +299,7 @@ function Logo({ lien = false }: { lien?: boolean }) {
   return <p className="an-logo">{lien ? <a href={ADRESSES.jeu}>{contenu}</a> : contenu}</p>
 }
 
-/** Le QR code, l'adresse et le code : de quoi rejoindre la Séance. */
+/** Le QR code, l'adresse, le code et le lien à partager : de quoi rejoindre la Séance. */
 function Rejoindre({ code, compact = false }: { code: string; compact?: boolean }) {
   // L'adresse courte, à taper à la main (duelcarbone.fr/rejoindre) : elle mène au champ du code (adresse-courte.ts).
   const adresseCourte = `${window.location.host}${CHEMIN_REJOINDRE}`
@@ -310,6 +311,7 @@ function Rejoindre({ code, compact = false }: { code: string; compact?: boolean 
         <div>
           <p className="an-rejoindre__adresse">{adresseCourte}</p>
           {codeLu}
+          <LienDeSeance code={code} />
         </div>
       ) : (
         // Pendant l'attente, les deux façons de rejoindre, dites pas à pas (retour de Fabien le 28/11).
@@ -322,6 +324,7 @@ function Rejoindre({ code, compact = false }: { code: string; compact?: boolean 
           </p>
           <p className="an-rejoindre__etape">et tape le code :</p>
           {codeLu}
+          <LienDeSeance code={code} />
         </div>
       )}
     </div>
@@ -343,7 +346,7 @@ function Pseudo({ numero, pseudo, retirer }: { numero: number; pseudo: string; r
 function Medaille({ ligne }: { ligne: LigneDeClassement }) {
   if (!ligne.medaille) return null
   return (
-    <span className="an-medaille" role="img" aria-label={`médaille d’${ligne.medaille}`}>
+    <span className="an-medaille" role="img" aria-label={`médaille ${ligne.medaille === 'bronze' ? 'de ' : 'd’'}${ligne.medaille}`}>
       {MEDAILLES[ligne.medaille]}
     </span>
   )
@@ -577,7 +580,8 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, etape }: PropsCo
           </p>
         )}
         <h2 className="an-titre">Lequel émet le plus ?</h2>
-        <div className="an-lignes">
+        {/* L'explication d'un Duel thématique prend de la place : les Gestes se resserrent pour que tout tienne à l'écran. */}
+        <div className={`an-lignes${revele && thematique ? ' an-lignes--resserrees' : ''}`}>
           {ligne(duel.a)}
           <div className="an-entre">
             {revele ? (

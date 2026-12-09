@@ -34,6 +34,7 @@ const FERMETURES_DEFINITIVES = new Set([
 /** Les refus qui mettent fin à la connexion (les autres, comme un message mal compris, n'arrêtent rien). */
 const REFUS_DEFINITIFS: RefusDuServeur[] = ['inconnue', 'fermee', 'jeton', 'pleine', 'pseudo', 'terminee']
 
+/** `avecClassement` : faut-il un pseudo ? Toujours, sauf dans une Séance « sans classement » créée avant l'issue 179. */
 export type InformationsDeSeance = { code: string; avecClassement: boolean; ouverte: boolean }
 
 /** Ce qu'en voit l'écran : branché, en train de se rebrancher, ou arrêté pour de bon. */
@@ -48,7 +49,7 @@ export type ConnexionDeSeance = {
 
 export type ServeurDesSeances = {
   /** Crée une Séance avec les 10 Duels tirés par l'Animateur ; rend son code et le jeton de l'Animateur. */
-  creer: (demande: { classement: boolean; duels: string[] }) => Promise<{ code: string; jetonAnimateur: string } | null>
+  creer: (demande: { duels: string[] }) => Promise<{ code: string; jetonAnimateur: string } | null>
   /** Les informations d'une Séance ; 'inconnue' si elle n'existe pas (ou plus), null si le serveur ne répond pas. */
   lire: (code: string) => Promise<InformationsDeSeance | 'inconnue' | null>
   /**

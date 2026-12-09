@@ -94,7 +94,7 @@ export const REGLES = {
     participantsPourUnClassement: 2,
     /** Au-delà, la salle est pleine : personne d'autre ne peut rejoindre la Séance. */
     participantsMax: 100,
-    /** Un pseudo tient en 20 caractères au plus (il n'existe que si l'Animateur a choisi un Classement). */
+    /** Un pseudo tient en 20 caractères au plus. */
     longueurMaxDuPseudo: 20,
     /** La Séance se ferme 3 h après sa création : plus personne ne rejoint, plus rien n'avance. */
     dureeMaxEnHeures: 3,

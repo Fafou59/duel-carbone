@@ -34,8 +34,7 @@ function arrivee(etat: EtatSeance, pseudo: string): EtatSeance {
   return resultat.etat
 }
 const avancer = (etat: EtatSeance, conseil: string | null = null) => avancerSeance(etat, etat.etape, conseil)
-const enAttente = (classement = true) =>
-  ['Camille', 'Léo', 'Inès'].reduce(arrivee, creerSeance({ classement, duels: DUELS }))
+const enAttente = () => ['Camille', 'Léo', 'Inès'].reduce(arrivee, creerSeance({ duels: DUELS }))
 const vueDe = (etat: EtatSeance, numero = 1): VueParticipant => preparerLesVues(etat, { code: CODE, fermee: false }).participant(numero)!
 
 // --- Un faux serveur : le test pousse les vues, et lit ce que le téléphone envoie ---
@@ -129,7 +128,7 @@ afterEach(() => {
 })
 
 describe('rejoindre la Séance', () => {
-  it('remplit le code du QR code, demande un pseudo quand la Séance a un Classement, puis se présente au serveur', async () => {
+  it('remplit le code du QR code, demande un pseudo, puis se présente au serveur', async () => {
     const { connexions, memoire } = afficher()
     expect(screen.getByRole('heading', { name: 'Rejoindre la Séance' })).toBeInTheDocument()
     expect(screen.getByLabelText('Code de la Séance')).toHaveValue(CODE)
@@ -186,7 +185,7 @@ describe('rejoindre la Séance', () => {
     expect(screen.getByText(/Choisis un pseudo, de 20 caractères au plus/)).toBeInTheDocument()
   })
 
-  it('ne demande pas de pseudo sans Classement', async () => {
+  it('ne demande pas de pseudo dans une Séance « sans classement » créée avant l’issue 179', async () => {
     const { connexions } = afficher({ faux: serveurDeTest({ avecClassement: false, ouverte: true }) })
     await waitFor(() => expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeEnabled())
     expect(screen.queryByLabelText(/pseudo/)).not.toBeInTheDocument()
@@ -311,25 +310,25 @@ describe('la révélation', () => {
 })
 
 describe('le classement intermédiaire', () => {
-  it('montre le score, la place par palier avec ▲▼ et la phrase de ce classement, selon la place', () => {
+  it('montre le score, le rang avec ▲▼ et la phrase de ce classement, selon la place', () => {
     const memoire = creerMemoireDeSeance(stockageDeTest())
     memoire.retenirRejointe({ code: CODE, jeton: JETON, pseudo: 'Léo' })
     const srv = afficher({ memoire })
-    // Duel 1 : Camille et Inès trouvent, Léo (2) se trompe : 2e palier et dernier (à 3, pas de phrases de podium).
+    // Duel 1 : Camille et Inès trouvent, Léo (2) se trompe : deux Participants devant lui, il est 3e et dernier.
     let etat = avancer(repondre(repondre(repondre(avancer(enAttente()), 1, 0, bon(0)), 2, 0, faux(0)), 3, 0, bon(0)))
     etat = avancer(etat)
     srv.pousser(vueDe(etat, 2))
     expect(screen.getByRole('heading', { name: 'Classement après le Duel 1' })).toBeInTheDocument()
-    expect(screen.getByText('2e sur 3')).toBeInTheDocument()
+    expect(screen.getByText('3e sur 3')).toBeInTheDocument()
     expect(screen.getByText(/le Duel 2 arrive/)).toBeInTheDocument()
     expect(screen.getByText(PHRASES_DE_PLACE.dernier[0])).toBeInTheDocument()
 
-    // Duel 2 : Léo seul trouve ; tous à 1 bonne réponse, en tête ex aequo, Léo remonte d'une place.
+    // Duel 2 : Léo seul trouve ; tous à 1 bonne réponse, en tête ex aequo, Léo remonte de deux places.
     etat = avancer(repondre(avancer(etat), 2, 1, bon(1)))
     etat = avancer(etat)
     srv.pousser(vueDe(etat, 2))
     expect(screen.getByText(/1er ex aequo sur 3/)).toBeInTheDocument()
-    expect(screen.getByText('1 place gagnée')).toBeInTheDocument()
+    expect(screen.getByText('2 places gagnées')).toBeInTheDocument()
     expect(screen.getByText(PHRASES_DE_PLACE['en-tete-a-egalite'][1])).toBeInTheDocument()
   })
 
@@ -380,9 +379,9 @@ describe('la fin de la Séance', () => {
     expect(screen.getByRole('dialog', { name: 'Détail du Duel 1' })).toBeInTheDocument()
   })
 
-  it('seul dans la Séance, ne montre ni place ni médaille, même avec un Classement choisi', () => {
+  it('seul dans la Séance, ne montre ni place ni médaille, même avec un bon score', () => {
     const srv = dejaDansLaSeance()
-    let etat = arrivee(creerSeance({ classement: true, duels: DUELS }), 'Camille')
+    let etat = arrivee(creerSeance({ duels: DUELS }), 'Camille')
     while (etat.etape.phase !== 'fin') {
       if (etat.etape.phase === 'duel') etat = repondre(etat, 1, etat.etape.index, bon(etat.etape.index))
       // Jamais de classement intermédiaire à un seul Participant.
