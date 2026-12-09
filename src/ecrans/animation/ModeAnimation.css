@@ -456,7 +456,9 @@ li:hover > .an-retirer,
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 1.6vh;
+  /* Deux fois cet écart entre les cartes (la ligne de la pastille est au milieu) : de quoi loger une grande pastille
+     sans couvrir les textes. */
+  gap: 1.8vh;
 }
 .an-ligne {
   flex: 1 0 auto;
@@ -484,7 +486,7 @@ li:hover > .an-retirer,
    sans déborder d'un écran peu haut. Le premier nombre est le minimum. */
 .an-geste__icone {
   flex: none;
-  font-size: max(4.2em, min(9.5vw, 17vh));
+  font-size: max(4.2em, min(8vw, 14vh));
   line-height: 1;
 }
 .an-geste__textes {
@@ -494,35 +496,35 @@ li:hover > .an-retirer,
 .an-geste__titre {
   display: block;
   font-weight: 800;
-  font-size: max(1.45em, min(2.5vw, 4.5vh));
+  font-size: max(1.45em, min(2.1vw, 3.8vh));
   line-height: 1.2;
 }
 /* La description de la Quantité doit rester lisible du fond de la salle. */
 .an-geste__sous-titre {
   display: block;
-  font-size: max(1.25em, min(1.9vw, 3.4vh));
+  font-size: max(1.25em, min(1.6vw, 2.9vh));
   color: var(--discret);
 }
 .an-geste__empreinte {
   flex: none;
   font-weight: 800;
-  font-size: max(1.5em, min(2.6vw, 4.6vh));
+  font-size: max(1.5em, min(2.2vw, 3.9vh));
 }
 /* La révélation d'un Duel thématique : moins grand, pour laisser la place à son explication (370 caractères au plus). */
 .an-lignes--resserrees .an-ligne {
   padding-block: 1.2vh;
 }
 .an-lignes--resserrees .an-geste__icone {
-  font-size: max(4.2em, min(7vw, 12vh));
+  font-size: max(4.2em, min(6.5vw, 11vh));
 }
 .an-lignes--resserrees .an-geste__titre {
-  font-size: max(1.45em, min(2vw, 3.5vh));
+  font-size: max(1.45em, min(1.9vw, 3.4vh));
 }
 .an-lignes--resserrees .an-geste__sous-titre {
   font-size: max(1.25em, min(1.5vw, 2.7vh));
 }
 .an-lignes--resserrees .an-geste__empreinte {
-  font-size: max(1.5em, min(2.2vw, 3.9vh));
+  font-size: max(1.5em, min(2vw, 3.6vh));
 }
 /* Entre les deux Gestes : une ligne de hauteur nulle, au milieu de l'écart ; la pastille y est centrée. */
 .an-entre {
@@ -545,7 +547,7 @@ li:hover > .an-retirer,
   border-radius: 999px;
   background: var(--encre);
   color: var(--fond);
-  font-size: max(1em, min(1.6vw, 2.8vh));
+  font-size: max(1em, min(2.2vw, 3.9vh));
   font-weight: 900;
 }
 .an-rapport {
@@ -558,11 +560,19 @@ li:hover > .an-retirer,
   background: var(--marque);
   color: var(--sur-marque);
   box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
-  font-size: 0.9em;
+  /* Le chiffre à retenir de chaque Duel : plus grand que les titres des Gestes (retour de Fabien du 09/12). */
+  font-size: max(0.9em, min(1.6vw, 2.9vh));
+  white-space: nowrap;
 }
 .an-rapport b {
   font-size: 1.6em;
   font-weight: 900;
+}
+/* Sur un écran peu haut (téléphone en paysage), ce grand chiffre couvrirait les textes des Gestes. */
+@media (min-width: 1000px) and (min-height: 500px) {
+  .an-rapport b {
+    font-size: 2.1em;
+  }
 }
 .an-rapport small {
   font-size: 0.85em;
