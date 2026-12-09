@@ -22,7 +22,9 @@ describe('Page Mentions légales et vie privée', () => {
     const partie = screen.getByRole('region', { name: 'Pendant une Séance du Mode animation' })
     expect(partie).toHaveTextContent(/ton téléphone tire au hasard un jeton/)
     expect(partie).toHaveTextContent(/Il ne vaut que pour cette Séance/)
-    expect(partie).toHaveTextContent(/ton pseudo \(20 caractères au plus\), que l'Animateur peut retirer d'un clic/)
+    // Le pseudo est toujours demandé (issue 179).
+    expect(partie).toHaveTextContent(/le pseudo que tu choisis en entrant \(20 caractères au plus\)/)
+    expect(partie).toHaveTextContent(/l'Animateur peut le retirer d'un clic/)
     expect(partie).toHaveTextContent(/Jamais ton adresse IP/)
     // Les durées sont lues dans les règles (REGLES.seance), jamais écrites à la main.
     expect(partie).toHaveTextContent(/La Séance se ferme 3 heures après sa création, et tout est effacé au bout de 24 heures/)

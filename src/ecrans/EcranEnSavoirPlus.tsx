@@ -229,17 +229,21 @@ const PARTIES: PartieDeLecture[] = [
         <p>
           Pour un atelier, une Fresque du Climat ou une réunion d'équipe, le Mode animation fait jouer toute une salle
           en direct. L'Animateur crée une Séance depuis son ordinateur, sans compte, et la projette : jusqu'à{' '}
-          {REGLES.seance.participantsMax} Participants la rejoignent avec leur téléphone, en scannant un QR code ou en
-          tapant un code. Il lance chaque Duel, sans chrono ; la réponse se révèle dès que tout le monde a répondu, ou
+          {REGLES.seance.participantsMax} Participants la rejoignent avec leur téléphone, en scannant un QR code, en
+          ouvrant le lien de la Séance ou en tapant son code. Il lance chaque Duel, sans chrono ; la réponse se révèle dès que tout le monde a répondu, ou
           plus tôt s'il le décide : chacun voit alors s'il a trouvé, et la part de la salle qui a répondu comme lui. Sans
           aucun téléphone, la Séance sert aussi de discussion collective : la salle débat de chaque Duel à voix haute.
         </p>
         <p>
           Une Séance compte {REGLES.nombreDeDuels} Duels, tirés comme ceux de l'Entraînement, du plus facile au plus serré,
-          avec toujours un Duel ★. L'Animateur peut choisir un classement : chacun prend alors un pseudo, et à partir de{' '}
-          {REGLES.seance.participantsPourUnClassement} Participants le classement s'affiche entre les Duels, avec des
-          médailles pour les trois premières places à la fin (les ex aequo partagent la leur). Une Séance ne compte ni pour ta série, ni pour ton record ; ses réponses s'ajoutent à la
-          part des réponses de chaque paire de gestes, comme celles d'une Partie.
+          avec toujours un Duel ★. Chacun prend un pseudo, et à partir de {REGLES.seance.participantsPourUnClassement}{' '}
+          Participants le classement s'affiche entre les Duels, puis à la fin avec les médailles. Les ex aequo partagent
+          leur rang, et le suivant compte tous ceux qui le précèdent : après deux premiers, on est 3e. L'or va au rang 1,
+          l'argent au rang 2, le bronze au rang 3. La vitesse de réponse ne compte pas.
+        </p>
+        <p>
+          Une Séance ne compte ni pour ta série, ni pour ton record ; ses réponses s'ajoutent à la part des réponses de
+          chaque paire de gestes, comme celles d'une Partie.
         </p>
         <p>
           <a href={ADRESSES.animer}>Animer une Séance</a>. Ce qu'une Séance garde, et combien de temps : voir les{' '}

@@ -91,9 +91,9 @@ const PARTIES: PartieDeLecture[] = [
           Quand tu rejoins une Séance, ton téléphone tire au hasard un jeton, qu'il garde dans ton navigateur et envoie
           avec chacune de tes réponses : il te rend ta place si la connexion se coupe ou si ton téléphone se met en
           veille. Il ne vaut que pour cette Séance : il ne permet pas de te reconnaître d'une Séance à l'autre. Le
-          serveur de la Séance garde ce jeton, tes réponses (pour ton score, le classement et la part de la salle) et,
-          si l'Animateur a choisi un classement, ton pseudo ({longueurMaxDuPseudo} caractères au plus), que
-          l'Animateur peut retirer d'un clic. L'ordinateur de l'Animateur garde de même son propre jeton, qui lui
+          serveur de la Séance garde ce jeton, tes réponses (pour ton score, le classement et la part de la salle) et
+          le pseudo que tu choisis en entrant ({longueurMaxDuPseudo} caractères au plus) : toute la salle le voit sur
+          l'écran commun, il n'a pas besoin d'être ton vrai nom, et l'Animateur peut le retirer d'un clic. L'ordinateur de l'Animateur garde de même son propre jeton, qui lui
           seul permet de faire avancer la Séance. Jamais ton adresse IP.
         </p>
         <p>
