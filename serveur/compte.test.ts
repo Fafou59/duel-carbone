@@ -38,7 +38,8 @@ function monde(reglages: Partial<EnvironnementDuCompte> = {}) {
   const transport = vi.fn(async (requete: Request) => {
     const corps = (await requete.json()) as Record<string, unknown>
     if (requete.url.includes('turnstile')) {
-      return Response.json({ success: corps.response === BON_JETON, hostname: hoteDeTurnstile })
+      const bon = corps.response === BON_JETON
+      return Response.json({ success: bon, hostname: hoteDeTurnstile, 'error-codes': bon ? [] : ['invalid-input-response'] })
     }
     if (brevoEnAttente) await brevoEnAttente
     const destinataire = (corps.to as { email: string }[])[0].email
@@ -463,6 +464,7 @@ describe('les journaux du Worker', () => {
     const noter = (...args: unknown[]) => void journaux.push(args.map(String).join(' '))
     vi.spyOn(console, 'log').mockImplementation(noter)
     vi.spyOn(console, 'error').mockImplementation(noter)
+    vi.spyOn(console, 'warn').mockImplementation(noter)
   })
   afterEach(() => vi.restoreAllMocks())
 
@@ -479,6 +481,18 @@ describe('les journaux du Worker', () => {
     expect(tout).not.toContain('@')
     expect(tout).not.toContain(jeton)
     for (const { code } of m.emails) expect(tout).not.toContain(code)
+  })
+
+  it('disent pourquoi Turnstile refuse (codes d’erreur, nom du site), sans le jeton', async () => {
+    const m = monde()
+    await m.demander('joueur@exemple.fr', { jeton: 'jeton-de-robot-tres-reconnaissable' })
+    m.turnstileRepondPour('site-copieur.example')
+    await m.demander('joueur@exemple.fr')
+    const tout = journaux.join('\n')
+    expect(tout).toContain('jeton refusé ; erreurs : invalid-input-response ; site attendu duelcarbone.fr')
+    expect(tout).toContain('jeton valable ; erreurs : aucune ; site attendu duelcarbone.fr, reçu site-copieur.example')
+    expect(tout).not.toContain('jeton-de-robot-tres-reconnaissable')
+    expect(tout).not.toContain('@')
   })
 })
 

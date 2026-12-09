@@ -200,11 +200,21 @@ export async function verifierTurnstile(jeton: string, secret: string, hote: str
         body: JSON.stringify({ secret, response: jeton }),
       }),
     )
-    const verdict = (await reponse.json()) as { success?: unknown; hostname?: unknown }
+    const verdict = (await reponse.json()) as { success?: unknown; hostname?: unknown; 'error-codes'?: unknown }
     const hoteAttendu = estUneCleDEssai(secret) ? 'example.com' : hote
-    return verdict.success === true && verdict.hostname === hoteAttendu
+    if (verdict.success === true && verdict.hostname === hoteAttendu) return true
+    // La raison du refus, pour pouvoir la comprendre : les codes d'erreur de Cloudflare (« invalid-input-secret »,
+    // « timeout-or-duplicate »…) et les noms de site. Ni le jeton, ni le secret, ni rien sur la personne.
+    const erreurs = Array.isArray(verdict['error-codes']) ? verdict['error-codes'].filter((e) => typeof e === 'string').join(', ') : ''
+    const recu = typeof verdict.hostname === 'string' ? verdict.hostname : '?'
+    console.warn(
+      `Compte : Turnstile refuse la vérification (${verdict.success === true ? 'jeton valable' : 'jeton refusé'} ; ` +
+        `erreurs : ${erreurs || 'aucune'} ; site attendu ${hoteAttendu}, reçu ${recu}).`,
+    )
+    return false
   } catch {
     // Cloudflare injoignable : pas de Code pour l'instant ; le jeu, lui, se joue normalement.
+    console.warn('Compte : Turnstile ne répond pas.')
     return false
   }
 }
