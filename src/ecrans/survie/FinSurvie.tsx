@@ -101,9 +101,11 @@ export function FinSurvie({
         <span className="recap__equivalence" aria-hidden="true">
           1 <Icone id={rate.plus.id} /> = {formaterMultiple(rate.rapport)} <Icone id={rate.moins.id} />
         </span>
-        <span className="survie__fin-explication">
-          {rate.plus.titre} émet {formaterMultiple(rate.rapport)} fois plus {queDevant(rate.moins.titre)}. Revoir
-          l'explication →
+        {/* L'équation seule à l'écran, pour alléger ; la phrase reste pour les lecteurs d'écran, qui ne lisent pas les icônes. */}
+        <span className="visuellement-cache">
+          {' '}
+          : {rate.plus.titre} émet {formaterMultiple(rate.rapport)} fois plus {queDevant(rate.moins.titre)}. Revoir
+          l'explication.
         </span>
       </button>
       {rateOuvert && (

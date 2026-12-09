@@ -295,12 +295,6 @@ body:has(.survie__annonce[open]) {
   max-width: 420px;
 }
 
-.survie__fin-explication {
-  display: block;
-  margin-top: 4px;
-  font-size: 14px;
-}
-
 .survie__fin-deplier {
   margin-top: 12px;
 }

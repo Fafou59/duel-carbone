@@ -53,3 +53,15 @@ describe('La fin de la Survie : défier ses proches', () => {
     expect(screen.getByText(/Sauras-tu faire mieux/)).toBeInTheDocument()
   })
 })
+
+describe('La fin de la Survie : le Duel qui t’a eu', () => {
+  it('ne montre que l’équation, et garde la phrase pour les lecteurs d’écran', () => {
+    const lignes = lignesDeTest()
+    const rate = lignes[lignes.length - 1]
+    const { container } = render(<FinSurvie refTitre={() => {}} lignes={lignes} ancienRecord={null} onRejouer={() => {}} />)
+    const caseRatee = container.querySelector('.survie__fin-rate')!
+    // À l'écran : le numéro et l'équation, sans phrase visible.
+    expect(caseRatee.querySelector('.visuellement-cache')).toHaveTextContent(`${rate.plus.titre} émet`)
+    expect(caseRatee).toHaveAccessibleName(expect.stringMatching(new RegExp(`Duel 8 *: ${rate.plus.titre} émet .*Revoir l'explication\.$`)))
+  })
+})
