@@ -100,7 +100,7 @@ export const CONSEILS: Conseil[] = [
     relu: { bouteille: '175', soda: '60' },
     lien: {
       url: `${NGC}/alimentation/reduire-consommation-boissons-sucrees`,
-      titre: 'Boissons sucrées : connaissez-vous leur impact sur le climat ?',
+      titre: 'Boissons sucrées : connais-tu leur impact sur le climat ?',
     },
     declencheurs: ['eau-bouteille', 'eau-robinet', 'eau-bouteille-33cl', 'soda'],
   },
@@ -127,7 +127,7 @@ export const CONSEILS: Conseil[] = [
     relu: { economie: '54' },
     lien: {
       url: `${NGC}/alimentation/reduire-consommation-cafe`,
-      titre: 'Et si vous réduisiez votre consommation de café ?',
+      titre: 'Et si tu réduisais ta consommation de café ?',
     },
     declencheurs: ['cafe', 'the', 'cafetiere-dosettes', 'cafetiere-filtre'],
   },
@@ -178,7 +178,7 @@ export const CONSEILS: Conseil[] = [
     relu: { allerRetour: '2,1', objectif: '2' },
     lien: {
       url: `${NGC}/transport/limiter-avion-longues-distances`,
-      titre: "Avez-vous mesuré l'impact de votre voyage ?",
+      titre: "As-tu mesuré l'impact de ton voyage ?",
     },
     declencheurs: ['paris-new-york'],
   },
@@ -210,7 +210,7 @@ export const CONSEILS: Conseil[] = [
     relu: { economie: '580' },
     lien: {
       url: `${NGC}/transport/mobilite-decarbonee-entreprise`,
-      titre: 'Salarié⋅e ? Incitez votre employeur à la mobilité durable',
+      titre: 'Salarié⋅e ? Incite ton employeur à la mobilité durable',
     },
     declencheurs: ['voiture-10km', 'velo-electrique-10km', 'trottinette-10km', 'scooter-10km'],
   },
@@ -228,7 +228,7 @@ export const CONSEILS: Conseil[] = [
     relu: { economie: '330' },
     lien: {
       url: `${NGC}/transport/voiture-electrique`,
-      titre: "Acquérir un véhicule électrique : qu'est-ce que vous y gagnez ?",
+      titre: "Acquérir un véhicule électrique : qu'est-ce que tu y gagnes ?",
     },
     declencheurs: ['voiture-10km', 'voiture-electrique-10km', 'paris-marseille-voiture'],
   },
@@ -272,7 +272,7 @@ export const CONSEILS: Conseil[] = [
     relu: { voiture: '14', ter: '2,8', tgv: '0,3' },
     lien: {
       url: `${NGC}/transport/vacances-en-train`,
-      titre: "Partir en train, qu'est-ce que vous allez y gagner ?",
+      titre: "Partir en train, qu'est-ce que tu vas y gagner ?",
     },
     declencheurs: ['ter-100km', 'tgv-100km', 'autocar-100km'],
   },
@@ -389,7 +389,7 @@ export const CONSEILS: Conseil[] = [
     relu: { part: '92' },
     lien: {
       url: `${NGC}/consommation/achat-seconde-main`,
-      titre: "Acheter d'occasion, qu'est-ce que vous allez y gagner ?",
+      titre: "Acheter d'occasion, qu'est-ce que tu vas y gagner ?",
     },
     declencheurs: [
       'jean',
@@ -414,7 +414,7 @@ export const CONSEILS: Conseil[] = [
     relu: { total: '179', repas: '36' },
     lien: {
       url: `${NGC}/consommation/achat-seconde-main`,
-      titre: "Acheter d'occasion, qu'est-ce que vous allez y gagner ?",
+      titre: "Acheter d'occasion, qu'est-ce que tu vas y gagner ?",
     },
     declencheurs: ['canape', 'lit', 'armoire', 'table', 'chaise'],
   },
@@ -430,7 +430,7 @@ export const CONSEILS: Conseil[] = [
     lien: {
       // « renouvables » : c'est bien l'adresse de Nos Gestes Climat (« renouvelables » mène à une page 404, vérifié le 25/11).
       url: `${NGC}/logement/chauffage-energies-renouvables`,
-      titre: 'Quelle énergie choisir pour votre chauffage ?',
+      titre: 'Quelle énergie choisir pour ton chauffage ?',
     },
     declencheurs: ['chauffage-gaz', 'chauffage-fioul', 'chauffage-pac'],
   },
