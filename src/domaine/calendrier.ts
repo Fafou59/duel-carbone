@@ -88,6 +88,15 @@ export function pairesDesDerniersJours(calendrier: Calendrier, aujourdhui: strin
   return calendrier.jours.slice(Math.max(0, fin - n), Math.max(0, fin)).flatMap(cles)
 }
 
+/**
+ * Les codes « a>b » des 10 Duels d'un jour, tels que le calendrier les a gardés, ou null pour un jour qu'il ne couvre
+ * pas (avant son premier jour, ou au-delà de son dernier). Sans reboucler, contrairement à `partieDuJour` : on s'en sert
+ * pour savoir ce qu'un joueur a vraiment joué ce jour-là (le Carnet de départ, progression.ts).
+ */
+export function codesDuCalendrier(calendrier: Calendrier, jour: string): string[] | null {
+  return calendrier.jours[joursEntre(calendrier.debut, jour)] ?? null
+}
+
 /** Combien de jours le calendrier couvre encore après aujourd'hui. */
 export const joursRestants = (calendrier: Calendrier, aujourdhui: string): number =>
   joursEntre(aujourdhui, decalerJour(calendrier.debut, calendrier.jours.length - 1))

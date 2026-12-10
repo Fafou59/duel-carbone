@@ -164,11 +164,11 @@ function tirerPondere<T>(elements: T[], poids: (element: T) => number, hasard: S
 }
 
 /** Les paires qu'on peut tirer au hasard (jouables, pas au-delà du plafond), et leur répartition par tranche. */
-type PairesTirables = { paires: Candidat[]; parDuel: Candidat[][] }
+export type PairesTirables = { paires: Candidat[]; parDuel: Candidat[][] }
 
 /** Calculées une seule fois par catalogue : le calibrage simule des milliers de Parties avec le même catalogue. */
 const pairesParCatalogue = new WeakMap<GesteCalcule[], PairesTirables>()
-function pairesTirables(gestes: GesteCalcule[]): PairesTirables {
+export function pairesTirables(gestes: GesteCalcule[]): PairesTirables {
   let resultat = pairesParCatalogue.get(gestes)
   if (!resultat) {
     const paires = pairesJouables(gestes).filter((c) => c.rapport < REGLES.plafond)
@@ -216,7 +216,7 @@ function distance(r: number, { min, max }: Tranche): number {
 }
 
 /** Les candidats dont le Rapport est le plus proche de la tranche (à égalité près) : toute la tranche si elle en a. */
-function lesPlusProches(candidats: Candidat[], tranche: Tranche): Candidat[] {
+export function lesPlusProches(candidats: Candidat[], tranche: Tranche): Candidat[] {
   let meilleure = Number.POSITIVE_INFINITY
   for (const c of candidats) meilleure = Math.min(meilleure, distance(c.rapport, tranche))
   return candidats.filter((c) => distance(c.rapport, tranche) - meilleure < 1e-9)

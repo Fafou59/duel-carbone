@@ -44,3 +44,17 @@ export function texteDePartageDuJour({
     .filter(Boolean)
     .join('\n')
 }
+
+/**
+ * Le texte de partage d'une Survie (PRD docs/prd-survie.md, section 4) : texte seul, ni grille ni image pour
+ * l'instant, et seulement le nombre de Duels d'affilée (pas le Palier, pour rester léger). Le lien porte ?ref=survie,
+ * pour compter les arrivées par ce partage (la mesure efface ensuite ce ?ref).
+ *
+ *     J'ai survécu 17 duels d'affilée 👑
+ *     Sauras-tu faire mieux ?
+ *     https://duelcarbone.fr/?ref=survie
+ */
+export function texteDePartageDeSurvie(score: number): string {
+  const duels = `${score} duel${score > 1 ? 's' : ''}`
+  return [`J'ai survécu ${duels} d'affilée 👑`, 'Sauras-tu faire mieux ?', `${ADRESSE_DU_JEU}/?ref=survie`].join('\n')
+}

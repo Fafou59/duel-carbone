@@ -61,21 +61,21 @@ describe('les Séances, vues du navigateur', () => {
   it('créent une Séance et rendent son code et le jeton de l’Animateur', async () => {
     const faireFetch = vi.fn((_adresse: string, _init?: RequestInit) => reponse({ code: 'K7RM4P', jetonAnimateur: 'secret' }, 201))
     const serveur = serveurDesSeances({ faireFetch: faireFetch as unknown as typeof fetch })
-    expect(await serveur.creer({ classement: true, duels: ['a>b'] })).toEqual({ code: 'K7RM4P', jetonAnimateur: 'secret' })
+    expect(await serveur.creer({ duels: ['a>b'] })).toEqual({ code: 'K7RM4P', jetonAnimateur: 'secret' })
     const [adresse, init] = faireFetch.mock.calls[0]
     expect(adresse).toBe(ADRESSE_DES_SEANCES)
     expect(init).toMatchObject({ method: 'POST', headers: { 'Content-Type': 'application/json' } })
-    expect(JSON.parse(init?.body as string)).toEqual({ classement: true, duels: ['a>b'] })
+    expect(JSON.parse(init?.body as string)).toEqual({ duels: ['a>b'] })
   })
 
   it('rendent null, sans erreur, quand le serveur refuse ou ne répond pas', async () => {
     const refus = serveurDesSeances({ faireFetch: () => reponse({ erreur: 'Séances indisponibles' }, 503) })
-    expect(await refus.creer({ classement: true, duels: [] })).toBeNull()
+    expect(await refus.creer({ duels: [] })).toBeNull()
     expect(await refus.lire('K7RM4P')).toBeNull()
     const horsLigne = serveurDesSeances({ faireFetch: () => Promise.reject(new TypeError('Failed to fetch')) })
-    expect(await horsLigne.creer({ classement: true, duels: [] })).toBeNull()
+    expect(await horsLigne.creer({ duels: [] })).toBeNull()
     const abime = serveurDesSeances({ faireFetch: () => reponse({ code: 'pas un code', jetonAnimateur: 'x' }, 201) })
-    expect(await abime.creer({ classement: true, duels: [] })).toBeNull()
+    expect(await abime.creer({ duels: [] })).toBeNull()
   })
 
   it('disent si une Séance existe', async () => {

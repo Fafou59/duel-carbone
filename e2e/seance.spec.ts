@@ -1,5 +1,5 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { tabulerJusqua, verifierAccessibilite } from './outils.ts'
+import { expect, test, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from '@playwright/test'
+import { focus, tabulerJusqua, verifierAccessibilite } from './outils.ts'
 
 /**
  * Une Séance du Mode animation entière, de bout en bout (PRD du Mode animation, section 8) : un Animateur sur un
@@ -7,6 +7,7 @@ import { tabulerJusqua, verifierAccessibilite } from './outils.ts'
  * (duelcarbone.fr/rejoindre) ; le second se reconnecte en plein Duel (téléphone en veille, onglet fermé puis
  * rouvert). Tout se joue au clavier : Espace pour l'Animateur, 1 et 2 pour les téléphones. La réponse se révèle
  * d'elle-même quand les deux ont répondu, et un double-clic ne fait jamais sauter d'étape.
+ * Un autre parcours met l'écran de l'Animateur sur un téléphone posé en paysage (800 × 360, issue 179).
  * Chaque écran passe l'analyse d'accessibilité (axe-core), en mode clair et en mode sombre.
  *
  * Ici, pas de faux serveur : la Séance vit dans son vrai Durable Object, servi en local par `wrangler dev`
@@ -38,11 +39,27 @@ async function espace(animateur: Page, suite: RegExp) {
 }
 
 /**
- * Un Participant rejoint la Séance : par le QR code (il arrive sur #rejoindre/<code>, code rempli), ou par l'adresse
- * courte affichée dessous (/rejoindre, que le serveur renvoie vers #rejoindre), où il tape le code lui-même.
+ * Le détail des émissions, ouvert à la souris : il tient à l'écran sans défiler. Une fois fermé, le bouton principal a
+ * le focus : Espace fait avancer la Séance au lieu de rouvrir le détail (constaté par Fabien le 10/12).
  */
-async function rejoindre(page: Page, code: string, pseudo: string, deja: Ecrans, par: 'qr' | 'adresse courte' = 'qr') {
-  await page.goto(par === 'qr' ? `/#rejoindre/${code}` : '/rejoindre')
+async function parcourirLeDetail(animateur: Page, deja: Ecrans) {
+  await animateur.getByRole('button', { name: 'Voir le détail des émissions' }).click()
+  const fenetre = animateur.getByRole('dialog', { name: 'Le détail des émissions' })
+  await expect(fenetre).toBeVisible()
+  expect(await fenetre.evaluate((f) => f.scrollHeight <= f.clientHeight)).toBe(true)
+  await analyser(animateur, 'Animateur : détail des émissions', deja)
+  await animateur.keyboard.press('Escape')
+  await expect(fenetre).toBeHidden()
+  await expect(boutonPrincipal(animateur)).toBeFocused()
+}
+
+/**
+ * Un Participant rejoint la Séance : par le QR code (il arrive sur #rejoindre/<code>, code rempli), par le lien que
+ * l'Animateur lui a envoyé (/rejoindre/<code>, code rempli aussi), ou par l'adresse courte affichée sous le QR code
+ * (/rejoindre, que le serveur renvoie vers #rejoindre), où il tape le code lui-même.
+ */
+async function rejoindre(page: Page, code: string, pseudo: string, deja: Ecrans, par: 'qr' | 'adresse courte' | 'lien' = 'qr') {
+  await page.goto({ qr: `/#rejoindre/${code}`, 'adresse courte': '/rejoindre', lien: `/rejoindre/${code}` }[par])
   await expect(page.getByRole('heading', { name: 'Rejoindre la Séance' })).toBeVisible()
   if (par === 'adresse courte') {
     expect(new URL(page.url()).hash).toBe('#rejoindre')
@@ -58,6 +75,26 @@ async function rejoindre(page: Page, code: string, pseudo: string, deja: Ecrans,
   await analyser(page, 'téléphone : attente', deja)
 }
 
+/**
+ * « Comment ça marche », au clavier : la fenêtre s'ouvre, les flèches font défiler ses quatre vues (chacune arrive
+ * vraiment à l'écran), Échap la ferme et rend le focus au bouton.
+ */
+async function parcourirLeCarrousel(page: Page, deja: Ecrans) {
+  await tabulerJusqua(page, /^Comment ça marche$/)
+  await page.keyboard.press('Enter')
+  const fenetre = page.getByRole('dialog', { name: 'Comment ça marche' })
+  const titres = ['Affiche l’écran', 'Fais entrer les participants', 'Lance les duels', 'Découvrez le podium']
+  for (const [i, titre] of titres.entries()) {
+    if (i > 0) await page.keyboard.press('ArrowRight')
+    await expect(fenetre.getByText(`Étape ${i + 1} sur 4 : ${titre}`)).toBeAttached()
+    await expect(fenetre.getByRole('heading', { name: `${i + 1}. ${titre}` })).toBeInViewport({ ratio: 1 })
+    if (i === 0 || i === titres.length - 1) await analyser(page, `Animateur : carrousel, vue ${i + 1}`, deja)
+  }
+  await page.keyboard.press('Escape')
+  await expect(fenetre).toBeHidden()
+  await expect(focus(page)).toHaveText('Comment ça marche')
+}
+
 /** Un Participant répond au Duel affiché avec la touche 1 ou 2, et attend la révélation. */
 async function repondre(page: Page, numero: number, touche: '1' | '2') {
   await expect(page.getByText(`Duel ${numero}/10`, { exact: true })).toBeVisible()
@@ -65,8 +102,15 @@ async function repondre(page: Page, numero: number, touche: '1' | '2') {
   await expect(page.getByText(/Réponse envoyée/)).toBeVisible()
 }
 
-async function nouveauContexte(browser: Browser, theme: 'light' | 'dark', largeur: number, hauteur: number): Promise<BrowserContext> {
+async function nouveauContexte(
+  browser: Browser,
+  theme: 'light' | 'dark',
+  largeur: number,
+  hauteur: number,
+  options: BrowserContextOptions = {},
+): Promise<BrowserContext> {
   return browser.newContext({
+    ...options,
     baseURL: SERVEUR_COMPLET,
     colorScheme: theme,
     viewport: { width: largeur, height: hauteur },
@@ -86,24 +130,34 @@ for (const theme of ['light', 'dark'] as const) {
 
     // L'Animateur, sur un ordinateur relié au projecteur (16:9).
     const ordinateur = await nouveauContexte(browser, theme, 1280, 720)
+    await ordinateur.grantPermissions(['clipboard-read', 'clipboard-write'])
     const animateur = await ordinateur.newPage()
     await animateur.goto('/#animer')
     await expect(animateur.getByRole('heading', { level: 1, name: 'Animer une Séance' })).toBeVisible()
-    await analyser(animateur, 'Animateur : explication', deja)
-    // « Avec un classement » est déjà choisi : Tab jusqu'au bouton, Entrée.
-    await tabulerJusqua(animateur, /^Créer la Séance$/)
+    await analyser(animateur, 'Animateur : création', deja)
+    await parcourirLeCarrousel(animateur, deja)
+    // « Créer la Séance » est juste avant : Maj+Tab, Entrée. Rien d'autre à choisir.
+    await animateur.keyboard.press('Shift+Tab')
+    await expect(focus(animateur)).toHaveText('Créer la Séance')
     await animateur.keyboard.press('Enter')
     await expect(animateur.getByRole('heading', { name: 'Rejoins la Séance avec ton téléphone' })).toBeVisible()
     const code = (await animateur.locator('.an-rejoindre__code').first().textContent())?.trim() ?? ''
     expect(code).toMatch(/^[A-Z0-9]{6}$/)
     await analyser(animateur, 'Animateur : attente', deja)
 
+    // Le lien à partager : l'adresse seule, vraiment copiée. Après un clic, Espace reste le bouton principal.
+    await animateur.getByRole('button', { name: 'Copier le lien' }).click()
+    await expect(animateur.getByRole('button', { name: '✓ Lien copié' })).toBeVisible()
+    const lien = await animateur.evaluate(() => navigator.clipboard.readText())
+    expect(lien).toBe(`${SERVEUR_COMPLET}/rejoindre/${code}`)
+    expect(await animateur.evaluate(() => document.activeElement === document.body)).toBe(true)
+
     // Deux Participants, chacun sur son téléphone.
     const telephoneDeCamille = await nouveauContexte(browser, theme, 375, 812)
     const telephoneDeLeo = await nouveauContexte(browser, theme, 375, 812)
     const camille = await telephoneDeCamille.newPage()
     let leo = await telephoneDeLeo.newPage()
-    await rejoindre(camille, code, 'Camille', deja)
+    await rejoindre(camille, code, 'Camille', deja, theme === 'light' ? 'qr' : 'lien')
     await rejoindre(leo, code, 'Léo', deja, 'adresse courte')
     await expect(animateur.getByRole('listitem').filter({ hasText: 'Camille' })).toBeVisible()
     await expect(animateur.getByRole('listitem').filter({ hasText: 'Léo' })).toBeVisible()
@@ -139,6 +193,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
       if (n === 1) {
         await analyser(animateur, 'Animateur : révélation', deja)
+        await parcourirLeDetail(animateur, deja)
         await analyser(camille, 'téléphone : révélation', deja)
       }
       if (n === 10) break
@@ -209,3 +264,111 @@ test('une discussion collective, sans aucun téléphone, jusqu’à la fin', asy
     await ordinateur.close()
   }
 })
+
+/**
+ * L'écran de l'Animateur sur un téléphone posé en paysage (issue 179) : pendant un Duel, tout tient sans défiler, et le
+ * bouton principal, toujours visible, ne recouvre aucun Geste.
+ */
+async function verifierLaMiseEnPage(animateur: Page, { sansDefiler }: { sansDefiler: boolean }) {
+  await expect(boutonPrincipal(animateur)).toBeInViewport({ ratio: 1 })
+  const mesures = await animateur.evaluate(() => {
+    const page = document.documentElement
+    const barre = document.querySelector('.an-pied')!.getBoundingClientRect()
+    const gestes = [...document.querySelectorAll('.an-ligne')].map((ligne) => ligne.getBoundingClientRect())
+    return {
+      defile: page.scrollHeight > window.innerHeight,
+      deborde: page.scrollWidth > window.innerWidth,
+      recouverts: gestes.filter((geste) => geste.bottom > barre.top + 0.5).length,
+    }
+  })
+  expect(mesures.deborde, 'la page dépasse en largeur').toBe(false)
+  if (sansDefiler) expect(mesures, 'un Duel tient sans défiler').toEqual({ defile: false, deborde: false, recouverts: 0 })
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`l’écran de l’Animateur sur un téléphone, en paysage puis debout (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000)
+    const deja: Ecrans = new Set()
+    const telephoneDeLAnimateur = await nouveauContexte(browser, theme, 800, 360, { hasTouch: true, isMobile: true })
+    const animateur = await telephoneDeLAnimateur.newPage()
+    await animateur.goto('/#animer')
+    await animateur.getByRole('button', { name: 'Créer la Séance' }).tap()
+    await expect(animateur.getByRole('heading', { name: 'Rejoins la Séance avec ton téléphone' })).toBeVisible()
+    const code = (await animateur.locator('.an-rejoindre__code').first().textContent())?.trim() ?? ''
+
+    const contextes = [await nouveauContexte(browser, theme, 375, 812), await nouveauContexte(browser, theme, 375, 812)]
+    const [camille, leo] = [await contextes[0].newPage(), await contextes[1].newPage()]
+    // Les écrans des Participants sont déjà analysés dans le parcours au clavier.
+    const dejaAnalyses: Ecrans = new Set(['téléphone : rejoindre', 'téléphone : attente'])
+    await rejoindre(camille, code, 'Camille', dejaAnalyses)
+    await expect(animateur.getByRole('listitem').filter({ hasText: 'Camille' })).toBeVisible()
+    await verifierLaMiseEnPage(animateur, { sansDefiler: false })
+    await analyser(animateur, 'Animateur au téléphone : attente', deja)
+
+    /** L'Animateur touche le bouton principal, en laissant passer un instant après le changement d'étape. */
+    const toucher = async (suite: string) => {
+      await animateur.waitForTimeout(1000)
+      await boutonPrincipal(animateur).tap()
+      await expect(boutonPrincipal(animateur)).toHaveText(suite)
+    }
+
+    for (let n = 1; n <= 10; n++) {
+      await toucher('Révéler la réponse')
+      await expect(animateur.getByText(`Duel ${n}/10`, { exact: true })).toBeVisible()
+      await verifierLaMiseEnPage(animateur, { sansDefiler: true })
+
+      if (n === 1) {
+        await analyser(animateur, 'Animateur au téléphone : Duel', deja)
+        // Un retardataire : « Inviter » montre le QR code, le code et le lien, sans quitter le Duel.
+        await animateur.getByRole('button', { name: 'Inviter' }).tap()
+        const fenetre = animateur.getByRole('dialog', { name: 'Rejoindre la Séance' })
+        await expect(fenetre.getByRole('img', { name: 'QR code pour rejoindre la Séance' })).toBeInViewport({ ratio: 1 })
+        await expect(fenetre.getByText(code)).toBeInViewport({ ratio: 1 })
+        await analyser(animateur, 'Animateur au téléphone : Inviter', deja)
+        await fenetre.getByRole('button', { name: 'Fermer' }).tap()
+        await expect(fenetre).toBeHidden()
+        // Il entre en plein Duel, qu'il voit aussitôt.
+        await leo.goto(`/#rejoindre/${code}`)
+        await leo.getByLabel('Ton pseudo (affiché au Classement)').fill('Léo')
+        await leo.keyboard.press('Enter')
+        await expect(animateur.getByText(/0\s*\/\s*2 ont répondu/)).toBeVisible()
+      }
+
+      await repondre(camille, n, '1')
+      await repondre(leo, n, '2')
+      // La révélation part toute seule. Seule l'explication d'un Duel thématique peut demander de défiler.
+      await expect(boutonPrincipal(animateur)).toHaveText(n < 10 ? 'Voir le classement' : 'Voir le classement final')
+      const explication = await animateur.locator('.an-explication-duel').count()
+      await verifierLaMiseEnPage(animateur, { sansDefiler: explication === 0 })
+      if (n === 1) {
+        await analyser(animateur, 'Animateur au téléphone : révélation', deja)
+        // Debout : tout s'empile, rien ne dépasse, et un bandeau propose de tourner le téléphone.
+        await animateur.setViewportSize({ width: 360, height: 740 })
+        await expect(animateur.getByText('Tourne ton téléphone pour mieux voir')).toBeVisible()
+        await verifierLaMiseEnPage(animateur, { sansDefiler: false })
+        await analyser(animateur, 'Animateur au téléphone, debout : révélation', deja)
+        await animateur.setViewportSize({ width: 800, height: 360 })
+        await expect(animateur.getByText('Tourne ton téléphone pour mieux voir')).toHaveCount(0)
+      }
+      if (n === 10) break
+
+      await toucher(`Duel ${n + 1}`)
+      if (n === 1) {
+        await expect(animateur.getByRole('heading', { name: 'Le classement après 1 Duel' })).toBeVisible()
+        for (const pseudo of ['Camille', 'Léo']) {
+          await expect(animateur.getByRole('list', { name: 'Classement' }).getByText(pseudo)).toBeInViewport({ ratio: 1 })
+        }
+        await verifierLaMiseEnPage(animateur, { sansDefiler: false })
+        await analyser(animateur, 'Animateur au téléphone : classement intermédiaire', deja)
+      }
+    }
+
+    await toucher('Rejouer une nouvelle Séance')
+    await expect(animateur.getByRole('heading', { level: 1, name: 'Classement final' })).toBeVisible()
+    await verifierLaMiseEnPage(animateur, { sansDefiler: false })
+    await analyser(animateur, 'Animateur au téléphone : classement final', deja)
+    await Promise.all([telephoneDeLAnimateur, ...contextes].map((contexte) => contexte.close()))
+  })
+}

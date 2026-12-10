@@ -22,6 +22,7 @@
     "image-partage": "node scripts/image-partage.ts",
     "qr-code": "node scripts/qr-code.ts",
     "analyse:paires": "node scripts/analyse-paires.ts",
+    "simuler:survie": "node scripts/simuler-survie.ts",
     "empreinte-ia": "node scripts/empreinte-ia.ts",
     "deployer": "wrangler d1 migrations apply duel-carbone --remote && wrangler deploy",
     "deployer:apercu": "wrangler d1 migrations apply duel-carbone --remote --preview && wrangler preview"

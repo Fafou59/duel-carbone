@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
 import { CONSEILS } from '../../donnees/conseils.ts'
@@ -53,8 +53,8 @@ function stockage() {
 }
 const memoires = () => ({ memoire: creerMemoire(stockage()), memoireSeance: creerMemoireDeSeance(stockage()) })
 
-function salle(classement = true): EtatSeance {
-  let etat = creerSeance({ classement, duels: DUELS })
+function salle(): EtatSeance {
+  let etat = creerSeance({ duels: DUELS })
   for (const pseudo of ['Camille', 'Léo', 'Inès']) {
     const arrivee = ajouterParticipant(etat, pseudo)
     if ('etat' in arrivee) etat = arrivee.etat
@@ -63,20 +63,23 @@ function salle(classement = true): EtatSeance {
 }
 const avancer = (etat: EtatSeance, conseil: string | null = null) => avancerSeance(etat, etat.etape, conseil)
 
-describe('la page d’explication du Mode animation', () => {
-  it('explique la Séance, puis la crée avec 10 Duels tirés ici, dont un Duel thématique', async () => {
+describe('l’écran de création du Mode animation', () => {
+  it('crée la Séance en un clic, avec 10 Duels tirés ici, dont un Duel thématique', async () => {
     const { serveur } = fauxServeur()
     const { memoire, memoireSeance } = memoires()
     render(<ModeAnimation serveur={serveur} memoire={memoire} memoireSeance={memoireSeance} hasard={hasardReproductible(1)} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Animer une Séance' })).toBeInTheDocument()
-    expect(screen.getByText(/tout est effacé au bout de 24 heures/)).toBeInTheDocument()
+    expect(screen.getByText('Projette les Duels, chacun répond sur son téléphone.')).toBeInTheDocument()
+    expect(screen.getByText(/Pseudos et réponses effacés sous 24 h/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
+    // Le Classement est systématique (issue 179) : plus rien à choisir.
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('radio', { name: /Sans classement/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Créer la Séance' }))
 
     await waitFor(() => expect(serveur.connecter).toHaveBeenCalled())
     const demande = vi.mocked(serveur.creer).mock.calls[0][0]
-    expect(demande.classement).toBe(false)
+    expect(Object.keys(demande)).toEqual(['duels'])
     expect(demande.duels).toHaveLength(10)
     const thematiques = new Set(DUELS_THEMATIQUES.map((t) => [t.a, t.b].sort().join('|')))
     expect(demande.duels.some((code) => thematiques.has(code.split('>').sort().join('|')))).toBe(true)
@@ -121,6 +124,108 @@ describe('la page d’explication du Mode animation', () => {
   })
 })
 
+describe('« Comment ça marche »', () => {
+  const ouvrir = () => {
+    render(<ModeAnimation serveur={fauxServeur().serveur} {...memoires()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Comment ça marche' }))
+    return screen.getByRole('dialog', { name: 'Comment ça marche' })
+  }
+
+  it('présente quatre vues, une image et un texte chacune', () => {
+    const fenetre = ouvrir()
+    expect(within(fenetre).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      '1. Affiche l’écran',
+      '2. Fais entrer les participants',
+      '3. Lance les duels',
+      '4. Découvrez le podium',
+    ])
+    const vues = within(fenetre).getAllByRole('listitem')
+    expect(vues).toHaveLength(4)
+    for (const vue of vues) expect(vue.querySelector('svg')).not.toBeNull()
+  })
+
+  it('avance et recule avec les boutons, sans jamais sortir des bornes, puis se ferme', () => {
+    const fenetre = ouvrir()
+    const suivant = () => fireEvent.click(within(fenetre).getByRole('button', { name: 'Suivant →' }))
+    const precedent = within(fenetre).getByRole('button', { name: '← Précédent' })
+    expect(precedent).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(precedent)
+    expect(within(fenetre).getByText('Étape 1 sur 4 : Affiche l’écran')).toBeInTheDocument()
+    suivant()
+    expect(within(fenetre).getByText('Étape 2 sur 4 : Fais entrer les participants')).toBeInTheDocument()
+    suivant()
+    suivant()
+    expect(within(fenetre).getByText('Étape 4 sur 4 : Découvrez le podium')).toBeInTheDocument()
+    fireEvent.click(within(fenetre).getByRole('button', { name: 'C’est compris' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    // Rouverte, elle repart du début.
+    fireEvent.click(screen.getByRole('button', { name: 'Comment ça marche' }))
+    expect(screen.getByText('Étape 1 sur 4 : Affiche l’écran')).toBeInTheDocument()
+  })
+
+  it('se parcourt avec les flèches du clavier', () => {
+    const fenetre = ouvrir()
+    const piste = within(fenetre).getByRole('group', { name: 'Les étapes d’une Séance' })
+    // Dès l'ouverture : le focus est alors sur la croix, en dehors de la piste.
+    fireEvent.keyDown(within(fenetre).getByRole('button', { name: 'Fermer' }), { key: 'ArrowRight' })
+    expect(within(fenetre).getByText(/^Étape 2 sur 4/)).toBeInTheDocument()
+    // Après un clic dans le vide, le focus n'est plus nulle part.
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' })
+    expect(within(fenetre).getByText(/^Étape 3 sur 4/)).toBeInTheDocument()
+    fireEvent.keyDown(piste, { key: 'End' })
+    fireEvent.keyDown(piste, { key: 'ArrowRight' })
+    expect(within(fenetre).getByText(/^Étape 4 sur 4/)).toBeInTheDocument()
+    fireEvent.keyDown(piste, { key: 'ArrowLeft' })
+    expect(within(fenetre).getByText(/^Étape 3 sur 4/)).toBeInTheDocument()
+  })
+
+  it('n’avance jamais toute seule', () => {
+    vi.useFakeTimers()
+    try {
+      const fenetre = ouvrir()
+      act(() => vi.advanceTimersByTime(60_000))
+      expect(within(fenetre).getByText(/^Étape 1 sur 4/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('suit le doigt : la vue atteinte en faisant glisser la piste devient la vue affichée', async () => {
+    const fenetre = ouvrir()
+    const piste = within(fenetre).getByRole('group', { name: 'Les étapes d’une Séance' })
+    // jsdom ne met rien en page : on lui dit la largeur de la piste et où le doigt l'a amenée.
+    Object.defineProperty(piste, 'clientWidth', { value: 500 })
+    piste.scrollLeft = 1000
+    fireEvent.scroll(piste)
+    expect(await within(fenetre).findByText(/^Étape 3 sur 4/)).toBeInTheDocument()
+  })
+
+  it('garde la vue demandée à la flèche quand le défilement marque une pause (appareil lent)', () => {
+    vi.useFakeTimers()
+    try {
+      const fenetre = ouvrir()
+      const piste = within(fenetre).getByRole('group', { name: 'Les étapes d’une Séance' })
+      Object.defineProperty(piste, 'clientWidth', { value: 500 })
+      fireEvent.keyDown(window, { key: 'ArrowRight' })
+      // Parti vers la vue 2, le défilement s'attarde au début : la vue affichée ne revient pas à 1.
+      piste.scrollLeft = 100
+      fireEvent.scroll(piste)
+      act(() => vi.advanceTimersByTime(500))
+      fireEvent.keyDown(window, { key: 'ArrowRight' })
+      expect(within(fenetre).getByText(/^Étape 3 sur 4/)).toBeInTheDocument()
+      // Le doigt reprend la main en route : c'est lui qui décide.
+      fireEvent.pointerDown(piste)
+      piste.scrollLeft = 500
+      fireEvent.scroll(piste)
+      act(() => vi.advanceTimersByTime(500))
+      expect(within(fenetre).getByText(/^Étape 2 sur 4/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe('l’écran projeté de la Séance', () => {
   async function lancer() {
     const faux = fauxServeur()
@@ -154,6 +259,41 @@ describe('l’écran projeté de la Séance', () => {
     expect(screen.getByText('3')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Retirer Léo' }))
     expect(commandes.at(-1)).toEqual({ type: 'retirer', numero: 2 })
+  })
+
+  it('copie le lien de la Séance, sur l’attente comme pendant un Duel, et le dit', async () => {
+    const writeText = vi.fn(async () => {})
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }))
+    try {
+      const { montrer, mesurer } = await lancer()
+      montrer(salle())
+      fireEvent.click(screen.getByRole('button', { name: 'Copier le lien' }))
+      expect(await screen.findByRole('button', { name: '✓ Lien copié' })).toBeInTheDocument()
+      // L'adresse seule, sans autre texte.
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/rejoindre/${CODE}`)
+
+      montrer(avancer(salle()))
+      fireEvent.click(screen.getByRole('button', { name: 'Copier le lien' }))
+      expect(await screen.findByRole('button', { name: '✓ Lien copié' })).toBeInTheDocument()
+      expect(writeText).toHaveBeenCalledTimes(2)
+      expect(mesurer).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('rend le focus à la page après un clic sur le lien : Espace lance le Duel, au lieu de recopier le lien', async () => {
+    const { montrer } = await lancer()
+    montrer(salle())
+    const lien = screen.getByRole('button', { name: 'Copier le lien' })
+    lien.focus()
+    fireEvent.click(lien, { detail: 1 })
+    expect(document.body).toHaveFocus()
+    // Au clavier, le focus reste sur le bouton. Sans presse-papiers (jsdom), l'adresse s'affiche, à copier à la main.
+    lien.focus()
+    fireEvent.click(lien, { detail: 0 })
+    expect(lien).toHaveFocus()
+    expect(await screen.findByText(`${window.location.origin}/rejoindre/${CODE}`)).toBeInTheDocument()
   })
 
   it('ignore un second appui juste après un changement d’étape (double-clic, rebond de touche) : une seule étape', async () => {
@@ -210,7 +350,7 @@ describe('l’écran projeté de la Séance', () => {
 
   it('se lance sans aucun Participant, pour une discussion collective, et le suggère', async () => {
     const { montrer, commandes } = await lancer()
-    const vide = creerSeance({ classement: true, duels: DUELS })
+    const vide = creerSeance({ duels: DUELS })
     montrer(vide)
     expect(screen.getByText(/Pas de téléphone dans la salle \? Lance quand même les Duels/)).toBeInTheDocument()
     espace()
@@ -227,7 +367,7 @@ describe('l’écran projeté de la Séance', () => {
 
   it('termine une discussion collective sans classement ni tableau des Duels ratés', async () => {
     const { montrer } = await lancer()
-    let etat = creerSeance({ classement: true, duels: DUELS })
+    let etat = creerSeance({ duels: DUELS })
     while (etat.etape.phase !== 'fin') etat = avancer(etat, CONSEILS[0].id)
     montrer(etat)
     expect(screen.getByRole('heading', { level: 1, name: 'Les 10 Duels sont joués !' })).toBeInTheDocument()
@@ -236,9 +376,109 @@ describe('l’écran projeté de la Séance', () => {
     expect(screen.getByRole('heading', { name: /Un conseil/ })).toBeInTheDocument()
   })
 
-  it('ne montre pas de classement avec un seul Participant, même choisi', async () => {
+  /** Camille a tout bon, Inès rien, Léo n'a répondu qu'au Duel 1 : l'état au classement après le Duel 2. */
+  function apresDeuxDuels(): EtatSeance {
+    let etat = avancer(salle())
+    etat = repondre(etat, 1, 0, plusEmetteur(DUELS[0]).id)
+    etat = repondre(etat, 2, 0, plusEmetteur(DUELS[0]).id)
+    etat = avancer(avancer(avancer(repondre(etat, 3, 0, moinsEmetteur(DUELS[0]).id))))
+    etat = repondre(etat, 1, 1, plusEmetteur(DUELS[1]).id)
+    return avancer(avancer(repondre(etat, 3, 1, moinsEmetteur(DUELS[1]).id)))
+  }
+
+  it('entre deux Duels, montre le top 10 au centre et les bonnes réponses de la salle à droite', async () => {
     const { montrer } = await lancer()
-    const seul = ajouterParticipant(creerSeance({ classement: true, duels: DUELS }), 'Camille')
+    montrer(apresDeuxDuels())
+    const centre = within(screen.getByRole('main'))
+    expect(centre.getByRole('heading', { name: 'Le classement après 2 Duels' })).toBeInTheDocument()
+    const lignes = within(centre.getByRole('list', { name: 'Classement' })).getAllByRole('listitem')
+    expect(lignes.map((li) => li.textContent)).toEqual(['1Camille2', '2Léo1▼', '3Inès0'])
+    // La barre de chacun : ses bonnes réponses sur les Duels joués.
+    expect(lignes.map((li) => li.querySelector('i')?.style.width)).toEqual(['100%', '50%', '0%'])
+
+    const colonne = within(screen.getByRole('complementary'))
+    const salleParDuel = within(colonne.getByRole('list', { name: 'Les bonnes réponses de la salle' })).getAllByRole('listitem')
+    expect(salleParDuel.map((li) => li.textContent?.replace(/\s/g, ' '))).toEqual(['Duel 167 %', 'Duel 250 %'])
+  })
+
+  describe('sur un téléphone (issue 179)', () => {
+    /** Un téléphone, en paysage ou debout : les réponses aux conditions de src/navigateur/taille-ecran.ts. */
+    const telephone = (debout = false) =>
+      vi.stubGlobal('matchMedia', (requete: string) => ({
+        matches: requete.includes('portrait') ? debout : requete.includes('max-height'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('remplace la colonne de droite par une ligne en haut, sans parler de la touche Espace', async () => {
+      telephone()
+      const { montrer } = await lancer()
+      montrer(repondre(avancer(salle()), 1, 0, plusEmetteur(DUELS[0]).id))
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+      expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
+      expect(screen.getByText((_, e) => e?.tagName === 'P' && e.textContent === '1 / 3 ont répondu')).toHaveAttribute('aria-live', 'polite')
+      expect(screen.getByRole('button', { name: 'Révéler la réponse' })).toBeInTheDocument()
+      expect(screen.queryByText('Espace')).not.toBeInTheDocument()
+      expect(screen.queryByText(/Tourne ton téléphone/)).not.toBeInTheDocument()
+    })
+
+    it('« Inviter » ouvre le QR code, le code, le lien et les Participants', async () => {
+      telephone()
+      const { montrer, commandes } = await lancer()
+      montrer(avancer(salle()))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Inviter' }))
+      const fenetre = within(screen.getByRole('dialog', { name: 'Rejoindre la Séance' }))
+      expect(fenetre.getByRole('img', { name: 'QR code pour rejoindre la Séance' })).toBeInTheDocument()
+      expect(fenetre.getByText(CODE)).toBeInTheDocument()
+      expect(fenetre.getByRole('button', { name: /lien/ })).toBeInTheDocument()
+      fireEvent.click(fenetre.getByRole('button', { name: 'Retirer Léo' }))
+      expect(commandes.at(-1)).toEqual({ type: 'retirer', numero: 2 })
+      fireEvent.click(fenetre.getByRole('button', { name: 'Fermer' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('entre deux Duels, met les réponses de la salle sous le classement', async () => {
+      telephone()
+      const { montrer } = await lancer()
+      montrer(apresDeuxDuels())
+      expect(screen.getAllByRole('list').map((l) => l.className)).toEqual(['an-top', 'an-salle'])
+    })
+
+    it('debout, propose de tourner le téléphone, sans rien empêcher', async () => {
+      telephone(true)
+      const { montrer, commandes } = await lancer()
+      montrer(avancer(salle()))
+      expect(screen.getByText(/Tourne ton téléphone pour mieux voir/)).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Révéler la réponse' }))
+      expect(commandes.at(-1)).toMatchObject({ type: 'avancer' })
+    })
+  })
+
+  it('garde l’écran allumé de l’attente à la fin, puis le rend en quittant l’écran', async () => {
+    const release = vi.fn(async () => {})
+    const request = vi.fn(async () => ({ released: false, release }))
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { wakeLock: { request } }))
+    try {
+      const { montrer } = await lancer()
+      montrer(salle())
+      await waitFor(() => expect(request).toHaveBeenCalledWith('screen'))
+      montrer(avancer(salle()))
+      expect(release).not.toHaveBeenCalled()
+      expect(request).toHaveBeenCalledOnce()
+      cleanup()
+      expect(release).toHaveBeenCalledOnce()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('ne montre pas de classement avec un seul Participant', async () => {
+    const { montrer } = await lancer()
+    const seul = ajouterParticipant(creerSeance({ duels: DUELS }), 'Camille')
     if (!('etat' in seul)) throw new Error('Camille refusée')
     montrer(avancer(avancer(seul.etat)))
     expect(screen.getByRole('button', { name: /Duel 2/ })).toBeInTheDocument()
@@ -262,6 +502,22 @@ describe('l’écran projeté de la Séance', () => {
     expect(screen.getByRole('button', { name: /Voir le classement/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Voir le détail des émissions' }))
     expect(screen.getByRole('dialog', { name: 'Le détail des émissions' })).toBeVisible()
+  })
+
+  it('rend la main au bouton principal quand on ferme le détail : Espace avance, sans le rouvrir', async () => {
+    const { montrer, commandes } = await lancer()
+    montrer(avancer(avancer(salle())))
+    const detail = screen.getByRole('button', { name: 'Voir le détail des émissions' })
+    detail.focus()
+    fireEvent.click(detail)
+    const fenetre = screen.getByRole('dialog', { name: 'Le détail des émissions' })
+    // Fenêtre ouverte, Espace hors de tout bouton ne fait pas avancer la Séance derrière elle.
+    const avant = commandes.length
+    espace()
+    expect(commandes).toHaveLength(avant)
+
+    fireEvent.click(within(fenetre).getByRole('button', { name: 'Fermer' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /Voir le classement/ })).toHaveFocus())
   })
 
   it('compte la fin de la Séance une seule fois, avec le nombre exact de Participants', async () => {
@@ -303,14 +559,39 @@ describe('l’écran projeté de la Séance', () => {
     expect(screen.getByRole('button', { name: /Rejouer une nouvelle Séance/ })).toBeInTheDocument()
   })
 
-  it('sans Classement, ne montre ni pseudo ni classement', async () => {
+  it('donne le rang et la médaille du rang au classement final : deux premiers ex aequo, puis un 3e', async () => {
     const { montrer } = await lancer()
-    let etat = salle(false)
+    let etat = salle()
+    while (etat.etape.phase !== 'fin') {
+      if (etat.etape.phase === 'duel') {
+        const { index } = etat.etape
+        // Camille et Léo trouvent tout, Inès rien.
+        for (const numero of [1, 2]) etat = repondre(etat, numero, index, plusEmetteur(DUELS[index]).id)
+        etat = repondre(etat, 3, index, moinsEmetteur(DUELS[index]).id)
+      }
+      etat = avancer(etat, CONSEILS[0].id)
+    }
+    montrer(etat)
+    const lignes = [...document.querySelectorAll('.an-final__classement li')]
+    expect(lignes.map((li) => li.querySelector('.an-rang')?.textContent)).toEqual(['1', '1', '3'])
+    expect(screen.getAllByRole('img', { name: /^médaille/ }).map((m) => m.getAttribute('aria-label'))).toEqual([
+      'médaille d’or',
+      'médaille d’or',
+      'médaille de bronze',
+    ])
+  })
+
+  it('termine une Séance « sans classement » créée avant l’issue 179 : ni pseudo ni classement', async () => {
+    const { montrer } = await lancer()
+    let etat: EtatSeance = { ...salle(), classement: false }
+    etat = { ...etat, participants: etat.participants.map((p) => ({ ...p, pseudo: null })) }
     montrer(etat)
     expect(screen.queryByRole('list', { name: 'Participants' })).not.toBeInTheDocument()
-    etat = avancer(avancer(etat))
-    montrer(etat)
+    montrer(avancer(avancer(etat)))
     expect(screen.getByRole('button', { name: /Duel 2/ })).toBeInTheDocument()
+    while (etat.etape.phase !== 'fin') etat = avancer(repondre(etat, 1, 0, plusEmetteur(DUELS[0]).id), CONSEILS[0].id)
+    montrer(etat)
+    expect(screen.getByRole('heading', { level: 1, name: 'Les résultats de la salle' })).toBeInTheDocument()
   })
 
   it('dit quand la Séance est fermée, et propose d’en créer une autre', async () => {
@@ -320,7 +601,7 @@ describe('l’écran projeté de la Séance', () => {
     expect(screen.getByRole('button', { name: 'Nouvelle Séance' })).toBeInTheDocument()
   })
 
-  it('revient à la page d’explication si la Séance n’existe plus', async () => {
+  it('revient à l’écran de création si la Séance n’existe plus', async () => {
     const { envoyer, memoireSeance } = await lancer()
     envoyer({ type: 'refus', raison: 'inconnue' })
     expect(await screen.findByRole('button', { name: 'Créer la Séance' })).toBeInTheDocument()

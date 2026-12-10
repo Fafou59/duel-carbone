@@ -225,6 +225,16 @@ describe('le serveur du Rang du jour', () => {
       }
     })
 
+    it('accepte un envoi plus court, comme la fin d’une Survie (issue 169), mais pas plus de 10 Duels', async () => {
+      const reponse = await envoyerLibre({ duels: codes.slice(0, 3), choix: choixLibres(2).slice(0, 3) })
+      expect(reponse.status).toBe(200)
+      const { paires } = (await reponse.json()) as { paires: Record<string, { reponses: number; fausses: number }> }
+      expect(Object.keys(paires)).toHaveLength(3)
+      expect(paires[cleDuDuel(LIBRE[2])]).toEqual({ reponses: 1, fausses: 1 })
+      expect((await envoyerLibre({ duels: [], choix: [] })).status).toBe(422)
+      expect((await envoyerLibre({ duels: [...codes, codes[0]], choix: [...choixLibres(5), choixLibres(5)[0]] })).status).toBe(422)
+    })
+
     it('refuse un choix qui n’est aucun des deux Gestes, et autre chose que du JSON', async () => {
       expect((await envoyerLibre({ duels: codes, choix: choixLibres(5).with(1, 'geste-inconnu') })).status).toBe(422)
       expect((await envoyerLibre({ duels: codes, choix: choixLibres(5).slice(0, 9) })).status).toBe(422)

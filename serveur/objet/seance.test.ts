@@ -36,11 +36,12 @@ function appeler(chemin: string, init?: RequestInit): Promise<Response> {
   return exports.default.fetch(new Request(`${ORIGINE}${chemin}`, init))
 }
 
-async function creerUneSeance(classement = true): Promise<{ code: string; jetonAnimateur: string }> {
+/** Crée une Séance ; `enPlus` : ce qu'une ancienne version du jeu ajoute à l'envoi (`classement`). */
+async function creerUneSeance(enPlus: Record<string, unknown> = {}): Promise<{ code: string; jetonAnimateur: string }> {
   const reponse = await appeler('/api/seance', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ classement, duels: CODES }),
+    body: JSON.stringify({ ...enPlus, duels: CODES }),
   })
   expect(reponse.status).toBe(201)
   return reponse.json()
@@ -48,6 +49,19 @@ async function creerUneSeance(classement = true): Promise<{ code: string; jetonA
 
 /** L'objet d'une Séance (sans juridiction : le moteur local ne les connaît pas, voir seance-api.ts). */
 const objet = (code: string) => env.SEANCE.getByName(code)
+
+/**
+ * Une Séance « sans classement », comme en créait le serveur avant l'issue 179 : on l'écrit telle quelle dans la base de
+ * l'objet, puis on endort l'objet. Au réveil, le nouveau code relit cette base : c'est ce que fait un déploiement.
+ */
+async function ancienneSeanceSansClassement(): Promise<{ code: string; jetonAnimateur: string }> {
+  const seance = await creerUneSeance()
+  await runInDurableObject(objet(seance.code), (_instance, state) => {
+    state.storage.sql.exec('UPDATE seance SET classement = 0 WHERE id = 1')
+  })
+  await evictDurableObject(objet(seance.code))
+  return seance
+}
 
 /** Un écran branché sur la Séance : il envoie des messages et attend les suivants, un par un. */
 type Ecran = {
@@ -124,9 +138,19 @@ describe('la création d’une Séance', () => {
     expect(await informations.json()).toEqual({ code, avecClassement: true, ouverte: true })
   })
 
+  it('ignore le champ « classement » des anciennes versions du jeu, encore en cache : il y a toujours un Classement', async () => {
+    for (const classement of [true, false]) {
+      const { code } = await creerUneSeance({ classement })
+      expect(await (await appeler(`/api/seance/${code}`)).json()).toEqual({ code, avecClassement: true, ouverte: true })
+      // Le pseudo est donc demandé, même si l'ancien écran avait choisi « Sans classement ».
+      const anonyme = await participant(code, null)
+      expect(await anonyme.prochain()).toEqual({ type: 'refus', raison: 'pseudo' })
+    }
+  })
+
   it('refuse des Duels qui ne viennent pas d’un tirage (paire injouable, doublon, Geste inconnu)', async () => {
     const creer = (duels: unknown, type = 'application/json') =>
-      appeler('/api/seance', { method: 'POST', headers: { 'Content-Type': type }, body: JSON.stringify({ classement: false, duels }) })
+      appeler('/api/seance', { method: 'POST', headers: { 'Content-Type': type }, body: JSON.stringify({ duels }) })
     expect((await creer(CODES.slice(0, 9))).status).toBe(400)
     expect((await creer([...CODES.slice(0, 9), CODES[0]])).status).toBe(400)
     expect((await creer([...CODES.slice(0, 9), 'inconnu>autre-inconnu'])).status).toBe(400)
@@ -161,7 +185,7 @@ describe('les connexions', () => {
     expect((await ecran.etat<VueAnimateur>()).participants).toEqual([{ numero: 1, pseudo: 'Camille' }])
   })
 
-  it('refusent un faux jeton d’Animateur, et un pseudo manquant quand il y a un Classement', async () => {
+  it('refusent un faux jeton d’Animateur, et un pseudo manquant', async () => {
     const { code } = await creerUneSeance()
     const intrus = await animateur(code, 'un-faux-jeton-d-animateur-tres-long')
     expect(await intrus.prochain()).toEqual({ type: 'refus', raison: 'jeton' })
@@ -257,11 +281,11 @@ describe('le déroulé', () => {
   })
 
   it('ne bouge pas quand l’Animateur appuie deux fois depuis la même étape', async () => {
-    const { code, jetonAnimateur } = await creerUneSeance(false)
+    const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
     await ecran.etat()
-    await (await participant(code, null)).etat()
-    await (await participant(code, null)).etat()
+    await (await participant(code, 'Camille')).etat()
+    await (await participant(code, 'Léo')).etat()
     ecran.envoyer({ type: 'avancer', depuis: { phase: 'attente' } })
     ecran.envoyer({ type: 'avancer', depuis: { phase: 'attente' } })
     await dernierEtat<VueAnimateur>(ecran, (v) => v.etape.phase === 'duel')
@@ -295,6 +319,53 @@ describe('le déroulé', () => {
     expect(await retard.prochain()).toEqual({ type: 'refus', raison: 'terminee' })
   })
 
+  it('donne le même rang aux ex aequo, et compte tous ceux qui précèdent pour le suivant (1, 1, 3)', async () => {
+    const { code, jetonAnimateur } = await creerUneSeance()
+    const ecran = await animateur(code, jetonAnimateur)
+    await ecran.etat()
+    const camille = await participant(code, 'Camille')
+    const leo = await participant(code, 'Léo')
+    const ines = await participant(code, 'Inès')
+    await dernierEtat<VueAnimateur>(ecran, (v) => v.participants.length === 3)
+    ecran.envoyer({ type: 'avancer', depuis: { phase: 'attente' } })
+    camille.envoyer({ type: 'repondre', duel: 0, idChoisi: bon(0) })
+    leo.envoyer({ type: 'repondre', duel: 0, idChoisi: bon(0) })
+    ines.envoyer({ type: 'repondre', duel: 0, idChoisi: faux(0) })
+    await dernierEtat<VueAnimateur>(ecran, (v) => v.repondus.length === 3)
+    ecran.envoyer({ type: 'avancer', depuis: { phase: 'duel', index: 0 } })
+    ecran.envoyer({ type: 'avancer', depuis: { phase: 'revelation', index: 0 } })
+    const vue = await dernierEtat<VueAnimateur>(ecran, (v) => v.etape.phase === 'classement')
+    expect(vue.classement?.map((l) => [l.pseudo, l.rang, l.medaille])).toEqual([
+      ['Camille', 1, 'or'],
+      ['Léo', 1, 'or'],
+      ['Inès', 3, 'bronze'],
+    ])
+    // Le téléphone d'Inès reçoit le même rang.
+    const vueInes = await dernierEtat<VueParticipant>(ines, (v) => v.etape.phase === 'classement')
+    expect(vueInes.moi.place).toMatchObject({ rang: 3, medaille: 'bronze', derriere: 0 })
+  })
+
+  it('laisse se terminer une Séance « sans classement » déjà en cours au moment du déploiement', async () => {
+    const { code, jetonAnimateur } = await ancienneSeanceSansClassement()
+    // L'écran « Rejoindre » ne demande toujours pas de pseudo : on entre sans.
+    expect(await (await appeler(`/api/seance/${code}`)).json()).toEqual({ code, avecClassement: false, ouverte: true })
+    const ecran = await animateur(code, jetonAnimateur)
+    let vue = await ecran.etat<VueAnimateur>()
+    const telephones = [await participant(code, null), await participant(code, null)]
+    vue = await dernierEtat<VueAnimateur>(ecran, (v) => v.participants.length === 2)
+    expect(vue).toMatchObject({ avecClassement: false, classementEnJeu: false })
+    while (vue.etape.phase !== 'fin') {
+      const depuis = vue.etape
+      if (depuis.phase === 'duel') telephones[0].envoyer({ type: 'repondre', duel: depuis.index, idChoisi: bon(depuis.index) })
+      ecran.envoyer({ type: 'avancer', depuis })
+      vue = await dernierEtat<VueAnimateur>(ecran, (v) => JSON.stringify(v.etape) !== JSON.stringify(depuis))
+      expect(vue.etape.phase).not.toBe('classement')
+    }
+    expect(vue.classement).toBeNull()
+    const fin = await dernierEtat<VueParticipant>(telephones[0], (v) => v.etape.phase === 'fin')
+    expect(fin.moi).toMatchObject({ pseudo: null, score: { bonnes: 10, joues: 10 }, place: null })
+  })
+
   it('retire un Participant : il est prévenu, son téléphone déconnecté, son jeton oublié', async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
@@ -313,14 +384,14 @@ describe('le déroulé', () => {
 
 describe('les limites', () => {
   it('ne laisse pas entrer plus de 100 Participants', async () => {
-    const { code } = await creerUneSeance(false)
+    const { code } = await creerUneSeance()
     const max = REGLES.seance.participantsMax
     for (let i = 0; i < max; i++) {
-      const p = await participant(code, null)
+      const p = await participant(code, `P${i}`)
       await p.etat()
       p.ws.close(1000)
     }
-    const deTrop = await participant(code, null)
+    const deTrop = await participant(code, 'Un de trop')
     expect(await deTrop.prochain()).toEqual({ type: 'refus', raison: 'pleine' })
   })
 

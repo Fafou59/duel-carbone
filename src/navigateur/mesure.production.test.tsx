@@ -12,8 +12,8 @@ import App from '../App.tsx'
 import { EcranPartie } from '../ecrans/EcranPartie.tsx'
 import { EcranFin } from '../ecrans/EcranFin.tsx'
 import { lignesDuRecapitulatif } from '../domaine/recapitulatif.ts'
-import { creerMemoire, type Stockage } from './memoire.ts'
-import { partager } from './partager.ts'
+import { CLE_MEMOIRE, creerMemoire, type Stockage } from './memoire.ts'
+import { partager, partagerLeLien } from './partager.ts'
 import { contenant } from '../test/texte.ts'
 
 // Le navigateur simulé par Vitest (jsdom), qui permet de changer l'adresse de la page.
@@ -174,6 +174,29 @@ describe('La mesure d’audience depuis l’accueil', () => {
     expect(recus()).toEqual(['partie_lancee/jour', 'serie/8', 'joker/utilise/1'])
   })
 
+  it('mesure la même série qu’avant la Progression en faits (lot 1 de l’issue 163), avec une mémoire de la version 3', async () => {
+    // Le 20/11 : 7 jours joués jusqu'au 18, le 19 manqué, un Joker en réserve. Avant la version 4 : serie/8 et un Joker.
+    const ancienne: Stockage = stockage()
+    ancienne.setItem(
+      CLE_MEMOIRE,
+      JSON.stringify({
+        version: 3,
+        meilleurScore: null,
+        partiesRecentes: [],
+        duJour: null,
+        joursJoues: ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18'],
+        joursProteges: [],
+        jokers: 1,
+        jokerExplique: true,
+        meilleureSerie: 7,
+        conseilsRecents: [],
+      }),
+    )
+    render(<App memoire={creerMemoire(ancienne)} aujourdhui="2026-11-20" />)
+    await lancerLeDuelDuJour()
+    expect(recus()).toEqual(['partie_lancee/jour', 'serie/8', 'joker/utilise/1'])
+  })
+
   it('ne recompte pas la série quand on reprend un Duel du jour interrompu', async () => {
     const memoire = creerMemoire(stockage())
     memoire.terminerPartieDuJour('2026-11-19', 7)
@@ -217,6 +240,13 @@ describe('La mesure d’audience du partage', () => {
   it('compte un score copié', async () => {
     await partager(TEXTE, { tactile: false, writeText: async () => {} })
     expect(recus()).toEqual(['partage'])
+  })
+
+  it('ne compte pas le lien d’une Séance : l’événement est réservé au partage du jeu', async () => {
+    const lien = 'https://duelcarbone.fr/rejoindre/K7RM4P'
+    expect(await partagerLeLien(lien, { tactile: true, share: async () => {} })).toBe('partage')
+    expect(await partagerLeLien(lien, { tactile: false, writeText: async () => {} })).toBe('copie')
+    expect(recus()).toEqual([])
   })
 
   it('ne compte ni un partage annulé, ni un échec', async () => {

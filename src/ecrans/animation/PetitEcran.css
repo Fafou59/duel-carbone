@@ -1,0 +1,384 @@
+/*
+ * L'écran de l'Animateur sur un téléphone (issue 179), posé en paysage au milieu de la table : repère, 800 × 360 px.
+ * La classe an--petit vient de EcranSeance.tsx (PETIT_ECRAN, src/navigateur/taille-ecran.ts) ; an--portrait s'y ajoute
+ * quand le téléphone est debout. Tout ce qui n'est pas redit ici vient de ModeAnimation.css.
+ *
+ * Trois étages : une ligne en haut, le contenu, et une barre de boutons collée en bas. La barre a sa place dans la
+ * page, elle ne recouvre donc jamais les Gestes ; quand on fait défiler une longue explication, elle reste visible.
+ */
+.an--petit {
+  /* Rien sous l'encoche ni sous la barre de geste : leurs marges, si le navigateur ne les a pas déjà laissées. */
+  --haut: max(6px, env(safe-area-inset-top));
+  --droite: max(12px, env(safe-area-inset-right));
+  --bas: max(6px, env(safe-area-inset-bottom));
+  --gauche: max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* dvh : la hauteur vraiment visible, quand la barre d'adresse du navigateur est affichée. */
+  min-height: 100dvh;
+  font-size: 16px;
+}
+.an--petit > main,
+.an--petit .an-scene {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Debout, une invitation à tourner le téléphone, qui n'empêche rien. */
+.an-tourne {
+  margin: 0;
+  padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+  background: var(--encre);
+  color: var(--fond);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* --- La barre de boutons, en bas --- */
+.an--petit .an-pied {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: auto;
+  padding: 6px 0 var(--bas);
+  background: var(--fond);
+}
+.an--petit .an-pied > .an-bouton {
+  position: static;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0.4em 1.2em;
+  font-size: 17px;
+  box-shadow: none;
+}
+.an--petit .an-pied > .an-bouton-secondaire,
+.an--petit .an-attente__abandon {
+  position: static;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+/* --- Duel et révélation --- */
+.an--petit .an-plateau {
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+  padding: var(--haut) var(--droite) 0 var(--gauche);
+}
+.an-entete {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+}
+.an-entete .partie__position {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.an-entete .an-titre {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+  text-align: center;
+}
+.an-entete__repondus {
+  margin: 0;
+  white-space: nowrap;
+}
+.an-entete > .an-bouton-secondaire {
+  min-height: 40px;
+  padding: 0.2em 1em;
+  font-size: 15px;
+}
+.an--petit .an-annonce {
+  margin: 0;
+  padding: 5px 12px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.an--petit .an-lignes {
+  gap: 4px;
+}
+.an--petit .an-ligne {
+  flex: 1 0 auto;
+  padding: 4px 14px;
+  border-radius: 14px;
+}
+.an--petit .an-geste {
+  gap: 14px;
+}
+.an--petit .an-geste__icone {
+  font-size: clamp(40px, 15vh, 72px);
+}
+.an--petit .an-geste__titre {
+  font-size: clamp(17px, 5.6vh, 24px);
+  line-height: 1.15;
+}
+.an--petit .an-geste__sous-titre {
+  font-size: clamp(14px, 4.2vh, 18px);
+  line-height: 1.25;
+}
+.an--petit .an-geste__empreinte {
+  font-size: clamp(18px, 6vh, 26px);
+}
+.an--petit .an-vs {
+  width: 2.5em;
+  height: 2.5em;
+  font-size: 14px;
+}
+/* Le rapport sur une seule ligne, et à droite, entre les deux Empreintes qu'il compare : au centre, il couvrirait la
+   fin d'un titre quand les Gestes se resserrent. */
+.an--petit:not(.an--portrait) .an-rapport {
+  right: 10px;
+  left: auto;
+  transform: translateY(-50%);
+}
+.an--petit .an-rapport {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.35em;
+  padding: 3px 14px;
+  font-size: 15px;
+}
+.an--petit .an-rapport b {
+  font-size: 1.6em;
+}
+.an--petit .an-reponses {
+  margin-top: 2px;
+  font-size: 14px;
+}
+.an--petit .an-explication-duel {
+  margin: 6px 0;
+  padding: 10px 14px;
+}
+
+/* --- Les fenêtres : inviter, et le détail des émissions --- */
+.an--petit .an-fenetre {
+  width: 96vw;
+  max-width: 900px;
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 10px 16px;
+  font-size: 16px;
+}
+.an--petit .an-fenetre__tete h2 {
+  font-size: 1.2em;
+}
+.an--petit .an-fenetre .repartition__tableau {
+  font-size: 16px;
+}
+.an--petit .an-fenetre .repartition__geste {
+  font-size: 14px;
+}
+.an-inviter .an-pseudos {
+  max-width: none;
+  margin-top: 10px;
+}
+
+/* --- Rejoindre : sur l'attente et dans la fenêtre « Inviter » --- */
+.an--petit .an-qr {
+  flex: none;
+  width: min(220px, 48vh);
+  height: min(220px, 48vh);
+}
+.an--petit .an-rejoindre {
+  gap: 20px;
+  font-size: 15px;
+  text-align: left;
+}
+.an--petit .an-rejoindre__code {
+  font-size: 30px;
+}
+.an--petit .an-lien {
+  margin-top: 4px;
+}
+
+/* --- Attente --- */
+.an--petit .an-attente {
+  padding: var(--haut) var(--droite) 0 var(--gauche);
+}
+.an--petit .an-logo {
+  font-size: 16px;
+}
+/* En paysage, le nom du site et le titre partagent la première ligne : la place va au QR code et aux pseudos. */
+.an--petit:not(.an--portrait) .an-attente > .an-logo {
+  position: absolute;
+}
+.an--petit .an-logo img {
+  width: 24px;
+  height: 24px;
+}
+.an--petit .an-attente__centre {
+  gap: 6px;
+  padding-bottom: 6px;
+}
+.an--petit .an-attente__centre h1 {
+  font-size: 22px;
+}
+.an--petit .an-attente__compte {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.an--petit .an-attente__astuce {
+  font-size: 14px;
+}
+.an--petit .an-pseudos {
+  max-width: none;
+}
+
+/* --- Classement intermédiaire --- */
+.an--petit .an-top {
+  font-size: clamp(16px, 5vh, 22px);
+}
+/* En paysage, plus de 5 Participants passent sur deux colonnes : dix lignes d'affilée seraient illisibles. */
+.an--petit:not(.an--portrait) .an-top--long {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, 1fr);
+  grid-auto-columns: 1fr;
+  gap: 0 28px;
+}
+.an--petit .an-top li {
+  max-height: none;
+  min-height: 2em;
+}
+/* Les pseudos vont jusqu'à 20 caractères : sur un petit écran, ils passent avant la longueur des barres. */
+.an--petit .an-top__nom {
+  width: 50%;
+}
+.an--petit .an-salle {
+  font-size: 1em;
+}
+.an-salle-dessous {
+  padding: 10px 0;
+}
+.an--petit .an-salle-dessous h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+/* --- Classement final --- */
+.an--petit .an-final {
+  height: auto;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: var(--haut) var(--droite) 0 var(--gauche);
+}
+.an--petit .an-final__tete h1 {
+  font-size: 22px;
+}
+.an--petit .an-final__classement {
+  grid-auto-columns: 1fr;
+  gap: 0 24px;
+  width: 100%;
+  font-size: clamp(16px, 5vh, 20px);
+}
+.an--petit .an-final__classement li {
+  min-width: 0;
+}
+.an--petit .an-final__nom {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.an--petit .an-final__salle {
+  font-size: 18px;
+}
+.an--petit .an-final__bas {
+  gap: 24px;
+}
+/* Sans réponse de la salle (discussion collective), le Conseil est seul. */
+.an--petit .an-final__bas > :only-child {
+  grid-column: 1 / -1;
+}
+.an--petit .an-rates__equivalence {
+  font-size: 1.2em;
+}
+/* L'invitation au Duel du jour suit le Conseil ; seul le bouton reste collé en bas. */
+.an--petit .an-final__pied {
+  display: contents;
+}
+.an--petit .an-final__invitation {
+  border-radius: 16px;
+}
+
+/* --- Debout : tout s'empile --- */
+/* Deux lignes en haut : où on en est et « Inviter », puis la question et le nombre de réponses. */
+.an--portrait .an-entete {
+  flex-wrap: wrap;
+}
+.an--portrait .an-entete > .an-bouton-secondaire {
+  order: 1;
+  margin-left: auto;
+}
+.an--portrait .an-entete::after {
+  content: '';
+  order: 2;
+  flex-basis: 100%;
+}
+.an--portrait .an-entete .an-titre {
+  flex: none;
+  order: 3;
+}
+.an--portrait .an-entete__repondus {
+  order: 4;
+  margin-left: auto;
+}
+/* De la place pour le rapport : debout, un titre peut prendre toute la largeur. */
+.an--portrait .an-lignes {
+  gap: 24px;
+}
+/* L'Empreinte passe sous les textes : à côté, il n'y aurait plus de place pour le titre. */
+.an--portrait .an-geste {
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+.an--portrait .an-geste__icone {
+  grid-row: span 2;
+  font-size: clamp(56px, 18vw, 110px);
+}
+.an--portrait .an-geste__textes {
+  grid-column: 2;
+}
+.an--portrait .an-geste__empreinte {
+  grid-column: 2;
+}
+.an--portrait .an-qr {
+  width: min(180px, 42vw);
+  height: min(180px, 42vw);
+}
+.an--portrait .an-attente__centre {
+  gap: 16px;
+}
+.an--portrait .an-rejoindre {
+  gap: 14px;
+}
+.an--portrait .an-rejoindre__code {
+  font-size: 26px;
+}
+.an--portrait .an-final__tete .an-logo {
+  position: static;
+  transform: none;
+  margin-bottom: 8px;
+}
+.an--portrait .an-final__classement {
+  font-size: 17px;
+  grid-auto-flow: row;
+  grid-template-rows: none;
+}
+.an--portrait .an-final__bas {
+  grid-template-columns: 1fr;
+}
+.an--portrait .an-top {
+  font-size: 17px;
+}

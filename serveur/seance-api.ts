@@ -1,11 +1,11 @@
 /**
  * Les adresses /api/seance/… du Worker (Mode animation, ADR 0007) :
  *
- * - POST /api/seance { classement, duels } : l'ordinateur de l'Animateur crée une Séance avec les 10 Duels qu'il a
- *   tirés (« idA>idB »). Le Worker vérifie que chaque paire est jouable, tire un code libre, et renvoie le code et le
- *   jeton de l'Animateur ;
+ * - POST /api/seance { duels } : l'ordinateur de l'Animateur crée une Séance avec les 10 Duels qu'il a tirés
+ *   (« idA>idB »). Le Worker vérifie que chaque paire est jouable, tire un code libre, et renvoie le code et le jeton
+ *   de l'Animateur ;
  * - GET /api/seance/<code> : ce que l'écran « Rejoindre » doit savoir (faut-il un pseudo ? la Séance est-elle
- *   ouverte ?) ;
+ *   ouverte ?). Il faut toujours un pseudo, sauf dans une Séance « sans classement » créée avant l'issue 179 ;
  * - GET /api/seance/<code>/connexion (WebSocket) : la connexion d'un écran, transmise au Durable Object de la Séance.
  *
  * Chaque Séance est un Durable Object (serveur/seance.ts), désigné par son code, toujours dans la juridiction « eu » :
@@ -47,8 +47,11 @@ const hasardCryptographique = () => crypto.getRandomValues(new Uint32Array(1))[0
 const objetDeLaSeance = (espace: DurableObjectNamespace<Seance>, code: string, env: EnvironnementDesSeances) =>
   (env.SEANCE_SANS_JURIDICTION === 'oui' ? espace : espace.jurisdiction('eu')).getByName(code)
 
-/** Lit et vérifie une création : { classement, duels }, ou un message d'erreur. */
-async function lireUneCreation(requete: Request): Promise<{ classement: boolean; duels: string[] } | string> {
+/**
+ * Lit et vérifie une création : { duels }, ou un message d'erreur. Les anciennes versions du jeu, encore en cache sur
+ * des appareils, envoient aussi `classement` (vrai ou faux) : on l'ignore, le Classement est systématique (issue 179).
+ */
+async function lireUneCreation(requete: Request): Promise<{ duels: string[] } | string> {
   const texte = await requete.text()
   if (texte.length > TAILLE_MAX) return 'envoi trop long'
   let corps: unknown
@@ -58,11 +61,10 @@ async function lireUneCreation(requete: Request): Promise<{ classement: boolean;
     return 'JSON illisible'
   }
   if (typeof corps !== 'object' || corps === null) return 'JSON illisible'
-  const { classement, duels } = corps as Record<string, unknown>
-  if (typeof classement !== 'boolean') return 'classement manquant'
+  const { duels } = corps as Record<string, unknown>
   // Le serveur ne croit pas les Duels sur parole : 10 paires jouables, toutes différentes (comme le Taux d'erreur).
   if (!duelsDUnePartieLibre(duels, GESTES_CALCULES, DUELS_THEMATIQUES)) return 'ces Duels ne viennent pas d’un tirage'
-  return { classement, duels: duels as string[] }
+  return { duels: duels as string[] }
 }
 
 /** Répond à une requête vers /api/seance/… ; null si l'adresse n'est pas celle d'une Séance. */

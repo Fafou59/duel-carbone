@@ -1,0 +1,80 @@
+/* Le carrousel « Comment ça marche » (écran de création d'une Séance). L'en-tête, les points et la barre de boutons
+   reprennent ceux du tutoriel (composants/Tutoriel.css). */
+.carrousel {
+  display: grid;
+  gap: 12px;
+}
+.carrousel .diaporama__points {
+  justify-content: center;
+}
+/* La piste : quatre vues de la largeur de la fenêtre, côte à côte ; le défilement s'arrête sur chacune. */
+.carrousel__piste {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 16px;
+}
+.carrousel__piste::-webkit-scrollbar {
+  display: none;
+}
+.carrousel__piste:focus-visible {
+  outline: 3px solid var(--marque);
+  outline-offset: 3px;
+}
+.an .carrousel__piste ol {
+  display: flex;
+}
+.carrousel__piste li {
+  flex: 0 0 100%;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.carrousel__image {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--encre) 6%, var(--fond));
+}
+.carrousel__image svg {
+  display: block;
+  width: 100%;
+  max-height: 46svh;
+}
+.carrousel__textes {
+  padding: 0 4px 8px;
+}
+.carrousel__textes h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.carrousel__textes p {
+  margin: 0;
+  text-wrap: balance;
+  /* Deux lignes réservées : la barre de boutons ne bouge pas d'une vue à l'autre. */
+  min-height: 2.9em;
+}
+.carrousel .diaporama__navigation {
+  justify-content: space-between;
+}
+.carrousel .bouton[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+/* Un téléphone en paysage : l'image passe à gauche du texte, pour que tout tienne sans défiler. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .an-carrousel {
+    width: min(720px, calc(100vw - 16px));
+  }
+  .carrousel__piste li {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .carrousel__image svg {
+    max-height: 38svh;
+  }
+}

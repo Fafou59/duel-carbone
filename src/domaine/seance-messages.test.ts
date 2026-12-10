@@ -76,7 +76,7 @@ describe('ce que voit chaque écran', () => {
   const avancer = (etat: EtatSeance) => avancerSeance(etat, etat.etape)
 
   // Camille (1) a trouvé, Léo (2) s'est trompé, Inès (3) n'a pas répondu.
-  let enDuel = avancer(arrivee(arrivee(arrivee(creerSeance({ classement: true, duels: DUELS }), 'Camille'), 'Léo'), 'Inès'))
+  let enDuel = avancer(arrivee(arrivee(arrivee(creerSeance({ duels: DUELS }), 'Camille'), 'Léo'), 'Inès'))
   enDuel = repondre(repondre(enDuel, 2, 0, faux), 1, 0, bon)
   const vues = (etat: EtatSeance) => preparerLesVues(etat, { code: 'K7RM4P', fermee: false })
 
@@ -122,8 +122,8 @@ describe('ce que voit chaque écran', () => {
     expect(participant(3)?.moi.place).toMatchObject({ rang: 2, derriere: 0 })
   })
 
-  it('sans Classement, personne ne voit de rang', () => {
-    let etat = avancer(arrivee(arrivee(creerSeance({ classement: false, duels: DUELS }), 'ignoré'), 'ignoré aussi'))
+  it('dans une ancienne Séance « sans classement », personne ne voit de rang', () => {
+    let etat = avancer(arrivee(arrivee({ ...creerSeance({ duels: DUELS }), classement: false }, 'ignoré'), 'ignoré aussi'))
     etat = avancer(repondre(etat, 1, 0, bon))
     expect(etat.etape).toEqual({ phase: 'revelation', index: 0 })
     etat = avancer(etat)
