@@ -227,12 +227,24 @@ export async function verifierTurnstile(jeton: string, secret: string, hote: str
 }
 
 /**
+ * Ce qu'on garde d'un refus de Scaleway : son type (« permissions_denied », « invalid_arguments »…), puis le champ ou
+ * le droit en cause. Pas ses phrases (« message », « help_message ») : elles pourraient citer l'adresse du joueur.
+ */
+function raisonDeScaleway(corps: unknown): string {
+  const { type, details } = (corps ?? {}) as { type?: unknown; details?: unknown }
+  const precisions = (Array.isArray(details) ? details : []).flatMap((d: Record<string, unknown> | null) =>
+    [d?.argument_name, d?.reason, d?.resource, d?.action].filter((v) => typeof v === 'string'),
+  )
+  return [typeof type === 'string' ? type : '?', ...precisions].join(' ')
+}
+
+/**
  * Envoie l'e-mail du Code par l'API de Scaleway, en texte seul (« text », sans « html ») : sans HTML, pas d'image,
  * donc pas de pixel de suivi. Scaleway n'en ajoute pas, contrairement à Brevo, qui transformait nos e-mails en HTML
- * pour y glisser le sien. Rend vrai si Scaleway l'a accepté. Dans les journaux : le code de réponse de Scaleway,
+ * pour y glisser le sien. Rend null si Scaleway l'a accepté, sinon la raison du refus, qui va aussi dans les journaux :
  * jamais l'adresse ni le Code.
  */
-export async function envoyerLeCode(adresse: string, code: string, cleApi: string, transport: Transport): Promise<boolean> {
+export async function envoyerLeCode(adresse: string, code: string, cleApi: string, transport: Transport): Promise<string | null> {
   try {
     const reponse = await transport(
       new Request(SCALEWAY, {
@@ -249,16 +261,14 @@ export async function envoyerLeCode(adresse: string, code: string, cleApi: strin
     )
     if (reponse.ok) {
       await reponse.body?.cancel()
-      return true
+      return null
     }
-    // Scaleway renvoie un type d'erreur court (« permissions_denied », « invalid_arguments »…) : on ne garde que lui.
-    // Le reste de la réponse pourrait citer l'adresse du joueur.
-    const corps = (await reponse.json().catch(() => ({}))) as { type?: unknown }
-    console.error(`Compte : Scaleway refuse l’envoi du Code (${reponse.status}, ${typeof corps.type === 'string' ? corps.type : '?'}).`)
-    return false
+    const raison = `${reponse.status}, ${raisonDeScaleway(await reponse.json().catch(() => null))}`
+    console.error(`Compte : Scaleway refuse l’envoi du Code (${raison}).`)
+    return raison
   } catch {
     console.error('Compte : Scaleway injoignable, Code non envoyé.')
-    return false
+    return 'Scaleway injoignable'
   }
 }
 
@@ -383,14 +393,24 @@ async function demanderUnCode(
   // 5. Répondre d'abord, envoyer ensuite : l'e-mail part pendant que le joueur lit déjà la réponse. Le temps de
   //    réponse ne dépend donc pas de l'envoi (un chronomètre ne peut rien en déduire).
   const surUnApercu = env.COMPTE_ENVOIS === 'essai'
-  const envoi = async () => {
+  const adresseDEssai = surUnApercu && adressesDEssai(env).has(adresse)
+  const envoi = async (): Promise<string | null> => {
+    let refus: string | null = null
     // Les aperçus partagent les envois (et la facture) de la production : on n'y écrit qu'aux adresses d'essai.
-    if (surUnApercu && !adressesDEssai(env).has(adresse)) {
+    if (surUnApercu && !adresseDEssai) {
       console.log('Compte (aperçu) : adresse hors de la liste d’essai, aucun e-mail envoyé.')
-    } else if (await envoyerLeCode(adresse, code, cleApi, transport)) {
-      console.log('Compte : un Code de connexion envoyé.')
+    } else {
+      refus = await envoyerLeCode(adresse, code, cleApi, transport)
+      if (refus === null) console.log('Compte : un Code de connexion envoyé.')
     }
     await alerterSiBesoin(env, base, jour, envoisDuJour)
+    return refus
+  }
+  // Sur un aperçu, pour une adresse d'essai, on attend l'envoi et on dit pourquoi il échoue : les journaux des aperçus
+  // ne se relisent pas après coup. Jamais en production : la réponse y trahirait l'envoi.
+  if (adresseDEssai) {
+    const refus = await envoi()
+    return refus === null ? json(200, REPONSE_A_LA_DEMANDE) : json(502, { erreur: 'envoi refusé', raison: refus })
   }
   if (ctx) ctx.waitUntil(envoi())
   else await envoi()

@@ -18,8 +18,11 @@ const DELAI_MS = 8000
 /** Ce que dit le serveur à l'ouverture : la clé de site de Turnstile (null : pas de Code possible pour l'instant). */
 export type EtatDuCompte = { connecte: false; cleDeSite: string | null } | { connecte: true; adresse: string; cleDeSite: string | null }
 
-/** La réponse à une demande de Code : partie (toujours la même phrase), plafond du jour atteint, ou robot soupçonné. */
-export type ReponseALaDemande = 'envoye' | 'plafond' | 'verification'
+/**
+ * La réponse à une demande de Code : partie (toujours la même phrase), plafond du jour atteint, ou robot soupçonné.
+ * Sur un aperçu seulement, l'envoi refusé et sa raison (serveur/compte.ts) : en production, le serveur n'en dit rien.
+ */
+export type ReponseALaDemande = 'envoye' | 'plafond' | 'verification' | { envoiRefuse: string }
 
 /** La réponse à un Code : connecté (Compte créé ou retrouvé), ou Code refusé (faux, expiré ou épuisé). */
 export type ReponseAuCode = { nouveau: boolean; adresse: string } | 'refuse'
@@ -73,6 +76,7 @@ export function serveurDuCompte(faireFetch: typeof fetch = (...args) => fetch(..
       if (r?.statut === 200 && r.corps.envoye === true) return 'envoye'
       if (r?.statut === 429) return 'plafond'
       if (r?.statut === 403) return 'verification'
+      if (r?.statut === 502 && typeof r.corps.raison === 'string') return { envoiRefuse: r.corps.raison }
       return null
     },
     seConnecter: async (adresse, code) => {

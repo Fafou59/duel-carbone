@@ -214,9 +214,9 @@ describe('demander un Code', () => {
     const requetes: Request[] = []
     const refuser = async (requete: Request) => {
       requetes.push(requete.clone())
-      return Response.json({ type: 'permissions_denied', message: 'refus pour joueur@exemple.fr' }, { status: 403 })
+      return Response.json({ type: 'permissions_denied', message: 'refus pour joueur@exemple.fr', details: [{ resource: 'email', action: 'create' }] }, { status: 403 })
     }
-    expect(await envoyerLeCode('joueur@exemple.fr', '123456', 'cle-scaleway', refuser)).toBe(false)
+    expect(await envoyerLeCode('joueur@exemple.fr', '123456', 'cle-scaleway', refuser)).toBe('403, permissions_denied email create')
     expect(requetes[0].url).toBe('https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails')
     expect(requetes[0].headers.get('X-Auth-Token')).toBe('cle-scaleway')
     expect(await requetes[0].json()).toHaveProperty('project_id')
@@ -325,6 +325,25 @@ describe('demander un Code', () => {
       'Duel Carbone : 200 codes de connexion envoyés aujourd’hui',
       'Duel Carbone : 250 codes de connexion envoyés aujourd’hui',
     ])
+  })
+
+  it('si l’envoi échoue : un aperçu dit pourquoi à une adresse d’essai, la production ne dit rien', async () => {
+    const journal = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const avecPanne = (reglages: Partial<EnvironnementDuCompte>) => {
+      const m = monde(reglages)
+      const normal = m.transport.getMockImplementation()!
+      m.transport.mockImplementation(async (requete) =>
+        requete.url.includes('scaleway') ? Response.json({ type: 'denied_authentication' }, { status: 401 }) : normal(requete),
+      )
+      return m
+    }
+    const apercu = await avecPanne({ COMPTE_ENVOIS: 'essai', COMPTE_ADRESSES_ESSAI: 'essai@exemple.fr' }).demander('essai@exemple.fr')
+    expect(apercu.status).toBe(502)
+    expect(await apercu.json()).toEqual({ erreur: 'envoi refusé', raison: '401, denied_authentication' })
+    const production = await avecPanne({}).demander('joueur@exemple.fr')
+    expect(production.status).toBe(200)
+    expect(await production.json()).toEqual({ envoye: true })
+    journal.mockRestore()
   })
 
   it('sur les aperçus, n’écrit qu’aux adresses d’essai ; les autres reçoivent la réponse habituelle', async () => {

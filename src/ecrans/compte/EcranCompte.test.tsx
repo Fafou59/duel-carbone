@@ -99,13 +99,41 @@ describe('« Retrouver ma progression »', () => {
     expect(serveur.demanderUnCode).not.toHaveBeenCalled()
   })
 
-  it('attend la fin de la vérification anti-robots avant d’envoyer', async () => {
-    const verification: Verification = vi.fn(async () => ({ recommencer: vi.fn(), retirer: vi.fn() })) // pas de jeton
+  it('le bouton reste gris tant que la vérification anti-robots tourne, sans message d’erreur', async () => {
+    let donnerLeJeton!: (jeton: string | null) => void
+    const verification: Verification = vi.fn(async (_conteneur, _cle, surJeton) => {
+      donnerLeJeton = surJeton
+      return { recommencer: vi.fn(), retirer: vi.fn() }
+    })
     const serveur = fauxServeur()
     await afficher(serveur, verification)
+    const bouton = screen.getByRole('button', { name: 'Recevoir un code' })
+    expect(bouton).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByText(/Vérification anti-robots en cours/)).toBeInTheDocument()
     await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple.fr')
-    expect(await screen.findByRole('alert')).toHaveTextContent('la vérification anti-robots n’est pas terminée')
     expect(serveur.demanderUnCode).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement()
+
+    act(() => donnerLeJeton('jeton-turnstile'))
+    expect(bouton).toHaveAttribute('aria-disabled', 'false')
+    expect(screen.queryByText(/Vérification anti-robots en cours/)).not.toBeInTheDocument()
+    act(() => donnerLeJeton(null)) // le jeton a expiré (5 minutes) : on attend le suivant
+    expect(bouton).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('une adresse mal tapée ne perd pas la vérification : corrigée, elle part aussitôt', async () => {
+    const serveur = fauxServeur()
+    await afficher(serveur)
+    await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple')
+    expect(screen.getByRole('button', { name: 'Recevoir un code' })).toHaveAttribute('aria-disabled', 'false')
+    await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple.fr')
+    expect(serveur.demanderUnCode).toHaveBeenCalledWith('joueur@exemple.fr', 'jeton-turnstile')
+  })
+
+  it('sur un aperçu, dit pourquoi l’e-mail n’est pas parti', async () => {
+    await afficher(fauxServeur({ demanderUnCode: vi.fn(async () => ({ envoiRefuse: '403, permissions_denied' })) }))
+    await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple.fr')
+    expect(await screen.findByRole('alert')).toHaveTextContent('L’e-mail n’est pas parti. Raison donnée par l’envoyeur : 403, permissions_denied.')
   })
 
   it('dit quand Turnstile ne se charge pas', async () => {

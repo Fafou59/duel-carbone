@@ -156,17 +156,19 @@ function Connexion({
     )
   }
 
-  const demander = async (jeton: string | null, widget: Widget | null) => {
-    if (enCours) return
+  /** Rend vrai si la demande part : le jeton de Turnstile est alors utilisé. Sinon, il reste bon pour l'essai suivant. */
+  const demander = (jeton: string, widget: Widget | null): boolean => {
+    if (enCours) return false
     const propre = normaliserAdresse(adresse)
     if (!estUneAdresse(propre)) {
       setMessage({ sorte: 'probleme', texte: 'Cette adresse e-mail semble incomplète. Vérifie-la (par exemple : prenom@exemple.fr).' })
-      return
+      return false
     }
-    if (!jeton) {
-      setMessage({ sorte: 'probleme', texte: 'Un instant : la vérification anti-robots n’est pas terminée. Réessaie dans quelques secondes.' })
-      return
-    }
+    void envoyer(propre, jeton, widget)
+    return true
+  }
+
+  const envoyer = async (propre: string, jeton: string, widget: Widget | null) => {
     setEnCours(true)
     setMessage(null)
     const reponse = await serveur.demanderUnCode(propre, jeton)
@@ -183,6 +185,10 @@ function Connexion({
       // Le plafond du jour atteint : un nombre à surveiller, pour savoir quand relever ce plafond (COMPTE.envoisParJour).
       mesurer('compte/plafond')
       setMessage({ sorte: 'probleme', texte: PHRASE_DU_PLAFOND })
+    }
+    else if (typeof reponse === 'object' && reponse) {
+      // Sur un aperçu seulement : de quoi comprendre un réglage de travers.
+      setMessage({ sorte: 'probleme', texte: `L’e-mail n’est pas parti. Raison donnée par l’envoyeur : ${reponse.envoiRefuse}.` })
     }
     else if (reponse === 'verification') setMessage({ sorte: 'probleme', texte: 'La vérification anti-robots n’a pas abouti. Réessaie.' })
     else setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
@@ -286,12 +292,13 @@ function FormulaireDeLAdresse({
   champ: RefObject<HTMLInputElement | null>
   cleDeSite: string
   verification: Verification
-  onDemander: (jeton: string | null, widget: Widget | null) => void
+  onDemander: (jeton: string, widget: Widget | null) => boolean
   enCours: boolean
 }) {
   const id = useId()
   const conteneur = useRef<HTMLDivElement>(null)
-  const jeton = useRef<string | null>(null)
+  // Le jeton de Turnstile : tant qu'il manque, la vérification tourne encore, et le bouton reste gris.
+  const [jeton, setJeton] = useState<string | null>(null)
   const widget = useRef<Widget | null>(null)
   const [indisponible, setIndisponible] = useState(false)
 
@@ -300,7 +307,7 @@ function FormulaireDeLAdresse({
     let actif = true
     const element = conteneur.current
     if (!element) return
-    void verification(element, cleDeSite, (j) => (jeton.current = j)).then((w) => {
+    void verification(element, cleDeSite, (j) => actif && setJeton(j)).then((w) => {
       if (!actif) return w?.retirer()
       widget.current = w
       if (!w) setIndisponible(true)
@@ -309,14 +316,13 @@ function FormulaireDeLAdresse({
       actif = false
       widget.current?.retirer()
       widget.current = null
-      jeton.current = null
     }
   }, [verification, cleDeSite])
 
   const soumettre = (evenement: FormEvent) => {
     evenement.preventDefault()
-    onDemander(jeton.current, widget.current)
-    jeton.current = null
+    // Le bouton gris ne fait rien, la touche Entrée non plus : la ligne sous le formulaire dit ce qu'on attend.
+    if (jeton && onDemander(jeton, widget.current)) setJeton(null) // un jeton ne sert qu'une fois
   }
 
   return (
@@ -335,11 +341,17 @@ function FormulaireDeLAdresse({
           maxLength={254}
           aria-describedby={`${id}-info`}
         />
-        <button type="submit" className="bouton" aria-disabled={enCours}>
+        {/* aria-disabled plutôt que disabled : le bouton garde le focus du clavier pendant l'attente. */}
+        <button type="submit" className="bouton" aria-disabled={enCours || !jeton}>
           {enCours ? 'Envoi…' : 'Recevoir un code'}
         </button>
       </div>
       <div ref={conteneur} className="compte__verification" />
+      <div className="compte__message" role="status">
+        {!jeton && !enCours && !indisponible && (
+          <p className="compte__aide">Vérification anti-robots en cours : le bouton s’activera dès qu’elle sera finie.</p>
+        )}
+      </div>
       {indisponible && (
         <p className="compte__aide">
           La vérification anti-robots ne s’est pas chargée (pas de réseau, ou un bloqueur ?). Sans elle, impossible

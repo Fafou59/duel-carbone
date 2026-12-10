@@ -104,3 +104,14 @@
 .compte__message p {
   font-weight: 700;
 }
+
+/* Une simple information (la vérification en cours) n'a pas le poids d'un problème. */
+.compte__message .compte__aide {
+  font-weight: 400;
+}
+
+/* Gris pendant la vérification anti-robots ou un envoi (le même gris que la présentation du Mode animation). */
+.compte .bouton[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}

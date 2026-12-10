@@ -40,6 +40,8 @@ describe('le serveur du Compte, côté navigateur', () => {
     expect(faire).toHaveBeenCalledWith('/api/compte/code', expect.objectContaining({ method: 'POST', body: JSON.stringify({ adresse: 'a@b.fr', jeton: 'jeton' }) }))
     expect(await serveurDuCompte(fauxFetch(429, { erreur: 'plafond' })).demanderUnCode('a@b.fr', 'j')).toBe('plafond')
     expect(await serveurDuCompte(fauxFetch(403, { erreur: 'vérification refusée' })).demanderUnCode('a@b.fr', 'j')).toBe('verification')
+    // Sur un aperçu seulement : le serveur dit pourquoi l'envoyeur refuse.
+    expect(await serveurDuCompte(fauxFetch(502, { erreur: 'envoi refusé', raison: '401, x' })).demanderUnCode('a@b.fr', 'j')).toEqual({ envoiRefuse: '401, x' })
     expect(await serveurDuCompte(fauxFetch(503, { erreur: 'compte indisponible' })).demanderUnCode('a@b.fr', 'j')).toBeNull()
   })
 
