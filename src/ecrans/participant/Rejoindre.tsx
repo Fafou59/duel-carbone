@@ -20,9 +20,9 @@ type Props = {
 type Lecture = { code: string; essai: number; resultat: InformationsDeSeance | 'inconnue' | 'injoignable' }
 
 /**
- * Rejoindre une Séance : le code (rempli tout seul par le QR code, sinon tapé), puis le pseudo si l'Animateur a
- * choisi un Classement. Dès que le code a ses 6 caractères, le téléphone demande au serveur si la Séance existe et
- * s'il faut un pseudo : le formulaire s'adapte avant même qu'on touche « Rejoindre ».
+ * Rejoindre une Séance : le code (rempli tout seul par le QR code, sinon tapé), puis le pseudo. Dès que le code a ses
+ * 6 caractères, le téléphone demande au serveur si la Séance existe et s'il faut un pseudo (toujours, sauf dans une
+ * Séance « sans classement » créée avant l'issue 179) : le formulaire s'adapte avant même qu'on touche « Rejoindre ».
  */
 export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, serveur, onRejoindre, refTitre }: Props) {
   const [saisie, setSaisie] = useState(codeInitial)

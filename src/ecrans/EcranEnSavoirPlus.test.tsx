@@ -240,7 +240,9 @@ describe('Page En savoir plus', () => {
     const partie = screen.getByRole('region', { name: 'Jouer à plusieurs : le Mode animation' })
     expect(partie).toHaveTextContent(/jusqu'à 100 Participants la rejoignent avec leur téléphone/)
     expect(partie).toHaveTextContent(/Sans aucun téléphone, la Séance sert aussi de discussion collective/)
-    expect(partie).toHaveTextContent(/à partir de 2 Participants le classement s'affiche entre les Duels/)
+    // Le classement est systématique, et les ex aequo partagent leur rang (issue 179).
+    expect(partie).toHaveTextContent(/Chacun prend un pseudo, et à partir de 2 Participants le classement s'affiche entre les Duels/)
+    expect(partie).toHaveTextContent(/après deux premiers, on est 3e/)
     expect(partie).toHaveTextContent(/avec toujours un Duel ★/)
     expect(partie).toHaveTextContent(/ne compte ni pour ta série, ni pour ton record/)
     expect(within(partie).getByRole('link', { name: 'Animer une Séance' })).toHaveAttribute('href', '#animer')

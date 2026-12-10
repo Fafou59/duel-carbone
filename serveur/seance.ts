@@ -57,6 +57,8 @@ const FERMETURE_NORMALE = 1000
 const FERMETURE_RETIRE = 4001
 const FERMETURE_REFUS = 4003
 
+// `classement` vaut toujours 1 depuis que le Classement est systématique (issue 179). La colonne reste pour relire les
+// Séances créées « sans classement » (0) juste avant ce changement, qui doivent pouvoir se terminer.
 const TABLES = `
   CREATE TABLE seance (
     id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -111,17 +113,17 @@ export class Seance extends DurableObject<EnvironnementDeLaSeance> {
    * Crée la Séance, avec des Duels déjà vérifiés par le Worker. Refusé si ce code est déjà pris : le Worker en
    * tire alors un autre. Renvoie le jeton de l'Animateur, qui seul pourra faire avancer la Séance.
    */
-  async creer({ code, classement, duels }: { code: string; classement: boolean; duels: string[] }): Promise<{ jetonAnimateur: string } | { refus: 'occupe' }> {
+  async creer({ code, duels }: { code: string; duels: string[] }): Promise<{ jetonAnimateur: string } | { refus: 'occupe' }> {
     if (this.existe()) return { refus: 'occupe' }
     const creeeLe = Date.now()
     const jetonAnimateur = tirerUnJeton()
-    const etat = creerSeance({ classement, duels: duelsDepuisCodes(duels, GESTES_CALCULES, DUELS_THEMATIQUES) })
+    const etat = creerSeance({ duels: duelsDepuisCodes(duels, GESTES_CALCULES, DUELS_THEMATIQUES) })
     const sql = this.ctx.storage.sql
     sql.exec(TABLES)
     sql.exec(
       'INSERT INTO seance (id, code, classement, duels, etape, cree_le, jeton_animateur) VALUES (1, ?, ?, ?, ?, ?, ?)',
       code,
-      classement ? 1 : 0,
+      etat.classement ? 1 : 0,
       JSON.stringify(duels),
       JSON.stringify(etat.etape),
       creeeLe,

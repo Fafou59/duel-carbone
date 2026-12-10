@@ -17,3 +17,9 @@ export function ancreDuCheminCourt(chemin: string): string | null {
   if (!trouve) return null
   return trouve[1] ? `#rejoindre/${trouve[1]}` : '#rejoindre'
 }
+
+/**
+ * L'adresse à partager d'une Séance, code compris : https://duelcarbone.fr/rejoindre/K7RM4P (issue 179). Plus lisible
+ * dans un message que celle du QR code (#rejoindre/…), elle mène au même endroit.
+ */
+export const adresseAPartager = (origine: string, code: string): string => `${origine}${CHEMIN_REJOINDRE}/${code}`
