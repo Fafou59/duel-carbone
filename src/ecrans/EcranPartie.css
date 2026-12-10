@@ -55,7 +55,7 @@
 }
 
 /* Un Duel thématique : sa case passe au bleu en arrivant dessus, et le reste jusqu'à la fin de la Partie. */
-.progression__segment--thematique {
+.progression__segment.progression__segment--thematique {
   --c: var(--thematique);
   background: var(--thematique);
 }

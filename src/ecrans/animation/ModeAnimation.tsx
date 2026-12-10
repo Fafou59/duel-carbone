@@ -23,6 +23,7 @@ import { CommentCaMarche } from './CommentCaMarche.tsx'
 import { EcranSeance } from './EcranSeance.tsx'
 import './ModeAnimation.css'
 import './PetitEcran.css'
+import './Animations.css'
 
 type Props = {
   /** Remplaçables dans les tests : la mémoire du jeu, celle de la Séance, le serveur, le hasard du tirage et la mesure. */

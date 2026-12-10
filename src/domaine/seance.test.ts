@@ -8,6 +8,7 @@ import { REGLES } from './regles.ts'
 import {
   ajouterParticipant,
   avancerSeance,
+  classementAvant,
   classementDeLaSeance,
   creerSeance,
   duelsLesPlusRates,
@@ -354,6 +355,27 @@ describe('le Classement', () => {
     ])
     // Après le premier Duel, il n'y a pas d'avant.
     expect(classementDeLaSeance(etat, 1).every((l) => l.evolution === null)).toBe(true)
+  })
+
+  it('se souvient du classement d’avant, pour l’animer : anciens scores, ancien ordre, anciens rangs', () => {
+    const etat = seanceJouee({ Camille: [true, false], Léo: [false, true], Inès: [false, true] })
+    const avant = (reveles?: number) => classementAvant(classementDeLaSeance(etat, reveles)).map((l) => [l.pseudo, l.rang, l.bonnes])
+    expect(classementDeLaSeance(etat).map((l) => [l.pseudo, l.bonnesAvant, l.bonnes])).toEqual([
+      ['Camille', 1, 1],
+      ['Inès', 0, 1],
+      ['Léo', 0, 1],
+    ])
+    expect(avant()).toEqual([
+      ['Camille', 1, 1],
+      ['Inès', 2, 0],
+      ['Léo', 2, 0],
+    ])
+    // Au premier Duel, tout le monde part de zéro.
+    expect(avant(1).map(([, rang, bonnes]) => [rang, bonnes])).toEqual([
+      [1, 0],
+      [1, 0],
+      [1, 0],
+    ])
   })
 
   it('compte les vraies places : rattraper trois ex aequo en fait gagner trois', () => {

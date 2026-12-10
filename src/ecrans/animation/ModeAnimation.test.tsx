@@ -11,8 +11,13 @@ import { preparerLesVues, type MessageDuClient, type MessageDuServeur } from '..
 import { creerMemoire } from '../../navigateur/memoire.ts'
 import { creerMemoireDeSeance } from '../../navigateur/memoire-seance.ts'
 import type { EtatDeConnexion, ServeurDesSeances } from '../../navigateur/seance.ts'
+import { lancerEclat } from '../../composants/eclat.ts'
+import { allumage, CARTE_THEMATIQUE_MS, CLASSEMENT_MS, GLISSEMENT_MS, momentsDuPodium, MONTEE_DES_SCORES_MS, PODIUM_MS, REVELATION_MS } from './animations.ts'
 import { DELAI_DE_REVELATION_MS } from './EcranSeance.tsx'
 import { ModeAnimation } from './ModeAnimation.tsx'
+
+// jsdom ne dessine pas : on regarde seulement quand les confettis partent.
+vi.mock('../../composants/eclat.ts', () => ({ lancerEclat: vi.fn(() => () => {}) }))
 
 const CODE = 'K7RM4P'
 const JETON = 'jeton-de-l-animateur-0123456789abcdef'
@@ -244,6 +249,11 @@ describe('l’écran projeté de la Séance', () => {
   const espace = () => fireEvent.keyDown(document.body, { key: ' ' })
   // Un appui juste après un changement d'étape est ignoré : les tests laissent passer le temps d'un vrai Animateur.
   const plusTard = () => vi.setSystemTime(Date.now() + 2000)
+  /** Un premier appui amène l'animation en cours à sa fin, sans changer d'étape. */
+  const finirLAnimation = () => {
+    espace()
+    plusTard()
+  }
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
   })
@@ -307,8 +317,10 @@ describe('l’écran projeté de la Séance', () => {
     fireEvent.click(screen.getByRole('button', { name: /Voir le classement/ }))
     espace()
     expect(commandes.filter((c) => c.type === 'avancer')).toEqual([{ type: 'avancer', depuis: { phase: 'duel', index: 0 }, conseil: null }])
-    // Une seconde plus tard, l'Animateur avance à nouveau normalement.
+    // Plus tard, un appui amène l'animation de la révélation à sa fin ; le suivant fait avancer.
     plusTard()
+    finirLAnimation()
+    expect(commandes.filter((c) => c.type === 'avancer')).toHaveLength(1)
     espace()
     expect(commandes.at(-1)).toEqual({ type: 'avancer', depuis: { phase: 'revelation', index: 0 }, conseil: null })
   })
@@ -528,6 +540,7 @@ describe('l’écran projeté de la Séance', () => {
       // Rien n'est compté pendant la Séance : ni le lancement, ni les révélations, ni les classements.
       montrer(etat)
     }
+    finirLAnimation()
     espace()
     expect(mesurer.mock.calls).toEqual([['seance/terminee/3']])
     // L'écran de fin, réaffiché (onglet rouvert, nouvelle vue), ne recompte rien.
@@ -552,6 +565,7 @@ describe('l’écran projeté de la Séance', () => {
     expect(CONSEILS.map((c) => c.id)).toContain(conseil)
 
     montrer(avancer(etat, conseil))
+    finirLAnimation()
     expect(screen.getByRole('heading', { level: 1, name: 'Classement final' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Un conseil/ })).toBeInTheDocument()
     expect(screen.getByRole('table')).toBeInTheDocument()
@@ -592,6 +606,215 @@ describe('l’écran projeté de la Séance', () => {
     while (etat.etape.phase !== 'fin') etat = avancer(repondre(etat, 1, 0, plusEmetteur(DUELS[0]).id), CONSEILS[0].id)
     montrer(etat)
     expect(screen.getByRole('heading', { level: 1, name: 'Les résultats de la salle' })).toBeInTheDocument()
+  })
+
+  describe('les animations (issue 179)', () => {
+    const enCours = () => document.querySelector('.an--anime') !== null
+    const passer = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+    const avances = (commandes: MessageDuClient[]) => commandes.filter((c) => c.type === 'avancer')
+    const lignes = () => within(screen.getByRole('list', { name: 'Classement' })).getAllByRole('listitem').map((li) => li.textContent)
+
+    /** Les trois Participants ont répondu au Duel `index` ; `bons` : les numéros de ceux qui ont trouvé. */
+    const repondu = (etat: EtatSeance, index: number, bons: number[]) =>
+      [1, 2, 3].reduce((e, numero) => repondre(e, numero, index, (bons.includes(numero) ? plusEmetteur : moinsEmetteur)(DUELS[index]).id), etat)
+
+    /** La Séance jouée jusqu'à l'étape voulue : Camille trouve tout, Léo un Duel sur deux, Inès rien. */
+    function jusqua(phase: string, index?: number): EtatSeance {
+      let etat = salle()
+      while (!(etat.etape.phase === phase && (index === undefined || ('index' in etat.etape && etat.etape.index === index)))) {
+        if (etat.etape.phase === 'duel') etat = repondu(etat, etat.etape.index, etat.etape.index % 2 ? [1, 2] : [1])
+        etat = avancer(etat, CONSEILS[0].id)
+      }
+      return etat
+    }
+    const THEMATIQUE = DUELS.findIndex((d) => d.thematique)
+
+    /** Ouvre l'écran sur une étape, puis lui fait voir la suivante arriver en direct, horloge et minuteurs arrêtés. */
+    async function voirArriver(suivante: EtatSeance, avant: EtatSeance = salle()) {
+      vi.useRealTimers()
+      const ecran = await lancer()
+      vi.useFakeTimers()
+      vi.mocked(lancerEclat).mockClear()
+      ecran.montrer(avant)
+      ecran.montrerAussitot(suivante)
+      return ecran
+    }
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('ouvre la carte d’un Duel thématique au centre, puis la range dans le bandeau, sans jamais cacher le Duel', async () => {
+      await voirArriver(jusqua('duel', THEMATIQUE))
+      const { titre, accroche } = DUELS[THEMATIQUE].thematique!
+      const carte = document.querySelector('.an-carte')
+      expect(carte).toHaveTextContent(titre)
+      expect(carte).toHaveTextContent(accroche)
+      expect(carte?.querySelectorAll('svg, img')).toHaveLength(2)
+      // Ce n'est pas une fenêtre : les lecteurs d'écran lisent le bandeau, et le Duel reste derrière.
+      expect(carte).toHaveAttribute('aria-hidden', 'true')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(document.querySelector('.an-annonce')).toHaveTextContent(titre)
+      expect(screen.getByRole('button', { name: /Révéler la réponse/ })).toBeEnabled()
+      passer(CARTE_THEMATIQUE_MS - 100)
+      expect(document.querySelector('.an-carte')).not.toBeNull()
+      passer(100)
+      expect(document.querySelector('.an-carte')).toBeNull()
+    })
+
+    it('range la carte dès l’appui de l’Animateur, sans révéler ; un clic sur la carte fait de même', async () => {
+      const { commandes } = await voirArriver(jusqua('duel', THEMATIQUE))
+      plusTard()
+      espace()
+      expect(document.querySelector('.an-carte')).toBeNull()
+      expect(avances(commandes)).toHaveLength(0)
+      cleanup()
+
+      const second = await voirArriver(jusqua('duel', THEMATIQUE))
+      plusTard()
+      fireEvent.click(document.querySelector('.an-carte')!)
+      expect(document.querySelector('.an-carte')).toBeNull()
+      expect(avances(second.commandes)).toHaveLength(0)
+    })
+
+    it('laisse la carte jusqu’au bout, même si toute la salle a déjà répondu', async () => {
+      const duel = jusqua('duel', THEMATIQUE)
+      const { montrerAussitot, commandes } = await voirArriver(duel)
+      montrerAussitot(repondu(duel, THEMATIQUE, [1]))
+      passer(CARTE_THEMATIQUE_MS)
+      expect(avances(commandes)).toHaveLength(0)
+      passer(DELAI_DE_REVELATION_MS)
+      expect(avances(commandes)).toHaveLength(1)
+    })
+
+    it('fait défiler le rapport jusqu’à sa valeur, que les lecteurs d’écran lisent tout de suite', async () => {
+      await voirArriver(jusqua('revelation', 0))
+      const rapport = () => document.querySelector('.an-rapport')
+      const final = document.querySelector('.an-rapport .visuellement-cache')?.textContent
+      expect(final).toMatch(/^×/)
+      passer(50)
+      expect(rapport()?.querySelector('b')).toHaveTextContent('×1')
+      expect(rapport()?.querySelector('b')).toHaveAttribute('aria-hidden', 'true')
+      passer(REVELATION_MS)
+      expect(enCours()).toBe(false)
+      expect(rapport()?.querySelector('b')?.textContent).toBe(final)
+      expect(rapport()?.querySelector('.visuellement-cache')).toBeNull()
+    })
+
+    it('lance les confettis si au moins la moitié des réponses sont bonnes, et seulement alors', async () => {
+      // Duel 2 : deux bonnes réponses sur trois.
+      await voirArriver(jusqua('revelation', 1))
+      passer(allumage(true) - 1)
+      expect(lancerEclat).not.toHaveBeenCalled()
+      passer(1)
+      expect(vi.mocked(lancerEclat).mock.calls.map((c) => c[1])).toEqual(['salle'])
+      cleanup()
+
+      // Duel 1 : une sur trois.
+      await voirArriver(jusqua('revelation', 0))
+      passer(REVELATION_MS)
+      expect(lancerEclat).not.toHaveBeenCalled()
+      cleanup()
+
+      // Aucune réponse : rien à fêter.
+      await voirArriver(avancer(avancer(salle())))
+      passer(REVELATION_MS)
+      expect(lancerEclat).not.toHaveBeenCalled()
+    })
+
+    it('part de l’ancien classement, fait monter les scores, puis range les lignes à leur nouvelle place', async () => {
+      // Après le Duel 1, Camille et Léo ont trouvé. Au Duel 2, seule Inès trouve, et Léo reste à 1.
+      let etat = avancer(avancer(avancer(repondu(avancer(salle()), 0, [2]))))
+      etat = avancer(avancer(repondu(etat, 1, [1, 3])))
+      etat = avancer(avancer(repondu(avancer(etat), 2, [3])))
+      await voirArriver(etat)
+      // Avant le Duel 3 : tous à 1 bonne réponse, par ordre alphabétique.
+      expect(lignes()).toEqual(['1Camille1', '1Inès1', '1Léo1'])
+      passer(MONTEE_DES_SCORES_MS)
+      expect(lignes()).toEqual(['1Camille1', '1Inès2', '1Léo1'])
+      passer(GLISSEMENT_MS - MONTEE_DES_SCORES_MS)
+      expect(lignes()).toEqual(['1Inès2', '2Camille1▼', '2Léo1▼'])
+      passer(CLASSEMENT_MS - GLISSEMENT_MS)
+      expect(enCours()).toBe(false)
+      expect(lignes()).toEqual(['1Inès2', '2Camille1▼', '2Léo1▼'])
+    })
+
+    it('au premier classement, tout le monde part de zéro, sans rang', async () => {
+      await voirArriver(jusqua('classement', 0))
+      expect(lignes()).toEqual(['Camille0', 'Inès0', 'Léo0'])
+      passer(CLASSEMENT_MS)
+      expect(lignes()).toEqual(['1Camille1', '2Inès0', '2Léo0'])
+    })
+
+    it('dévoile le podium seul, avec de grands confettis au rang 1, puis le reste de l’écran', async () => {
+      await voirArriver(jusqua('fin'))
+      expect(screen.getByRole('heading', { level: 1, name: 'Classement final' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: /Un conseil/ })).not.toBeInTheDocument()
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+      const moments = [...document.querySelectorAll<HTMLElement>('.an-final__classement li')].map((li) => parseInt(li.style.getPropertyValue('--moment')))
+      // Du premier au troisième : le rang 3 d'abord, le rang 1 en dernier.
+      expect(moments).toEqual([...moments].sort((a, b) => b - a))
+      expect(new Set(moments).size).toBe(3)
+      passer(moments[0] - 1)
+      expect(lancerEclat).not.toHaveBeenCalled()
+      passer(1)
+      expect(vi.mocked(lancerEclat).mock.calls.map((c) => c[1])).toEqual(['podium'])
+      passer(PODIUM_MS - moments[0])
+      expect(screen.getByRole('heading', { name: /Un conseil/ })).toBeInTheDocument()
+      expect(screen.getByRole('table')).toBeInTheDocument()
+    })
+
+    it('dévoile les ex aequo ensemble, et garde toujours le rang 1 pour la fin', () => {
+      expect([...momentsDuPodium(['or', 'or', 'bronze']).keys()]).toEqual(['bronze', 'or'])
+      expect([...momentsDuPodium(['or', 'argent', 'argent', null]).keys()]).toEqual(['argent', 'or'])
+      expect([...momentsDuPodium(['or', 'or', 'or']).keys()]).toEqual(['or'])
+    })
+
+    it('un appui pendant une animation l’amène à sa fin ; un double-clic ne fait pas avancer ; le second appui, si', async () => {
+      const { commandes } = await voirArriver(jusqua('revelation', 0))
+      plusTard()
+      espace()
+      espace()
+      expect(enCours()).toBe(false)
+      expect(avances(commandes)).toHaveLength(0)
+      plusTard()
+      espace()
+      expect(avances(commandes)).toEqual([{ type: 'avancer', depuis: { phase: 'revelation', index: 0 }, conseil: null }])
+    })
+
+    it('à la fin, un appui pendant le podium ne relance pas une nouvelle Séance', async () => {
+      await voirArriver(jusqua('fin'))
+      plusTard()
+      espace()
+      expect(screen.getByRole('heading', { level: 1, name: 'Classement final' })).toBeInTheDocument()
+      expect(screen.getByRole('table')).toBeInTheDocument()
+    })
+
+    it('page rechargée en pleine étape : l’état final tout de suite, sans rien rejouer', async () => {
+      const { montrerAussitot } = await lancer()
+      montrerAussitot(jusqua('classement', 1))
+      expect(enCours()).toBe(false)
+      expect(lignes()).toEqual(['1Camille2', '2Léo1', '3Inès0▼'])
+      cleanup()
+      const second = await lancer()
+      second.montrerAussitot(jusqua('duel', THEMATIQUE))
+      expect(document.querySelector('.an-carte')).toBeNull()
+      expect(document.querySelector('.an-annonce')).toBeInTheDocument()
+    })
+
+    it('appareil aux animations réduites : tout s’affiche fixe, sans confettis, et le premier appui avance', async () => {
+      vi.stubGlobal('matchMedia', (requete: string) => ({
+        matches: requete.includes('reduced-motion'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+      const { commandes } = await voirArriver(jusqua('revelation', 1))
+      expect(enCours()).toBe(false)
+      passer(REVELATION_MS)
+      expect(lancerEclat).not.toHaveBeenCalled()
+      plusTard()
+      espace()
+      expect(avances(commandes)).toHaveLength(1)
+    })
   })
 
   it('dit quand la Séance est fermée, et propose d’en créer une autre', async () => {

@@ -19,6 +19,10 @@ type Props = {
   index: number
   /** La réponse est-elle révélée (l'Animateur a appuyé sur « Révéler ») ? */
   revele: boolean
+  /** La réponse vient d'être révélée, mais se découvre d'abord sur l'écran commun : « Et la réponse est… ». */
+  suspense: boolean
+  /** Ce téléphone a vu l'étape arriver (pas après une reconnexion) : l'annonce d'un Duel thématique s'anime. */
+  enDirect: boolean
   /** Le Geste choisi (confirmé par le serveur, ou en cours d'envoi), ou null. */
   choix: string | null
   /** La réponse est partie et le serveur l'a reçue (sinon : en cours d'envoi). */
@@ -42,13 +46,16 @@ type Props = {
 /**
  * Le Duel sur le téléphone d'un Participant : l'écran de jeu d'une Partie, avec ce que change le rythme de
  * l'Animateur (PRD, section 6). Après le choix, la carte reste marquée « Ton choix », l'autre s'estompe, et un
- * bandeau remplace « Duel suivant » : c'est l'Animateur qui révèle. À la révélation, les cartes, le verdict et les
+ * bandeau remplace « Duel suivant » : c'est l'Animateur qui révèle. À la révélation, un court suspense (le temps que
+ * l'écran commun dévoile la réponse), puis les cartes, le verdict et les
  * animations d'une bonne réponse, comme dans une Partie, avec la part de la salle qui a répondu comme soi.
  */
 export function DuelDeSeance({
   duels,
   index,
   revele,
+  suspense,
+  enDirect,
   choix,
   confirme,
   arriveApres,
@@ -64,6 +71,9 @@ export function DuelDeSeance({
   const thematique = estThematique(duel)
   const difficulte = difficulteAttendue(index)
   const envoye = !revele && choix !== null
+  // Pendant le suspense, il est trop tard pour répondre, même pour qui n'a rien choisi.
+  const fige = envoye || suspense
+  const entree = thematique && enDirect && !revele && !suspense
   const bonChoix = revele && choix !== null && estBonChoix(duel, choix)
   const cartes = useRef<HTMLDivElement>(null)
   const explication = useRef<HTMLDivElement>(null)
@@ -89,7 +99,7 @@ export function DuelDeSeance({
 
   // Raccourcis clavier, comme dans une Partie : 1 choisit la première carte, 2 la seconde, tant que rien n'est choisi.
   useEffect(() => {
-    if (revele || choix !== null) return
+    if (revele || suspense || choix !== null) return
     const surTouche = (evenement: KeyboardEvent) => {
       if (evenement.altKey || evenement.ctrlKey || evenement.metaKey) return
       if (evenement.target instanceof Element && evenement.target.closest('input, textarea, dialog')) return
@@ -98,7 +108,7 @@ export function DuelDeSeance({
     }
     window.addEventListener('keydown', surTouche)
     return () => window.removeEventListener('keydown', surTouche)
-  }, [revele, choix, duel, onChoisir])
+  }, [revele, suspense, choix, duel, onChoisir])
 
   const etatDe = (geste: GesteCalcule): EtatCarte => {
     if (!revele) return 'question'
@@ -111,8 +121,8 @@ export function DuelDeSeance({
       geste={geste}
       etat={etatDe(geste)}
       choisie={geste.id === choix}
-      raccourci={revele || envoye ? undefined : raccourci}
-      envoyee={envoye}
+      raccourci={revele || fige ? undefined : raccourci}
+      envoyee={fige}
       onChoisir={() => onChoisir(geste.id)}
     />
   )
@@ -152,7 +162,7 @@ export function DuelDeSeance({
         <p ref={refTitre} className="partie__position" tabIndex={-1}>
           Duel {index + 1}/{duels.length}
         </p>
-        <span className={`difficulte difficulte--${thematique ? 'thematique' : difficulte}`}>
+        <span className={`difficulte difficulte--${thematique ? 'thematique' : difficulte}${entree ? ' difficulte--entree' : ''}`}>
           {thematique ? (
             <>
               <span aria-hidden="true">★ </span>thématique
@@ -173,9 +183,10 @@ export function DuelDeSeance({
         })}
       </ol>
 
-      {/* Le Duel thématique s'annonce en haut de l'écran, sans fenêtre à fermer : l'écran projeté l'annonce aussi. */}
+      {/* Le Duel thématique s'annonce en haut de l'écran, sans fenêtre à fermer : l'écran projeté l'annonce aussi.
+          Il glisse en place pendant que l'on peut déjà répondre. */}
       {thematique && !revele && duel.thematique && (
-        <p className="telephone__annonce">
+        <p className={`telephone__annonce${entree ? ' telephone__annonce--glisse' : ''}`}>
           <strong>
             <span aria-hidden="true">★ </span>Duel thématique : {duel.thematique.titre}
           </strong>{' '}
@@ -214,9 +225,11 @@ export function DuelDeSeance({
       </section>
 
       {/* Le bandeau, à la place de « Duel suivant » : la réponse est partie, la suite se passe sur l'écran. */}
-      {!revele && (envoye || erreur) && (
+      {!revele && (fige || erreur) && (
         <div className="telephone__bandeau" role="status">
-          {erreur ? (
+          {suspense ? (
+            <p className="telephone__suspense">Et la réponse est…</p>
+          ) : erreur ? (
             <p className="telephone__bandeau-erreur">{erreur}</p>
           ) : confirme ? (
             <>
