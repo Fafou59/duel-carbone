@@ -380,6 +380,22 @@ describe('l’écran projeté de la Séance', () => {
     expect(screen.getByRole('dialog', { name: 'Le détail des émissions' })).toBeVisible()
   })
 
+  it('rend la main au bouton principal quand on ferme le détail : Espace avance, sans le rouvrir', async () => {
+    const { montrer, commandes } = await lancer()
+    montrer(avancer(avancer(salle())))
+    const detail = screen.getByRole('button', { name: 'Voir le détail des émissions' })
+    detail.focus()
+    fireEvent.click(detail)
+    const fenetre = screen.getByRole('dialog', { name: 'Le détail des émissions' })
+    // Fenêtre ouverte, Espace hors de tout bouton ne fait pas avancer la Séance derrière elle.
+    const avant = commandes.length
+    espace()
+    expect(commandes).toHaveLength(avant)
+
+    fireEvent.click(within(fenetre).getByRole('button', { name: 'Fermer' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /Voir le classement/ })).toHaveFocus())
+  })
+
   it('compte la fin de la Séance une seule fois, avec le nombre exact de Participants', async () => {
     const { montrer, mesurer } = await lancer()
     let etat = salle()

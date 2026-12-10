@@ -659,11 +659,77 @@ li:hover > .an-retirer,
 .an-fenetre::backdrop {
   background: rgb(0 0 0 / 0.6);
 }
-.an-fenetre h2 {
-  margin-top: 0;
+.an-fenetre__tete {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin-bottom: 1vh;
 }
-.an-fenetre .an-bouton-secondaire {
-  margin-top: 2vh;
+.an-fenetre__tete h2 {
+  margin: 0;
+  font-size: 1.5em;
+}
+.an-fenetre__unite {
+  color: var(--discret);
+}
+.an-fenetre__tete .an-bouton-secondaire {
+  margin-left: auto;
+}
+/* Le titre du tableau répète celui de la fenêtre : gardé pour les lecteurs d'écran seulement. */
+.an-fenetre .repartition__tableau caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/*
+ * Projeté, le détail doit se lire du fond de la salle (retour de Fabien du 10/12). Le tableau du jeu est en pixels,
+ * pensé pour un téléphone : ici, tout suit --taille. Elle vaut la hauteur de la fenêtre partagée entre les lignes du
+ * tableau (de 0 à 12 selon le Duel), l'en-tête, le total et les notes : le plus grand texte possible sans défiler.
+ */
+@media (min-width: 1000px) and (min-height: 500px) {
+  .an-fenetre {
+    --taille: min(2.4vw, 4.2vh, calc(83vh / (1.6 * var(--lignes) + 10)));
+    box-sizing: border-box;
+    width: 94vw;
+    max-width: none;
+    max-height: 96vh;
+    padding: 2.5vh 2.5vw;
+  }
+  .an-fenetre__tete {
+    font-size: min(1.6vw, 2.8vh);
+  }
+  .an-fenetre .repartition__tableau,
+  .an-fenetre .repartition__tableau tfoot th,
+  .an-fenetre .repartition__tableau tfoot td {
+    font-size: var(--taille);
+    line-height: 1.25;
+  }
+  .an-fenetre .repartition__tableau th,
+  .an-fenetre .repartition__tableau td {
+    padding: 0.16em 0.4em;
+  }
+  .an-fenetre .repartition__icone {
+    font-size: 1.8em;
+  }
+  .an-fenetre .repartition__geste {
+    color: var(--encre);
+    font-size: 0.85em;
+  }
+  .an-fenetre .repartition__precision {
+    font-size: 0.75em;
+  }
+  .an-fenetre .repartition__jauge {
+    top: 0.15em;
+    bottom: 0.15em;
+    border-radius: 0.2em;
+  }
+  .an-fenetre .repartition__note,
+  .an-fenetre .repartition__sources {
+    font-size: max(15px, 2.1vh);
+  }
 }
 
 /* --- Classement intermédiaire : les bonnes réponses de la salle, Duel par Duel --- */

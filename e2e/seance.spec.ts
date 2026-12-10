@@ -38,6 +38,21 @@ async function espace(animateur: Page, suite: RegExp) {
 }
 
 /**
+ * Le détail des émissions, ouvert à la souris : il tient à l'écran sans défiler. Une fois fermé, le bouton principal a
+ * le focus : Espace fait avancer la Séance au lieu de rouvrir le détail (constaté par Fabien le 10/12).
+ */
+async function parcourirLeDetail(animateur: Page, deja: Ecrans) {
+  await animateur.getByRole('button', { name: 'Voir le détail des émissions' }).click()
+  const fenetre = animateur.getByRole('dialog', { name: 'Le détail des émissions' })
+  await expect(fenetre).toBeVisible()
+  expect(await fenetre.evaluate((f) => f.scrollHeight <= f.clientHeight)).toBe(true)
+  await analyser(animateur, 'Animateur : détail des émissions', deja)
+  await animateur.keyboard.press('Escape')
+  await expect(fenetre).toBeHidden()
+  await expect(boutonPrincipal(animateur)).toBeFocused()
+}
+
+/**
  * Un Participant rejoint la Séance : par le QR code (il arrive sur #rejoindre/<code>, code rempli), par le lien que
  * l'Animateur lui a envoyé (/rejoindre/<code>, code rempli aussi), ou par l'adresse courte affichée sous le QR code
  * (/rejoindre, que le serveur renvoie vers #rejoindre), où il tape le code lui-même.
@@ -170,6 +185,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
       if (n === 1) {
         await analyser(animateur, 'Animateur : révélation', deja)
+        await parcourirLeDetail(animateur, deja)
         await analyser(camille, 'téléphone : révélation', deja)
       }
       if (n === 10) break
