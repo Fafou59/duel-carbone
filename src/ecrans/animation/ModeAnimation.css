@@ -1,7 +1,8 @@
 /*
  * L'écran de l'Animateur (Mode animation), pensé pour un projecteur en 16:9 : tout se mesure en fraction de l'écran
  * (vw, vh) et la taille du texte suit la largeur, de 1280×720 à 1920×1080. Mise en page validée par le prototype
- * (branche prototype/mode-animateur, cinq tours avec Fabien, 26/11/2026).
+ * (branche prototype/mode-animateur, cinq tours avec Fabien, 26/11/2026). Sur un téléphone, PetitEcran.css prend le
+ * relais.
  */
 .an {
   --colonne: 24vw;
@@ -320,6 +321,13 @@ li:hover > .an-retirer,
 .an-retirer:focus-visible {
   opacity: 1;
 }
+/* Au doigt, il n'y a pas de survol : la croix reste visible, et plus facile à toucher. */
+@media (hover: none) {
+  .an-retirer {
+    padding: 0.3em 0.6em;
+    opacity: 1;
+  }
+}
 
 /* --- Le plateau et sa colonne --- */
 .an-scene {
@@ -396,17 +404,49 @@ li:hover > .an-retirer,
   font-weight: 800;
   margin-left: auto;
 }
-.an-top li {
+/* Le classement intermédiaire, au centre : rang, pseudo, barre de score, score, ▲▼. Les lignes se partagent la hauteur
+   libre, sans s'étirer quand il y a peu de Participants. */
+.an-top {
+  flex: 1;
   display: flex;
-  gap: 0.5em;
-  padding: 0.35em 0;
+  flex-direction: column;
+  font-size: max(1.1em, min(2.2vw, 3.6vh));
+}
+.an-top li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  max-height: 3em;
   border-bottom: 1px solid var(--ligne);
-  font-size: 1.1em;
 }
 .an-top__nom {
+  flex: none;
+  width: 34%;
   overflow: hidden;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.an-top__barre,
+.an-salle__barre {
+  flex: 1;
+  height: 0.7em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ligne);
+}
+.an-top__barre i,
+.an-salle__barre i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--marque);
+}
+.an-top .an-score {
+  min-width: 1.4em;
+  margin-left: 0;
+  text-align: right;
 }
 .an-top__mouvement {
   flex: none;
@@ -625,20 +665,12 @@ li:hover > .an-retirer,
   font-weight: 800;
   color: var(--thematique-texte);
 }
-.an-plateau > .an-bouton-secondaire {
-  align-self: flex-start;
-  margin-top: 3vh;
-}
-/* « Voir le détail des émissions », sur un ordinateur ou un projecteur : en bas à gauche, à la hauteur du bouton
-   principal. Hors du flux, il n'enlève rien aux deux Gestes, qui gardent la même taille du Duel à sa révélation. Sur un
-   téléphone, les deux boutons ne tiendraient pas côte à côte. */
-@media (min-width: 1000px) and (min-height: 500px) {
-  .an-plateau > .an-bouton-secondaire {
-    position: absolute;
-    left: 3vw;
-    bottom: 7vh;
-    margin-top: 0;
-  }
+/* « Voir le détail des émissions » : en bas à gauche, à la hauteur du bouton principal. Hors du flux, il n'enlève rien
+   aux deux Gestes, qui gardent la même taille du Duel à sa révélation. */
+.an-pied > .an-bouton-secondaire {
+  position: absolute;
+  left: 3vw;
+  bottom: 7vh;
 }
 /* Écran plus haut que large : les cartes gardent la hauteur de leur contenu, plutôt que de s'étirer dans le vide. */
 @media (max-aspect-ratio: 1/1) {
@@ -732,55 +764,38 @@ li:hover > .an-retirer,
   }
 }
 
-/* --- Classement intermédiaire : les bonnes réponses de la salle, Duel par Duel --- */
-.an-frise {
-  display: flex;
-  gap: 1.2vw;
-  height: 52vh;
-}
-.an-frise li {
-  flex: 1;
+/* --- Classement intermédiaire : les bonnes réponses de la salle, une ligne par Duel joué --- */
+.an-salle {
   display: flex;
   flex-direction: column;
-  gap: 0.6vh;
+  gap: 0.8em;
+  font-size: 1.3em;
 }
-.an-frise__pile {
-  flex: 1;
+.an-salle li {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--carte);
+  align-items: center;
+  gap: 0.6em;
 }
-.an-frise__bonnes {
-  display: grid;
-  place-items: center;
-  min-height: 1.6em;
-  border-radius: 10px 10px 0 0;
-  background: var(--bon);
-  /* Blanc sur le vert foncé du thème clair, sombre sur le vert clair du thème sombre. */
-  color: var(--sur-marque);
-  font-style: normal;
-  font-weight: 800;
-  font-size: 0.85em;
-}
-.an-frise__num {
-  text-align: center;
-  font-weight: 800;
+.an-salle__num {
+  flex: none;
+  width: 2em;
   border-radius: 6px;
-  color: #fff;
   background: var(--c);
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
 }
-/* Les Duels à venir : leur colonne s'estompe, mais pas leur numéro, qui doit rester lisible (contraste de 4,5:1,
-   vérifié par axe-core dans e2e/seance.spec.ts) : il passe en contour, de la couleur de sa Difficulté. */
-.an-frise--avenir .an-frise__pile {
-  opacity: 0.35;
+.an-salle__barre {
+  height: 1em;
 }
-.an-frise--avenir .an-frise__num {
-  color: var(--encre);
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--c);
+.an-salle__barre i {
+  background: var(--bon);
+}
+.an-salle__part {
+  flex: none;
+  min-width: 3.4em;
+  font-weight: 800;
+  text-align: right;
 }
 
 /* Duel 10 révélé : le tambour avant le classement final. */
@@ -934,9 +949,11 @@ li:hover > .an-retirer,
   background: var(--carte);
   border: 1px solid var(--ligne);
 }
+.an-final__pied .an-pied {
+  flex: none;
+}
 .an-final__pied .an-bouton {
   position: static;
-  flex: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

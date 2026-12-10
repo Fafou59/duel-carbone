@@ -228,7 +228,8 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Pour un atelier, une Fresque du Climat ou une réunion d'équipe, le Mode animation fait jouer toute une salle
-          en direct. L'Animateur crée une Séance depuis son ordinateur, sans compte, et la projette : jusqu'à{' '}
+          en direct. L'Animateur crée une Séance depuis son ordinateur ou son téléphone, sans compte, et la projette
+          (ou pose son téléphone au milieu de la table) : jusqu'à{' '}
           {REGLES.seance.participantsMax} Participants la rejoignent avec leur téléphone, en scannant un QR code, en
           ouvrant le lien de la Séance ou en tapant son code. Il lance chaque Duel, sans chrono ; la réponse se révèle dès que tout le monde a répondu, ou
           plus tôt s'il le décide : chacun voit alors s'il a trouvé, et la part de la salle qui a répondu comme lui. Sans

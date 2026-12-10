@@ -2,7 +2,7 @@
  * Le Mode animation, côté Animateur (adresse #animer) : l'écran de création d'une Séance, puis l'écran projeté
  * (EcranSeance). Chargé à part du reste du jeu (main.tsx) : un joueur seul ne le télécharge jamais.
  *
- * L'ordinateur de l'Animateur tire les 10 Duels lui-même, comme une Partie libre mais toujours avec un Duel thématique,
+ * L'appareil de l'Animateur tire les 10 Duels lui-même, comme une Partie libre mais toujours avec un Duel thématique,
  * en écartant ses paires récentes (ADR 0007) ; le serveur ne fait que les vérifier. Le code et le jeton de la Séance
  * sont gardés dans la mémoire du navigateur : en rouvrant la page, l'Animateur reprend la Séance où elle en était.
  */
@@ -22,6 +22,7 @@ import { TITRE_MODE_ANIMATION } from '../../referencement.ts'
 import { CommentCaMarche } from './CommentCaMarche.tsx'
 import { EcranSeance } from './EcranSeance.tsx'
 import './ModeAnimation.css'
+import './PetitEcran.css'
 
 type Props = {
   /** Remplaçables dans les tests : la mémoire du jeu, celle de la Séance, le serveur, le hasard du tirage et la mesure. */

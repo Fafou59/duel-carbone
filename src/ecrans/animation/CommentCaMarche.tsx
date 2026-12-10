@@ -44,20 +44,34 @@ function Carrousel({ onFermer }: { onFermer: () => void }) {
   const [vue, setVue] = useState(0)
   const piste = useRef<HTMLDivElement>(null)
   const minuteur = useRef(0)
+  /** La vue vers laquelle un bouton ou une flèche fait défiler la piste ; null quand c'est le doigt qui la mène. */
+  const enRoute = useRef<number | null>(null)
   useEffect(() => () => window.clearTimeout(minuteur.current), [])
 
   const aller = (demandee: number) => {
     const cible = Math.min(DERNIERE, Math.max(0, demandee))
     setVue(cible)
+    enRoute.current = cible
     const element = piste.current
     element?.scrollTo?.({ left: cible * element.clientWidth, behavior: mouvementReduit() ? 'auto' : 'smooth' })
+  }
+
+  /** Le doigt, la souris ou le pavé tactile prennent la main : on suit la piste, où qu'elle aille. */
+  const prendreLaMain = () => {
+    enRoute.current = null
   }
 
   const surDefilement = () => {
     window.clearTimeout(minuteur.current)
     minuteur.current = window.setTimeout(() => {
       const element = piste.current
-      if (element?.clientWidth) setVue(Math.round(element.scrollLeft / element.clientWidth))
+      if (!element?.clientWidth) return
+      const atteinte = Math.round(element.scrollLeft / element.clientWidth)
+      // Sur un appareil lent, le défilement peut marquer une pause avant d'arriver : la vue demandée reste la bonne,
+      // sinon l'appui suivant sur une flèche repartirait de la vue d'avant, et serait perdu.
+      if (enRoute.current !== null && enRoute.current !== atteinte) return
+      enRoute.current = null
+      setVue(atteinte)
     }, FIN_DU_DEFILEMENT_MS)
   }
 
@@ -88,7 +102,16 @@ function Carrousel({ onFermer }: { onFermer: () => void }) {
         ))}
       </div>
       {/* tabIndex : une zone qui défile doit pouvoir recevoir le focus, pour défiler aussi au clavier. */}
-      <div ref={piste} className="carrousel__piste" role="group" aria-label="Les étapes d’une Séance" tabIndex={0} onScroll={surDefilement}>
+      <div
+        ref={piste}
+        className="carrousel__piste"
+        role="group"
+        aria-label="Les étapes d’une Séance"
+        tabIndex={0}
+        onScroll={surDefilement}
+        onPointerDown={prendreLaMain}
+        onWheel={prendreLaMain}
+      >
         <ol>
           {VUES.map(({ titre, texte, image }, i) => (
             <li key={titre}>

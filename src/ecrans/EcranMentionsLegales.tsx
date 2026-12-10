@@ -93,7 +93,7 @@ const PARTIES: PartieDeLecture[] = [
           veille. Il ne vaut que pour cette Séance : il ne permet pas de te reconnaître d'une Séance à l'autre. Le
           serveur de la Séance garde ce jeton, tes réponses (pour ton score, le classement et la part de la salle) et
           le pseudo que tu choisis en entrant ({longueurMaxDuPseudo} caractères au plus) : toute la salle le voit sur
-          l'écran commun, il n'a pas besoin d'être ton vrai nom, et l'Animateur peut le retirer d'un clic. L'ordinateur de l'Animateur garde de même son propre jeton, qui lui
+          l'écran commun, il n'a pas besoin d'être ton vrai nom, et l'Animateur peut le retirer d'un clic. L'appareil de l'Animateur garde de même son propre jeton, qui lui
           seul permet de faire avancer la Séance. Jamais ton adresse IP.
         </p>
         <p>
@@ -105,7 +105,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Le responsable de ces données est l'éditeur du jeu, pas l'Animateur : il se sert d'un outil public et
-          gratuit. Les jetons gardés sur ton téléphone et sur l'ordinateur de l'Animateur sont strictement nécessaires
+          gratuit. Les jetons gardés sur ton téléphone et sur l'appareil de l'Animateur sont strictement nécessaires
           pour jouer la Séance que tu as choisi de rejoindre : la loi n'exige pas d'accord pour eux, il n'y a donc pas
           de bandeau à accepter.
         </p>

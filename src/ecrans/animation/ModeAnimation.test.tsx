@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
 import { CONSEILS } from '../../donnees/conseils.ts'
@@ -200,6 +200,30 @@ describe('« Comment ça marche »', () => {
     fireEvent.scroll(piste)
     expect(await within(fenetre).findByText(/^Étape 3 sur 4/)).toBeInTheDocument()
   })
+
+  it('garde la vue demandée à la flèche quand le défilement marque une pause (appareil lent)', () => {
+    vi.useFakeTimers()
+    try {
+      const fenetre = ouvrir()
+      const piste = within(fenetre).getByRole('group', { name: 'Les étapes d’une Séance' })
+      Object.defineProperty(piste, 'clientWidth', { value: 500 })
+      fireEvent.keyDown(window, { key: 'ArrowRight' })
+      // Parti vers la vue 2, le défilement s'attarde au début : la vue affichée ne revient pas à 1.
+      piste.scrollLeft = 100
+      fireEvent.scroll(piste)
+      act(() => vi.advanceTimersByTime(500))
+      fireEvent.keyDown(window, { key: 'ArrowRight' })
+      expect(within(fenetre).getByText(/^Étape 3 sur 4/)).toBeInTheDocument()
+      // Le doigt reprend la main en route : c'est lui qui décide.
+      fireEvent.pointerDown(piste)
+      piste.scrollLeft = 500
+      fireEvent.scroll(piste)
+      act(() => vi.advanceTimersByTime(500))
+      expect(within(fenetre).getByText(/^Étape 2 sur 4/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
 
 describe('l’écran projeté de la Séance', () => {
@@ -350,6 +374,106 @@ describe('l’écran projeté de la Séance', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.queryByText(/bravo/)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Un conseil/ })).toBeInTheDocument()
+  })
+
+  /** Camille a tout bon, Inès rien, Léo n'a répondu qu'au Duel 1 : l'état au classement après le Duel 2. */
+  function apresDeuxDuels(): EtatSeance {
+    let etat = avancer(salle())
+    etat = repondre(etat, 1, 0, plusEmetteur(DUELS[0]).id)
+    etat = repondre(etat, 2, 0, plusEmetteur(DUELS[0]).id)
+    etat = avancer(avancer(avancer(repondre(etat, 3, 0, moinsEmetteur(DUELS[0]).id))))
+    etat = repondre(etat, 1, 1, plusEmetteur(DUELS[1]).id)
+    return avancer(avancer(repondre(etat, 3, 1, moinsEmetteur(DUELS[1]).id)))
+  }
+
+  it('entre deux Duels, montre le top 10 au centre et les bonnes réponses de la salle à droite', async () => {
+    const { montrer } = await lancer()
+    montrer(apresDeuxDuels())
+    const centre = within(screen.getByRole('main'))
+    expect(centre.getByRole('heading', { name: 'Le classement après 2 Duels' })).toBeInTheDocument()
+    const lignes = within(centre.getByRole('list', { name: 'Classement' })).getAllByRole('listitem')
+    expect(lignes.map((li) => li.textContent)).toEqual(['1Camille2', '2Léo1▼', '3Inès0'])
+    // La barre de chacun : ses bonnes réponses sur les Duels joués.
+    expect(lignes.map((li) => li.querySelector('i')?.style.width)).toEqual(['100%', '50%', '0%'])
+
+    const colonne = within(screen.getByRole('complementary'))
+    const salleParDuel = within(colonne.getByRole('list', { name: 'Les bonnes réponses de la salle' })).getAllByRole('listitem')
+    expect(salleParDuel.map((li) => li.textContent?.replace(/\s/g, ' '))).toEqual(['Duel 167 %', 'Duel 250 %'])
+  })
+
+  describe('sur un téléphone (issue 179)', () => {
+    /** Un téléphone, en paysage ou debout : les réponses aux conditions de src/navigateur/taille-ecran.ts. */
+    const telephone = (debout = false) =>
+      vi.stubGlobal('matchMedia', (requete: string) => ({
+        matches: requete.includes('portrait') ? debout : requete.includes('max-height'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('remplace la colonne de droite par une ligne en haut, sans parler de la touche Espace', async () => {
+      telephone()
+      const { montrer } = await lancer()
+      montrer(repondre(avancer(salle()), 1, 0, plusEmetteur(DUELS[0]).id))
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+      expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
+      expect(screen.getByText((_, e) => e?.tagName === 'P' && e.textContent === '1 / 3 ont répondu')).toHaveAttribute('aria-live', 'polite')
+      expect(screen.getByRole('button', { name: 'Révéler la réponse' })).toBeInTheDocument()
+      expect(screen.queryByText('Espace')).not.toBeInTheDocument()
+      expect(screen.queryByText(/Tourne ton téléphone/)).not.toBeInTheDocument()
+    })
+
+    it('« Inviter » ouvre le QR code, le code, le lien et les Participants', async () => {
+      telephone()
+      const { montrer, commandes } = await lancer()
+      montrer(avancer(salle()))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Inviter' }))
+      const fenetre = within(screen.getByRole('dialog', { name: 'Rejoindre la Séance' }))
+      expect(fenetre.getByRole('img', { name: 'QR code pour rejoindre la Séance' })).toBeInTheDocument()
+      expect(fenetre.getByText(CODE)).toBeInTheDocument()
+      expect(fenetre.getByRole('button', { name: /lien/ })).toBeInTheDocument()
+      fireEvent.click(fenetre.getByRole('button', { name: 'Retirer Léo' }))
+      expect(commandes.at(-1)).toEqual({ type: 'retirer', numero: 2 })
+      fireEvent.click(fenetre.getByRole('button', { name: 'Fermer' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('entre deux Duels, met les réponses de la salle sous le classement', async () => {
+      telephone()
+      const { montrer } = await lancer()
+      montrer(apresDeuxDuels())
+      expect(screen.getAllByRole('list').map((l) => l.className)).toEqual(['an-top', 'an-salle'])
+    })
+
+    it('debout, propose de tourner le téléphone, sans rien empêcher', async () => {
+      telephone(true)
+      const { montrer, commandes } = await lancer()
+      montrer(avancer(salle()))
+      expect(screen.getByText(/Tourne ton téléphone pour mieux voir/)).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Révéler la réponse' }))
+      expect(commandes.at(-1)).toMatchObject({ type: 'avancer' })
+    })
+  })
+
+  it('garde l’écran allumé de l’attente à la fin, puis le rend en quittant l’écran', async () => {
+    const release = vi.fn(async () => {})
+    const request = vi.fn(async () => ({ released: false, release }))
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { wakeLock: { request } }))
+    try {
+      const { montrer } = await lancer()
+      montrer(salle())
+      await waitFor(() => expect(request).toHaveBeenCalledWith('screen'))
+      montrer(avancer(salle()))
+      expect(release).not.toHaveBeenCalled()
+      expect(request).toHaveBeenCalledOnce()
+      cleanup()
+      expect(release).toHaveBeenCalledOnce()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('ne montre pas de classement avec un seul Participant', async () => {

@@ -12,13 +12,13 @@ C'est la **première fois que le serveur garde des données personnelles**, et n
 - **un jeton de Participant**, tiré au hasard par le téléphone quand il rejoint la Séance, gardé sur le téléphone et envoyé avec chaque message. Il sert à reprendre sa place après une coupure : Cloudflare coupe les connexions au moins toutes les 20 minutes lors de ses mises à jour, et un téléphone se met en veille. Il ne vaut que pour cette Séance : il ne permet pas de suivre quelqu'un d'une Séance à l'autre ;
 - **un pseudo** (20 caractères au plus), que chaque Participant choisit en entrant. Au départ, il n'était demandé que si l'Animateur avait choisi un Classement ; depuis le 09/12/2026 ([issue 179](https://github.com/Fafou59/duel-carbone/issues/179)), le Classement est systématique et le pseudo toujours demandé. Rien n'oblige à y mettre son vrai nom, et l'Animateur peut le retirer d'un clic s'il est déplacé ;
 - **les réponses** de chaque Participant, pour le score, le Classement et la part de la salle ;
-- **un jeton d'Animateur**, tiré au hasard à la création et gardé sur son ordinateur : lui seul peut lancer, révéler, passer au Duel suivant et retirer un pseudo.
+- **un jeton d'Animateur**, tiré au hasard à la création et gardé sur son appareil (ordinateur ou, depuis l'issue 179, téléphone) : lui seul peut lancer, révéler, passer au Duel suivant et retirer un pseudo.
 
 L'adresse IP n'est jamais stockée. La Séance se **ferme 3 heures après sa création** ; une **alarme programmée à +24 h efface toute la base de l'objet**, que Cloudflare nettoie ensuite de lui-même. Ne restent que des totaux sans identité : les réponses ajoutées aux compteurs du Taux d'erreur (ADR 0006), et le nombre de Séances et de Participants pour la mesure d'audience.
 
 Le **responsable du traitement est l'éditeur du jeu** : le Mode animation est un outil public et gratuit, l'Animateur ne fait que s'en servir. Garder les jetons sur l'appareil est **strictement nécessaire au service demandé** (rejoindre ou animer une Séance) : la règle de la CNIL dispense alors de consentement, il n'y a donc pas de bandeau. La page Vie privée l'explique.
 
-**L'ordinateur de l'Animateur tire les Duels et choisit le Conseil**, avec la mémoire de son navigateur, comme en Partie libre : les paires récentes et les 10 derniers Conseils montrés y sont écartés, si bien qu'un groupe qui enchaîne les Séances ne revoit ni les mêmes Duels ni le même Conseil. Le Durable Object vérifie chaque paire (`estUnePaireJouable`, comme pour le Taux d'erreur), recalcule lui-même les bonnes réponses et ne croit jamais un score annoncé.
+**L'appareil de l'Animateur tire les Duels et choisit le Conseil**, avec la mémoire de son navigateur, comme en Partie libre : les paires récentes et les 10 derniers Conseils montrés y sont écartés, si bien qu'un groupe qui enchaîne les Séances ne revoit ni les mêmes Duels ni le même Conseil. Le Durable Object vérifie chaque paire (`estUnePaireJouable`, comme pour le Taux d'erreur), recalcule lui-même les bonnes réponses et ne croit jamais un score annoncé.
 
 ## Options écartées
 
