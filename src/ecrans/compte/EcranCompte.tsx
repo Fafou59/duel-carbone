@@ -180,7 +180,7 @@ function Connexion({
       setCode('')
       setEtape('code')
     } else if (reponse === 'plafond') {
-      // Le plafond du jour atteint : un nombre à surveiller, pour savoir quand passer à l'offre payante de Brevo.
+      // Le plafond du jour atteint : un nombre à surveiller, pour savoir quand relever ce plafond (COMPTE.envoisParJour).
       mesurer('compte/plafond')
       setMessage({ sorte: 'probleme', texte: PHRASE_DU_PLAFOND })
     }

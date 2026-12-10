@@ -12,7 +12,7 @@
 /** Les adresses du Compte sur le serveur (serveur/compte.ts). */
 export const ADRESSE_DU_COMPTE = '/api/compte'
 
-/** Au-delà, on n'attend plus. Turnstile et Brevo répondent d'ordinaire en moins d'une seconde. */
+/** Au-delà, on n'attend plus. Turnstile et Scaleway répondent d'ordinaire en moins d'une seconde. */
 const DELAI_MS = 8000
 
 /** Ce que dit le serveur à l'ouverture : la clé de site de Turnstile (null : pas de Code possible pour l'instant). */

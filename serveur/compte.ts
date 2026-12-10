@@ -38,7 +38,7 @@ export type EnvironnementDuCompte = {
   BASE?: BaseD1
   /** « oui » ouvre le Compte (wrangler.jsonc : previews.vars seulement, pour l'instant). */
   COMPTE_OUVERT?: string
-  /** « essai » sur les aperçus : le Code ne part qu'aux adresses de COMPTE_ADRESSES_ESSAI (quota de Brevo partagé). */
+  /** « essai » sur les aperçus : le Code ne part qu'aux adresses de COMPTE_ADRESSES_ESSAI. */
   COMPTE_ENVOIS?: string
   /** Secret d'aperçu : les adresses d'essai, séparées par des virgules. Jamais dans le dépôt. */
   COMPTE_ADRESSES_ESSAI?: string
@@ -48,8 +48,8 @@ export type EnvironnementDuCompte = {
   TURNSTILE_CLE_DE_SITE?: string
   /** Secret : la clé secrète de Turnstile, qui vérifie les jetons. */
   TURNSTILE_CLE_SECRETE?: string
-  /** Secret : la clé d'API de Brevo, qui envoie l'e-mail du Code. */
-  BREVO_CLE_API?: string
+  /** Secret : la clé d'API de Scaleway, qui envoie l'e-mail du Code. Elle n'a qu'un droit : envoyer des e-mails. */
+  SCALEWAY_CLE_SECRETE?: string
   /** Le binding « send_email » de Cloudflare : les alertes à Fabien. */
   ALERTES?: EnvoiDEmail
 }
@@ -57,7 +57,7 @@ export type EnvironnementDuCompte = {
 /** Ce que Cloudflare passe en 3e argument : waitUntil garde le Worker en vie après la réponse (l'envoi de l'e-mail). */
 export type Contexte = { waitUntil: (promesse: Promise<unknown>) => void }
 
-/** La façon d'appeler Turnstile et Brevo : fetch, sauf dans les tests. */
+/** La façon d'appeler Turnstile et Scaleway : fetch, sauf dans les tests. */
 export type Transport = (requete: Request) => Promise<Response>
 
 export const ADRESSE_DU_COMPTE = '/api/compte'
@@ -66,7 +66,12 @@ export const ADRESSE_DU_COMPTE = '/api/compte'
 export const EXPEDITEUR = { email: 'connexion@duelcarbone.fr', name: 'Duel Carbone' }
 export const EXPEDITEUR_DES_ALERTES = { email: 'alertes@duelcarbone.fr', name: 'Duel Carbone' }
 
-const BREVO = 'https://api.brevo.com/v3/smtp/email'
+/**
+ * L'envoi d'e-mails de Scaleway (« Transactional Email », à Paris). Le projet est un identifiant, pas un secret : il
+ * figure déjà dans le DNS public de duelcarbone.fr, dans le nom de la clé DKIM.
+ */
+const SCALEWAY = 'https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails'
+const PROJET_SCALEWAY = '648cb806-fdc6-4a94-86f2-f6948f24c16b'
 const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 /**
@@ -180,7 +185,7 @@ const FERMER_LA_CONNEXION = 'DELETE FROM connexions WHERE empreinte = ?'
 const FERMER_LES_AUTRES = 'DELETE FROM connexions WHERE compte = ? AND empreinte <> ? RETURNING compte'
 const NOTER_L_ALERTE = 'INSERT INTO alertes_d_envois (jour, seuil) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING seuil'
 
-// --- Turnstile, Brevo et les alertes ---
+// --- Turnstile, Scaleway et les alertes ---
 
 /** Les clés secrètes d'essai de Turnstile commencent ainsi ; elles répondent toujours « example.com » comme nom d'hôte. */
 const estUneCleDEssai = (secret: string) => /^[123]x0{20,}/.test(secret)
@@ -222,29 +227,37 @@ export async function verifierTurnstile(jeton: string, secret: string, hote: str
 }
 
 /**
- * Envoie l'e-mail du Code par l'API de Brevo, en texte seul (« textContent », sans « htmlContent ») : sans HTML, pas
- * d'image, donc pas de pixel de suivi. Rend vrai si Brevo l'a accepté. Dans les journaux : le code de réponse de
- * Brevo, jamais l'adresse ni le Code.
+ * Envoie l'e-mail du Code par l'API de Scaleway, en texte seul (« text », sans « html ») : sans HTML, pas d'image,
+ * donc pas de pixel de suivi. Scaleway n'en ajoute pas, contrairement à Brevo, qui transformait nos e-mails en HTML
+ * pour y glisser le sien. Rend vrai si Scaleway l'a accepté. Dans les journaux : le code de réponse de Scaleway,
+ * jamais l'adresse ni le Code.
  */
 export async function envoyerLeCode(adresse: string, code: string, cleApi: string, transport: Transport): Promise<boolean> {
   try {
     const reponse = await transport(
-      new Request(BREVO, {
+      new Request(SCALEWAY, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'api-key': cleApi },
-        body: JSON.stringify({ sender: EXPEDITEUR, to: [{ email: adresse }], subject: OBJET_DE_L_EMAIL, textContent: texteDeLEmail(code) }),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Auth-Token': cleApi },
+        body: JSON.stringify({
+          project_id: PROJET_SCALEWAY,
+          from: EXPEDITEUR,
+          to: [{ email: adresse }],
+          subject: OBJET_DE_L_EMAIL,
+          text: texteDeLEmail(code),
+        }),
       }),
     )
     if (reponse.ok) {
       await reponse.body?.cancel()
       return true
     }
-    // Brevo renvoie un code d'erreur court (« unauthorized », « invalid_parameter »…), sans l'adresse : on le garde.
-    const corps = (await reponse.json().catch(() => ({}))) as { code?: unknown }
-    console.error(`Compte : Brevo refuse l’envoi du Code (${reponse.status}, ${typeof corps.code === 'string' ? corps.code : '?'}).`)
+    // Scaleway renvoie un type d'erreur court (« permissions_denied », « invalid_arguments »…) : on ne garde que lui.
+    // Le reste de la réponse pourrait citer l'adresse du joueur.
+    const corps = (await reponse.json().catch(() => ({}))) as { type?: unknown }
+    console.error(`Compte : Scaleway refuse l’envoi du Code (${reponse.status}, ${typeof corps.type === 'string' ? corps.type : '?'}).`)
     return false
   } catch {
-    console.error('Compte : Brevo injoignable, Code non envoyé.')
+    console.error('Compte : Scaleway injoignable, Code non envoyé.')
     return false
   }
 }
@@ -277,7 +290,7 @@ async function alerterSiBesoin(env: EnvironnementDuCompte, base: BaseD1, jour: s
           `${seuil} e-mails de Code de connexion sont partis aujourd’hui (${jour}, heure de Paris).`,
           plafond
             ? `C’est le plafond : plus aucun Code ne part avant minuit. Les joueurs lisent « Trop de demandes aujourd’hui ».`
-            : `Le plafond est à ${COMPTE.envoisParJour} (le quota de Brevo est de 300 par jour, aperçus compris).`,
+            : `Le plafond est à ${COMPTE.envoisParJour} (Scaleway offre 300 e-mails par mois, puis facture 0,25 € HT les 1 000).`,
           '',
           'Un pic soudain peut venir d’un robot : regarder les journaux du Worker et les statistiques de Turnstile.',
         ].join('\n'),
@@ -326,7 +339,7 @@ async function demanderUnCode(
   maintenant: Date,
   transport: Transport,
 ): Promise<Response> {
-  const { TURNSTILE_CLE_SECRETE: secret, BREVO_CLE_API: cleApi } = env
+  const { TURNSTILE_CLE_SECRETE: secret, SCALEWAY_CLE_SECRETE: cleApi } = env
   if (!secret || !cleApi) return erreur(503, 'compte indisponible')
   const corps = await lireJson(requete)
   if (!corps) return erreur(400, 'JSON illisible ou trop long')
@@ -371,7 +384,7 @@ async function demanderUnCode(
   //    réponse ne dépend donc pas de l'envoi (un chronomètre ne peut rien en déduire).
   const surUnApercu = env.COMPTE_ENVOIS === 'essai'
   const envoi = async () => {
-    // Sur les aperçus, le quota de Brevo est celui de la production : on n'écrit qu'aux adresses d'essai.
+    // Les aperçus partagent les envois (et la facture) de la production : on n'y écrit qu'aux adresses d'essai.
     if (surUnApercu && !adressesDEssai(env).has(adresse)) {
       console.log('Compte (aperçu) : adresse hors de la liste d’essai, aucun e-mail envoyé.')
     } else if (await envoyerLeCode(adresse, code, cleApi, transport)) {
@@ -453,7 +466,7 @@ export async function traiterLeCompte(
   try {
     if (route === `GET ${ADRESSE_DU_COMPTE}`) {
       // La clé de site n'est donnée que si tout est réglé pour envoyer un Code ; sinon, le jeu ne propose rien.
-      const pret = env.TURNSTILE_CLE_DE_SITE && env.TURNSTILE_CLE_SECRETE && env.BREVO_CLE_API
+      const pret = env.TURNSTILE_CLE_DE_SITE && env.TURNSTILE_CLE_SECRETE && env.SCALEWAY_CLE_SECRETE
       const cleDeSite = pret ? env.TURNSTILE_CLE_DE_SITE : null
       const connexion = await connexionDe(requete, base, jour)
       if (!connexion) {

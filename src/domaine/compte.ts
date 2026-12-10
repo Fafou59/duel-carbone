@@ -10,7 +10,9 @@
  *   par Code ;
  * - 5 Codes par jour et par adresse : sans cette limite, chaque nouveau Code rouvrirait 5 chances. Avec elle, il
  *   lui faudrait un an pour atteindre une chance sur cent, et la victime verrait arriver des Codes non demandés ;
- * - 250 envois par jour pour tout le jeu : sous les 300 de l'offre gratuite de Brevo, partagés avec les aperçus.
+ * - 250 envois par jour pour tout le jeu, aperçus compris : si un robot passait Turnstile, il ne pourrait ni inonder
+ *   des boîtes e-mail, ni coûter plus de 2 € HT par mois (Scaleway offre 300 e-mails par mois, puis facture 0,25 € HT
+ *   les 1 000).
  */
 
 export const COMPTE = {

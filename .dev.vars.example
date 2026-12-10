@@ -6,11 +6,11 @@ SEANCE_SANS_JURIDICTION=oui
 
 # Le Compte facultatif (serveur/compte.ts, ADR 0009) : ouvert en local, comme sur les aperçus.
 COMPTE_OUVERT=oui
-# « essai » : le Code ne part qu'aux adresses de COMPTE_ADRESSES_ESSAI (ici aucune : rien n'est envoyé à Brevo).
+# « essai » : le Code ne part qu'aux adresses de COMPTE_ADRESSES_ESSAI (ici aucune : rien n'est envoyé à Scaleway).
 COMPTE_ENVOIS=essai
 COMPTE_ADRESSES_ESSAI=
 # Les clés d'essai de Turnstile (documentation de Cloudflare) : la vérification réussit toujours, sur n'importe quel site.
 TURNSTILE_CLE_DE_SITE=1x00000000000000000000AA
 TURNSTILE_CLE_SECRETE=1x0000000000000000000000000000000AA
-# Brevo n'est appelé que pour une adresse d'essai : une valeur quelconque suffit pour ouvrir le formulaire.
-BREVO_CLE_API=cle-locale-sans-envoi
+# Scaleway n'est appelé que pour une adresse d'essai : une valeur quelconque suffit pour ouvrir le formulaire.
+SCALEWAY_CLE_SECRETE=cle-locale-sans-envoi

@@ -72,7 +72,8 @@
   // navigateur la reçoit de toute façon) : elle est ici. En local, .dev.vars la remplace par la clé d'essai de
   // Cloudflare (1x00000000000000000000AA, avec la clé secrète d'essai 1x0000000000000000000000000000000AA).
   // Les secrets, jamais écrits ici (le dépôt est public), se posent avec npx wrangler secret put … :
-  //   - BREVO_CLE_API et TURNSTILE_CLE_SECRETE (posés au lot 0) ;
+  //   - SCALEWAY_CLE_SECRETE : la clé d'API qui envoie l'e-mail du Code (à poser avant d'ouvrir le Compte) ;
+  //   - TURNSTILE_CLE_SECRETE (posé au lot 0) ;
   //   - COMPTE_ADRESSE_ALERTES : l'adresse de Fabien, vérifiée dans Email Routing, pour les alertes à 200 et 250
   //     envois dans la journée.
   // Le Compte reste fermé en production tant que COMPTE_OUVERT n'y vaut pas « oui » (lots 3 et 4 à faire).
@@ -91,9 +92,9 @@
   // Les aperçus ne lancent ni la tâche planifiée ni la file du Rappel (Cloudflare ne le permet pas) : RAPPEL_ESSAI
   // y ouvre une adresse d'essai, qui envoie le Rappel tout de suite à l'appareil qui le demande (serveur/rappel.ts).
   //
-  // Le Compte n'est ouvert que sur les aperçus (COMPTE_OUVERT), tant que les lots 3 et 4 ne sont pas faits. Brevo n'a
-  // qu'un quota de 300 envois par jour, partagé avec la production : sur les aperçus (COMPTE_ENVOIS « essai »), le Code
-  // ne part qu'aux adresses d'essai du secret COMPTE_ADRESSES_ESSAI (séparées par des virgules) ; les autres reçoivent
+  // Le Compte n'est ouvert que sur les aperçus (COMPTE_OUVERT), tant que les lots 3 et 4 ne sont pas faits. Les
+  // aperçus partagent les envois (et la facture) de la production : avec COMPTE_ENVOIS « essai », le Code n'y part
+  // qu'aux adresses d'essai du secret COMPTE_ADRESSES_ESSAI (séparées par des virgules) ; les autres reçoivent
   // la réponse habituelle, sans e-mail. Les secrets des aperçus se posent avec
   //   npx wrangler preview base-config secret put <NOM>        (pour les aperçus créés ensuite)
   //   npx wrangler preview secret put <NOM> --name <aperçu>    (pour un aperçu qui existe déjà)

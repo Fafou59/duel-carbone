@@ -6,6 +6,7 @@ import { baseDeTest } from './base-de-test.ts'
 import {
   egalesATempsConstant,
   empreinte,
+  envoyerLeCode,
   EXPEDITEUR,
   nettoyerLesComptes,
   NOM_DU_COOKIE,
@@ -23,17 +24,17 @@ const JOUR = 24 * 60 * MINUTE
 const BON_JETON = 'jeton-turnstile-valide'
 
 /**
- * Un petit monde de test : une base SQLite en mémoire avec les vraies migrations, de faux Turnstile et Brevo (qui
+ * Un petit monde de test : une base SQLite en mémoire avec les vraies migrations, de faux Turnstile et Scaleway (qui
  * notent ce qu'on leur demande), un faux binding d'alertes, et un faux ctx.waitUntil qui garde les tâches de fond.
  */
 function monde(reglages: Partial<EnvironnementDuCompte> = {}) {
   const base = baseDeTest()
-  /** Les e-mails confiés à Brevo : destinataire, et Code lu dans le texte. */
+  /** Les e-mails confiés à Scaleway : destinataire, et Code lu dans le texte. */
   const emails: { adresse: string; code: string; corps: Record<string, unknown> }[] = []
   const alertes: { to: string; subject: string; text: string }[] = []
   let hoteDeTurnstile = 'duelcarbone.fr'
-  /** Brevo peut être mis en attente, pour vérifier que la réponse n'attend pas l'e-mail. */
-  let brevoEnAttente: Promise<void> | null = null
+  /** Scaleway peut être mis en attente, pour vérifier que la réponse n'attend pas l'e-mail. */
+  let scalewayEnAttente: Promise<void> | null = null
 
   const transport = vi.fn(async (requete: Request) => {
     const corps = (await requete.json()) as Record<string, unknown>
@@ -41,11 +42,11 @@ function monde(reglages: Partial<EnvironnementDuCompte> = {}) {
       const bon = corps.response === BON_JETON
       return Response.json({ success: bon, hostname: hoteDeTurnstile, 'error-codes': bon ? [] : ['invalid-input-response'] })
     }
-    if (brevoEnAttente) await brevoEnAttente
+    if (scalewayEnAttente) await scalewayEnAttente
     const destinataire = (corps.to as { email: string }[])[0].email
-    const code = /(\d{3}) (\d{3})/.exec(corps.textContent as string)!
+    const code = /(\d{3}) (\d{3})/.exec(corps.text as string)!
     emails.push({ adresse: destinataire, code: code[1] + code[2], corps })
-    return Response.json({ messageId: '<1@relay>' }, { status: 201 })
+    return Response.json({ emails: [{ id: '1', status: 'new' }] })
   })
 
   const env: EnvironnementDuCompte = {
@@ -53,7 +54,7 @@ function monde(reglages: Partial<EnvironnementDuCompte> = {}) {
     COMPTE_OUVERT: 'oui',
     TURNSTILE_CLE_DE_SITE: 'cle-de-site',
     TURNSTILE_CLE_SECRETE: 'cle-secrete-de-production',
-    BREVO_CLE_API: 'cle-brevo',
+    SCALEWAY_CLE_SECRETE: 'cle-scaleway',
     COMPTE_ADRESSE_ALERTES: 'fabien@exemple.fr',
     ALERTES: { send: vi.fn(async (m) => void alertes.push(m)) },
     ...reglages,
@@ -102,11 +103,11 @@ function monde(reglages: Partial<EnvironnementDuCompte> = {}) {
     essayer,
     seConnecter,
     turnstileRepondPour: (hote: string) => (hoteDeTurnstile = hote),
-    mettreBrevoEnAttente: () => {
+    mettreScalewayEnAttente: () => {
       let liberer!: () => void
-      brevoEnAttente = new Promise<void>((r) => (liberer = r))
+      scalewayEnAttente = new Promise<void>((r) => (liberer = r))
       return () => {
-        brevoEnAttente = null
+        scalewayEnAttente = null
         liberer()
       }
     },
@@ -165,8 +166,8 @@ describe('l’interrupteur COMPTE_OUVERT', () => {
     expect(await reponse.json()).toEqual({ connecte: false, cleDeSite: 'cle-de-site' })
   })
 
-  it('sans les secrets de Brevo ou de Turnstile, ne propose pas de Code (pas de clé de site)', async () => {
-    const m = monde({ BREVO_CLE_API: undefined })
+  it('sans les secrets de Scaleway ou de Turnstile, ne propose pas de Code (pas de clé de site)', async () => {
+    const m = monde({ SCALEWAY_CLE_SECRETE: undefined })
     expect(await (await m.appeler('')).json()).toEqual({ connecte: false, cleDeSite: null })
     expect((await m.demander('joueur@exemple.fr')).status).toBe(503)
   })
@@ -179,7 +180,7 @@ describe('demander un Code', () => {
     expect((await traiterLeCompte(requete, m.env, undefined, MIDI, m.transport))!.status).toBe(415)
   })
 
-  it('envoie par Brevo un e-mail en texte seul, sans HTML, avec la phrase contre l’escroquerie', async () => {
+  it('envoie par Scaleway un e-mail en texte seul, sans HTML, avec la phrase contre l’escroquerie', async () => {
     const m = monde()
     const reponse = await m.demander('  Joueur@Exemple.FR ')
     expect(reponse.status).toBe(200)
@@ -187,11 +188,11 @@ describe('demander un Code', () => {
     expect(m.emails).toHaveLength(1)
     const { adresse, code, corps } = m.emails[0]
     expect(adresse).toBe('joueur@exemple.fr') // normalisée
-    expect(corps.sender).toEqual(EXPEDITEUR)
+    expect(corps.from).toEqual(EXPEDITEUR)
     expect(corps.subject).toBe(OBJET_DE_L_EMAIL)
-    expect(corps).not.toHaveProperty('htmlContent')
-    expect(corps.textContent).toContain('Ne donne ce code à personne. Duel Carbone ne te le demandera jamais.')
-    expect(corps.textContent).not.toMatch(/https?:/)
+    expect(corps).not.toHaveProperty('html')
+    expect(corps.text).toContain('Ne donne ce code à personne. Duel Carbone ne te le demandera jamais.')
+    expect(corps.text).not.toMatch(/https?:/)
     // Dans la base : l'empreinte du Code, jamais le Code lui-même.
     const ligne = m.base.sqlite.prepare('SELECT * FROM codes_de_connexion').get() as Record<string, unknown>
     expect(JSON.stringify(ligne)).not.toContain(code)
@@ -208,12 +209,29 @@ describe('demander un Code', () => {
     expect([...pourUnCompte.headers]).toEqual([...sansCompte.headers])
   })
 
-  it('répond avant d’envoyer l’e-mail : la réponse n’attend pas Brevo (ctx.waitUntil)', async () => {
+  it('présente sa clé à Scaleway, et si l’envoi est refusé, ne note que la raison (ni l’adresse, ni le Code)', async () => {
+    const journal = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const requetes: Request[] = []
+    const refuser = async (requete: Request) => {
+      requetes.push(requete.clone())
+      return Response.json({ type: 'permissions_denied', message: 'refus pour joueur@exemple.fr' }, { status: 403 })
+    }
+    expect(await envoyerLeCode('joueur@exemple.fr', '123456', 'cle-scaleway', refuser)).toBe(false)
+    expect(requetes[0].url).toBe('https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par/emails')
+    expect(requetes[0].headers.get('X-Auth-Token')).toBe('cle-scaleway')
+    expect(await requetes[0].json()).toHaveProperty('project_id')
+    const ecrit = journal.mock.calls.flat().join(' ')
+    expect(ecrit).toContain('403, permissions_denied')
+    expect(ecrit).not.toMatch(/joueur|123\s?456/)
+    journal.mockRestore()
+  })
+
+  it('répond avant d’envoyer l’e-mail : la réponse n’attend pas Scaleway (ctx.waitUntil)', async () => {
     const m = monde()
-    const liberer = m.mettreBrevoEnAttente()
+    const liberer = m.mettreScalewayEnAttente()
     const reponse = await m.demander('joueur@exemple.fr', { attendre: false })
     expect(reponse.status).toBe(200)
-    expect(m.emails).toHaveLength(0) // Brevo n'a pas encore répondu…
+    expect(m.emails).toHaveLength(0) // Scaleway n'a pas encore répondu…
     expect(m.taches).toHaveLength(1) // …l'envoi continue en arrière-plan
     liberer()
     await Promise.all(m.taches)
