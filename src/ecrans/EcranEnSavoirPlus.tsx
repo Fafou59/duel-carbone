@@ -396,7 +396,7 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Ce jeu a été codé avec l'aide d'une IA, Claude (d'Anthropic) : un humain pilote et valide, l'IA écrit le code
-          et l'explique. Cela consomme de l'électricité, dans les centres de données qui font tourner le modèle.
+          et l'explique. Cela consomme de l'électricité, dans les data-centers qui font tourner le modèle.
         </p>
         <p className="savoir__citation">
           Estimation au {formaterDate(DATE_DU_DECOMPTE)} : environ {kgIa('centrale')} kg CO2e, entre{' '}

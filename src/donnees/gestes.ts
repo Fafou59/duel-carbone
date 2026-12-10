@@ -664,8 +664,8 @@ export const GESTES: Geste[] = [
   // ─── Usages numériques ──────────────────────────────────────────────────────────────
   {
     id: 'emails',
-    titre: 'Envoyer des e-mails',
-    sousTitre: '10 e-mails',
+    titre: 'Envoyer des mails',
+    sousTitre: '10 mails',
     equivalent: 'email',
     quantite: 10,
     justification: "Une dizaine d'e-mails, l'envoi d'une matinée de travail.",

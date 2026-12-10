@@ -258,9 +258,9 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'the',
     relu: '3471c21c',
     titre: 'Une matinée de bureau',
-    accroche: "Un mug de thé d'un côté, dix e-mails envoyés de l'autre.",
+    accroche: "Un mug de thé d'un côté, dix mails envoyés de l'autre.",
     texte:
-      "Un e-mail pèse surtout par la fabrication des appareils (52 %) et des data-centers (38 %) qui servent à l'écrire, l'envoyer et le stocker. L'électricité pour les faire fonctionner ne compte que pour 10 %. Pour alléger son numérique, garder plus longtemps son téléphone et son ordinateur compte donc bien plus que de trier ses e-mails.",
+      "Un mail pèse surtout par la fabrication des appareils (52 %) et des data-centers (38 %) qui servent à l'écrire, l'envoyer et le stocker. L'électricité pour les faire fonctionner ne compte que pour 10 %. Pour alléger son numérique, garder plus longtemps son téléphone et son ordinateur compte donc bien plus que de trier ses mails.",
   },
   {
     a: 'streaming-film',
@@ -352,9 +352,9 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'emails',
     relu: '20cf9ab3',
     titre: 'Chercher ou écrire ?',
-    accroche: 'Dix recherches sur le web, ou dix e-mails envoyés ?',
+    accroche: 'Dix recherches sur le web, ou dix mails envoyés ?',
     texte:
-      "Dix recherches pèsent {a}, dix e-mails {b}. Pour l'un comme pour l'autre, l'essentiel ne vient pas de l'électricité, mais de la construction du matériel : les appareils, les data-centers et les réseaux font 60 % de l'empreinte des recherches, et 90 % de celle des e-mails.",
+      "Dix recherches pèsent {a}, dix mails {b}. Pour l'un comme pour l'autre, l'essentiel ne vient pas de l'électricité, mais de la construction du matériel : les appareils, les data-centers et les réseaux font 60 % de l'empreinte des recherches, et 90 % de celle des mails.",
   },
   // Sa dernière phrase, sur la santé, sort des données ADEME à la demande de Fabien :
   // elle ne donne aucun chiffre et renvoie aux recommandations de santé publique.
