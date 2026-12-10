@@ -24,16 +24,16 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'eau-robinet',
     relu: 'ee11066c',
     titre: 'Robinet contre bouteille',
-    accroche: "Même eau, même verre… mais pas le même chemin pour arriver jusqu'à toi.",
+    accroche: "Le grand clash de l'eau. Cette fois, sous l'angle écologique.",
     texte:
-      "L'eau du robinet arrive par des canalisations déjà en place : 0,2 g de CO2e pour 1,5 L. En bouteille, presque tout vient de l'emballage (58 %) et du transport (36 %). Ce qu'on paie en carbone, c'est le plastique et le camion, pas l'eau.",
+      "L'eau du robinet arrive par des canalisations déjà en place : 0,2 g de CO2e pour 1,5 L. En bouteille, presque tout vient de l'emballage (58 %) et du transport (36 %). Ce qui émet, c'est l'emballage et le transport.",
   },
   {
     a: 'mangue-avion',
     b: 'mangue-bateau',
     relu: '4b3feb03',
     titre: 'Le match des mangues',
-    accroche: 'Même fruit, même poids… mais pas le même voyage.',
+    accroche: "Le même fruit, arrivé à toi par l'eau ou par les airs ?",
     texte:
       "Les deux mangues sont cultivées de la même façon : 60 g de CO2e chacune. Tout se joue pendant le voyage. Par avion, le transport pèse 4,6 kg, soit 98 % de l'empreinte ; par bateau, 189 g.",
   },

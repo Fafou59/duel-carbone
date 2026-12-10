@@ -73,7 +73,7 @@ function Diaporama({ onJouer, onSources }: { onJouer: () => void; onSources: () 
       titre: "Deux gestes s'affrontent",
       texte: (
         <>
-          Touche celui qui émet le plus de CO2e sur toute sa vie : fabrication, transport, usage, fin de vie. Pas de chrono.
+          Touche celui qui émet le plus de CO2e sur toute sa vie : fabrication, transport, usage, fin de vie. Prends ton temps, ce n'est pas chronométré.
           <br />
           Lis bien <b>la précision sous chaque geste</b> (un poids, une durée d'utilisation, un nombre de passagers) : elle
           peut tout changer. Ici, un jean porté 5 ans, et un aller simple pour un passager.
@@ -100,8 +100,8 @@ function Diaporama({ onJouer, onSources }: { onJouer: () => void; onSources: () 
       titre: 'Des choux et des carottes ?',
       texte: (
         <>
-          Un jean contre un train : oui, on compare parfois des choux et des carottes, et c'est voulu. Le but n'est pas de
-          choisir entre deux alternatives, mais de te forger des <b>ordres de grandeur</b> : savoir ce qui pèse lourd, et ce
+          Un jean contre un train : oui, on compare parfois des choux et des carottes, et c'est voulu. Le but est de te forger
+          des <b>ordres de grandeur</b> : savoir ce qui pèse lourd, et ce
           qui ne pèse presque rien.
         </>
       ),

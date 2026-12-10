@@ -23,7 +23,7 @@ export function DefinitionCo2e({ niveau: Titre = 'h3' }: { niveau?: 'h3' | 'h4' 
       </section>
       {/* Une autre idée que l'exemple : ce que couvrent les chiffres du jeu. */}
       <section>
-        <p>Dans le jeu, les chiffres couvrent toute la vie d'un geste : fabrication, transport, usage et fin de vie.</p>
+        <p>Dans le jeu, les chiffres couvrent tout le cycle de vie d'un geste, de sa fabrication à sa fin de vie.</p>
       </section>
     </div>
   )

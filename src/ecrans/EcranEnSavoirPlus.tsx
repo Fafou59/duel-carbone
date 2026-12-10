@@ -268,7 +268,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Parmi ses outils, <a href={IMPACT_CO2}>Impact CO2</a> mesure l'empreinte des objets et des gestes du
-          quotidien sur tout leur cycle de vie : fabrication, transport, usage, fin de vie.
+          quotidien tout au long de leur cycle de vie.
         </p>
         <p>
           Le jeu en garde une copie datée, mise à jour à la main : {NOMBRE_DE_GESTES} gestes (dont {NOMBRE_DE_RESERVES}{' '}
