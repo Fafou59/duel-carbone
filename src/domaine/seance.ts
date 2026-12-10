@@ -86,7 +86,7 @@ export type EtatSeance = {
   dernierNumero: number
   /** Dans l'ordre où elles sont arrivées : l'écran projeté montre les pseudos dans cet ordre. */
   reponses: ReponseDeSeance[]
-  /** Le Conseil de fin, choisi par l'ordinateur de l'Animateur au passage à la fin (son identifiant). */
+  /** Le Conseil de fin, choisi par l'appareil de l'Animateur au passage à la fin (son identifiant). */
   conseil: string | null
 }
 

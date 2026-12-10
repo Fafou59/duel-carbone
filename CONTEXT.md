@@ -183,7 +183,7 @@ Une animation en direct, de l'affichage du code d'entrée aux résultats finaux.
 _À éviter_ : session, salle, partie en direct, quiz
 
 **Animateur** :
-La personne qui crée la Séance, la projette et fait avancer les Duels.
+La personne qui crée la Séance, la projette (ou pose son téléphone au milieu de la table) et fait avancer les Duels.
 _À éviter_ : hôte, organisateur, admin
 
 **Participant** :

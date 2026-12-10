@@ -98,7 +98,7 @@ function duelsJouables(
 /**
  * Les 10 Duels d'une Partie libre envoyés par le jeu (« idA>idB », dans l'ordre), ou null s'ils ne peuvent pas venir
  * d'un vrai tirage : pas 10 Duels, Geste inconnu, paire injouable, ou la même paire deux fois. Sert à la création
- * d'une Séance, dont l'ordinateur de l'Animateur tire les Duels (ADR 0007).
+ * d'une Séance, dont l'appareil de l'Animateur tire les Duels (ADR 0007).
  */
 export const duelsDUnePartieLibre = (codes: unknown, gestes: GesteCalcule[], thematiques: DuelThematique[]): DuelDePartie[] | null =>
   duelsJouables(codes, gestes, thematiques, (n) => n === NOMBRE_DE_DUELS)
