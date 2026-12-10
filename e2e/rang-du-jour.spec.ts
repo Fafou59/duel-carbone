@@ -65,15 +65,15 @@ for (const theme of ['light', 'dark'] as const) {
       expect(Object.keys(envois[0]).sort()).toEqual(['choix', 'numero'])
       expect(envois[0].numero).toBe(numero)
       expect(envois[0].choix).toHaveLength(10)
-      await verifierAccessibilite(page, 'fin du Duel du jour, avec le Rang du jour')
+      await verifierAccessibilite(page, 'fin du Duel du jour, avec le rang du jour')
 
       // Sur l'accueil, le Rang se relit (sans nouvel envoi).
       await page.getByRole('link', { name: 'Duel Carbone' }).click()
       await expect(page.locator('.accueil .rang-du-jour')).toHaveText(PHRASE_DU_RANG)
-      await verifierAccessibilite(page, 'accueil, avec le Rang du jour')
+      await verifierAccessibilite(page, 'accueil, avec le rang du jour')
 
       // Et quand on revoit son Récapitulatif.
-      await page.getByRole('button', { name: 'Revoir mon Récapitulatif' }).click()
+      await page.getByRole('button', { name: 'Revoir mon récapitulatif' }).click()
       await expect(page.locator('.fin .rang-du-jour')).toHaveText(PHRASE_DU_RANG)
       expect(envois).toHaveLength(1)
     })
@@ -92,7 +92,7 @@ for (const theme of ['light', 'dark'] as const) {
       const bon = await jouerUnDuel(page, 1)
       // 70 % de réponses fausses : « 30 % comme toi » si le joueur a trouvé, « 70 % comme toi » sinon, sur la ligne du verdict.
       await expect(page.locator('.duel__verdict .comme-toi')).toContainText(new RegExp(`^, ${bon ? 30 : 70}\\s% comme toi`))
-      await verifierAccessibilite(page, "révélation d'un Duel, avec le Taux d'erreur")
+      await verifierAccessibilite(page, "révélation d'un duel, avec le Taux d'erreur")
       await page.keyboard.press('Enter')
       for (let n = 2; n <= 10; n++) {
         await jouerUnDuel(page, n)

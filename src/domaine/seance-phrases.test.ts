@@ -118,8 +118,8 @@ describe('les phrases', () => {
       const lues = Array.from({ length: CLASSEMENTS_INTERMEDIAIRES }, (_, index) => phraseDePlace(categorie, index))
       expect(new Set(lues).size).toBe(CLASSEMENTS_INTERMEDIAIRES)
     }
-    expect(phraseDePlace('seul-en-tete', 0)).toBe('Premier Duel, première place : joli départ !')
-    expect(phraseDePlace('podium', 8)).toBe('Sur le podium avant le Duel ultime : tiens bon !')
+    expect(phraseDePlace('seul-en-tete', 0)).toBe('Premier duel, première place : joli départ !')
+    expect(phraseDePlace('podium', 8)).toBe('Sur le podium avant le duel ultime : tiens bon !')
   })
 
   it('se rabat sur la plus proche hors des bornes', () => {

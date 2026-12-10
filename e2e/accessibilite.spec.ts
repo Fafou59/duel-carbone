@@ -46,8 +46,8 @@ for (const theme of ['light', 'dark'] as const) {
       // Le chemin vers le Mode animation, depuis l'accueil : animer ou rejoindre une Séance.
       await page.goto('/')
       await page.getByRole('link', { name: 'Séance à plusieurs' }).press('Enter')
-      await expect(page.getByRole('heading', { level: 2, name: 'Animer ou rejoindre une Séance' })).toBeVisible()
-      await verifierAccessibilite(page, 'Animer ou rejoindre une Séance')
+      await expect(page.getByRole('heading', { level: 2, name: 'Animer ou rejoindre une séance' })).toBeVisible()
+      await verifierAccessibilite(page, 'Animer ou rejoindre une séance')
     })
 
     test('Duel : la question, puis la réponse et son explication', async ({ page }) => {
@@ -67,11 +67,11 @@ for (const theme of ['light', 'dark'] as const) {
     test("fin de Partie et détail d'un Duel du Récapitulatif", async ({ page }) => {
       await page.goto('/')
       await jouerJusquALaFin(page)
-      await verifierAccessibilite(page, 'fin de Partie')
+      await verifierAccessibilite(page, 'fin de partie')
 
       await page.locator('.recap__case').first().click()
-      await expect(page.getByRole('dialog', { name: 'Détail du Duel 1' })).toBeVisible()
-      await verifierAccessibilite(page, "détail d'un Duel")
+      await expect(page.getByRole('dialog', { name: 'Détail du duel 1' })).toBeVisible()
+      await verifierAccessibilite(page, "détail d'un duel")
     })
 
     test.describe("sur un téléphone sans fenêtre d'installation (Firefox Android)", () => {
@@ -123,13 +123,13 @@ test.describe('zoom à 200 %', () => {
       await sansDefilementHorizontal(page, `Duel ${n} (réponse)`)
       await page.keyboard.press('Enter')
     }
-    await sansDefilementHorizontal(page, 'fin de Partie')
+    await sansDefilementHorizontal(page, 'fin de partie')
     await page.goto('/#en-savoir-plus')
     await sansDefilementHorizontal(page, 'En savoir plus')
     await page.goto('/#mentions-legales')
     await sansDefilementHorizontal(page, 'Mentions légales et vie privée')
     await page.goto('/#seance')
-    await sansDefilementHorizontal(page, 'Animer ou rejoindre une Séance')
+    await sansDefilementHorizontal(page, 'Animer ou rejoindre une séance')
   })
 
   /*

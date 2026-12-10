@@ -75,7 +75,7 @@ export function AnnonceThematique({ duel, barre, onFermer }: Props) {
           {duel.thematique?.accroche ?? 'Un duel spécial pour en apprendre davantage sur une thématique particulière.'}
         </p>
         <button ref={bouton} type="button" className="bouton annonce-thematique__bouton" onClick={fermer}>
-          Au Duel !
+          Au duel !
         </button>
       </div>
     </dialog>

@@ -32,7 +32,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(lien).toHaveAttribute('href', /^https:\/\/(nosgestesclimat\.fr\/actions\/|impactco2\.fr\/)/)
       await expect(lien).toHaveAttribute('target', '_blank')
 
-      await verifierAccessibilite(page, 'fin de Partie, avec le Conseil')
+      await verifierAccessibilite(page, 'fin de partie, avec le conseil')
     })
   })
 }

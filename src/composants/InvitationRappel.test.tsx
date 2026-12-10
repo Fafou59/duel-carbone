@@ -4,7 +4,7 @@ import { CLE_INSTALLATION } from '../navigateur/installation.ts'
 import { CLE_RAPPEL, type ServiceDuRappel } from '../navigateur/rappel.ts'
 import { InvitationRappel, ReglageRappel } from './InvitationRappel.tsx'
 
-const TITRE = 'Ne rate pas le Duel de demain'
+const TITRE = 'Ne rate pas le duel de demain'
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1'
 
 /** Un faux service du Rappel : par défaut, le serveur répond, le navigateur sait faire du push, rien n'est actif. */
@@ -38,21 +38,21 @@ afterEach(() => vi.restoreAllMocks())
 describe('La carte « Ne rate pas le Duel de demain » (Rappel du matin, ADR 0008)', () => {
   it('propose le Rappel, et le compte', async () => {
     const mesurer = await afficher(fauxService())
-    expect(carte()).toHaveTextContent("Chaque jour à 7 h, le Rappel du matin t'annonce le nouveau Duel par une notification.")
-    expect(screen.getByRole('button', { name: 'Activer le Rappel' })).toBeInTheDocument()
+    expect(carte()).toHaveTextContent("Chaque jour à 7 h, le rappel du matin t'annonce le nouveau duel par une notification.")
+    expect(screen.getByRole('button', { name: 'Activer le rappel' })).toBeInTheDocument()
     expect(mesurer).toHaveBeenCalledWith('notifications/proposees')
   })
 
   it("ouvre la fenêtre d'autorisation dans le toucher même, puis confirme et compte l'activation", async () => {
     const service = fauxService()
     const mesurer = await afficher(service)
-    fireEvent.click(screen.getByRole('button', { name: 'Activer le Rappel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Activer le rappel' }))
     // Sans rien attendre (sur iPhone, la fenêtre ne s'ouvre que dans le geste du joueur).
     expect(service.demanderPermission).toHaveBeenCalledOnce()
     expect(screen.getByRole('button', { name: 'Activation…' })).toHaveAttribute('aria-disabled', 'true')
     await act(async () => {})
     expect(service.sAbonner).toHaveBeenCalledWith('cle-publique')
-    expect(within(carte()!).getByRole('status')).toHaveTextContent("C'est noté : le Rappel du matin arrivera demain à 7 h.")
+    expect(within(carte()!).getByRole('status')).toHaveTextContent("C'est noté : le rappel du matin arrivera demain à 7 h.")
     expect(mesurer).toHaveBeenCalledWith('notifications/acceptees')
     // Pas de bouton d'essai en production.
     expect(screen.queryByRole('button', { name: /Essai/ })).not.toBeInTheDocument()
@@ -61,10 +61,10 @@ describe('La carte « Ne rate pas le Duel de demain » (Rappel du matin, ADR 000
   it("dit que le Rappel n'est pas activé si le navigateur refuse (même sans rien montrer), et comment l'autoriser", async () => {
     const service = fauxService({ permission: 'denied' })
     const mesurer = await afficher(service)
-    fireEvent.click(screen.getByRole('button', { name: 'Activer le Rappel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Activer le rappel' }))
     await act(async () => {})
     const message = within(carte()!).getByRole('status')
-    expect(message).toHaveTextContent("Le Rappel n'est pas activé : ton navigateur bloque les notifications de Duel Carbone.")
+    expect(message).toHaveTextContent("Le rappel n'est pas activé : ton navigateur bloque les notifications de Duel Carbone.")
     expect(message).toHaveTextContent(/autorise les notifications\. Puis touche « Réessayer »\./)
     expect(mesurer).toHaveBeenCalledWith('notifications/bloquees')
     expect(service.sAbonner).not.toHaveBeenCalled()
@@ -73,29 +73,29 @@ describe('La carte « Ne rate pas le Duel de demain » (Rappel du matin, ADR 000
 
   it('le dit aussi si le joueur ferme la fenêtre sans choisir', async () => {
     await afficher(fauxService({ permission: 'default' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Activer le Rappel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Activer le rappel' }))
     await act(async () => {})
-    expect(within(carte()!).getByRole('status')).toHaveTextContent("Le Rappel n'est pas activé : tu n'as pas autorisé les notifications.")
+    expect(within(carte()!).getByRole('status')).toHaveTextContent("Le rappel n'est pas activé : tu n'as pas autorisé les notifications.")
   })
 
   it("le dit si l'abonnement n'a pas pu être confié au serveur", async () => {
     const mesurer = await afficher(fauxService({ sAbonner: vi.fn(async () => false) }))
-    fireEvent.click(screen.getByRole('button', { name: 'Activer le Rappel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Activer le rappel' }))
     await act(async () => {})
-    expect(within(carte()!).getByRole('status')).toHaveTextContent("Le Rappel n'a pas pu être activé")
+    expect(within(carte()!).getByRole('status')).toHaveTextContent("Le rappel n'a pas pu être activé")
     expect(mesurer).not.toHaveBeenCalledWith('notifications/acceptees')
   })
 
   it("permet d'arrêter le Rappel tout de suite après l'avoir activé", async () => {
     const service = fauxService()
     await afficher(service)
-    fireEvent.click(screen.getByRole('button', { name: 'Activer le Rappel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Activer le rappel' }))
     await act(async () => {})
-    fireEvent.click(screen.getByRole('button', { name: 'Arrêter le Rappel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter le rappel' }))
     await act(async () => {})
     expect(service.arreter).toHaveBeenCalledOnce()
-    expect(within(carte()!).getByRole('status')).toHaveTextContent('Le Rappel est arrêté : tu ne recevras plus de notification.')
-    expect(screen.getByRole('button', { name: 'Activer le Rappel' })).toBeInTheDocument()
+    expect(within(carte()!).getByRole('status')).toHaveTextContent('Le rappel est arrêté : tu ne recevras plus de notification.')
+    expect(screen.getByRole('button', { name: 'Activer le rappel' })).toBeInTheDocument()
   })
 
   it('« Non merci » la ferme pour de bon, et le compte', async () => {
@@ -136,7 +136,7 @@ describe('La carte « Ne rate pas le Duel de demain » (Rappel du matin, ADR 000
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE)
     const mesurer = await afficher(fauxService({ possible: false }))
     expect(carte()).toHaveTextContent("installe d'abord Duel Carbone sur ton écran d'accueil")
-    expect(screen.queryByRole('button', { name: 'Activer le Rappel' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Activer le rappel' })).not.toBeInTheDocument()
     expect(mesurer).toHaveBeenCalledWith('installation/proposee')
     fireEvent.click(screen.getByRole('button', { name: "Comment l'installer ?" }))
     expect(screen.getAllByRole('listitem')[1]).toHaveTextContent("Fais défiler et touche « Sur l'écran d'accueil ».")
@@ -148,12 +148,12 @@ describe('La carte « Ne rate pas le Duel de demain » (Rappel du matin, ADR 000
   it("sur un aperçu, propose l'essai une fois le Rappel actif", async () => {
     const service = fauxService({ essai: true })
     await afficher(service)
-    fireEvent.click(screen.getByRole('button', { name: 'Activer le Rappel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Activer le rappel' }))
     await act(async () => {})
-    fireEvent.click(screen.getByRole('button', { name: "Essai : m'envoyer le Rappel dans 10 s" }))
+    fireEvent.click(screen.getByRole('button', { name: "Essai : m'envoyer le rappel dans 10 s" }))
     await act(async () => {})
     expect(service.essayer).toHaveBeenCalledOnce()
-    expect(screen.getByText(/ferme le jeu, le Rappel arrive dans 10 s/)).toBeInTheDocument()
+    expect(screen.getByText(/ferme le jeu, le rappel arrive dans 10 s/)).toBeInTheDocument()
   })
 })
 
@@ -167,15 +167,15 @@ describe('Le Rappel du matin dans la page En savoir plus', () => {
     localStorage.setItem(CLE_RAPPEL, 'ecartee')
     const service = fauxService({ estActif: vi.fn(async () => true) })
     await afficherReglage(service)
-    expect(screen.getByRole('status')).toHaveTextContent('Le Rappel du matin est activé sur cet appareil.')
-    fireEvent.click(screen.getByRole('button', { name: 'Arrêter le Rappel' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Le rappel du matin est activé sur cet appareil.')
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter le rappel' }))
     await act(async () => {})
     expect(service.arreter).toHaveBeenCalledOnce()
-    expect(screen.getByRole('button', { name: 'Activer le Rappel' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Activer le rappel' })).toBeInTheDocument()
   })
 
   it.each([
-    ['le serveur ne répond pas', { lireLesInfos: vi.fn(async () => null) }, 'Le Rappel est indisponible pour le moment'],
+    ['le serveur ne répond pas', { lireLesInfos: vi.fn(async () => null) }, 'Le rappel est indisponible pour le moment'],
     ['le navigateur ne sait pas', { possible: false }, 'Ce navigateur ne sait pas recevoir de notifications'],
   ])('le dit quand il est impossible (%s)', async (_, reglages, texte) => {
     await afficherReglage(fauxService(reglages))

@@ -32,7 +32,7 @@ export function Recapitulatif({ lignes, complement = () => null }: Props) {
       <h3 id="recap-titre" className="recap__titre">
         Récapitulatif
       </h3>
-      <p className="recap__aide">Touche un Duel pour revoir son explication.</p>
+      <p className="recap__aide">Touche un duel pour revoir son explication.</p>
       <ul className="recap" aria-labelledby="recap-titre">
         {lignes.map((ligne, i) => {
           const plus = complement(ligne)

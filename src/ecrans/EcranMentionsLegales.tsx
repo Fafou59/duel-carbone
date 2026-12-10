@@ -29,37 +29,37 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Sans cookie. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
-          cours (pour la reprendre au même Duel), ton record de Survie et les Boss thématiques déjà croisés (pour ne pas te
-          les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu'ils ont protégés), les Gestes
-          que tu as découverts dans les Duels, les derniers Duels joués et les derniers Conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à
-          l'invitation à installer le jeu ou au Rappel du matin et, sur Firefox, le fait que le jeu t'a déjà demandé de garder sa
+          Sans cookie. Ton record, ta partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
+          cours (pour la reprendre au même duel), ton record de Survie et les boss thématiques déjà croisés (pour ne pas te
+          les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes jokers et les jours qu'ils ont protégés), les gestes
+          que tu as découverts dans les duels, les derniers duels joués et les derniers conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à
+          l'invitation à installer le jeu ou au rappel du matin et, sur Firefox, le fait que le jeu t'a déjà demandé de garder sa
           mémoire (pour ne pas te le redemander) sont gardés dans ton navigateur, sur cet appareil. Ils ne sont envoyés nulle part.
         </p>
         <p>
-          Pour le Rang du jour et la part des réponses identiques à la tienne, le jeu échange deux fois avec son serveur
+          Pour le rang du jour et la part des réponses identiques à la tienne, le jeu échange deux fois avec son serveur
           pendant ton Duel du jour. Au début, il lui demande, pour chacune des {REGLES.nombreDeDuels} paires de gestes,
           combien de réponses ont été données et combien étaient fausses. À la fin, il envoie une seule fois le numéro
-          du Duel et les {REGLES.nombreDeDuels} gestes que tu as choisis. Le serveur recalcule ton score et tes bonnes
+          du duel et les {REGLES.nombreDeDuels} gestes que tu as choisis. Le serveur recalcule ton score et tes bonnes
           réponses, ajoute 1 au nombre de joueurs qui ont fait ce score ce jour-là, et ajoute ta réponse au total de
           chaque paire. C'est tout ce qu'il garde : pour chaque jour, combien de joueurs ont fait 0, 1…{' '}
           {REGLES.nombreDeDuels} ; pour chaque paire de gestes, combien de réponses et combien de fausses, tous jours
           confondus. Ni tes choix un par un, ni l'heure, ni ton adresse IP, ni aucun identifiant : personne, pas même
           nous, ne peut savoir qui a répondu quoi. Ces chiffres sont gardés chez Cloudflare, dans l'Union européenne.
-          L'Entraînement fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
-          {REGLES.nombreDeDuels} Duels et tes choix à la fin), sans rien pour le Rang du jour. La Survie aussi : la paire
-          de chaque Duel quand il arrive, puis ses Duels et tes choix par {REGLES.nombreDeDuels}, et le reste à la fin.
+          L'entraînement fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
+          {REGLES.nombreDeDuels} duels et tes choix à la fin), sans rien pour le rang du jour. La Survie aussi : la paire
+          de chaque duel quand il arrive, puis ses duels et tes choix par {REGLES.nombreDeDuels}, et le reste à la fin.
           Sans réseau, le jeu marche tout autant.
         </p>
         <p>
           Pour que le jeu marche sans réseau (et s'installe sur ton écran d'accueil), ton navigateur garde aussi une
           copie de ses fichiers, moins d'1 Mo : le code, les icônes et le calendrier des Duels du jour. Une nouvelle
-          version du jeu la remplace d'elle-même, jamais en pleine Partie.
+          version du jeu la remplace d'elle-même, jamais en pleine partie.
         </p>
         <p>
           Rien ne part sans toi : quand tu défies tes proches, c'est toi qui choisis où envoyer le texte. Il ne contient
-          que ton score, une case verte ou rouge par Duel et le lien du jeu (pour une Survie, le nombre de Duels gagnés
-          d'affilée), jamais le nom des gestes : il ne gâche pas la Partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
+          que ton score, une case verte ou rouge par duel et le lien du jeu (pour une Survie, le nombre de duels gagnés
+          d'affilée), jamais le nom des gestes : il ne gâche pas la partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
           informations, et ne part que là où tu l'envoies.
         </p>
         <p>
@@ -67,11 +67,11 @@ const PARTIES: PartieDeLecture[] = [
           adresse IP) pour t'envoyer les pages du jeu.
         </p>
         <p>
-          Pour savoir si le jeu plaît, nous comptons les visites et quelques moments de jeu (une Partie lancée, terminée
-          et sa durée approximative, la longueur de ta série quand tu lances le Duel du jour, « Rejouer », un partage en texte ou en image, le lien « En savoir plus » d'un Conseil, l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur, la proposition du Rappel du matin et sa réponse (acceptée, refusée ou bloquée par le navigateur), l'ouverture du jeu depuis un Rappel, les Séances du Mode animation créées, rejointes et terminées, avec leur nombre de Participants, une Survie lancée et terminée, avec son nombre de Duels gagnés d'affilée, et les plantages du jeu, sans leur détail) avec{' '}
+          Pour savoir si le jeu plaît, nous comptons les visites et quelques moments de jeu (une partie lancée, terminée
+          et sa durée approximative, la longueur de ta série quand tu lances le Duel du jour, « Rejouer », un partage en texte ou en image, le lien « En savoir plus » d'un conseil, l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur, la proposition du rappel du matin et sa réponse (acceptée, refusée ou bloquée par le navigateur), l'ouverture du jeu depuis un rappel, les séances du mode animation créées, rejointes et terminées, avec leur nombre de participants, une Survie lancée et terminée, avec son nombre de duels gagnés d'affilée, et les plantages du jeu, sans leur détail) avec{' '}
           <a href={GOATCOUNTER}>GoatCounter</a>, une mesure
           d'audience sans cookie ni identifiant. Elle ne donne que des chiffres agrégés : elle ne peut pas te suivre
-          d'un site à l'autre, n'enregistre pas ton adresse IP, et ni le score de tes Parties ni tes réponses ne lui sont envoyés. Si
+          d'un site à l'autre, n'enregistre pas ton adresse IP, et ni le score de tes parties ni tes réponses ne lui sont envoyés. Si
           ton navigateur la bloque, le jeu marche tout autant.
         </p>
       </>
@@ -79,34 +79,34 @@ const PARTIES: PartieDeLecture[] = [
   },
   {
     id: 'seance',
-    titre: 'Pendant une Séance du Mode animation',
+    titre: 'Pendant une séance du mode animation',
     contenu: (
       <>
         <p>
-          Une Séance fait jouer toute une salle en direct : l'Animateur projette les Duels, chacun répond sur son
+          Une séance fait jouer toute une salle en direct : l'animateur projette les duels, chacun répond sur son
           téléphone. C'est le seul moment où le serveur du jeu garde des données qui te concernent, et seulement le
-          temps de la Séance.
+          temps de la séance.
         </p>
         <p>
-          Quand tu rejoins une Séance, ton téléphone tire au hasard un jeton, qu'il garde dans ton navigateur et envoie
+          Quand tu rejoins une séance, ton téléphone tire au hasard un jeton, qu'il garde dans ton navigateur et envoie
           avec chacune de tes réponses : il te rend ta place si la connexion se coupe ou si ton téléphone se met en
-          veille. Il ne vaut que pour cette Séance : il ne permet pas de te reconnaître d'une Séance à l'autre. Le
-          serveur de la Séance garde ce jeton, tes réponses (pour ton score, le classement et la part de la salle) et
+          veille. Il ne vaut que pour cette séance : il ne permet pas de te reconnaître d'une séance à l'autre. Le
+          serveur de la séance garde ce jeton, tes réponses (pour ton score, le classement et la part de la salle) et
           le pseudo que tu choisis en entrant ({longueurMaxDuPseudo} caractères au plus) : toute la salle le voit sur
-          l'écran commun, il n'a pas besoin d'être ton vrai nom, et l'Animateur peut le retirer d'un clic. L'appareil de l'Animateur garde de même son propre jeton, qui lui
-          seul permet de faire avancer la Séance. Jamais ton adresse IP.
+          l'écran commun, il n'a pas besoin d'être ton vrai nom, et l'animateur peut le retirer d'un clic. L'appareil de l'animateur garde de même son propre jeton, qui lui
+          seul permet de faire avancer la séance. Jamais ton adresse IP.
         </p>
         <p>
-          Ces données restent chez Cloudflare, dans l'Union européenne. La Séance se ferme {dureeMaxEnHeures} heures
+          Ces données restent chez Cloudflare, dans l'Union européenne. La séance se ferme {dureeMaxEnHeures} heures
           après sa création, et tout est effacé au bout de {effacementEnHeures} heures. Ne restent que des totaux sans
           nom : tes réponses s'ajoutent à la part des réponses fausses de chaque paire de gestes, comme dans une
-          Partie, et la mesure d'audience compte les Séances créées, les Participants qui les rejoignent et leur
+          partie, et la mesure d'audience compte les séances créées, les participants qui les rejoignent et leur
           nombre à la fin.
         </p>
         <p>
-          Le responsable de ces données est l'éditeur du jeu, pas l'Animateur : il se sert d'un outil public et
-          gratuit. Les jetons gardés sur ton téléphone et sur l'appareil de l'Animateur sont strictement nécessaires
-          pour jouer la Séance que tu as choisi de rejoindre : la loi n'exige pas d'accord pour eux, il n'y a donc pas
+          Le responsable de ces données est l'éditeur du jeu, pas l'animateur : il se sert d'un outil public et
+          gratuit. Les jetons gardés sur ton téléphone et sur l'appareil de l'animateur sont strictement nécessaires
+          pour jouer la séance que tu as choisi de rejoindre : la loi n'exige pas d'accord pour eux, il n'y a donc pas
           de bandeau à accepter.
         </p>
       </>
@@ -114,13 +114,13 @@ const PARTIES: PartieDeLecture[] = [
   },
   {
     id: 'rappel',
-    titre: 'Si tu demandes le Rappel du matin',
+    titre: 'Si tu demandes le rappel du matin',
     contenu: (
       <>
         <p>
-          Le Rappel du matin est une notification envoyée chaque jour à {HEURE_DU_RAPPEL} h à ceux qui l'ont demandé. C'est la seule
+          Le rappel du matin est une notification envoyée chaque jour à {HEURE_DU_RAPPEL} h à ceux qui l'ont demandé. C'est la seule
           donnée personnelle que le jeu confie à son serveur dans la durée, et seulement si tu la demandes, en touchant
-          « Activer le Rappel » puis en autorisant les notifications.
+          « Activer le rappel » puis en autorisant les notifications.
         </p>
         <p>
           Ton navigateur reçoit alors de son service de notification une adresse d'envoi, propre à ce navigateur sur
@@ -130,17 +130,17 @@ const PARTIES: PartieDeLecture[] = [
           gardées chez Cloudflare, dans l'Union européenne.
         </p>
         <p>
-          Chaque matin, le serveur confie le Rappel au service de notification de ton navigateur, qui le porte jusqu'à
+          Chaque matin, le serveur confie le rappel au service de notification de ton navigateur, qui le porte jusqu'à
           ton appareil : Apple (Safari, sur iPhone, iPad et Mac), Google (Chrome, et la plupart des navigateurs
           Android), Mozilla (Firefox) ou Microsoft (Edge sur ordinateur), des sociétés américaines. C'est ton
           navigateur qui le choisit, pas nous. Le message est chiffré : ce service voit l'adresse d'envoi et
           l'heure, mais ne peut pas le lire.
         </p>
         <p>
-          L'abonnement est effacé dès que tu arrêtes le Rappel (à la fin du Duel du jour, ou dans la page En savoir
+          L'abonnement est effacé dès que tu arrêtes le rappel (à la fin du Duel du jour, ou dans la page En savoir
           plus), dès que le service de notification le dit invalide (notifications coupées dans les réglages, jeu
           désinstallé), et au plus tard {JOURS_DE_CONSERVATION} jours après ta dernière ouverture du jeu. Il repose sur
-          ton accord (article 6.1.a du RGPD), que tu retires en arrêtant le Rappel ou en coupant les notifications.
+          ton accord (article 6.1.a du RGPD), que tu retires en arrêtant le rappel ou en coupant les notifications.
         </p>
       </>
     ),
@@ -152,13 +152,13 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Le responsable du traitement est l'éditeur du jeu, Fabien Lesage (<Contact />). Ce que ton navigateur garde
-          sur ton appareil sert seulement à faire marcher le jeu et ne nous est jamais envoyé. Les totaux du Rang du
+          sur ton appareil sert seulement à faire marcher le jeu et ne nous est jamais envoyé. Les totaux du rang du
           jour et de la part des réponses ne permettent de reconnaître personne : ce ne sont pas des données
           personnelles.
         </p>
         <p>
-          Pendant une Séance du Mode animation, le serveur garde aussi ton pseudo, tes réponses et ton jeton,{' '}
-          {effacementEnHeures} heures au plus, et l'abonnement au Rappel du matin si tu l'as demandé, sur ton accord
+          Pendant une séance du mode animation, le serveur garde aussi ton pseudo, tes réponses et ton jeton,{' '}
+          {effacementEnHeures} heures au plus, et l'abonnement au rappel du matin si tu l'as demandé, sur ton accord
           (voir plus haut). Il reste enfin ton adresse IP, que deux prestataires
           voient passer. Cloudflare, l'hébergeur, la reçoit pour t'envoyer les pages du jeu et protéger le site des
           attaques : il agit pour notre compte, et le jeu lui-même ne la garde pas. GoatCounter, la mesure d'audience, s'en sert quelques heures au plus, en mémoire, pour ne pas
@@ -166,7 +166,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Tout cela repose sur notre intérêt légitime (article 6.1.f du RGPD) : faire marcher et protéger le site, y
-          compris la Séance que tu as rejointe, et savoir s'il plaît pour l'améliorer. La mesure d'audience ne dépose rien sur ton appareil, ni cookie ni autre
+          compris la séance que tu as rejointe, et savoir s'il plaît pour l'améliorer. La mesure d'audience ne dépose rien sur ton appareil, ni cookie ni autre
           trace : elle ne demande donc pas ton accord.
         </p>
         <p>
@@ -186,9 +186,9 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Tu peux demander à accéder aux données qui te concernent, à les faire corriger ou effacer, à en limiter
-          l'usage ou t'y opposer, en écrivant à <Contact />. En dehors d'une Séance du Mode animation, effacée au
-          bout de {effacementEnHeures} heures, et de l'abonnement au Rappel du matin, que tu effaces toi-même en
-          arrêtant le Rappel, le jeu ne garde rien qui permette de te reconnaître : il n'y aura le plus souvent rien
+          l'usage ou t'y opposer, en écrivant à <Contact />. En dehors d'une séance du mode animation, effacée au
+          bout de {effacementEnHeures} heures, et de l'abonnement au rappel du matin, que tu effaces toi-même en
+          arrêtant le rappel, le jeu ne garde rien qui permette de te reconnaître : il n'y aura le plus souvent rien
           à retrouver. Pour effacer ce que garde ton navigateur, il suffit de vider les
           données du site dans ses réglages.
         </p>
@@ -229,7 +229,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Les valeurs affichées sont celles de l'ADEME pour une consommation en France, avec notamment le mix
-          électrique français : les émissions d'un même Geste peuvent être différentes dans un autre pays.
+          électrique français : les émissions d'un même geste peuvent être différentes dans un autre pays.
         </p>
       </>
     ),

@@ -75,7 +75,7 @@ describe('Écran Duel', () => {
   it('permet de rejouer le Duel', () => {
     render(<DuelDeTest duel={duel} />)
     fireEvent.click(carte(/avocat/))
-    fireEvent.click(screen.getByRole('button', { name: 'Rejouer ce Duel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rejouer ce duel' }))
     expect(carte(/steak/)).toBeEnabled()
     expect(screen.queryByText(/Raté/)).not.toBeInTheDocument()
   })

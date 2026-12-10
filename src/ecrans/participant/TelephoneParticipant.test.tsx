@@ -130,10 +130,10 @@ afterEach(() => {
 describe('rejoindre la Séance', () => {
   it('remplit le code du QR code, demande un pseudo, puis se présente au serveur', async () => {
     const { connexions, memoire } = afficher()
-    expect(screen.getByRole('heading', { name: 'Rejoindre la Séance' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Code de la Séance')).toHaveValue(CODE)
-    const pseudo = await screen.findByLabelText('Ton pseudo (affiché au Classement)')
-    expect(screen.getByText('20 caractères au plus (0/20). Il est effacé à la fin de la Séance.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Rejoindre la séance' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Code de la séance')).toHaveValue(CODE)
+    const pseudo = await screen.findByLabelText('Ton pseudo (affiché au classement)')
+    expect(screen.getByText('20 caractères au plus (0/20). Il est effacé à la fin de la séance.')).toBeInTheDocument()
     expect(frise()).toBeInTheDocument()
 
     fireEvent.change(pseudo, { target: { value: '  Camille ' } })
@@ -145,7 +145,7 @@ describe('rejoindre la Séance', () => {
 
   it("compte le Participant une fois, quand la Séance l'accepte : ni au refus, ni à la reconnexion", async () => {
     const srv = afficher()
-    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au Classement)'), { target: { value: 'Camille' } })
+    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au classement)'), { target: { value: 'Camille' } })
     fireEvent.click(screen.getByRole('button', { name: 'Rejoindre' }))
     expect(srv.mesurer).not.toHaveBeenCalled()
     srv.pousser(vueDe(enAttente()))
@@ -161,16 +161,16 @@ describe('rejoindre la Séance', () => {
 
   it('ne compte pas un Participant que la Séance refuse', async () => {
     const srv = afficher()
-    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au Classement)'), { target: { value: 'Camille' } })
+    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au classement)'), { target: { value: 'Camille' } })
     fireEvent.click(screen.getByRole('button', { name: 'Rejoindre' }))
     srv.recevoir({ type: 'refus', raison: 'pleine' })
-    expect(await screen.findByText(/La Séance est complète/)).toBeInTheDocument()
+    expect(await screen.findByText(/La séance est complète/)).toBeInTheDocument()
     expect(srv.mesurer).not.toHaveBeenCalled()
   })
 
   it('arrête le pseudo au 20e caractère, et dit combien il en reste', async () => {
     afficher()
-    const pseudo = await screen.findByLabelText('Ton pseudo (affiché au Classement)')
+    const pseudo = await screen.findByLabelText('Ton pseudo (affiché au classement)')
     fireEvent.change(pseudo, { target: { value: 'Camille-la-grande-gagnante' } })
     expect(pseudo).toHaveValue('Camille-la-grande-ga')
     expect(screen.getByText(/\(20\/20\)/)).toBeInTheDocument()
@@ -178,10 +178,10 @@ describe('rejoindre la Séance', () => {
 
   it('refuse un pseudo vide, en le disant', async () => {
     const { connexions } = afficher()
-    await screen.findByLabelText('Ton pseudo (affiché au Classement)')
+    await screen.findByLabelText('Ton pseudo (affiché au classement)')
     fireEvent.click(screen.getByRole('button', { name: 'Rejoindre' }))
     expect(connexions).toHaveLength(0)
-    expect(screen.getByLabelText('Ton pseudo (affiché au Classement)')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Ton pseudo (affiché au classement)')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText(/Choisis un pseudo, de 20 caractères au plus/)).toBeInTheDocument()
   })
 
@@ -196,26 +196,26 @@ describe('rejoindre la Séance', () => {
   it('accepte un code tapé à la main, en minuscules ou avec des espaces', async () => {
     window.location.hash = '#rejoindre'
     afficher()
-    const code = screen.getByLabelText('Code de la Séance')
+    const code = screen.getByLabelText('Code de la séance')
     expect(code).toHaveValue('')
     expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeDisabled()
     fireEvent.change(code, { target: { value: 'k7r m4p' } })
-    expect(await screen.findByLabelText('Ton pseudo (affiché au Classement)')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Ton pseudo (affiché au classement)')).toBeInTheDocument()
   })
 
   it('dit quand le code ne mène à aucune Séance, ou à une Séance terminée', async () => {
     afficher({ faux: serveurDeTest('inconnue') })
-    expect(await screen.findByText(/Aucune Séance avec ce code/)).toBeInTheDocument()
+    expect(await screen.findByText(/Aucune séance avec ce code/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeDisabled()
   })
 
   it('revient au formulaire, pseudo gardé, quand le serveur refuse le pseudo', async () => {
     const srv = afficher()
-    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au Classement)'), { target: { value: 'Camille' } })
+    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au classement)'), { target: { value: 'Camille' } })
     fireEvent.click(screen.getByRole('button', { name: 'Rejoindre' }))
     srv.recevoir({ type: 'refus', raison: 'pseudo' })
     expect(screen.getByRole('alert')).toHaveTextContent('Ce pseudo ne convient pas')
-    expect(await screen.findByLabelText('Ton pseudo (affiché au Classement)')).toHaveValue('Camille')
+    expect(await screen.findByLabelText('Ton pseudo (affiché au classement)')).toHaveValue('Camille')
     expect(srv.memoire.rejointe()).toBeNull()
   })
 })
@@ -224,12 +224,12 @@ describe("l'attente", () => {
   it("accueille le Participant par son pseudo, avec la même frise qu'au formulaire", async () => {
     const srv = afficher()
     const friseDuFormulaire = frise()
-    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au Classement)'), { target: { value: 'Camille' } })
+    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au classement)'), { target: { value: 'Camille' } })
     fireEvent.click(screen.getByRole('button', { name: 'Rejoindre' }))
     srv.pousser(vueDe(enAttente()))
     expect(screen.getByRole('heading', { name: "C'est bon, Camille !" })).toBeInTheDocument()
-    expect(screen.getByText("Regarde l'écran : la Séance va bientôt commencer.")).toBeInTheDocument()
-    expect(screen.getByText('3 Participants dans la Séance')).toBeInTheDocument()
+    expect(screen.getByText("Regarde l'écran : la séance va bientôt commencer.")).toBeInTheDocument()
+    expect(screen.getByText('3 participants dans la séance')).toBeInTheDocument()
     // La même frise : elle continue de défiler sans repartir du début.
     expect(frise()).toBe(friseDuFormulaire)
   })
@@ -318,9 +318,9 @@ describe('le classement intermédiaire', () => {
     let etat = avancer(repondre(repondre(repondre(avancer(enAttente()), 1, 0, bon(0)), 2, 0, faux(0)), 3, 0, bon(0)))
     etat = avancer(etat)
     srv.pousser(vueDe(etat, 2))
-    expect(screen.getByRole('heading', { name: 'Classement après le Duel 1' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Classement après le duel 1' })).toBeInTheDocument()
     expect(screen.getByText('3e sur 3')).toBeInTheDocument()
-    expect(screen.getByText(/le Duel 2 arrive/)).toBeInTheDocument()
+    expect(screen.getByText(/le duel 2 arrive/)).toBeInTheDocument()
     expect(screen.getByText(PHRASES_DE_PLACE.dernier[0])).toBeInTheDocument()
 
     // Duel 2 : Léo seul trouve ; tous à 1 bonne réponse, en tête ex aequo, Léo remonte de deux places.
@@ -340,8 +340,8 @@ describe('le classement intermédiaire', () => {
       if (duel < 8) etat = avancer(avancer(etat))
     }
     srv.pousser(vueDe(avancer(etat)))
-    expect(screen.getByRole('heading', { name: 'Classement après le Duel 9' })).toBeInTheDocument()
-    expect(screen.getByText('Un seul Duel te sépare de la victoire : le Duel ultime !')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Classement après le duel 9' })).toBeInTheDocument()
+    expect(screen.getByText('Un seul duel te sépare de la victoire : le duel ultime !')).toBeInTheDocument()
   })
 })
 
@@ -376,7 +376,7 @@ describe('la fin de la Séance', () => {
     expect(cases).toHaveLength(10)
     expect(cases[2]).toHaveAccessibleName(/^Duel 3\s?\(raté\)/)
     fireEvent.click(cases[0])
-    expect(screen.getByRole('dialog', { name: 'Détail du Duel 1' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Détail du duel 1' })).toBeInTheDocument()
   })
 
   it('seul dans la Séance, ne montre ni place ni médaille, même avec un bon score', () => {
@@ -403,15 +403,15 @@ describe('la fin de la Séance', () => {
     expect(cases[1]).toHaveTextContent('Pas de réponse')
     expect(cases[1]).not.toHaveTextContent(/de la salle comme toi/)
     fireEvent.click(cases[1])
-    expect(screen.getByText('✗ Pas de réponse à ce Duel.')).toBeInTheDocument()
+    expect(screen.getByText('✗ Pas de réponse à ce duel.')).toBeInTheDocument()
   })
 })
 
 describe('la reconnexion', () => {
   it('reprend la Séance avec le jeton retenu, sans repasser par le formulaire', () => {
     const srv = dejaDansLaSeance()
-    expect(screen.queryByRole('heading', { name: 'Rejoindre la Séance' })).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Connexion à la Séance…' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Rejoindre la séance' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Connexion à la séance…' })).toBeInTheDocument()
     expect(srv.connexions[0].bonjour).toEqual({ type: 'bonjour', role: 'participant', jeton: JETON, pseudo: 'Camille' })
     srv.pousser(vueDe(avancer(enAttente())))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
@@ -420,8 +420,8 @@ describe('la reconnexion', () => {
   it("ignore la Séance retenue quand le QR code d'une autre Séance est scanné", () => {
     window.location.hash = '#rejoindre/ABCDEF'
     const srv = dejaDansLaSeance()
-    expect(screen.getByRole('heading', { name: 'Rejoindre la Séance' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Code de la Séance')).toHaveValue('ABCDEF')
+    expect(screen.getByRole('heading', { name: 'Rejoindre la séance' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Code de la séance')).toHaveValue('ABCDEF')
     expect(srv.connexions).toHaveLength(0)
   })
 
@@ -429,7 +429,7 @@ describe('la reconnexion', () => {
     const srv = dejaDansLaSeance()
     srv.pousser(vueDe(enAttente()))
     srv.recevoir({ type: 'retire' })
-    expect(screen.getByRole('alert')).toHaveTextContent("L'Animateur t'a retiré de la Séance")
+    expect(screen.getByRole('alert')).toHaveTextContent("L'animateur t'a retiré de la séance")
     expect(srv.memoire.rejointe()).toBeNull()
   })
 

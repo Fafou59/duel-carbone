@@ -27,7 +27,7 @@ describe('Accueil : le nouveau joueur (la vitrine)', () => {
     const accroche = screen.getByText(/Un Français émet en moyenne/)
     expect(accroche).toHaveTextContent(enTonnes(REPERES_CLIMAT.francais))
     expect(accroche).toHaveTextContent(`l'objectif pour 2050, c'est ${enTonnes(REPERES_CLIMAT.objectif2050)}`)
-    expect(screen.getByText("10 Duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.")).toBeInTheDocument()
+    expect(screen.getByText("10 duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.")).toBeInTheDocument()
   })
 
   it('met en avant le Duel du jour, puis « Comment ça marche ? » et la Partie libre', () => {
@@ -68,7 +68,7 @@ describe("Accueil : le joueur qui a joué aujourd'hui (le tableau de bord)", () 
     expect(screen.getByText('Ton Duel du jour')).toBeInTheDocument()
     expect(screen.getByLabelText('7 bonnes réponses sur 10')).toBeInTheDocument()
     expect(screen.getByText('🔥 4 jours')).toBeInTheDocument()
-    expect(screen.getByText('avant le prochain Duel')).toBeInTheDocument()
+    expect(screen.getByText('avant le prochain duel')).toBeInTheDocument()
     expect(screen.getByText(/^dimanche 22 novembre/i)).toBeInTheDocument()
   })
 
@@ -82,9 +82,9 @@ describe("Accueil : le joueur qui a joué aujourd'hui (le tableau de bord)", () 
     fireEvent.click(screen.getByRole('button', { name: 'Défier mes proches' }))
     expect(a.onPartager).toHaveBeenCalledWith(expect.stringContaining('7/10'))
     expect(await screen.findByText(/Score copié/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Revoir mon Récapitulatif' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Revoir mon récapitulatif' }))
     expect(a.onRevoir).toHaveBeenCalled()
-    expect(screen.getByText("Envie de t'entraîner pour le Duel de demain ?")).toBeInTheDocument()
+    expect(screen.getByText("Envie de t'entraîner pour le duel de demain ?")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
   })
 })
@@ -115,23 +115,23 @@ describe('Accueil : les Jokers de la Série', () => {
 
   it('montre le nombre de Jokers à côté de la série, une fois le Duel du jour joué', () => {
     afficher({ situation: 'aujourdhui', resultat, serie: 12, jokers: 2 })
-    expect(screen.getByText('🔥 12 jours').parentElement).toHaveTextContent('de série · 🃏 2 Jokers')
+    expect(screen.getByText('🔥 12 jours').parentElement).toHaveTextContent('de série · 🃏 2 jokers')
   })
 
   it('et quand la série est en jeu (singulier compris)', () => {
     afficher({ situation: 'hier', serie: 7, jokers: 1 })
-    expect(screen.getByText(/Série de 7 jours\./).closest('p')).toHaveTextContent('1 Joker en réserve')
+    expect(screen.getByText(/Série de 7 jours\./).closest('p')).toHaveTextContent('1 joker en réserve')
   })
 
   it('au retour après un jour manqué, avant de jouer : le Joker a protégé la série hier', () => {
     afficher({ situation: 'hier', serie: 10, jokers: 0, joursProteges: 1 })
-    expect(screen.getByText('Ton Joker a protégé ta Série hier')).toBeInTheDocument()
+    expect(screen.getByText('Ton joker a protégé ta série hier')).toBeInTheDocument()
     expect(screen.getByText(/Série de 10 jours\./)).toBeInTheDocument()
   })
 
   it('plusieurs jours manqués : « Tes 2 Jokers ont protégé ta Série »', () => {
     afficher({ situation: 'enCours', serie: 10, jokers: 1, joursProteges: 2 })
-    expect(screen.getByText('Tes 2 Jokers ont protégé ta Série')).toBeInTheDocument()
+    expect(screen.getByText('Tes 2 jokers ont protégé ta série')).toBeInTheDocument()
   })
 
   it('ne le redit pas une fois le Duel du jour joué', () => {
@@ -154,7 +154,7 @@ describe('Accueil : la Survie', () => {
     const lancer = screen.getByRole('button', { name: 'Lancer une Survie' })
     expect(lancer).toHaveClass('bouton--secondaire')
     expect(screen.getByRole('button', { name: "S'entraîner" })).toHaveClass('bouton--secondaire')
-    expect(screen.getByText("Ton record de Survie : 12 Duels d'affilée")).toBeInTheDocument()
+    expect(screen.getByText("Ton record de Survie : 12 duels d'affilée")).toBeInTheDocument()
     fireEvent.click(lancer)
     expect(s.onLancer).toHaveBeenCalled()
   })

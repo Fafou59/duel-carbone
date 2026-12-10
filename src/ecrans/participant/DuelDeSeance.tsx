@@ -140,7 +140,7 @@ export function DuelDeSeance({
     } else {
       verdict = (
         <p className="duel__verdict telephone__sans-reponse">
-          {arriveApres ? 'Tu joues dès le prochain Duel !' : '⏱ Pas de réponse à temps : ce Duel ne compte pas pour toi.'}
+          {arriveApres ? 'Tu joues dès le prochain duel !' : '⏱ Pas de réponse à temps : ce duel ne compte pas pour toi.'}
         </p>
       )
     }

@@ -134,7 +134,7 @@ describe('Fin du Duel du jour : cap sur le partage', () => {
 
   it("propose ensuite la Partie libre, pour s'entraîner", () => {
     const { onRejouer } = finDuJour()
-    expect(screen.getByText("Envie de t'entraîner pour le Duel de demain ?")).toBeInTheDocument()
+    expect(screen.getByText("Envie de t'entraîner pour le duel de demain ?")).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(onRejouer).toHaveBeenCalledOnce()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
@@ -155,7 +155,7 @@ describe('Fin du Duel du jour : cap sur le partage', () => {
     )
     const lancer = screen.getByRole('button', { name: 'Lancer une Survie' })
     expect(lancer).toHaveClass('bouton--survie')
-    expect(screen.getByText("Ton record de Survie : 17 Duels d'affilée")).toBeInTheDocument()
+    expect(screen.getByText("Ton record de Survie : 17 duels d'affilée")).toBeInTheDocument()
     fireEvent.click(lancer)
     fireEvent.click(screen.getByRole('button', { name: 'entraîne-toi' }))
     expect(onLancer).toHaveBeenCalledOnce()
@@ -322,7 +322,7 @@ describe('Récapitulatif', () => {
   it('ouvre le détail du Duel dans un panneau, avec le focus sur la croix', () => {
     afficher()
     fireEvent.click(caseDuel(3))
-    const panneau = screen.getByRole('dialog', { name: 'Détail du Duel 3' })
+    const panneau = screen.getByRole('dialog', { name: 'Détail du duel 3' })
     expect(within(panneau).getByRole('table')).toBeInTheDocument()
     expect(within(panneau).getByRole('button', { name: 'Fermer le détail' })).toHaveFocus()
   })
@@ -422,19 +422,19 @@ describe('Fin du Duel du jour : le Joker du palier', () => {
 
   it('« Tu gagnes un Joker ! », expliqué la première fois', () => {
     finAvecJoker({ palier: 'gagne', expliquer: true })
-    const annonce = screen.getByText('Tu gagnes un Joker !').closest('p')
-    expect(annonce).toHaveTextContent('Si tu manques un jour, il protégera ta Série tout seul')
+    const annonce = screen.getByText('Tu gagnes un joker !').closest('p')
+    expect(annonce).toHaveTextContent('Si tu manques un jour, il protégera ta série tout seul')
     expect(annonce).toHaveTextContent('tu peux en garder 3')
   })
 
   it("sans l'explication les fois suivantes", () => {
     finAvecJoker({ palier: 'gagne', expliquer: false })
-    expect(screen.getByText('Tu gagnes un Joker !').closest('p')).not.toHaveTextContent('protégera')
+    expect(screen.getByText('Tu gagnes un joker !').closest('p')).not.toHaveTextContent('protégera')
   })
 
   it('au maximum : « Tu as déjà 3 Jokers, le maximum »', () => {
     finAvecJoker({ palier: 'maximum', expliquer: false })
-    expect(screen.getByText('Tu as déjà 3 Jokers, le maximum.')).toBeInTheDocument()
+    expect(screen.getByText('Tu as déjà 3 jokers, le maximum.')).toBeInTheDocument()
   })
 
   it('rien hors palier', () => {

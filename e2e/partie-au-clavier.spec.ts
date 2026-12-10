@@ -65,7 +65,7 @@ test('le Duel du jour se joue en entier au clavier', async ({ page }) => {
   const caseDuel1 = page.getByRole('button', { name: /^Duel 1 ?\((réussi|raté)\)/ })
   await expect(caseDuel1).toBeFocused()
   await page.keyboard.press('Enter')
-  const detail = page.getByRole('dialog', { name: 'Détail du Duel 1' })
+  const detail = page.getByRole('dialog', { name: 'Détail du duel 1' })
   await expect(detail).toBeVisible()
   await expect(focus(page)).toHaveAccessibleName('Fermer le détail')
   await page.keyboard.press('Escape')

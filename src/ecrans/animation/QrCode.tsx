@@ -18,7 +18,7 @@ export function QrCode({ texte, taille }: { texte: string; taille: number }) {
   }, [texte])
   // Une marge blanche de 2 cases autour : les lecteurs en ont besoin pour trouver le code.
   return (
-    <svg className="an-qr" width={taille} height={taille} viewBox={`-2 -2 ${cote + 4} ${cote + 4}`} role="img" aria-label="QR code pour rejoindre la Séance" shapeRendering="crispEdges">
+    <svg className="an-qr" width={taille} height={taille} viewBox={`-2 -2 ${cote + 4} ${cote + 4}`} role="img" aria-label="QR code pour rejoindre la séance" shapeRendering="crispEdges">
       <rect x="-2" y="-2" width={cote + 4} height={cote + 4} fill="#fff" />
       <path d={trace} fill="#111" />
     </svg>

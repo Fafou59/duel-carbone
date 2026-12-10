@@ -47,9 +47,9 @@ for (const theme of ['light', 'dark'] as const) {
     await revenirApresUnJourManque(page)
 
     // L'accueil, avant de jouer : le Joker a protégé hier, la Série de 13 jours est en jeu.
-    await expect(page.getByText('Ton Joker a protégé ta Série hier')).toBeVisible()
+    await expect(page.getByText('Ton joker a protégé ta série hier')).toBeVisible()
     await expect(page.getByText('Série de 13 jours.')).toBeVisible()
-    await verifierAccessibilite(page, 'accueil, Série protégée par un Joker')
+    await verifierAccessibilite(page, 'accueil, série protégée par un joker')
 
     await tabulerJusqua(page, /^Jouer le Duel du jour n° \d+$/)
     await page.keyboard.press('Enter')
@@ -62,9 +62,9 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByRole('heading', { level: 2, name: /^Duel Carbone du jour n° \d+$/ })).toBeFocused()
     await expect(page.getByText(/Série : 14 jours d'affilée/)).toBeVisible()
     const annonce = page.locator('.fin__joker')
-    await expect(annonce).toContainText('Tu gagnes un Joker !')
-    await expect(annonce).toContainText('Si tu manques un jour, il protégera ta Série tout seul')
-    await verifierAccessibilite(page, 'fin du Duel du jour, Joker gagné')
+    await expect(annonce).toContainText('Tu gagnes un joker !')
+    await expect(annonce).toContainText('Si tu manques un jour, il protégera ta série tout seul')
+    await verifierAccessibilite(page, 'fin du Duel du jour, joker gagné')
 
     // Retour à l'accueil par le logo, juste avant le titre : plus de message de protection, le Joker est à côté de
     // la Série.
@@ -72,12 +72,12 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(focus(page)).toHaveText('Duel Carbone')
     await page.keyboard.press('Enter')
     await expect(page.getByText('🔥 14 jours')).toBeVisible()
-    await expect(page.locator('.accueil__ligne small').first()).toHaveText('de série · 🃏 1 Joker')
-    await expect(page.getByText(/a protégé ta Série/)).toHaveCount(0)
-    await verifierAccessibilite(page, 'accueil, Duel du jour joué, avec un Joker')
+    await expect(page.locator('.accueil__ligne small').first()).toHaveText('de série · 🃏 1 joker')
+    await expect(page.getByText(/a protégé ta série/)).toHaveCount(0)
+    await verifierAccessibilite(page, 'accueil, Duel du jour joué, avec un joker')
 
     // La mémoire garde le tout : rechargée, la page montre la même chose.
     await page.reload()
-    await expect(page.locator('.accueil__ligne small').first()).toHaveText('de série · 🃏 1 Joker')
+    await expect(page.locator('.accueil__ligne small').first()).toHaveText('de série · 🃏 1 joker')
   })
 }

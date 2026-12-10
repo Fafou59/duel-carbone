@@ -115,7 +115,7 @@ function Diaporama({ onJouer, onSources }: { onJouer: () => void; onSources: () 
           <a href={ADRESSES.enSavoirPlus} onClick={onSources}>
             En savoir plus
           </a>{' '}
-          détaille nos calculs. Une Partie, c'est 10 Duels de plus en plus serrés ; un nouveau Duel du jour t'attend chaque
+          détaille nos calculs. Une partie, c'est 10 duels de plus en plus serrés ; un nouveau Duel du jour t'attend chaque
           jour à minuit.
         </>
       ),

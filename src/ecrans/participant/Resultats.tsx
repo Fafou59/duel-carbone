@@ -81,14 +81,14 @@ export function ClassementIntermediaire({
   return (
     <section className="telephone__resultats telephone__resultats--classement" aria-labelledby="telephone-classement-titre">
       <h2 id="telephone-classement-titre" ref={refTitre} tabIndex={-1}>
-        Classement après le Duel {index + 1}
+        Classement après le duel {index + 1}
       </h2>
       <Score vue={vue} />
       {place && <Place place={place} participants={vue.participants} fin={false} />}
       {phrase && <p className="fin__message">{phrase}</p>}
       <p className="telephone__regarde">
         <span aria-hidden="true">👀 </span>
-        {`Regarde l'écran : le Duel ${index + 2} arrive.`}
+        {`Regarde l'écran : le duel ${index + 2} arrive.`}
       </p>
     </section>
   )
@@ -132,7 +132,7 @@ export function FinDeSeance({
       <a className="bouton fin__gros telephone__bouton-large" href={`${import.meta.env.BASE_URL}?ref=seance`}>
         Jouer le Duel du jour
       </a>
-      <p className="telephone__discret">Un nouveau Duel chaque jour, sur duelcarbone.fr</p>
+      <p className="telephone__discret">Un nouveau duel chaque jour, sur duelcarbone.fr</p>
 
       {conseil && <Conseil conseil={conseilAffiche(conseil, VALEURS)} onLien={() => mesurer('conseil/lien')} />}
 

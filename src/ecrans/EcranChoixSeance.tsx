@@ -27,10 +27,10 @@ export function EcranChoixSeance() {
   return (
     <article className="choix-seance" aria-labelledby={`${id}-titre`}>
       <h2 id={`${id}-titre`} ref={titre} tabIndex={-1}>
-        Animer ou rejoindre une Séance
+        Animer ou rejoindre une séance
       </h2>
       <p className="choix-seance__chapo">
-        Une Séance fait jouer toute une salle en direct : l'Animateur projette les Duels, chacun répond sur son téléphone.
+        Une séance fait jouer toute une salle en direct : l'animateur projette les duels, chacun répond sur son téléphone.
       </p>
 
       <section className="choix-seance__carte" aria-labelledby={`${id}-code`}>
@@ -38,7 +38,7 @@ export function EcranChoixSeance() {
           <span aria-hidden="true">📱 </span>J'ai un code
         </h3>
         <form onSubmit={rejoindre}>
-          <label htmlFor={`${id}-saisie`}>Le code affiché sur l'écran de la Séance</label>
+          <label htmlFor={`${id}-saisie`}>Le code affiché sur l'écran de la séance</label>
           <div className="choix-seance__ligne">
             <input
               id={`${id}-saisie`}
@@ -62,11 +62,11 @@ export function EcranChoixSeance() {
           <span aria-hidden="true">🖥️ </span>J'anime
         </h3>
         <p>
-          Pour un atelier, une Fresque du Climat ou une réunion d'équipe : crée une Séance depuis ton
+          Pour un atelier, une Fresque du Climat ou une réunion d'équipe : crée une séance depuis ton
           ordinateur ou ton téléphone et projette-la. C'est gratuit.
         </p>
         <a className="bouton bouton--secondaire" href={ADRESSES.animer}>
-          Créer une Séance
+          Créer une séance
         </a>
       </section>
 

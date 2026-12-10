@@ -86,7 +86,7 @@ export function FinSurvie({
           <p className="fin__record">Ton record : {texteDuRecord(ancienRecord)}</p>
         ))}
 
-      <h3 className="survie__fin-sous-titre">Le Duel qui t'a eu</h3>
+      <h3 className="survie__fin-sous-titre">Le duel qui t'a eu</h3>
       <button
         ref={caseRatee}
         type="button"

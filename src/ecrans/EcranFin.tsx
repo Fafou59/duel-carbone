@@ -265,7 +265,7 @@ export function EcranFin({
       {partieDuJour && survie && (
         <div className="fin__entrainement fin__survie">
           <p>
-            <b>Envie de continuer ?</b> Des Duels de plus en plus serrés, jusqu'à la première erreur.
+            <b>Envie de continuer ?</b> Des duels de plus en plus serrés, jusqu'à la première erreur.
           </p>
           <button type="button" className="bouton bouton--survie" onClick={survie.onLancer}>
             <span aria-hidden="true">👑 </span>
@@ -277,13 +277,13 @@ export function EcranFin({
             <button type="button" className="lien-bouton" onClick={onRejouer}>
               entraîne-toi
             </button>{' '}
-            pour le Duel de demain
+            pour le duel de demain
           </p>
         </div>
       )}
       {partieDuJour && !survie && (
         <div className="fin__entrainement">
-          <p>Envie de t'entraîner pour le Duel de demain ?</p>
+          <p>Envie de t'entraîner pour le duel de demain ?</p>
           <button type="button" className="bouton bouton--secondaire" onClick={onRejouer}>
             S'entraîner
           </button>
@@ -312,17 +312,17 @@ function JokerDuPalier({ palier, expliquer }: { palier: 'gagne' | 'maximum'; exp
       <span aria-hidden="true">🃏 </span>
       {palier === 'gagne' ? (
         <>
-          <b>Tu gagnes un Joker !</b>
+          <b>Tu gagnes un joker !</b>
           {expliquer && (
             <>
               {' '}
-              Si tu manques un jour, il protégera ta Série tout seul : un Joker par jour manqué, et tu peux en garder{' '}
+              Si tu manques un jour, il protégera ta série tout seul : un joker par jour manqué, et tu peux en garder{' '}
               {jokersMaximum}.
             </>
           )}
         </>
       ) : (
-        <>Tu as déjà {jokersMaximum} Jokers, le maximum.</>
+        <>Tu as déjà {jokersMaximum} jokers, le maximum.</>
       )}
     </p>
   )

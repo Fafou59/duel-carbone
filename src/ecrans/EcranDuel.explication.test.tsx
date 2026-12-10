@@ -115,7 +115,7 @@ describe("Explication après un Duel : le défilement automatique", () => {
   it('annule le défilement si le joueur rejoue avant la fin du délai', () => {
     render(<DuelDeTest duel={duel('steak-boeuf', 'avocat')} />)
     choisir(/steak/)
-    fireEvent.click(screen.getByRole('button', { name: 'Rejouer ce Duel' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rejouer ce duel' }))
     act(() => vi.advanceTimersByTime(DELAI_DEFILEMENT_MS))
     expect(defiler).not.toHaveBeenCalled()
   })

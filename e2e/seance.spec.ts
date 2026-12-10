@@ -60,14 +60,14 @@ async function parcourirLeDetail(animateur: Page, deja: Ecrans) {
  */
 async function rejoindre(page: Page, code: string, pseudo: string, deja: Ecrans, par: 'qr' | 'adresse courte' | 'lien' = 'qr') {
   await page.goto({ qr: `/#rejoindre/${code}`, 'adresse courte': '/rejoindre', lien: `/rejoindre/${code}` }[par])
-  await expect(page.getByRole('heading', { name: 'Rejoindre la Séance' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Rejoindre la séance' })).toBeVisible()
   if (par === 'adresse courte') {
     expect(new URL(page.url()).hash).toBe('#rejoindre')
-    await page.getByLabel('Code de la Séance').pressSequentially(code.toLowerCase())
+    await page.getByLabel('Code de la séance').pressSequentially(code.toLowerCase())
   }
-  const champ = page.getByLabel('Ton pseudo (affiché au Classement)')
+  const champ = page.getByLabel('Ton pseudo (affiché au classement)')
   await expect(champ).toBeVisible()
-  await expect(page.getByLabel('Code de la Séance')).toHaveValue(code)
+  await expect(page.getByLabel('Code de la séance')).toHaveValue(code)
   await analyser(page, 'téléphone : rejoindre', deja)
   await champ.pressSequentially(pseudo)
   await champ.press('Enter')
@@ -133,14 +133,14 @@ for (const theme of ['light', 'dark'] as const) {
     await ordinateur.grantPermissions(['clipboard-read', 'clipboard-write'])
     const animateur = await ordinateur.newPage()
     await animateur.goto('/#animer')
-    await expect(animateur.getByRole('heading', { level: 1, name: 'Animer une Séance' })).toBeVisible()
+    await expect(animateur.getByRole('heading', { level: 1, name: 'Animer une séance' })).toBeVisible()
     await analyser(animateur, 'Animateur : création', deja)
     await parcourirLeCarrousel(animateur, deja)
     // « Créer la Séance » est juste avant : Maj+Tab, Entrée. Rien d'autre à choisir.
     await animateur.keyboard.press('Shift+Tab')
-    await expect(focus(animateur)).toHaveText('Créer la Séance')
+    await expect(focus(animateur)).toHaveText('Créer la séance')
     await animateur.keyboard.press('Enter')
-    await expect(animateur.getByRole('heading', { name: 'Rejoins la Séance avec ton téléphone' })).toBeVisible()
+    await expect(animateur.getByRole('heading', { name: 'Rejoins la séance avec ton téléphone' })).toBeVisible()
     const code = (await animateur.locator('.an-rejoindre__code').first().textContent())?.trim() ?? ''
     expect(code).toMatch(/^[A-Z0-9]{6}$/)
     await analyser(animateur, 'Animateur : attente', deja)
@@ -161,7 +161,7 @@ for (const theme of ['light', 'dark'] as const) {
     await rejoindre(leo, code, 'Léo', deja, 'adresse courte')
     await expect(animateur.getByRole('listitem').filter({ hasText: 'Camille' })).toBeVisible()
     await expect(animateur.getByRole('listitem').filter({ hasText: 'Léo' })).toBeVisible()
-    await expect(boutonPrincipal(animateur)).toHaveText(/Lancer le premier Duel/)
+    await expect(boutonPrincipal(animateur)).toHaveText(/Lancer le premier duel/)
 
     for (let n = 1; n <= 10; n++) {
       // L'Animateur lance le Duel : il s'affiche en même temps sur l'écran projeté et sur les téléphones.
@@ -169,7 +169,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(animateur.getByText(`Duel ${n}/10`, { exact: true })).toBeVisible()
       await repondre(camille, n, '1')
       if (n === 1) {
-        await analyser(animateur, 'Animateur : Duel', deja)
+        await analyser(animateur, 'Animateur : duel', deja)
         await analyser(camille, 'téléphone : réponse envoyée', deja)
       }
 
@@ -180,7 +180,7 @@ for (const theme of ['light', 'dark'] as const) {
         leo = await telephoneDeLeo.newPage()
         await leo.goto(`/#rejoindre/${code}`)
         await expect(leo.getByText('Duel 3/10', { exact: true })).toBeVisible()
-        await expect(leo.getByRole('heading', { name: 'Rejoindre la Séance' })).toHaveCount(0)
+        await expect(leo.getByRole('heading', { name: 'Rejoindre la séance' })).toHaveCount(0)
       }
       await repondre(leo, n, '2')
       await expect(animateur.getByText(/2\s*\/\s*2 ont répondu/)).toBeVisible()
@@ -219,7 +219,7 @@ for (const theme of ['light', 'dark'] as const) {
     }
 
     // La fin : le classement final projeté, et sur chaque téléphone le score, la place, le Conseil et le Récapitulatif.
-    await espace(animateur, /Rejouer une nouvelle Séance/)
+    await espace(animateur, /Rejouer une nouvelle séance/)
     await expect(animateur.getByRole('heading', { level: 1, name: 'Classement final' })).toBeVisible()
     await analyser(animateur, 'Animateur : classement final', deja)
     for (const telephone of [camille, leo]) {
@@ -227,7 +227,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(telephone.getByRole('link', { name: 'Jouer le Duel du jour' })).toHaveAttribute('href', '/?ref=seance')
       await expect(telephone.getByRole('list', { name: 'Récapitulatif' }).getByRole('button')).toHaveCount(10)
     }
-    await analyser(leo, 'téléphone : fin de la Séance', deja)
+    await analyser(leo, 'téléphone : fin de la séance', deja)
 
     await Promise.all([ordinateur.close(), telephoneDeCamille.close(), telephoneDeLeo.close()])
   })
@@ -244,10 +244,10 @@ test("une discussion collective, sans aucun téléphone, jusqu'à la fin", async
     const ordinateur = await nouveauContexte(browser, theme, 1280, 720)
     const animateur = await ordinateur.newPage()
     await animateur.goto('/#animer')
-    await expect(animateur.getByRole('heading', { level: 1, name: 'Animer une Séance' })).toBeVisible()
-    await tabulerJusqua(animateur, /^Créer la Séance$/)
+    await expect(animateur.getByRole('heading', { level: 1, name: 'Animer une séance' })).toBeVisible()
+    await tabulerJusqua(animateur, /^Créer la séance$/)
     await animateur.keyboard.press('Enter')
-    await expect(animateur.getByText(/Pas de téléphone dans la salle \? Lance quand même les Duels/)).toBeVisible()
+    await expect(animateur.getByText(/Pas de téléphone dans la salle \? Lance quand même les duels/)).toBeVisible()
 
     await espace(animateur, /Révéler la réponse/)
     await expect(animateur.getByText(/ont répondu/)).toHaveCount(0)
@@ -257,8 +257,8 @@ test("une discussion collective, sans aucun téléphone, jusqu'à la fin", async
       await expect(animateur.getByText(/de la salle/)).toHaveCount(0)
       if (n < 10) await espace(animateur, /Révéler la réponse/)
     }
-    await espace(animateur, /Rejouer une nouvelle Séance/)
-    await expect(animateur.getByRole('heading', { level: 1, name: 'Les 10 Duels sont joués !' })).toBeVisible()
+    await espace(animateur, /Rejouer une nouvelle séance/)
+    await expect(animateur.getByRole('heading', { level: 1, name: 'Les 10 duels sont joués !' })).toBeVisible()
     await expect(animateur.getByRole('table')).toHaveCount(0)
     await verifierAccessibilite(animateur, `discussion collective : fin (${theme === 'light' ? 'clair' : 'sombre'})`)
     await ordinateur.close()
@@ -282,7 +282,7 @@ async function verifierLaMiseEnPage(animateur: Page, { sansDefiler }: { sansDefi
     }
   })
   expect(mesures.deborde, 'la page dépasse en largeur').toBe(false)
-  if (sansDefiler) expect(mesures, 'un Duel tient sans défiler').toEqual({ defile: false, deborde: false, recouverts: 0 })
+  if (sansDefiler) expect(mesures, 'un duel tient sans défiler').toEqual({ defile: false, deborde: false, recouverts: 0 })
 }
 
 for (const theme of ['light', 'dark'] as const) {
@@ -294,8 +294,8 @@ for (const theme of ['light', 'dark'] as const) {
     const telephoneDeLAnimateur = await nouveauContexte(browser, theme, 800, 360, { hasTouch: true, isMobile: true })
     const animateur = await telephoneDeLAnimateur.newPage()
     await animateur.goto('/#animer')
-    await animateur.getByRole('button', { name: 'Créer la Séance' }).tap()
-    await expect(animateur.getByRole('heading', { name: 'Rejoins la Séance avec ton téléphone' })).toBeVisible()
+    await animateur.getByRole('button', { name: 'Créer la séance' }).tap()
+    await expect(animateur.getByRole('heading', { name: 'Rejoins la séance avec ton téléphone' })).toBeVisible()
     const code = (await animateur.locator('.an-rejoindre__code').first().textContent())?.trim() ?? ''
 
     const contextes = [await nouveauContexte(browser, theme, 375, 812), await nouveauContexte(browser, theme, 375, 812)]
@@ -320,18 +320,18 @@ for (const theme of ['light', 'dark'] as const) {
       await verifierLaMiseEnPage(animateur, { sansDefiler: true })
 
       if (n === 1) {
-        await analyser(animateur, 'Animateur au téléphone : Duel', deja)
+        await analyser(animateur, 'Animateur au téléphone : duel', deja)
         // Un retardataire : « Inviter » montre le QR code, le code et le lien, sans quitter le Duel.
         await animateur.getByRole('button', { name: 'Inviter' }).tap()
-        const fenetre = animateur.getByRole('dialog', { name: 'Rejoindre la Séance' })
-        await expect(fenetre.getByRole('img', { name: 'QR code pour rejoindre la Séance' })).toBeInViewport({ ratio: 1 })
+        const fenetre = animateur.getByRole('dialog', { name: 'Rejoindre la séance' })
+        await expect(fenetre.getByRole('img', { name: 'QR code pour rejoindre la séance' })).toBeInViewport({ ratio: 1 })
         await expect(fenetre.getByText(code)).toBeInViewport({ ratio: 1 })
         await analyser(animateur, 'Animateur au téléphone : Inviter', deja)
         await fenetre.getByRole('button', { name: 'Fermer' }).tap()
         await expect(fenetre).toBeHidden()
         // Il entre en plein Duel, qu'il voit aussitôt.
         await leo.goto(`/#rejoindre/${code}`)
-        await leo.getByLabel('Ton pseudo (affiché au Classement)').fill('Léo')
+        await leo.getByLabel('Ton pseudo (affiché au classement)').fill('Léo')
         await leo.keyboard.press('Enter')
         await expect(animateur.getByText(/0\s*\/\s*2 ont répondu/)).toBeVisible()
       }
@@ -356,7 +356,7 @@ for (const theme of ['light', 'dark'] as const) {
 
       await toucher(`Duel ${n + 1}`)
       if (n === 1) {
-        await expect(animateur.getByRole('heading', { name: 'Le classement après 1 Duel' })).toBeVisible()
+        await expect(animateur.getByRole('heading', { name: 'Le classement après 1 duel' })).toBeVisible()
         for (const pseudo of ['Camille', 'Léo']) {
           await expect(animateur.getByRole('list', { name: 'Classement' }).getByText(pseudo)).toBeInViewport({ ratio: 1 })
         }
@@ -365,7 +365,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
     }
 
-    await toucher('Rejouer une nouvelle Séance')
+    await toucher('Rejouer une nouvelle séance')
     await expect(animateur.getByRole('heading', { level: 1, name: 'Classement final' })).toBeVisible()
     await verifierLaMiseEnPage(animateur, { sansDefiler: false })
     await analyser(animateur, 'Animateur au téléphone : classement final', deja)

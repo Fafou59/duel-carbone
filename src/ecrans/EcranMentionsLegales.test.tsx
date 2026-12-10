@@ -8,8 +8,8 @@ describe('Page Mentions légales et vie privée', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toHaveFocus()
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Ta vie privée',
-      'Pendant une Séance du Mode animation',
-      'Si tu demandes le Rappel du matin',
+      'Pendant une séance du mode animation',
+      'Si tu demandes le rappel du matin',
       'Qui est responsable, et sur quelle base',
       'Tes droits, et la CNIL',
       'Éditeur et hébergeur',
@@ -19,24 +19,24 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("dit ce qu'une Séance du Mode animation garde, combien de temps, et pourquoi sans bandeau (ADR 0007)", () => {
     render(<EcranMentionsLegales />)
-    const partie = screen.getByRole('region', { name: 'Pendant une Séance du Mode animation' })
+    const partie = screen.getByRole('region', { name: 'Pendant une séance du mode animation' })
     expect(partie).toHaveTextContent(/ton téléphone tire au hasard un jeton/)
-    expect(partie).toHaveTextContent(/Il ne vaut que pour cette Séance/)
+    expect(partie).toHaveTextContent(/Il ne vaut que pour cette séance/)
     // Le pseudo est toujours demandé (issue 179).
     expect(partie).toHaveTextContent(/le pseudo que tu choisis en entrant \(20 caractères au plus\)/)
-    expect(partie).toHaveTextContent(/l'Animateur peut le retirer d'un clic/)
+    expect(partie).toHaveTextContent(/l'animateur peut le retirer d'un clic/)
     expect(partie).toHaveTextContent(/Jamais ton adresse IP/)
     // Les durées sont lues dans les règles (REGLES.seance), jamais écrites à la main.
-    expect(partie).toHaveTextContent(/La Séance se ferme 3 heures après sa création, et tout est effacé au bout de 24 heures/)
+    expect(partie).toHaveTextContent(/La séance se ferme 3 heures après sa création, et tout est effacé au bout de 24 heures/)
     expect(partie).toHaveTextContent(/dans l'Union européenne/)
-    expect(partie).toHaveTextContent(/Le responsable de ces données est l'éditeur du jeu, pas l'Animateur/)
+    expect(partie).toHaveTextContent(/Le responsable de ces données est l'éditeur du jeu, pas l'animateur/)
     expect(partie).toHaveTextContent(/strictement nécessaires/)
     expect(partie).toHaveTextContent(/il n'y a donc pas de bandeau à accepter/)
   })
 
   it('dit ce que le Rappel du matin garde, chez qui il passe, combien de temps, et sur quelle base (ADR 0008)', () => {
     render(<EcranMentionsLegales />)
-    const partie = screen.getByRole('region', { name: 'Si tu demandes le Rappel du matin' })
+    const partie = screen.getByRole('region', { name: 'Si tu demandes le rappel du matin' })
     expect(partie).toHaveTextContent(/C'est la seule donnée personnelle que le jeu confie à son serveur dans la durée, et seulement si tu la demandes/)
     expect(partie).toHaveTextContent(/le jour où tu as ouvert le jeu pour la dernière fois \(le jour seulement, pas l'heure\)/)
     expect(partie).toHaveTextContent(/ni ton score, ni ta série, ni si tu as joué ce jour-là, ni ton adresse IP/)
@@ -45,17 +45,17 @@ describe('Page Mentions légales et vie privée', () => {
     // La durée est lue dans src/domaine/rappel.ts, comme le serveur.
     expect(partie).toHaveTextContent(/au plus tard 90 jours après ta dernière ouverture du jeu/)
     expect(partie).toHaveTextContent(/ton accord \(article 6\.1\.a du RGPD\)/)
-    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/la proposition du Rappel du matin et sa réponse/)
-    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu ou au Rappel du matin/)
+    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/la proposition du rappel du matin et sa réponse/)
+    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu ou au rappel du matin/)
   })
 
   it("compte les Séances dans la mesure d'audience, et les nomme dans la base légale", () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(
-      /les Séances du Mode animation créées, rejointes et terminées, avec leur nombre de Participants/,
+      /les séances du mode animation créées, rejointes et terminées, avec leur nombre de participants/,
     )
     const base = screen.getByRole('region', { name: 'Qui est responsable, et sur quelle base' })
-    expect(base).toHaveTextContent(/Pendant une Séance du Mode animation, le serveur garde aussi ton pseudo, tes réponses et ton jeton, 24 heures au plus/)
+    expect(base).toHaveTextContent(/Pendant une séance du mode animation, le serveur garde aussi ton pseudo, tes réponses et ton jeton, 24 heures au plus/)
   })
 
   it("nomme le responsable du traitement, et la base légale : l'intérêt légitime, sans accord à demander", () => {
@@ -94,7 +94,7 @@ describe('Page Mentions légales et vie privée', () => {
       'href',
       'https://impactco2.fr/mentions-legales',
     )
-    expect(screen.getByText(/émissions d'un même Geste peuvent être différentes dans un autre pays/)).toBeInTheDocument()
+    expect(screen.getByText(/émissions d'un même geste peuvent être différentes dans un autre pays/)).toBeInTheDocument()
   })
 
   it("renvoie vers En savoir plus, et garde « Retour au jeu » en bas de l'écran", () => {
@@ -124,13 +124,13 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("dit ce qui reste du Duel Carbone du jour sur l'appareil", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/ta Partie du jour \(pour la reprendre ou revoir ton résultat\), ta Survie/)).toBeInTheDocument()
+    expect(screen.getByText(/ta partie du jour \(pour la reprendre ou revoir ton résultat\), ta Survie/)).toBeInTheDocument()
   })
 
   it("dit ce que la Survie garde sur l'appareil", () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(
-      /ta Survie en cours \(pour la reprendre au même Duel\), ton record de Survie et les Boss thématiques déjà croisés/,
+      /ta Survie en cours \(pour la reprendre au même duel\), ton record de Survie et les boss thématiques déjà croisés/,
     )
   })
 
@@ -162,13 +162,13 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("dit ce que le serveur reçoit et garde (Rang du jour, Taux d'erreur), et ce qu'il ne garde pas", () => {
     render(<EcranMentionsLegales />)
-    const paragraphe = screen.getByText(/Pour le Rang du jour et la part des réponses identiques à la tienne/)
-    expect(paragraphe).toHaveTextContent(/le numéro du Duel et les 10 gestes que tu as choisis/)
+    const paragraphe = screen.getByText(/Pour le rang du jour et la part des réponses identiques à la tienne/)
+    expect(paragraphe).toHaveTextContent(/le numéro du duel et les 10 gestes que tu as choisis/)
     expect(paragraphe).toHaveTextContent(/combien de joueurs ont fait 0, 1… 10/)
     expect(paragraphe).toHaveTextContent(/pour chaque paire de gestes, combien de réponses et combien de fausses/)
     expect(paragraphe).toHaveTextContent(/Ni tes choix un par un, ni l'heure, ni ton adresse IP, ni aucun identifiant/)
     expect(paragraphe).toHaveTextContent(/dans l'Union européenne/)
-    expect(paragraphe).toHaveTextContent(/L'Entraînement fait de même pour la part des réponses .* sans rien pour le Rang du jour/)
+    expect(paragraphe).toHaveTextContent(/L'entraînement fait de même pour la part des réponses .* sans rien pour le rang du jour/)
   })
 
   it("explique la mesure d'audience : GoatCounter, sans cookie, des chiffres agrégés", () => {
@@ -177,15 +177,15 @@ describe('Page Mentions légales et vie privée', () => {
     const paragraphe = screen.getByText(/Pour savoir si le jeu plaît/)
     expect(paragraphe).toHaveTextContent(/sans cookie/)
     expect(paragraphe).toHaveTextContent(/chiffres agrégés/)
-    expect(paragraphe).toHaveTextContent(/ni le score de tes Parties ni tes réponses/)
+    expect(paragraphe).toHaveTextContent(/ni le score de tes parties ni tes réponses/)
   })
 
   it("dit ce que la Survie envoie : ses réponses par 10 pour le Taux d'erreur, et son score à la mesure", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/La Survie aussi/)).toHaveTextContent(/ses Duels et tes choix par 10, et le reste à la fin/)
+    expect(screen.getByText(/La Survie aussi/)).toHaveTextContent(/ses duels et tes choix par 10, et le reste à la fin/)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(
-      /une Survie lancée et terminée, avec son nombre de Duels gagnés d'affilée/,
+      /une Survie lancée et terminée, avec son nombre de duels gagnés d'affilée/,
     )
-    expect(screen.getByText(/Rien ne part sans toi/)).toHaveTextContent(/pour une Survie, le nombre de Duels gagnés/)
+    expect(screen.getByText(/Rien ne part sans toi/)).toHaveTextContent(/pour une Survie, le nombre de duels gagnés/)
   })
 })

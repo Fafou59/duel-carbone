@@ -37,7 +37,7 @@ test.describe('téléphone : « Duel suivant »', () => {
   test("reste au même endroit de l'écran, et laisse le pied de page accessible", async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: "S'entraîner" }).click()
-    const auDuel = page.getByRole('button', { name: 'Au Duel !' })
+    const auDuel = page.getByRole('button', { name: 'Au duel !' })
     if (await auDuel.isVisible()) await auDuel.click()
     await page.locator('.duel__cartes .carte').first().click()
     const suivant = page.getByRole('button', { name: 'Duel suivant →' })

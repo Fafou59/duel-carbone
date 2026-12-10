@@ -68,14 +68,14 @@ describe("l'écran de création du Mode animation", () => {
     const { serveur } = fauxServeur()
     const { memoire, memoireSeance } = memoires()
     render(<ModeAnimation serveur={serveur} memoire={memoire} memoireSeance={memoireSeance} hasard={hasardReproductible(1)} />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Animer une Séance' })).toBeInTheDocument()
-    expect(screen.getByText('Projette les Duels, chacun répond sur son téléphone.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Animer une séance' })).toBeInTheDocument()
+    expect(screen.getByText('Projette les duels, chacun répond sur son téléphone.')).toBeInTheDocument()
     expect(screen.getByText(/Pseudos et réponses effacés sous 24 h/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
     // Le Classement est systématique (issue 179) : plus rien à choisir.
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Créer la Séance' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Créer la séance' }))
 
     await waitFor(() => expect(serveur.connecter).toHaveBeenCalled())
     const demande = vi.mocked(serveur.creer).mock.calls[0][0]
@@ -92,9 +92,9 @@ describe("l'écran de création du Mode animation", () => {
     const { serveur } = fauxServeur({ creation: null })
     const mesurer = vi.fn()
     render(<ModeAnimation serveur={serveur} mesurer={mesurer} {...memoires()} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Créer la Séance' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Créer la séance' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/n'a pas pu être créée/)
-    expect(screen.getByRole('button', { name: 'Créer la Séance' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Créer la séance' })).toBeEnabled()
     // Une Séance qui n'existe pas n'est pas comptée.
     expect(mesurer).not.toHaveBeenCalled()
   })
@@ -103,7 +103,7 @@ describe("l'écran de création du Mode animation", () => {
     const { serveur } = fauxServeur()
     const mesurer = vi.fn()
     render(<ModeAnimation serveur={serveur} mesurer={mesurer} {...memoires()} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Créer la Séance' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Créer la séance' }))
     await waitFor(() => expect(mesurer).toHaveBeenCalledWith('seance/creee'))
     expect(mesurer).toHaveBeenCalledOnce()
   })
@@ -119,7 +119,7 @@ describe("l'écran de création du Mode animation", () => {
 
     vi.mocked(serveur.lire).mockResolvedValueOnce('inconnue')
     render(<ModeAnimation serveur={serveur} memoire={memoire} memoireSeance={memoireSeance} />)
-    expect(await screen.findByRole('button', { name: 'Créer la Séance' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Créer la séance' })).toBeInTheDocument()
     expect(memoireSeance.animee()).toBeNull()
   })
 })
@@ -166,7 +166,7 @@ describe('« Comment ça marche »', () => {
 
   it('se parcourt avec les flèches du clavier', () => {
     const fenetre = ouvrir()
-    const piste = within(fenetre).getByRole('group', { name: "Les étapes d'une Séance" })
+    const piste = within(fenetre).getByRole('group', { name: "Les étapes d'une séance" })
     // Dès l'ouverture : le focus est alors sur la croix, en dehors de la piste.
     fireEvent.keyDown(within(fenetre).getByRole('button', { name: 'Fermer' }), { key: 'ArrowRight' })
     expect(within(fenetre).getByText(/^Étape 2 sur 4/)).toBeInTheDocument()
@@ -193,7 +193,7 @@ describe('« Comment ça marche »', () => {
 
   it('suit le doigt : la vue atteinte en faisant glisser la piste devient la vue affichée', async () => {
     const fenetre = ouvrir()
-    const piste = within(fenetre).getByRole('group', { name: "Les étapes d'une Séance" })
+    const piste = within(fenetre).getByRole('group', { name: "Les étapes d'une séance" })
     // jsdom ne met rien en page : on lui dit la largeur de la piste et où le doigt l'a amenée.
     Object.defineProperty(piste, 'clientWidth', { value: 500 })
     piste.scrollLeft = 1000
@@ -205,7 +205,7 @@ describe('« Comment ça marche »', () => {
     vi.useFakeTimers()
     try {
       const fenetre = ouvrir()
-      const piste = within(fenetre).getByRole('group', { name: "Les étapes d'une Séance" })
+      const piste = within(fenetre).getByRole('group', { name: "Les étapes d'une séance" })
       Object.defineProperty(piste, 'clientWidth', { value: 500 })
       fireEvent.keyDown(window, { key: 'ArrowRight' })
       // Parti vers la vue 2, le défilement s'attarde au début : la vue affichée ne revient pas à 1.
@@ -254,7 +254,7 @@ describe("l'écran projeté de la Séance", () => {
   it("montre le QR code, le code et les pseudos qui arrivent ; un pseudo se retire d'un clic", async () => {
     const { montrer, commandes } = await lancer()
     montrer(salle())
-    expect(screen.getByRole('img', { name: 'QR code pour rejoindre la Séance' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'QR code pour rejoindre la séance' })).toBeInTheDocument()
     expect(screen.getByText(CODE)).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Retirer Léo' }))
@@ -345,14 +345,14 @@ describe("l'écran projeté de la Séance", () => {
     montrer(salle())
     espace()
     expect(commandes.at(-1)).toEqual({ type: 'avancer', depuis: { phase: 'attente' }, conseil: null })
-    expect(screen.getByRole('button', { name: /Lancer le premier Duel/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Lancer le premier duel/ })).toBeInTheDocument()
   })
 
   it('se lance sans aucun Participant, pour une discussion collective, et le suggère', async () => {
     const { montrer, commandes } = await lancer()
     const vide = creerSeance({ duels: DUELS })
     montrer(vide)
-    expect(screen.getByText(/Pas de téléphone dans la salle \? Lance quand même les Duels/)).toBeInTheDocument()
+    expect(screen.getByText(/Pas de téléphone dans la salle \? Lance quand même les duels/)).toBeInTheDocument()
     espace()
     expect(commandes.at(-1)).toEqual({ type: 'avancer', depuis: { phase: 'attente' }, conseil: null })
 
@@ -370,7 +370,7 @@ describe("l'écran projeté de la Séance", () => {
     let etat = creerSeance({ duels: DUELS })
     while (etat.etape.phase !== 'fin') etat = avancer(etat, CONSEILS[0].id)
     montrer(etat)
-    expect(screen.getByRole('heading', { level: 1, name: 'Les 10 Duels sont joués !' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Les 10 duels sont joués !' })).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.queryByText(/bravo/)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Un conseil/ })).toBeInTheDocument()
@@ -390,7 +390,7 @@ describe("l'écran projeté de la Séance", () => {
     const { montrer } = await lancer()
     montrer(apresDeuxDuels())
     const centre = within(screen.getByRole('main'))
-    expect(centre.getByRole('heading', { name: 'Le classement après 2 Duels' })).toBeInTheDocument()
+    expect(centre.getByRole('heading', { name: 'Le classement après 2 duels' })).toBeInTheDocument()
     const lignes = within(centre.getByRole('list', { name: 'Classement' })).getAllByRole('listitem')
     expect(lignes.map((li) => li.textContent)).toEqual(['1Camille2', '2Léo1▼', '3Inès0'])
     // La barre de chacun : ses bonnes réponses sur les Duels joués.
@@ -431,8 +431,8 @@ describe("l'écran projeté de la Séance", () => {
       montrer(avancer(salle()))
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: 'Inviter' }))
-      const fenetre = within(screen.getByRole('dialog', { name: 'Rejoindre la Séance' }))
-      expect(fenetre.getByRole('img', { name: 'QR code pour rejoindre la Séance' })).toBeInTheDocument()
+      const fenetre = within(screen.getByRole('dialog', { name: 'Rejoindre la séance' }))
+      expect(fenetre.getByRole('img', { name: 'QR code pour rejoindre la séance' })).toBeInTheDocument()
       expect(fenetre.getByText(CODE)).toBeInTheDocument()
       expect(fenetre.getByRole('button', { name: /lien/ })).toBeInTheDocument()
       fireEvent.click(fenetre.getByRole('button', { name: 'Retirer Léo' }))
@@ -556,7 +556,7 @@ describe("l'écran projeté de la Séance", () => {
     expect(screen.getByRole('heading', { name: /Un conseil/ })).toBeInTheDocument()
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(memoire.conseilsRecents()).toEqual([conseil])
-    expect(screen.getByRole('button', { name: /Rejouer une nouvelle Séance/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Rejouer une nouvelle séance/ })).toBeInTheDocument()
   })
 
   it('donne le rang et la médaille du rang au classement final : deux premiers ex aequo, puis un 3e', async () => {
@@ -598,13 +598,13 @@ describe("l'écran projeté de la Séance", () => {
     const { montrer } = await lancer()
     montrer(salle(), true)
     expect(screen.getByText(/est fermée/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Nouvelle Séance' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nouvelle séance' })).toBeInTheDocument()
   })
 
   it("revient à l'écran de création si la Séance n'existe plus", async () => {
     const { envoyer, memoireSeance } = await lancer()
     envoyer({ type: 'refus', raison: 'inconnue' })
-    expect(await screen.findByRole('button', { name: 'Créer la Séance' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Créer la séance' })).toBeInTheDocument()
     expect(memoireSeance.animee()).toBeNull()
   })
 })

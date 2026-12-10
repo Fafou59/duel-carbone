@@ -60,7 +60,7 @@ export type PropsAccueil = {
 // Espace insécable entre le nombre et l'unité : « 2 t » ne se coupe jamais en fin de ligne.
 const enTonnes = (kg: number) => formaterEmpreinte(kg, { co2e: false }).replace(' ', ' ')
 const jours = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
-const jokersEnLettres = (n: number) => `${n} Joker${n > 1 ? 's' : ''}`
+const jokersEnLettres = (n: number) => `${n} joker${n > 1 ? 's' : ''}`
 
 /** « dimanche 22 novembre » */
 const formaterJour = (jour: string) =>
@@ -76,7 +76,7 @@ function Presentation() {
       <p className="accueil__accroche">
         Un Français émet en moyenne {enTonnes(REPERES_CLIMAT.francais)} de <Co2e /> par an ; l'objectif pour 2050, c'est{' '}
         {enTonnes(REPERES_CLIMAT.objectif2050)}. Pour s'en approcher, il faut d'abord savoir ce qui émet dans nos gestes du quotidien.{' '}
-        <b>10 Duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.</b>
+        <b>10 duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.</b>
       </p>
     </>
   )
@@ -213,7 +213,7 @@ function TableauDeBord(props: PropsAccueil) {
                 Défier mes proches
               </button>
               <button type="button" className="bouton bouton--secondaire" onClick={onRevoir}>
-                Revoir mon Récapitulatif
+                Revoir mon récapitulatif
               </button>
             </div>
             {/* role="status" : un lecteur d'écran annonce la confirmation de copie dès qu'elle apparaît. */}
@@ -239,14 +239,14 @@ function TableauDeBord(props: PropsAccueil) {
                 <b>
                   <CompteARebours />
                 </b>
-                <small>avant le prochain Duel</small>
+                <small>avant le prochain duel</small>
               </span>
             </p>
           </section>
           {survie ? (
             /* Le Duel du jour est joué : la Survie passe au premier plan, dans sa couleur ; l'Entraînement en dessous. */
             <section className="accueil__carte accueil__libre accueil__survie">
-              <p>Envie de continuer ? Des Duels de plus en plus serrés, jusqu'à la première erreur.</p>
+              <p>Envie de continuer ? Des duels de plus en plus serrés, jusqu'à la première erreur.</p>
               <button type="button" className="bouton bouton--survie accueil__gros" onClick={survie.onLancer}>
                 <span aria-hidden="true">👑 </span>
                 {lancerOuReprendre(survie)}
@@ -257,14 +257,14 @@ function TableauDeBord(props: PropsAccueil) {
                 <button type="button" className="lien-bouton" onClick={onPartieLibre}>
                   entraîne-toi
                 </button>{' '}
-                pour le Duel de demain
+                pour le duel de demain
               </p>
               <Record record={record} />
             </section>
           ) : (
             /* Le Duel du jour est joué : la Partie libre passe au premier plan. */
             <section className="accueil__carte accueil__libre">
-              <p>Envie de t'entraîner pour le Duel de demain ?</p>
+              <p>Envie de t'entraîner pour le duel de demain ?</p>
               <button type="button" className="bouton accueil__gros" onClick={onPartieLibre}>
                 S'entraîner
               </button>
@@ -279,7 +279,7 @@ function TableauDeBord(props: PropsAccueil) {
           {joursProteges > 0 && (
             <p className="accueil__protection">
               <span aria-hidden="true">🃏 </span>
-              {joursProteges === 1 ? 'Ton Joker a protégé ta Série hier' : `Tes ${joursProteges} Jokers ont protégé ta Série`}
+              {joursProteges === 1 ? 'Ton joker a protégé ta série hier' : `Tes ${joursProteges} jokers ont protégé ta série`}
             </p>
           )}
           {/* Hier joué (ou protégé), aujourd'hui pas encore : la série est en jeu, on la met en avant. */}
