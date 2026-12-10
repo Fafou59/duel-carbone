@@ -7,20 +7,27 @@
  */
 import { mouvementReduit } from '../navigateur/mouvement.ts'
 
-const NOMBRE = 28
-const DUREE_S = 1
 const GRAVITE = 420 // px/s²
 const FROTTEMENT = 2.2 // freinage par seconde
-const VITESSE = [140, 340] // px/s
-const TAILLE = [4, 8] // px
+
+/** Un éclat : combien de particules, pendant combien de secondes, à quelle vitesse (px/s) et de quelle taille (px). */
+type Eclat = { nombre: number; duree: number; vitesse: [number, number]; taille: [number, number] }
+
+/** L'éclat discret d'une Partie, et ceux de l'écran commun d'une Séance, à voir du fond de la salle (issue 179). */
+const ECLATS = {
+  carte: { nombre: 28, duree: 1, vitesse: [140, 340], taille: [4, 8] },
+  salle: { nombre: 70, duree: 1.4, vitesse: [200, 800], taille: [7, 14] },
+  podium: { nombre: 170, duree: 2.4, vitesse: [250, 1700], taille: [8, 18] },
+} satisfies Record<string, Eclat>
 
 type Particule = { x: number; y: number; vx: number; vy: number; rot: number; vrot: number; taille: number; couleur: string; rond: boolean }
 
 const entre = (min: number, max: number) => min + Math.random() * (max - min)
 
 /** Lance l'éclat depuis le centre de `origine` (coordonnées de l'écran). Renvoie de quoi l'arrêter. */
-export function lancerEclat(origine: DOMRect): () => void {
+export function lancerEclat(origine: DOMRect, sorte: keyof typeof ECLATS = 'carte'): () => void {
   if (mouvementReduit()) return () => {}
+  const { nombre, duree, vitesse: vitesses, taille }: Eclat = ECLATS[sorte]
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) return () => {}
@@ -41,9 +48,9 @@ export function lancerEclat(origine: DOMRect): () => void {
   const couleurs = [style.getPropertyValue('--bon'), style.getPropertyValue('--marque'), '#e3b341', '#8fd3a8']
   const x = origine.left + origine.width / 2
   const y = origine.top + origine.height / 2
-  const particules: Particule[] = Array.from({ length: NOMBRE }, () => {
+  const particules: Particule[] = Array.from({ length: nombre }, () => {
     const angle = Math.random() * 2 * Math.PI
-    const vitesse = entre(VITESSE[0], VITESSE[1])
+    const vitesse = entre(vitesses[0], vitesses[1])
     return {
       x,
       y,
@@ -51,7 +58,7 @@ export function lancerEclat(origine: DOMRect): () => void {
       vy: Math.sin(angle) * vitesse,
       rot: Math.random() * 2 * Math.PI,
       vrot: entre(-7, 7),
-      taille: entre(TAILLE[0], TAILLE[1]),
+      taille: entre(taille[0], taille[1]),
       couleur: couleurs[Math.floor(Math.random() * couleurs.length)].trim(),
       rond: Math.random() < 0.5,
     }
@@ -70,11 +77,11 @@ export function lancerEclat(origine: DOMRect): () => void {
     const ecoule = (instant - debut) / 1000
     const dt = Math.min(0.033, (instant - precedent) / 1000)
     precedent = instant
-    if (ecoule > DUREE_S) return arreter()
+    if (ecoule > duree) return arreter()
 
     ctx.clearRect(0, 0, largeur, hauteur)
     // Les particules s'effacent pendant le dernier tiers.
-    ctx.globalAlpha = Math.min(1, (DUREE_S - ecoule) / (DUREE_S * 0.3))
+    ctx.globalAlpha = Math.min(1, (duree - ecoule) / (duree * 0.3))
     const frein = Math.exp(-FROTTEMENT * dt)
     for (const p of particules) {
       p.vy += GRAVITE * dt
