@@ -70,9 +70,9 @@ export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, ser
 
   // Ce que l'on dit sous le code, selon la réponse du serveur.
   let etatDuCode: string | null = null
-  if (saisie.trim() && !code && saisie.replace(/[\s-]/g, '').length >= LONGUEUR_DU_CODE) etatDuCode = 'Ce code n’existe pas : vérifie-le sur l’écran.'
+  if (saisie.trim() && !code && saisie.replace(/[\s-]/g, '').length >= LONGUEUR_DU_CODE) etatDuCode = "Ce code n'existe pas : vérifie-le sur l'écran."
   else if (informations === 'lecture') etatDuCode = 'On cherche la Séance…'
-  else if (informations === 'inconnue') etatDuCode = 'Aucune Séance avec ce code : vérifie-le sur l’écran.'
+  else if (informations === 'inconnue') etatDuCode = "Aucune Séance avec ce code : vérifie-le sur l'écran."
   else if (informations === 'injoignable') etatDuCode = 'La Séance ne répond pas : vérifie ta connexion, puis réessaie.'
   else if (seance && !ouverte) etatDuCode = 'Cette Séance est terminée : on ne peut plus la rejoindre.'
 
@@ -101,7 +101,7 @@ export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, ser
           aria-describedby={`${id}-aide-code`}
         />
         <p id={`${id}-aide-code`} className="telephone__aide" aria-live="polite">
-          {etatDuCode ?? 'Rempli tout seul quand tu scannes le QR code ; sinon, tape celui de l’écran.'}
+          {etatDuCode ?? "Rempli tout seul quand tu scannes le QR code ; sinon, tape celui de l'écran."}
         </p>
 
         {avecClassement && ouverte && (

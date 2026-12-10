@@ -69,12 +69,12 @@ describe('Fin de Partie libre : cap sur le Duel du jour', () => {
   }
   const boutons = () => within(screen.getByRole('group', { name: 'Et maintenant ?' })).getAllByRole('button')
 
-  it('n’invite pas à installer le jeu : seulement à la fin du Duel du jour', () => {
+  it("n'invite pas à installer le jeu : seulement à la fin du Duel du jour", () => {
     finLibre('aJouer')
     expect(screen.queryByRole('region', { name: 'Reviens demain en un geste' })).not.toBeInTheDocument()
   })
 
-  it('propose d’abord le Duel du jour s’il n’est pas encore joué, puis « Rejouer »', () => {
+  it("propose d'abord le Duel du jour s'il n'est pas encore joué, puis « Rejouer »", () => {
     const { onJouer } = finLibre('aJouer')
     expect(screen.getByText('Échauffement terminé : place au Duel du jour !')).toBeInTheDocument()
     expect(boutons().map((b) => b.textContent)).toEqual([
@@ -132,15 +132,15 @@ describe('Fin du Duel du jour : cap sur le partage', () => {
     expect(onPartager.mock.calls[0][0]).toContain('🟩🟩🟩🟩🟩🟩🟩🟥🟥🟥')
   })
 
-  it('propose ensuite la Partie libre, pour s’entraîner', () => {
+  it("propose ensuite la Partie libre, pour s'entraîner", () => {
     const { onRejouer } = finDuJour()
-    expect(screen.getByText('Envie de t’entraîner pour le Duel de demain ?')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    expect(screen.getByText("Envie de t'entraîner pour le Duel de demain ?")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(onRejouer).toHaveBeenCalledOnce()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
   })
 
-  it('met la Survie en avant, dans sa couleur, avec son record ; l’Entraînement reste proposé en dessous', () => {
+  it("met la Survie en avant, dans sa couleur, avec son record ; l'Entraînement reste proposé en dessous", () => {
     const onRejouer = vi.fn()
     const onLancer = vi.fn()
     render(
@@ -186,7 +186,7 @@ describe('Record', () => {
     expect(screen.getByText(/Nouveau record/)).toHaveTextContent('ancien : 5/10')
   })
 
-  it('rappelle le record à battre s’il n’est pas battu', () => {
+  it("rappelle le record à battre s'il n'est pas battu", () => {
     avecRecord(9)
     expect(screen.getByText('Ton record : 9/10')).toBeInTheDocument()
     expect(screen.queryByText(/Nouveau record/)).not.toBeInTheDocument()
@@ -216,7 +216,7 @@ describe('Partage du score', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Score copié'))
   })
 
-  it('n’affiche rien si le joueur annule', async () => {
+  it("n'affiche rien si le joueur annule", async () => {
     partagerAvec('annule')
     await act(async () => {})
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
@@ -247,13 +247,13 @@ describe('Partage du score en image, pour les Stories', () => {
   }
   const boutonImage = (nom = 'Partager en image') => screen.getByRole('button', { name: nom })
 
-  it('propose l’image juste après « Défier mes proches », qui reste le premier bouton', () => {
+  it("propose l'image juste après « Défier mes proches », qui reste le premier bouton", () => {
     fin()
     const boutons = within(screen.getByRole('group', { name: 'Et maintenant ?' })).getAllByRole('button')
     expect(boutons.map((b) => b.textContent)).toEqual(['Défier mes proches', '📸 Partager en image'])
   })
 
-  it('prépare l’image dès l’affichage (numéro, score, cases, série), puis la partage au toucher du bouton', async () => {
+  it("prépare l'image dès l'affichage (numéro, score, cases, série), puis la partage au toucher du bouton", async () => {
     const { fabriquer, partager } = fin()
     expect(fabriquer).toHaveBeenCalledWith({ numero: 12, score: 7, bonnes, serie: 3 })
     fireEvent.click(boutonImage())
@@ -269,34 +269,34 @@ describe('Partage du score en image, pour les Stories', () => {
     await waitFor(() => expect(partager).toHaveBeenCalledWith(expect.any(Promise), 'duel-carbone-partie-libre.png'))
   })
 
-  it('devient « Enregistrer l’image » quand le navigateur ne sait pas partager un fichier', () => {
+  it("devient « Enregistrer l'image » quand le navigateur ne sait pas partager un fichier", () => {
     fin({ fichierPartageable: false })
-    expect(boutonImage('Enregistrer l’image')).toBeInTheDocument()
+    expect(boutonImage("Enregistrer l'image")).toBeInTheDocument()
   })
 
-  it('rappelle d’ajouter l’autocollant « Lien » après un partage ou un enregistrement', async () => {
+  it("rappelle d'ajouter l'autocollant « Lien » après un partage ou un enregistrement", async () => {
     fin({ resultat: 'enregistre' })
     fireEvent.click(boutonImage())
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Image enregistrée'))
     expect(screen.getByRole('status')).toHaveTextContent('autocollant « Lien »')
   })
 
-  it('n’affiche rien si le joueur ferme le menu', async () => {
+  it("n'affiche rien si le joueur ferme le menu", async () => {
     fin({ resultat: 'annule' })
     fireEvent.click(boutonImage())
     await act(async () => {})
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
-  it('renvoie vers le texte si l’image n’a pas pu être créée', async () => {
+  it("renvoie vers le texte si l'image n'a pas pu être créée", async () => {
     fin({ resultat: 'echec' })
     fireEvent.click(boutonImage())
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('L’image n’a pas pu être créée'))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent("L'image n'a pas pu être créée"))
   })
 })
 
 describe('Récapitulatif', () => {
-  it('affiche une case par Duel, réussi ou raté, dans l’ordre', () => {
+  it("affiche une case par Duel, réussi ou raté, dans l'ordre", () => {
     afficher()
     const cases = within(screen.getByRole('list', { name: 'Récapitulatif' })).getAllByRole('button')
     expect(cases).toHaveLength(10)
@@ -312,7 +312,7 @@ describe('Récapitulatif', () => {
     expect(caseDuel(1)).toHaveAccessibleName(new RegExp(`^Duel 1 ?${attendu.replace(/[()]/g, '\\$&')}$`))
   })
 
-  it('tire ce nom du texte de la case, pour qu’on puisse la désigner à la voix (« clique sur Duel 1 »)', () => {
+  it("tire ce nom du texte de la case, pour qu'on puisse la désigner à la voix (« clique sur Duel 1 »)", () => {
     afficher()
     // Un aria-label remplacerait le texte affiché : le nom lu ne contiendrait plus forcément ce qu'on voit.
     expect(caseDuel(1)).not.toHaveAttribute('aria-label')
@@ -353,7 +353,7 @@ describe('Récapitulatif', () => {
     expect(caseDuel(5)).toHaveFocus()
   })
 
-  it('se ferme d’un clic sur le fond, mais pas d’un clic dans le panneau', () => {
+  it("se ferme d'un clic sur le fond, mais pas d'un clic dans le panneau", () => {
     afficher()
     fireEvent.click(caseDuel(2))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('table'))
@@ -372,12 +372,12 @@ describe('Fin de Partie : le Conseil', () => {
     lien: { url: 'https://impactco2.fr/doc/questions-frequentes', titre: 'Le télétravail ?' },
   }
 
-  it('n’en montre aucun sans Conseil fourni', () => {
+  it("n'en montre aucun sans Conseil fourni", () => {
     afficher()
     expect(screen.queryByRole('complementary', { name: 'Un conseil' })).not.toBeInTheDocument()
   })
 
-  it('le choisit une seule fois, d’après les Duels de la Partie, et le note comme vu une seule fois', () => {
+  it("le choisit une seule fois, d'après les Duels de la Partie, et le note comme vu une seule fois", () => {
     const choisir = vi.fn(() => CONSEIL)
     const onVu = vi.fn()
     const props = { lignes: LIGNES, score: score(etat), total: 10, onRejouer: () => {}, conseil: { choisir, onVu } }
@@ -427,7 +427,7 @@ describe('Fin du Duel du jour : le Joker du palier', () => {
     expect(annonce).toHaveTextContent('tu peux en garder 3')
   })
 
-  it('sans l’explication les fois suivantes', () => {
+  it("sans l'explication les fois suivantes", () => {
     finAvecJoker({ palier: 'gagne', expliquer: false })
     expect(screen.getByText('Tu gagnes un Joker !').closest('p')).not.toHaveTextContent('protégera')
   })
@@ -442,7 +442,7 @@ describe('Fin du Duel du jour : le Joker du palier', () => {
     expect(screen.queryByText(/Joker/)).not.toBeInTheDocument()
   })
 
-  it('rien dans le texte partagé ni dans l’image', async () => {
+  it("rien dans le texte partagé ni dans l'image", async () => {
     const onPartager = vi.fn<(texte: string) => Promise<ResultatPartage>>(async () => 'copie')
     const fabriquer = vi.fn(async () => new Blob())
     render(

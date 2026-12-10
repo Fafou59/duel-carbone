@@ -600,7 +600,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
             Comment ça marche ?
           </button>{' '}
           · <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a> ·{' '}
-          <a href={IMPACT_CO2_DOC}>Chiffres de l’ADEME</a>, sans compte ni pistage
+          <a href={IMPACT_CO2_DOC}>Chiffres de l'ADEME</a>, sans compte ni pistage
         </p>
         {/* Le Mode animation : jouer en groupe et en direct (famille, atelier, réunion). Tout le texte est dans le lien :
             seul, en gris, il passait pour une fonction désactivée. */}

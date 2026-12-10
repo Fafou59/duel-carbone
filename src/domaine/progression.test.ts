@@ -51,10 +51,10 @@ const TABLETTE: Progression = {
 }
 const APPAREILS = [TELEPHONE, ORDINATEUR, TABLETTE, PROGRESSION_VIDE]
 
-describe('La fusion de deux Progressions : ce qu’elle garde', () => {
+describe("La fusion de deux Progressions : ce qu'elle garde", () => {
   const fusion = fusionnerProgressions(TELEPHONE, ORDINATEUR)
 
-  it('réunit les deux Carnets : un Geste découvert sur un seul appareil n’est jamais perdu', () => {
+  it("réunit les deux Carnets : un Geste découvert sur un seul appareil n'est jamais perdu", () => {
     expect(fusion.carnet).toEqual(['avion-paris-nice', 'steak-boeuf', 'tgv-100km'])
   })
 
@@ -71,7 +71,7 @@ describe('La fusion de deux Progressions : ce qu’elle garde', () => {
     expect(fusionnerProgressions(comptee, meilleure).partiesDuJour).toEqual([partie('2026-12-02', 5, true)])
   })
 
-  it('pour un même jour sans Rang du jour d’un côté comme de l’autre, garde le meilleur score, puis un score connu', () => {
+  it("pour un même jour sans Rang du jour d'un côté comme de l'autre, garde le meilleur score, puis un score connu", () => {
     const a = { ...PROGRESSION_VIDE, partiesDuJour: [partie('2026-12-02', 5)] }
     const b = { ...PROGRESSION_VIDE, partiesDuJour: [partie('2026-12-02', 8)] }
     const perdu = { ...PROGRESSION_VIDE, partiesDuJour: [partie('2026-12-02', null)] }
@@ -79,7 +79,7 @@ describe('La fusion de deux Progressions : ce qu’elle garde', () => {
     expect(fusionnerProgressions(perdu, a).partiesDuJour).toEqual([partie('2026-12-02', 5)])
   })
 
-  it('réunit les jours protégés, mais un jour joué sur un appareil l’emporte sur le même jour protégé sur l’autre', () => {
+  it("réunit les jours protégés, mais un jour joué sur un appareil l'emporte sur le même jour protégé sur l'autre", () => {
     // Le 1er décembre est joué sur le téléphone et protégé sur l'ordinateur : il reste un jour joué.
     expect(fusion.joursProteges).toEqual(['2026-11-30'])
   })
@@ -88,7 +88,7 @@ describe('La fusion de deux Progressions : ce qu’elle garde', () => {
     expect(fusion.jokers).toBe(2)
   })
 
-  it('garde le meilleur record d’Entraînement, et la meilleure Série d’avant la plus longue', () => {
+  it("garde le meilleur record d'Entraînement, et la meilleure Série d'avant la plus longue", () => {
     expect(fusion.recordEntrainement).toBe(9)
     expect(fusion.meilleureSerieDAvant).toBe(12)
     expect(fusionnerProgressions(TELEPHONE, TABLETTE).recordEntrainement).toBe(6)
@@ -100,7 +100,7 @@ describe('La fusion de deux Progressions : ce qu’elle garde', () => {
     expect(fusionnerProgressions(ORDINATEUR, PROGRESSION_VIDE).recordSurvie).toBeNull()
   })
 
-  it('recalcule la vraie Série à partir des jours réunis : deux Séries qui se touchent n’en font qu’une', () => {
+  it("recalcule la vraie Série à partir des jours réunis : deux Séries qui se touchent n'en font qu'une", () => {
     // Téléphone : 30/11 protégé, 1er et 2 joués. Ordinateur : 2 et 3 joués. Ensemble : 3 jours joués d'affilée.
     expect(serieDu(faitsDeSerie(fusion), '2026-12-03').actuelle).toBe(3)
     expect(serieDu(faitsDeSerie(TELEPHONE), '2026-12-03').actuelle).toBe(2)
@@ -121,11 +121,11 @@ describe('La fusion de deux Progressions : ses propriétés (on peut la répéte
     for (const a of APPAREILS) expect(fusionnerProgressions(a, a)).toEqual(a)
   })
 
-  it('l’ordre ne compte pas : le téléphone puis l’ordinateur, ou l’inverse, donnent la même Progression', () => {
+  it("l'ordre ne compte pas : le téléphone puis l'ordinateur, ou l'inverse, donnent la même Progression", () => {
     for (const a of APPAREILS) for (const b of APPAREILS) expect(fusionnerProgressions(a, b)).toEqual(fusionnerProgressions(b, a))
   })
 
-  it('le regroupement ne compte pas : trois appareils se réunissent dans n’importe quel ordre', () => {
+  it("le regroupement ne compte pas : trois appareils se réunissent dans n'importe quel ordre", () => {
     const [a, b, c] = [TELEPHONE, ORDINATEUR, TABLETTE]
     const dabord = (x: Progression, y: Progression, z: Progression) => fusionnerProgressions(fusionnerProgressions(x, y), z)
     expect(dabord(a, b, c)).toEqual(fusionnerProgressions(a, fusionnerProgressions(b, c)))
@@ -140,7 +140,7 @@ describe('La fusion de deux Progressions : ses propriétés (on peut la répéte
     }
   })
 
-  it('ne perd rien : tout Geste et tout jour joué d’un appareil se retrouvent dans la fusion', () => {
+  it("ne perd rien : tout Geste et tout jour joué d'un appareil se retrouvent dans la fusion", () => {
     const fusion = [TELEPHONE, ORDINATEUR, TABLETTE].reduce(fusionnerProgressions)
     for (const a of [TELEPHONE, ORDINATEUR, TABLETTE]) {
       expect(fusion.carnet).toEqual(expect.arrayContaining([...a.carnet]))
@@ -175,7 +175,7 @@ describe('La meilleure Série, recalculée à partir des jours', () => {
     expect(meilleureSerieDes(faits)).toBe(meilleureVue)
   })
 
-  it('garde la meilleure Série d’avant (un nombre) si elle était plus longue que celle des jours connus', () => {
+  it("garde la meilleure Série d'avant (un nombre) si elle était plus longue que celle des jours connus", () => {
     expect(meilleureSerie({ ...PROGRESSION_VIDE, meilleureSerieDAvant: 20, partiesDuJour: [partie('2026-12-01', 7)] })).toBe(20)
     expect(meilleureSerie({ ...PROGRESSION_VIDE, meilleureSerieDAvant: 0, partiesDuJour: [partie('2026-12-01', 7)] })).toBe(1)
   })
@@ -189,7 +189,7 @@ describe('Le Carnet de départ (une seule fois, à partir de ce que la mémoire 
   }
   const duelsDuCalendrier = (jour: string) => CALENDRIER[jour] ?? null
 
-  it('reprend les Gestes de chaque Partie du jour terminée, d’après le calendrier', () => {
+  it("reprend les Gestes de chaque Partie du jour terminée, d'après le calendrier", () => {
     const carnet = carnetDeDepart({
       partiesDuJour: [partie('2026-12-01', 7), partie('2026-12-02', null)],
       partieRetenue: null,
@@ -226,7 +226,7 @@ describe('Le Carnet de départ (une seule fois, à partir de ce que la mémoire 
 })
 
 describe('Une Progression relue (stockage du navigateur, ou plus tard le serveur) : on ne lui fait jamais confiance', () => {
-  it('rend la Progression vide pour n’importe quoi d’autre qu’un objet', () => {
+  it("rend la Progression vide pour n'importe quoi d'autre qu'un objet", () => {
     for (const brut of [null, undefined, 'texte', 12, [], true]) expect(lireProgression(brut)).toEqual(PROGRESSION_VIDE)
   })
 
@@ -234,7 +234,7 @@ describe('Une Progression relue (stockage du navigateur, ou plus tard le serveur
     for (const a of APPAREILS) expect(lireProgression(JSON.parse(JSON.stringify(a)))).toEqual(a)
   })
 
-  it('écarte ce qui n’a pas la bonne forme, et ramène les nombres à ce qui est possible', () => {
+  it("écarte ce qui n'a pas la bonne forme, et ramène les nombres à ce qui est possible", () => {
     const relue = lireProgression({
       partiesDuJour: [{ jour: '2026-12-01', score: 'huit' }, { jour: 'hier', score: 3 }, 'rien', { jour: '2026-12-02', score: 40 }],
       joursProteges: ['2026-12-01', 'demain', 4],
@@ -256,7 +256,7 @@ describe('Une Progression relue (stockage du navigateur, ou plus tard le serveur
     })
   })
 
-  it('accepte l’identifiant de chaque Geste du catalogue', () => {
+  it("accepte l'identifiant de chaque Geste du catalogue", () => {
     const tous = GESTES_CALCULES.map((g) => g.id)
     expect(lireProgression({ carnet: tous }).carnet).toHaveLength(new Set(tous).size)
   })

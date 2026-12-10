@@ -222,16 +222,16 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
         <main className="an-message">
           {connexion === 'arretee' ? (
             <>
-              <p>La connexion à la Séance {code} s’est arrêtée.</p>
+              <p>La connexion à la Séance {code} s'est arrêtée.</p>
               <p>
                 <button type="button" className="an-bouton-secondaire" onClick={onPerdue}>
-                  Revenir à l’accueil du Mode animation
+                  Revenir à l'accueil du Mode animation
                 </button>
               </p>
             </>
           ) : vue && !duels ? (
             <>
-              <p>Cette Séance a été créée avec une ancienne version du jeu et ne peut plus s’afficher.</p>
+              <p>Cette Séance a été créée avec une ancienne version du jeu et ne peut plus s'afficher.</p>
               <p>
                 <button type="button" className="an-bouton-secondaire" onClick={onNouvelle}>
                   Nouvelle Séance
@@ -419,7 +419,7 @@ function Inviter({ vue, code, retirer }: Pick<PropsCommunes, 'vue' | 'code' | 'r
 function Medaille({ ligne }: { ligne: LigneDeClassement }) {
   if (!ligne.medaille) return null
   return (
-    <span className="an-medaille" role="img" aria-label={`médaille ${ligne.medaille === 'bronze' ? 'de ' : 'd’'}${ligne.medaille}`}>
+    <span className="an-medaille" role="img" aria-label={`médaille ${ligne.medaille === 'bronze' ? 'de ' : "d'"}${ligne.medaille}`}>
       {MEDAILLES[ligne.medaille]}
     </span>
   )
@@ -869,7 +869,7 @@ function Final({ vue, duels, bouton }: PropsCommunes) {
           </section>
         ) : (
           <section className="an-final__rates">
-            <h2>Aucun Duel n’a trompé la salle : bravo !</h2>
+            <h2>Aucun Duel n'a trompé la salle : bravo !</h2>
           </section>
         )}
         {conseil && <Conseil conseil={conseilAffiche(conseil, VALEURS)} />}
@@ -878,7 +878,7 @@ function Final({ vue, duels, bouton }: PropsCommunes) {
       <div className="an-final__pied">
         <p className="an-final__invitation">
           <span aria-hidden="true">📱 </span>
-          <strong>Le Duel du jour</strong> t’attend sur ton téléphone, un nouveau chaque jour sur <strong>duelcarbone.fr</strong>
+          <strong>Le Duel du jour</strong> t'attend sur ton téléphone, un nouveau chaque jour sur <strong>duelcarbone.fr</strong>
         </p>
         <div className="an-pied">{bouton}</div>
       </div>

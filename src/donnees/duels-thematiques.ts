@@ -132,7 +132,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: "Covoit' ou TGV ?",
     accroche: 'À quatre dans la voiture, on partage les frais… et les émissions. Assez pour battre le train ?',
     texte:
-      'Le covoiturage divise bien l’empreinte de la voiture par quatre : ta part tombe à {a}. Mais le TGV part de beaucoup plus bas, car il roule à l’électricité : {b} par passager. Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50.',
+      "Le covoiturage divise bien l'empreinte de la voiture par quatre : ta part tombe à {a}. Mais le TGV part de beaucoup plus bas, car il roule à l'électricité : {b} par passager. Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50.",
   },
   {
     a: 'paris-marseille-avion',
@@ -152,7 +152,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Deux-roues contre souterrain',
     accroche: '10 km pour aller au travail : en pédalant avec un coup de pouce électrique, ou sous terre en métro ?',
     texte:
-      'Le vélo électrique émet surtout à sa fabrication (80 %), et un seul cycliste l’utilise. Le métro roule à l’électricité et partage ses rames entre des milliers de voyageurs : {b} pour 10 km. Les deux restent très loin de la voiture (1,4 kg).',
+      "Le vélo électrique émet surtout à sa fabrication (80 %), et un seul cycliste l'utilise. Le métro roule à l'électricité et partage ses rames entre des milliers de voyageurs : {b} pour 10 km. Les deux restent très loin de la voiture (1,4 kg).",
   },
   {
     a: 'bus-10km',
@@ -160,7 +160,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     relu: 'cc520d27',
     cites: ['bus-electrique-10km'],
     titre: 'Bus ou voiture électrique ?',
-    accroche: '10 km en bus avec les autres passagers, ou seul au volant d’une voiture électrique ?',
+    accroche: "10 km en bus avec les autres passagers, ou seul au volant d'une voiture électrique ?",
     texte:
       "Le bus thermique brûle du gazole : ta part pèse {a} pour 10 km, avec le remplissage moyen retenu par l'ADEME. La voiture électrique émet surtout à sa fabrication (82 %), puis roule avec peu d'émissions. Un bus électrique, lui, ne pèse que 217 g.",
   },
@@ -180,7 +180,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Bus électrique ou tramway ?',
     accroche: 'Deux transports en commun électriques, 10 km en ville. Lequel pèse le plus ?',
     texte:
-      'Tous deux roulent à l’électricité, mais le bus en consomme plus par passager (95 g pour 10 km, contre 38 g pour le tramway). Et surtout, sa construction pèse lourd : 122 g, plus de la moitié de son empreinte (56 %), contre 4,8 g pour le tramway.',
+      "Tous deux roulent à l'électricité, mais le bus en consomme plus par passager (95 g pour 10 km, contre 38 g pour le tramway). Et surtout, sa construction pèse lourd : 122 g, plus de la moitié de son empreinte (56 %), contre 4,8 g pour le tramway.",
   },
   {
     a: 'ter-100km',
@@ -200,7 +200,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Car ou TER ?',
     accroche: '100 km : en autocar ou en TER ?',
     texte:
-      'Car ou TER, l’écart est mince : l’essentiel, c’est de laisser la voiture. Seul au volant, les mêmes 100 km émettent 14,2 kg, près de quatre fois plus qu’en autocar thermique.',
+      "Car ou TER, l'écart est mince : l'essentiel, c'est de laisser la voiture. Seul au volant, les mêmes 100 km émettent 14,2 kg, près de quatre fois plus qu'en autocar thermique.",
   },
 
   // ─── Livraison ───
@@ -219,9 +219,9 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'livraison-domicile',
     relu: '8ad4ff6a',
     titre: 'Le détour du point relais',
-    accroche: 'Ton colis t’attend. Chez toi, ou au point relais, où tu passes le prendre en voiture ?',
+    accroche: "Ton colis t'attend. Chez toi, ou au point relais, où tu passes le prendre en voiture ?",
     texte:
-      'Le point relais évite au livreur de passer chez chacun… mais si tu y vas en voiture, tes 7 km aller-retour pèsent 1 kg, soit 60 % de l’empreinte. À pied ou à vélo, il ne reste que 656 g : un peu moins qu’à domicile.',
+      "Le point relais évite au livreur de passer chez chacun… mais si tu y vas en voiture, tes 7 km aller-retour pèsent 1 kg, soit 60 % de l'empreinte. À pied ou à vélo, il ne reste que 656 g : un peu moins qu'à domicile.",
   },
 
   // ─── Objets, numérique et chauffage ───
@@ -232,7 +232,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Laine ou synthétique ?',
     accroche: "Deux pulls bien chauds, portés 5 ans. L'un est naturel, l'autre synthétique.",
     texte:
-      'Naturel ne veut pas dire peu émetteur : les matières premières du pull en laine pèsent à elles seules 39,3 kg de CO2e (69 % de son empreinte), presque trois fois celles du pull en acrylique (13,9 kg). La mise en forme et l’assemblage, eux, pèsent à peu près pareil.',
+      "Naturel ne veut pas dire peu émetteur : les matières premières du pull en laine pèsent à elles seules 39,3 kg de CO2e (69 % de son empreinte), presque trois fois celles du pull en acrylique (13,9 kg). La mise en forme et l'assemblage, eux, pèsent à peu près pareil.",
   },
   {
     a: 'smartphone',
@@ -298,7 +298,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les géants : voitures contre écrans',
     accroche: 'Sur un an en France : les voitures thermiques, ou le numérique, fabrication des appareils comprise ?',
     texte:
-      'On parle beaucoup de l’empreinte du numérique ({b} en 2022, fabrication des appareils comprise). Les voitures particulières thermiques pèsent pourtant bien plus lourd : {a} par an en moyenne en France.',
+      "On parle beaucoup de l'empreinte du numérique ({b} en 2022, fabrication des appareils comprise). Les voitures particulières thermiques pèsent pourtant bien plus lourd : {a} par an en moyenne en France.",
   },
   {
     a: 'voitures-france',
@@ -343,7 +343,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     relu: 'a468315c',
     cites: ['paris-marseille-voiture'],
     titre: 'Tente ou chambre ?',
-    accroche: 'Pour les vacances : une nuit au camping, ou une nuit à l’hôtel ?',
+    accroche: "Pour les vacances : une nuit au camping, ou une nuit à l'hôtel ?",
     texte:
       "Une nuit à l'hôtel pèse {b} : près de la moitié vient de l'énergie qu'il consomme (2,1 kg), plus d'un tiers des services d'entretien (1,5 kg). Au camping, la nuit ne pèse que {a}. Mais le trajet compte souvent bien plus que l'hébergement : Paris–Marseille seul en voiture émet 110 kg, plus que 25 nuits à l'hôtel.",
   },

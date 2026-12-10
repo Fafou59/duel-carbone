@@ -13,13 +13,13 @@ describe('Le calendrier des Parties du jour (garde-fous de la CI)', () => {
     ).toBe(CALIBRAGE.empreinte)
   })
 
-  it('couvre encore au moins 30 jours après aujourd’hui', async () => {
+  it("couvre encore au moins 30 jours après aujourd'hui", async () => {
     const calendrier = await chargerCalendrier()
     const aujourdhui = jourDeParis(new Date())
-    expect(joursRestants(calendrier, aujourdhui), 'Le calendrier s’épuise : lance npm run calendrier.').toBeGreaterThanOrEqual(30)
+    expect(joursRestants(calendrier, aujourdhui), "Le calendrier s'épuise : lance npm run calendrier.").toBeGreaterThanOrEqual(30)
   })
 
-  it('propose aujourd’hui une Partie de 10 Duels avec des Gestes du catalogue', async () => {
+  it("propose aujourd'hui une Partie de 10 Duels avec des Gestes du catalogue", async () => {
     const calendrier = await chargerCalendrier()
     expect(partieDuJour(calendrier, jourDeParis(new Date()), GESTES_CALCULES, DUELS_THEMATIQUES)).toHaveLength(10)
   })

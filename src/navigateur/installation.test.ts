@@ -31,21 +31,21 @@ const invitation = () => Object.assign(new Event('beforeinstallprompt'), {
 }) as InvitationNative
 
 describe('Ce que le navigateur permet pour installer le jeu', () => {
-  it('rien, si le jeu est déjà installé (ouvert depuis l’écran d’accueil)', () => {
+  it("rien, si le jeu est déjà installé (ouvert depuis l'écran d'accueil)", () => {
     expect(situationInstallation(appareil(ANDROID, { standalone: true }), invitation())).toBe('installe')
     expect(situationInstallation(appareil(IPHONE, { standalone: true }), null)).toBe('installe')
     expect(situationInstallation(appareil(WINDOWS, { standalone: true }), invitation())).toBe('installe')
   })
 
-  it('un bouton, sur Android, si le navigateur propose sa fenêtre d’installation (Chrome, Edge, Samsung Internet…)', () => {
+  it("un bouton, sur Android, si le navigateur propose sa fenêtre d'installation (Chrome, Edge, Samsung Internet…)", () => {
     expect(situationInstallation(appareil(ANDROID), invitation())).toBe('bouton')
   })
 
-  it('les étapes de Firefox sur Android, qui n’a pas de fenêtre d’installation', () => {
+  it("les étapes de Firefox sur Android, qui n'a pas de fenêtre d'installation", () => {
     expect(situationInstallation(appareil(FIREFOX_ANDROID), null)).toBe('firefox-android')
   })
 
-  it('les étapes de Safari sur iPhone et iPad, même quand l’iPad se présente comme un Mac', () => {
+  it("les étapes de Safari sur iPhone et iPad, même quand l'iPad se présente comme un Mac", () => {
     expect(situationInstallation(appareil(IPHONE), null)).toBe('safari-ios')
     expect(situationInstallation(appareil(MAC, { pointsTactiles: 5 }), null)).toBe('safari-ios')
   })
@@ -56,13 +56,13 @@ describe('Ce que le navigateur permet pour installer le jeu', () => {
     expect(situationInstallation(appareil(EDGE_IPAD), null)).toBe('ios-autre')
   })
 
-  it('des étapes générales, sur un autre mobile (ou quand la fenêtre d’installation n’est pas encore proposée)', () => {
+  it("des étapes générales, sur un autre mobile (ou quand la fenêtre d'installation n'est pas encore proposée)", () => {
     expect(situationInstallation(appareil(ANDROID), null)).toBe('mobile-autre')
     expect(situationInstallation(appareil(KAIOS), null)).toBe('mobile-autre')
     expect(situationInstallation(appareil(KAIOS_SANS_ANDROID), null)).toBe('mobile-autre')
   })
 
-  it('les favoris sur ordinateur, même si le navigateur propose sa fenêtre d’installation', () => {
+  it("les favoris sur ordinateur, même si le navigateur propose sa fenêtre d'installation", () => {
     expect(situationInstallation(appareil(WINDOWS), invitation())).toBe('ordinateur')
     expect(situationInstallation(appareil(LINUX_FIREFOX), null)).toBe('ordinateur')
     // Sur Mac, le raccourci des favoris est ⌘ + D.
@@ -71,8 +71,8 @@ describe('Ce que le navigateur permet pour installer le jeu', () => {
   })
 })
 
-describe('La fenêtre d’installation du navigateur', () => {
-  it('est mise de côté quand le navigateur la propose, pour l’ouvrir au bon moment', () => {
+describe("La fenêtre d'installation du navigateur", () => {
+  it("est mise de côté quand le navigateur la propose, pour l'ouvrir au bon moment", () => {
     const page = new EventTarget()
     capturerInvitationNative(page)
     const evenement = invitation()
@@ -91,7 +91,7 @@ describe('La fenêtre d’installation du navigateur', () => {
   })
 })
 
-describe('Le refus de l’invitation, gardé sur l’appareil', () => {
+describe("Le refus de l'invitation, gardé sur l'appareil", () => {
   const stockage = () => {
     const donnees = new Map<string, string>()
     return { getItem: (cle: string) => donnees.get(cle) ?? null, setItem: (cle: string, valeur: string) => void donnees.set(cle, valeur) }

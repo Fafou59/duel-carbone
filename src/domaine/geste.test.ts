@@ -78,7 +78,7 @@ const geste = (champs: Partial<Geste> = {}): Geste => ({
 })
 
 describe("Calcul d'un Geste (Équivalent × Quantité)", () => {
-  it('multiplie la valeur de l’Équivalent par la Quantité : un steak de 120 g ≈ 3,36 kg CO2e', () => {
+  it("multiplie la valeur de l'Équivalent par la Quantité : un steak de 120 g ≈ 3,36 kg CO2e", () => {
     expect(calculerGeste(geste(), INSTANTANE).empreinte).toBeCloseTo(3.361, 3)
   })
 
@@ -94,14 +94,14 @@ describe("Calcul d'un Geste (Équivalent × Quantité)", () => {
     expect(steak.equivalent.url).toBe('https://impactco2.fr/outils/alimentation/boeuf')
   })
 
-  it('conserve l’usage et une fin de vie négative (le recyclage est déjà déduit du total)', () => {
+  it("conserve l'usage et une fin de vie négative (le recyclage est déjà déduit du total)", () => {
     const lavelinge = calculerGeste(geste({ id: 'lavelinge', equivalent: 'lavelinge', quantite: 1 }), INSTANTANE)
     expect(lavelinge.empreinte).toBe(513.42)
     expect(lavelinge.usage).toEqual({ total: 216.96, dureeAns: 12 })
     expect(lavelinge.finDeVie).toBe(-44.64)
   })
 
-  it('retire les étapes exclues, de l’empreinte comme de la Répartition', () => {
+  it("retire les étapes exclues, de l'empreinte comme de la Répartition", () => {
     // Comme le streaming « hors fabrication de l'écran » : on retire une étape publiée par l'ADEME.
     const sansTransport = calculerGeste(geste({ etapesExclues: ['Transport'] }), INSTANTANE)
     expect(sansTransport.empreinte).toBeCloseTo((28.00917 - 0.692503) * 0.12, 9)
@@ -144,7 +144,7 @@ describe('Validation du catalogue', () => {
     }
   })
 
-  it('refuse un Geste dont l’Équivalent a une unité encore à vérifier', () => {
+  it("refuse un Geste dont l'Équivalent a une unité encore à vérifier", () => {
     expect(() => validerCatalogue([geste({ id: 'film', equivalent: 'streamingvideo', quantite: 2 })], INSTANTANE)).toThrow(
       /film.*unité/,
     )
@@ -154,7 +154,7 @@ describe('Validation du catalogue', () => {
     expect(() => validerCatalogue([geste(), geste()], INSTANTANE)).toThrow(/steak.*deux fois/)
   })
 
-  it('refuse un Geste d’empreinte nulle qui n’est pas réservé aux Duels thématiques', () => {
+  it("refuse un Geste d'empreinte nulle qui n'est pas réservé aux Duels thématiques", () => {
     const marche = geste({ id: 'marche', equivalent: 'marche', quantite: 5, nature: 'trajet', parcours: 'quotidien-5km' })
     expect(() => validerCatalogue([marche], INSTANTANE)).toThrow(/marche.*Duels thématiques/)
     expect(() => validerCatalogue([{ ...marche, seulementEnDuelThematique: true }], INSTANTANE)).not.toThrow()
@@ -166,12 +166,12 @@ describe('Validation du catalogue', () => {
     expect(() => validerCatalogue([{ ...trajet, parcours: 'paris-new-york' }], INSTANTANE)).not.toThrow()
   })
 
-  it('refuse une étape exclue que l’ADEME ne publie pas pour cet Équivalent', () => {
+  it("refuse une étape exclue que l'ADEME ne publie pas pour cet Équivalent", () => {
     expect(() => validerCatalogue([geste({ etapesExclues: ['Emballage'] })], INSTANTANE)).toThrow(/steak.*Emballage/)
     expect(() => validerCatalogue([geste({ etapesExclues: ['Transport'] })], INSTANTANE)).not.toThrow()
   })
 
-  it('réserve aux Duels thématiques un agrégat national (une année d’émissions d’un secteur)', () => {
+  it("réserve aux Duels thématiques un agrégat national (une année d'émissions d'un secteur)", () => {
     const agregat = geste({ id: 'pny', equivalent: 'avion-pny', quantite: 1, nature: 'agregat' })
     expect(() => validerCatalogue([agregat], INSTANTANE)).toThrow(/pny.*agrégat/)
     expect(() => validerCatalogue([{ ...agregat, seulementEnDuelThematique: true }], INSTANTANE)).not.toThrow()

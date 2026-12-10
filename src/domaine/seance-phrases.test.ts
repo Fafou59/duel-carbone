@@ -47,7 +47,7 @@ describe('la catégorie de place', () => {
   })
 })
 
-describe('la catégorie de place, d’après le vrai Classement', () => {
+describe("la catégorie de place, d'après le vrai Classement", () => {
   const DUELS = genererPartie({
     gestes: GESTES_CALCULES,
     thematiques: DUELS_THEMATIQUES,
@@ -107,7 +107,7 @@ describe('les phrases', () => {
   })
 
   // « Un seul Duel » parle du Duel, pas du Participant : il est permis.
-  it('n’accorde rien au masculin ni au féminin (on ne sait rien du Participant)', () => {
+  it("n'accorde rien au masculin ni au féminin (on ne sait rien du Participant)", () => {
     for (const phrase of Object.values(PHRASES_DE_PLACE).flat()) {
       expect(phrase).not.toMatch(/\b(seule?(?! Duel)|placée?|prête?|arrivée?|concentrée?|premiers? ex aequo|dernière? place)\b/i)
     }

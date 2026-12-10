@@ -95,7 +95,7 @@ export function ModeAnimation({
       setEtat({
         ecran: 'creation',
         enCreation: false,
-        erreur: 'La Séance n’a pas pu être créée. Vérifie la connexion à Internet, puis réessaie.',
+        erreur: "La Séance n'a pas pu être créée. Vérifie la connexion à Internet, puis réessaie.",
       })
       return
     }

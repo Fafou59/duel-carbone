@@ -12,7 +12,7 @@ const chauffageGaz = gesteCalcule('chauffage-gaz')
 const smartphone = gesteCalcule('smartphone')
 
 describe("Tableau comparatif de l'explication", () => {
-  it('a une colonne par Geste, dans l’ordre du Duel', () => {
+  it("a une colonne par Geste, dans l'ordre du Duel", () => {
     const t = tableauComparatif({ a: avocat, b: steak })
     expect(t.colonnes.map((g) => g.id)).toEqual(['avocat', 'steak-boeuf'])
   })

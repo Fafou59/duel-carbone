@@ -10,7 +10,7 @@ describe.each([
   ['la vitrine', () => <Vitrine />],
   ['la frise', () => <Frise />],
 ])('%s', (_, afficher) => {
-  it('s’arrête d’un clic (ou d’un toucher), et repart d’un second', () => {
+  it("s'arrête d'un clic (ou d'un toucher), et repart d'un second", () => {
     const { container } = render(afficher())
     const commande = screen.getByRole('button', { name: 'Mettre en pause le défilement des icônes' })
     expect(commande).toHaveAttribute('aria-pressed', 'false')
@@ -30,7 +30,7 @@ describe.each([
  * même vitesse à l'écran même si elles n'ont pas le même nombre d'icônes.
  */
 describe('la vitesse des rubans', () => {
-  it('donne à chaque ruban son nombre d’icônes, dont le CSS tire la durée du tour', () => {
+  it("donne à chaque ruban son nombre d'icônes, dont le CSS tire la durée du tour", () => {
     const { container } = render(<Vitrine />)
     const rubans = [...container.querySelectorAll<HTMLElement>('.ruban')]
     expect(rubans).toHaveLength(2)

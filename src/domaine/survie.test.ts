@@ -312,7 +312,7 @@ describe('Reprendre une Survie interrompue', () => {
     expect(scoreDeSurvie(etat!)).toBe(2)
   })
 
-  it('reste sur la révélation si le Duel suivant n’avait pas encore été tiré', () => {
+  it("reste sur la révélation si le Duel suivant n'avait pas encore été tiré", () => {
     const etat = reprendreSurvie(DUELS.slice(0, 2), ['g60', 'g50'])
     expect(etat?.phase).toBe('revelation')
   })
@@ -335,7 +335,7 @@ describe('Reprendre une Survie interrompue', () => {
 })
 
 describe('La Survie gardée par la mémoire, puis relue', () => {
-  it('retrouve les Duels, la Difficulté de leur place et les textes d’un Boss thématique', () => {
+  it("retrouve les Duels, la Difficulté de leur place et les textes d'un Boss thématique", () => {
     const t = DUELS_THEMATIQUES.find((d) => d.titre === 'Poisson ou viande ?')!
     // Cinq Duels ordinaires, puis le Boss thématique du Palier 1.
     const codes = [...Array.from({ length: 5 }, () => 'steak-boeuf>pates'), `${t.a}>${t.b}`]
@@ -365,7 +365,7 @@ describe('La Survie gardée par la mémoire, puis relue', () => {
   })
 })
 
-describe('Les réponses de la Survie envoyées pour le Taux d’erreur', () => {
+describe("Les réponses de la Survie envoyées pour le Taux d'erreur", () => {
   const codes = Array.from({ length: 25 }, (_, k) => `g${k}>g${k + 30}`)
   const reponses = (n: number) => codes.slice(0, n).map((code) => code.split('>')[1])
 
@@ -376,7 +376,7 @@ describe('Les réponses de la Survie envoyées pour le Taux d’erreur', () => {
     expect(envoiDeSurvie(codes, reponses(20), false)).toEqual({ duels: codes.slice(10, 20), choix: reponses(20).slice(10) })
   })
 
-  it('à la fin, envoie seulement ce qui ne l’a pas encore été', () => {
+  it("à la fin, envoie seulement ce qui ne l'a pas encore été", () => {
     expect(envoiDeSurvie(codes, reponses(1), true)).toEqual({ duels: codes.slice(0, 1), choix: reponses(1) })
     expect(envoiDeSurvie(codes, reponses(23), true)).toEqual({ duels: codes.slice(20, 23), choix: reponses(23).slice(20) })
     // Tombé pile au 20e Duel : la dizaine part une seule fois.

@@ -63,7 +63,7 @@ async function lireUneCreation(requete: Request): Promise<{ duels: string[] } | 
   if (typeof corps !== 'object' || corps === null) return 'JSON illisible'
   const { duels } = corps as Record<string, unknown>
   // Le serveur ne croit pas les Duels sur parole : 10 paires jouables, toutes différentes (comme le Taux d'erreur).
-  if (!duelsDUnePartieLibre(duels, GESTES_CALCULES, DUELS_THEMATIQUES)) return 'ces Duels ne viennent pas d’un tirage'
+  if (!duelsDUnePartieLibre(duels, GESTES_CALCULES, DUELS_THEMATIQUES)) return "ces Duels ne viennent pas d'un tirage"
   return { duels: duels as string[] }
 }
 
@@ -113,7 +113,7 @@ export async function traiterUneSeance(requete: Request, env: EnvironnementDesSe
     const informations = await objet.informations()
     return informations ? json(200, { code, ...informations }) : erreur(404, 'Séance inconnue')
   } catch (panne) {
-    console.error('Séance : l’objet ne répond pas.', panne)
+    console.error("Séance : l'objet ne répond pas.", panne)
     return erreur(503, 'Séances indisponibles')
   }
 }

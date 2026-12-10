@@ -50,7 +50,7 @@ describe('Glisser vers le bas pour fermer une fenêtre', () => {
     expect(fenetre.style.getPropertyValue('--glissement')).toBe('')
   })
 
-  it('ne fait rien si le contenu n’est pas tout en haut : le doigt fait remonter le texte', () => {
+  it("ne fait rien si le contenu n'est pas tout en haut : le doigt fait remonter le texte", () => {
     const onFermer = vi.fn()
     const { getByTestId } = render(<Fenetre onFermer={onFermer} />)
     getByTestId('fenetre').scrollTop = 50

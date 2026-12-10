@@ -45,10 +45,10 @@ const conseil = (id: string, declencheurs: string[], champs: Partial<Conseil> = 
   ...champs,
 })
 
-describe('Les chiffres d’un Conseil, calculés à partir de l’Instantané', () => {
+describe("Les chiffres d'un Conseil, calculés à partir de l'Instantané", () => {
   const valeurs = valeursDe(instantane)
 
-  it('lit la valeur d’un Équivalent, une étape de sa Répartition et sa fabrication', () => {
+  it("lit la valeur d'un Équivalent, une étape de sa Répartition et sa fabrication", () => {
     expect(valeurs.valeur('boeuf')).toBe(28)
     expect(valeurs.etape('smartphone', 'Construction')).toBe(77)
     expect(valeurs.fabrication('smartphone')).toBe(79)
@@ -107,7 +107,7 @@ describe('Le choix du Conseil de fin de Partie', () => {
     }
   })
 
-  it('sinon, prend l’un des Conseils dont un Geste déclencheur est dans la Partie', () => {
+  it("sinon, prend l'un des Conseils dont un Geste déclencheur est dans la Partie", () => {
     const choisis = new Set<string>()
     for (let graine = 0; graine < 30; graine++) {
       choisis.add(
@@ -144,7 +144,7 @@ describe('Le choix du Conseil de fin de Partie', () => {
     expect(choisi.id).toBe('steak')
   })
 
-  it('reprend les Conseils récents s’ils sont tous déjà vus (le jeu en montre toujours un)', () => {
+  it("reprend les Conseils récents s'ils sont tous déjà vus (le jeu en montre toujours un)", () => {
     const choisi = choisirConseil({
       conseils: [jean],
       gestesDeLaPartie: ['jean'],
@@ -160,8 +160,8 @@ describe('Le choix du Conseil de fin de Partie', () => {
   })
 })
 
-describe('Le lien « En savoir plus » d’un Conseil', () => {
-  it('nomme le site de l’ADEME où il mène', () => {
+describe("Le lien « En savoir plus » d'un Conseil", () => {
+  it("nomme le site de l'ADEME où il mène", () => {
     expect(siteDuLien('https://nosgestesclimat.fr/actions/transport/covoiturage-quotidien')).toBe('Nos Gestes Climat')
     expect(siteDuLien('https://impactco2.fr/doc/questions-frequentes')).toBe('Impact CO2')
   })
@@ -183,7 +183,7 @@ describe('Le choix du Conseil de fin de Séance', () => {
     expect(choisirConseilDeSeance({ conseils: tous, gestesDesDuels: duels, recents: [], hasard }).id).toBe('jean')
   })
 
-  it('écarte les Conseils récents de l’Animateur', () => {
+  it("écarte les Conseils récents de l'Animateur", () => {
     const duels: [string, string][] = [
       ['jean', 'pull'],
       ['paris-new-york', 'tgv'],
@@ -191,7 +191,7 @@ describe('Le choix du Conseil de fin de Séance', () => {
     expect(choisirConseilDeSeance({ conseils: tous, gestesDesDuels: duels, recents: ['jean'], hasard }).id).toBe('avion')
   })
 
-  it('sans Conseil lié aux Duels, en prend un autre qui n’est pas récent', () => {
+  it("sans Conseil lié aux Duels, en prend un autre qui n'est pas récent", () => {
     const choisi = choisirConseilDeSeance({ conseils: tous, gestesDesDuels: [['television', 'pull']], recents: ['steak', 'avion'], hasard })
     expect(choisi.id).toBe('jean')
   })

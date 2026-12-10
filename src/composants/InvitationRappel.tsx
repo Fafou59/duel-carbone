@@ -28,12 +28,12 @@ const aideIci = () => aideAuDeblocage(navigator.userAgent, navigator.maxTouchPoi
 function Message({ rappel, aide }: { rappel: Rappel; aide: string }) {
   switch (rappel.etat) {
     case 'actif':
-      return <p>✓ C’est noté : le Rappel du matin arrivera demain à 7 h. Tu peux l’arrêter quand tu veux.</p>
+      return <p>✓ C'est noté : le Rappel du matin arrivera demain à 7 h. Tu peux l'arrêter quand tu veux.</p>
     case 'bloque':
       return (
         <>
           <p>
-            <strong>Le Rappel n’est pas activé :</strong> ton navigateur bloque les notifications de Duel Carbone.
+            <strong>Le Rappel n'est pas activé :</strong> ton navigateur bloque les notifications de Duel Carbone.
           </p>
           <p>{aide} Puis touche « Réessayer ».</p>
         </>
@@ -41,14 +41,14 @@ function Message({ rappel, aide }: { rappel: Rappel; aide: string }) {
     case 'ignore':
       return (
         <p>
-          <strong>Le Rappel n’est pas activé :</strong> tu n’as pas autorisé les notifications. Touche à nouveau le
+          <strong>Le Rappel n'est pas activé :</strong> tu n'as pas autorisé les notifications. Touche à nouveau le
           bouton pour réessayer.
         </p>
       )
     case 'echec':
       return (
         <p>
-          <strong>Le Rappel n’a pas pu être activé</strong> (le serveur ne répond pas). Réessaie un peu plus tard.
+          <strong>Le Rappel n'a pas pu être activé</strong> (le serveur ne répond pas). Réessaie un peu plus tard.
         </p>
       )
     default:
@@ -69,11 +69,11 @@ function Boutons({ rappel, children }: { rappel: Rappel; children?: ReactNode })
           {rappel.essai && (
             // Sur les aperçus seulement (le serveur le dit) : la tâche de 7 h n'y tourne pas.
             <button type="button" className="bouton bouton--secondaire" onClick={() => void rappel.essayer().then((ok) => setEssai(ok ? 'envoye' : 'echec'))}>
-              Essai : m’envoyer le Rappel dans 10 s
+              Essai : m'envoyer le Rappel dans 10 s
             </button>
           )}
         </div>
-        {essai && <p>{essai === 'envoye' ? 'Envoi demandé : ferme le jeu, le Rappel arrive dans 10 s.' : 'L’essai n’a pas pu être demandé.'}</p>}
+        {essai && <p>{essai === 'envoye' ? 'Envoi demandé : ferme le jeu, le Rappel arrive dans 10 s.' : "L'essai n'a pas pu être demandé."}</p>}
       </>
     )
   }
@@ -145,12 +145,12 @@ export function InvitationRappelVue({ rappel, situation, onEcarter, mesurer, aid
       <section className="installation" aria-labelledby="rappel-titre">
         <h3 id="rappel-titre">Ne rate pas le Duel de demain</h3>
         <p>
-          Pour recevoir le Rappel du matin, chaque jour à 7 h, installe d’abord Duel Carbone sur ton écran d’accueil, puis
+          Pour recevoir le Rappel du matin, chaque jour à 7 h, installe d'abord Duel Carbone sur ton écran d'accueil, puis
           ouvre-le depuis là : le jeu te le proposera.
         </p>
         <div className="installation__actions">
           <button type="button" className="bouton" aria-expanded={deplie} aria-controls={idEtapes} onClick={basculer}>
-            Comment l’installer ?
+            Comment l'installer ?
           </button>
           {boutonNonMerci}
         </div>
@@ -167,7 +167,7 @@ export function InvitationRappelVue({ rappel, situation, onEcarter, mesurer, aid
     <section className="installation" aria-labelledby="rappel-titre">
       <h3 id="rappel-titre">Ne rate pas le Duel de demain</h3>
       {rappel.etat !== 'actif' && (
-        <p>Chaque jour à 7 h, le Rappel du matin t’annonce le nouveau Duel par une notification. Rien d’autre, et tu l’arrêtes quand tu veux.</p>
+        <p>Chaque jour à 7 h, le Rappel du matin t'annonce le nouveau Duel par une notification. Rien d'autre, et tu l'arrêtes quand tu veux.</p>
       )}
       <div role="status" className="rappel__message">
         <Message rappel={rappel} aide={aide} />
@@ -227,7 +227,7 @@ export function ReglageRappel({ service, mesurer = mesurerPourDeVrai }: PropsBra
     case 'installer-d-abord':
       return (
         <p>
-          Sur iPhone et iPad, installe d’abord Duel Carbone sur ton écran d’accueil (voir « Installer le jeu »), puis
+          Sur iPhone et iPad, installe d'abord Duel Carbone sur ton écran d'accueil (voir « Installer le jeu »), puis
           ouvre-le depuis là pour activer le Rappel.
         </p>
       )

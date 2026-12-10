@@ -58,7 +58,7 @@ function outilsDeTest() {
 const BONJOUR = { type: 'bonjour', role: 'animateur', jeton: 'abcdefghijklmnopqrstuvwxyz' } as const
 
 describe('les Séances, vues du navigateur', () => {
-  it('créent une Séance et rendent son code et le jeton de l’Animateur', async () => {
+  it("créent une Séance et rendent son code et le jeton de l'Animateur", async () => {
     const faireFetch = vi.fn((_adresse: string, _init?: RequestInit) => reponse({ code: 'K7RM4P', jetonAnimateur: 'secret' }, 201))
     const serveur = serveurDesSeances({ faireFetch: faireFetch as unknown as typeof fetch })
     expect(await serveur.creer({ duels: ['a>b'] })).toEqual({ code: 'K7RM4P', jetonAnimateur: 'secret' })
@@ -100,7 +100,7 @@ describe('la connexion à une Séance', () => {
     return { connexion, sockets, attentes, messages, etats }
   }
 
-  it('se présente avec son jeton à l’ouverture, et transmet les messages du serveur', () => {
+  it("se présente avec son jeton à l'ouverture, et transmet les messages du serveur", () => {
     const { sockets, messages, etats } = brancher()
     expect(sockets[0].adresse).toBe('wss://duelcarbone.fr/api/seance/K7RM4P/connexion')
     sockets[0].ouvrir()
@@ -112,7 +112,7 @@ describe('la connexion à une Séance', () => {
     expect(etats).toEqual(['connexion', 'connecte'])
   })
 
-  it('se rétablit d’elle-même après une coupure, et se représente', () => {
+  it("se rétablit d'elle-même après une coupure, et se représente", () => {
     const { sockets, attentes, etats } = brancher()
     sockets[0].ouvrir()
     sockets[0].couper(1006)
@@ -128,7 +128,7 @@ describe('la connexion à une Séance', () => {
     expect(etats.at(-1)).toBe('connecte')
   })
 
-  it('s’arrête pour de bon quand le serveur ferme la Séance, refuse le jeton ou retire le Participant', () => {
+  it("s'arrête pour de bon quand le serveur ferme la Séance, refuse le jeton ou retire le Participant", () => {
     for (const fin of [
       (ws: FausseWebSocket) => ws.couper(1000),
       (ws: FausseWebSocket) => ws.couper(4003),
@@ -144,7 +144,7 @@ describe('la connexion à une Séance', () => {
     }
   })
 
-  it('n’envoie une commande que si la connexion est ouverte', () => {
+  it("n'envoie une commande que si la connexion est ouverte", () => {
     const { connexion, sockets } = brancher()
     const avancer = { type: 'avancer', depuis: { phase: 'attente' }, conseil: null } as const
     expect(connexion.envoyer(avancer)).toBe(false)
@@ -153,7 +153,7 @@ describe('la connexion à une Séance', () => {
     expect(sockets[0].envoyes.at(-1)).toBe(JSON.stringify(avancer))
   })
 
-  it('se ferme sans chercher à revenir quand on quitte l’écran', () => {
+  it("se ferme sans chercher à revenir quand on quitte l'écran", () => {
     const { connexion, sockets, attentes, etats } = brancher()
     sockets[0].ouvrir()
     connexion.fermer()

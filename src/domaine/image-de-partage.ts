@@ -153,7 +153,7 @@ export function miseEnPageDeLImage({ numero, score, bonnes, serie = 0 }: Donnees
     ...message(score),
     ...grille(bonnes, 1185),
     ...(avecSerie
-      ? [texte(`🔥 Série : ${serie} jour${serie > 1 ? 's' : ''} d’affilée`, 1328, 42, 600, c.discret)]
+      ? [texte(`🔥 Série : ${serie} jour${serie > 1 ? 's' : ''} d'affilée`, 1328, 42, 600, c.discret)]
       : []),
     // Sous la carte : l'invitation, et l'adresse du jeu dans une pastille (le lien n'est pas cliquable dans une Story).
     texte('Sauras-tu faire mieux ?', 1490, 56, 800, c.encre),

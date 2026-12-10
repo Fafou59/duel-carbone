@@ -67,13 +67,13 @@ export const pourcent = (n: number) => `${n}\u00a0%`
 export function phraseDuRang(rang: RangDuJour): string {
   switch (rang.type) {
     case 'pourcentage':
-      return `Tu as fait mieux ou autant que ${pourcent(rang.pourcentage)} des joueurs jusqu’ici.`
+      return `Tu as fait mieux ou autant que ${pourcent(rang.pourcentage)} des joueurs jusqu'ici.`
     case 'sansFaute':
       return rang.pourcentage === 0
-        ? 'Sans-faute ! Personne d’autre n’y est arrivé aujourd’hui, pour l’instant.'
-        : `Sans-faute, comme ${pourcent(rang.pourcentage)} des joueurs jusqu’ici.`
+        ? "Sans-faute ! Personne d'autre n'y est arrivé aujourd'hui, pour l'instant."
+        : `Sans-faute, comme ${pourcent(rang.pourcentage)} des joueurs jusqu'ici.`
     case 'encouragement':
-      return 'Chaque Duel raté t’en apprend un peu plus. Revanche demain !'
+      return "Chaque Duel raté t'en apprend un peu plus. Revanche demain !"
   }
 }
 

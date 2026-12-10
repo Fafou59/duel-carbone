@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test'
 /** Les dimensions d'une image PNG, lues dans son en-tête (largeur et hauteur aux octets 16 et 20). */
 const dimensionsPng = (octets: Buffer) => ({ largeur: octets.readUInt32BE(16), hauteur: octets.readUInt32BE(20) })
 
-test('l’image de partage est un PNG de 1200 × 630', async ({ request }) => {
+test("l'image de partage est un PNG de 1200 × 630", async ({ request }) => {
   const reponse = await request.get('/apercu-partage.png')
   expect(reponse.status()).toBe(200)
   expect(reponse.headers()['content-type']).toBe('image/png')
@@ -41,7 +41,7 @@ test.describe('sans JavaScript', () => {
 
 test('avec JavaScript, la présentation laisse la place au jeu', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'S’entraîner' }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: "S'entraîner" }).first()).toBeVisible()
   await expect(page.getByText(/active JavaScript/)).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 })
@@ -50,7 +50,7 @@ test.describe('avec le service worker (mode hors ligne)', () => {
   // Les autres tests le coupent (playwright.config.ts) ; ici, on veut justement le voir à l'œuvre.
   test.use({ serviceWorkers: 'allow' })
 
-  test('ne remplace ni robots.txt, ni sitemap.xml, ni l’image de partage par le jeu', async ({ page }) => {
+  test("ne remplace ni robots.txt, ni sitemap.xml, ni l'image de partage par le jeu", async ({ page }) => {
     await page.goto('/')
     // On attend que le service worker soit installé et pilote la page (il se met en place à la première visite).
     await page.evaluate(() => navigator.serviceWorker.ready)

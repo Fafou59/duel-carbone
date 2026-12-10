@@ -224,7 +224,7 @@ export function DuelDeSeance({
                 <span aria-hidden="true">✓ </span>Réponse envoyée · <strong>{repondus}</strong>/{participants} ont répondu
               </p>
               <p className="telephone__bandeau-discret">
-                <span aria-hidden="true">👀 </span>Regarde l’écran : la réponse va être révélée.
+                <span aria-hidden="true">👀 </span>Regarde l'écran : la réponse va être révélée.
               </p>
             </>
           ) : (

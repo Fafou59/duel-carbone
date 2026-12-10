@@ -139,29 +139,29 @@ const PARTIES: PartieDeLecture[] = [
           fabriqués, alors que les autres sont des inventaires des émissions en France.
         </p>
         <p>
-          Chaque Duel du jour terminé fait grandir ta Série : le nombre de Duels du jour joués d’affilée. Si tu manques
+          Chaque Duel du jour terminé fait grandir ta Série : le nombre de Duels du jour joués d'affilée. Si tu manques
           un jour, elle retombe à zéro, sauf si un Joker la protège. Tu gagnes un Joker tous les{' '}
           {REGLES.serie.palierDuJoker} jours de Série ({REGLES.serie.palierDuJoker}, {2 * REGLES.serie.palierDuJoker},{' '}
           {3 * REGLES.serie.palierDuJoker} jours…), et tu peux en garder {REGLES.serie.jokersMaximum}. Il sert tout seul,
-          un par jour manqué, et seulement s’il sauve ta Série : si tu manques plus de jours que tu n’as de Jokers, elle
+          un par jour manqué, et seulement s'il sauve ta Série : si tu manques plus de jours que tu n'as de Jokers, elle
           repart de zéro et tes Jokers restent pour la suivante. Un jour protégé ne casse pas la Série, mais ne la fait
           pas avancer : 10 jours joués, un jour protégé puis un jour joué, cela fait 11. Ta Série et tes Jokers sont
           gardés dans ton navigateur, sur cet appareil.
         </p>
         <p>
           Une fois ton Duel du jour joué, le Rang du jour te dit où tu te situes : « Tu as fait mieux ou autant que
-          x % des joueurs jusqu’ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
-          bouge au fil de la journée. Il n’apparaît qu’à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la
-          journée, et seule la première Partie du jour de chaque appareil compte, si elle se termine avant minuit. L’Entraînement
-          n’a pas de Rang.
+          x % des joueurs jusqu'ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
+          bouge au fil de la journée. Il n'apparaît qu'à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la
+          journée, et seule la première Partie du jour de chaque appareil compte, si elle se termine avant minuit. L'Entraînement
+          n'a pas de Rang.
         </p>
         <p>
-          Dans le Duel du jour comme à l’Entraînement, chaque réponse dévoile aussi la part des réponses identiques à la
+          Dans le Duel du jour comme à l'Entraînement, chaque réponse dévoile aussi la part des réponses identiques à la
           tienne : « 72&nbsp;%
-          comme toi », avec une petite barre. Si tu as trouvé, c’est la part des bonnes réponses ; si tu t’es trompé,
+          comme toi », avec une petite barre. Si tu as trouvé, c'est la part des bonnes réponses ; si tu t'es trompé,
           celle des réponses fausses. Elle compte toutes les réponses données à cette paire de gestes, quel que soit le
-          jour, dans un sens ou dans l’autre (le jean face au pull, ou le pull face au jean). Ce sont des réponses et
-          non des joueurs : on peut retomber sur une même paire. Elle n’apparaît qu’à partir de{' '}
+          jour, dans un sens ou dans l'autre (le jean face au pull, ou le pull face au jean). Ce sont des réponses et
+          non des joueurs : on peut retomber sur une même paire. Elle n'apparaît qu'à partir de{' '}
           {REGLES.tauxDErreur.reponsesMinimum} réponses.
         </p>
       </>
@@ -359,14 +359,14 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Chaque jour à {HEURE_DU_RAPPEL} h, heure de Paris, le Rappel du matin t’annonce par une notification que le nouveau Duel du
-          jour est prêt : « Duel Carbone n° … – C’est l’heure du Duel Carbone ! ⚔️ ». Le même pour tous, il ne
-          dévoile rien des Duels, et un toucher ouvre le jeu. S’il n’a pas pu t’arriver avant minuit (téléphone
-          éteint), il disparaît : tu ne recevras jamais l’annonce du Duel de la veille.
+          Chaque jour à {HEURE_DU_RAPPEL} h, heure de Paris, le Rappel du matin t'annonce par une notification que le nouveau Duel du
+          jour est prêt : « Duel Carbone n° … – C'est l'heure du Duel Carbone ! ⚔️ ». Le même pour tous, il ne
+          dévoile rien des Duels, et un toucher ouvre le jeu. S'il n'a pas pu t'arriver avant minuit (téléphone
+          éteint), il disparaît : tu ne recevras jamais l'annonce du Duel de la veille.
         </p>
         <p>
-          Tu le demandes toi-même, à la fin du Duel du jour ou ici, et tu l’arrêtes quand tu veux. Sur iPhone et
-          iPad, il faut d’abord installer le jeu sur l’écran d’accueil. Pour l’envoyer, le serveur garde l’adresse de
+          Tu le demandes toi-même, à la fin du Duel du jour ou ici, et tu l'arrêtes quand tu veux. Sur iPhone et
+          iPad, il faut d'abord installer le jeu sur l'écran d'accueil. Pour l'envoyer, le serveur garde l'adresse de
           notification de ton appareil, sans rien savoir de tes Parties : le détail est dans les{' '}
           <a href={ADRESSES.mentionsLegales}>Mentions légales et vie privée</a>.
         </p>
@@ -380,10 +380,10 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Pour ne manquer aucun Duel du jour, installe Duel Carbone sur l’écran d’accueil de ton téléphone : il
-          s’ouvre en un geste, en plein écran, comme une appli. Il fonctionne aussi hors ligne : une fois le jeu
+          Pour ne manquer aucun Duel du jour, installe Duel Carbone sur l'écran d'accueil de ton téléphone : il
+          s'ouvre en un geste, en plein écran, comme une appli. Il fonctionne aussi hors ligne : une fois le jeu
           ouvert, plus besoin de réseau pour jouer (dans le métro, en avion…). Rien à télécharger depuis un magasin
-          d’applications, et toujours ni compte ni cookie.
+          d'applications, et toujours ni compte ni cookie.
         </p>
         <GuideInstallation />
       </>
@@ -391,7 +391,7 @@ const PARTIES: PartieDeLecture[] = [
   },
   {
     id: 'empreinte',
-    titre: 'L’empreinte de ce jeu',
+    titre: "L'empreinte de ce jeu",
     contenu: (
       <>
         <p>

@@ -38,7 +38,7 @@ async function paireDeLaRfc(): Promise<PaireDeCles> {
 }
 
 describe('Web Push en Web Crypto pur (le Rappel du matin)', () => {
-  it('chiffre exactement comme l’exemple de la RFC 8291', async () => {
+  it("chiffre exactement comme l'exemple de la RFC 8291", async () => {
     const corps = await chiffrer(
       { endpoint: 'https://exemple.test/push', keys: { p256dh: UA_PUBLIC, auth: AUTH } },
       'When I grow up, I want to be a watermelon',

@@ -71,7 +71,7 @@ async function rejoindre(page: Page, code: string, pseudo: string, deja: Ecrans,
   await analyser(page, 'téléphone : rejoindre', deja)
   await champ.pressSequentially(pseudo)
   await champ.press('Enter')
-  await expect(page.getByRole('heading', { name: `C’est bon, ${pseudo} !` })).toBeVisible()
+  await expect(page.getByRole('heading', { name: `C'est bon, ${pseudo} !` })).toBeVisible()
   await analyser(page, 'téléphone : attente', deja)
 }
 
@@ -83,7 +83,7 @@ async function parcourirLeCarrousel(page: Page, deja: Ecrans) {
   await tabulerJusqua(page, /^Comment ça marche$/)
   await page.keyboard.press('Enter')
   const fenetre = page.getByRole('dialog', { name: 'Comment ça marche' })
-  const titres = ['Affiche l’écran', 'Fais entrer les participants', 'Lance les duels', 'Découvrez le podium']
+  const titres = ["Affiche l'écran", 'Fais entrer les participants', 'Lance les duels', 'Découvrez le podium']
   for (const [i, titre] of titres.entries()) {
     if (i > 0) await page.keyboard.press('ArrowRight')
     await expect(fenetre.getByText(`Étape ${i + 1} sur 4 : ${titre}`)).toBeAttached()
@@ -238,7 +238,7 @@ for (const theme of ['light', 'dark'] as const) {
  * (décidé le 28/11). Ni jauge, ni part de la salle, ni classement : la fin montre « Les 10 Duels sont joués ! » et le
  * Conseil. axe-core sur l'écran de fin, en mode clair et en mode sombre.
  */
-test('une discussion collective, sans aucun téléphone, jusqu’à la fin', async ({ browser }) => {
+test("une discussion collective, sans aucun téléphone, jusqu'à la fin", async ({ browser }) => {
   test.setTimeout(120_000)
   for (const theme of ['light', 'dark'] as const) {
     const ordinateur = await nouveauContexte(browser, theme, 1280, 720)
@@ -286,7 +286,7 @@ async function verifierLaMiseEnPage(animateur: Page, { sansDefiler }: { sansDefi
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`l’écran de l’Animateur sur un téléphone, en paysage puis debout (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({
+  test(`l'écran de l'Animateur sur un téléphone, en paysage puis debout (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({
     browser,
   }) => {
     test.setTimeout(240_000)

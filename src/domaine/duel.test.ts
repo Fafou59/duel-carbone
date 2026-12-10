@@ -17,7 +17,7 @@ const geste = (id: string, empreinte: number): GesteCalcule => ({
 const steak = geste('steak', 3.361)
 const avocat = geste('avocat', 0.3105)
 
-describe('Règles d’un Duel', () => {
+describe("Règles d'un Duel", () => {
   it('désigne le Geste qui émet le plus, quel que soit son côté', () => {
     const duels: Duel[] = [
       { a: steak, b: avocat },

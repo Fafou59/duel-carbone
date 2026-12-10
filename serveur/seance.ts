@@ -206,7 +206,7 @@ export class Seance extends DurableObject<EnvironnementDeLaSeance> {
           const sienne = autre.deserializeAttachment() as Fiche | null
           if (sienne?.role === 'participant' && sienne.numero === message.numero) {
             this.envoyer(autre, { type: 'retire' })
-            autre.close(FERMETURE_RETIRE, 'Retiré par l’Animateur')
+            autre.close(FERMETURE_RETIRE, "Retiré par l'Animateur")
           }
         }
         return this.diffuser(memoire)
@@ -333,7 +333,7 @@ export class Seance extends DurableObject<EnvironnementDeLaSeance> {
       await compterUneSalle(this.env.BASE, salle)
     } catch (panne) {
       // Quota du jour épuisé, base injoignable : la Séance continue, ces réponses ne seront simplement pas comptées.
-      console.error('Séance : le Taux d’erreur n’a pas pu être compté.', panne)
+      console.error("Séance : le Taux d'erreur n'a pas pu être compté.", panne)
     }
   }
 

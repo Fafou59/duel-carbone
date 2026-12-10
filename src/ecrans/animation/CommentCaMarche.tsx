@@ -15,7 +15,7 @@ import './CommentCaMarche.css'
 
 const VUES: { titre: string; texte: string; image: ReactNode }[] = [
   {
-    titre: 'Affiche l’écran',
+    titre: "Affiche l'écran",
     texte: 'Sur un projecteur, une télé, ou ton téléphone posé en paysage.',
     image: <ImageEcran />,
   },
@@ -106,7 +106,7 @@ function Carrousel({ onFermer }: { onFermer: () => void }) {
         ref={piste}
         className="carrousel__piste"
         role="group"
-        aria-label="Les étapes d’une Séance"
+        aria-label="Les étapes d'une Séance"
         tabIndex={0}
         onScroll={surDefilement}
         onPointerDown={prendreLaMain}
@@ -132,7 +132,7 @@ function Carrousel({ onFermer }: { onFermer: () => void }) {
           ← Précédent
         </button>
         <button type="button" className="bouton" onClick={() => (vue === DERNIERE ? onFermer() : aller(vue + 1))}>
-          {vue === DERNIERE ? 'C’est compris' : 'Suivant →'}
+          {vue === DERNIERE ? "C'est compris" : 'Suivant →'}
         </button>
       </div>
     </div>

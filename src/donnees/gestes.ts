@@ -37,7 +37,7 @@ export const FOURCHETTES_DE_QUANTITE: Partial<Record<Nature, Record<string, [num
 export const HORS_FOURCHETTE: Record<string, string> = {
   'mangue-avion': 'Une mangue entière (400 g) : validé par Fabien (issue 93).',
   'mangue-bateau': 'Une mangue entière (400 g) : validé par Fabien (issue 93).',
-  'eau-bouteille': 'Une bouteille de 1,5 L : plus qu’un verre, à trancher.',
+  'eau-bouteille': "Une bouteille de 1,5 L : plus qu'un verre, à trancher.",
   'eau-robinet': 'Même volume que la bouteille (1,5 L), pour leur Duel thématique : à trancher.',
 }
 
@@ -284,7 +284,7 @@ export const GESTES: Geste[] = [
     sousTitre: '200 g',
     equivalent: 'cheeseburger',
     quantite: 0.2,
-    justification: 'Poids moyen d’un cheeseburger de restaurant (pain, steak, fromage et garniture).',
+    justification: "Poids moyen d'un cheeseburger de restaurant (pain, steak, fromage et garniture).",
     nature: 'aliment',
   },
   {
@@ -499,7 +499,7 @@ export const GESTES: Geste[] = [
     sousTitre: 'un mug de 25 cl',
     equivalent: 'cafe',
     quantite: 0.25,
-    justification: 'Contenance courante d’un mug.',
+    justification: "Contenance courante d'un mug.",
     nature: 'boisson',
   },
   {
@@ -508,7 +508,7 @@ export const GESTES: Geste[] = [
     sousTitre: 'un mug de 25 cl',
     equivalent: 'the',
     quantite: 0.25,
-    justification: 'Contenance courante d’un mug.',
+    justification: "Contenance courante d'un mug.",
     nature: 'boisson',
   },
   {
@@ -517,7 +517,7 @@ export const GESTES: Geste[] = [
     sousTitre: '25 cl',
     equivalent: 'laitdevache',
     quantite: 0.25,
-    justification: 'Contenance courante d’un grand verre.',
+    justification: "Contenance courante d'un grand verre.",
     nature: 'boisson',
   },
   {
@@ -1055,7 +1055,7 @@ export const GESTES: Geste[] = [
     sousTitre: 'aller simple, 1 passager',
     equivalent: 'avion-courtcourrier',
     quantite: 660,
-    justification: 'Environ 660 km à vol d’oiseau entre Paris et Marseille, × facteur ADEME « avion trajet court ».',
+    justification: "Environ 660 km à vol d'oiseau entre Paris et Marseille, × facteur ADEME « avion trajet court ».",
     nature: 'trajet',
     parcours: 'paris-marseille',
   },

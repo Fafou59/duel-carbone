@@ -31,9 +31,9 @@ const PARTIES: PartieDeLecture[] = [
         <p>
           Sans cookie, sans compte. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
           cours (pour la reprendre au même Duel), ton record de Survie et les Boss thématiques déjà croisés (pour ne pas te
-          les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu’ils ont protégés), les Gestes
+          les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu'ils ont protégés), les Gestes
           que tu as découverts dans les Duels, les derniers Duels joués et les derniers Conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à
-          l’invitation à installer le jeu ou au Rappel du matin et, sur Firefox, le fait que le jeu t’a déjà demandé de garder sa
+          l'invitation à installer le jeu ou au Rappel du matin et, sur Firefox, le fait que le jeu t'a déjà demandé de garder sa
           mémoire (pour ne pas te le redemander) sont gardés dans ton navigateur, sur cet appareil. Ils ne sont envoyés nulle part.
         </p>
         <p>
@@ -42,11 +42,11 @@ const PARTIES: PartieDeLecture[] = [
           combien de réponses ont été données et combien étaient fausses. À la fin, il envoie une seule fois le numéro
           du Duel et les {REGLES.nombreDeDuels} gestes que tu as choisis. Le serveur recalcule ton score et tes bonnes
           réponses, ajoute 1 au nombre de joueurs qui ont fait ce score ce jour-là, et ajoute ta réponse au total de
-          chaque paire. C’est tout ce qu’il garde : pour chaque jour, combien de joueurs ont fait 0, 1…{' '}
+          chaque paire. C'est tout ce qu'il garde : pour chaque jour, combien de joueurs ont fait 0, 1…{' '}
           {REGLES.nombreDeDuels} ; pour chaque paire de gestes, combien de réponses et combien de fausses, tous jours
-          confondus. Ni tes choix un par un, ni l’heure, ni ton adresse IP, ni aucun identifiant : personne, pas même
-          nous, ne peut savoir qui a répondu quoi. Ces chiffres sont gardés chez Cloudflare, dans l’Union européenne.
-          L’Entraînement fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
+          confondus. Ni tes choix un par un, ni l'heure, ni ton adresse IP, ni aucun identifiant : personne, pas même
+          nous, ne peut savoir qui a répondu quoi. Ces chiffres sont gardés chez Cloudflare, dans l'Union européenne.
+          L'Entraînement fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
           {REGLES.nombreDeDuels} Duels et tes choix à la fin), sans rien pour le Rang du jour. La Survie aussi : la paire
           de chaque Duel quand il arrive, puis ses Duels et tes choix par {REGLES.nombreDeDuels}, et le reste à la fin.
           Sans réseau, le jeu marche tout autant.

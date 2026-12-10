@@ -11,13 +11,13 @@ function environnement(options: Partial<Environnement> = {}): Environnement {
   return { hote: PRODUCTION, goatcounter: { count: vi.fn() }, ...options }
 }
 
-describe('Les adresses où l’on mesure l’audience', () => {
+describe("Les adresses où l'on mesure l'audience", () => {
   it('compte sur duelcarbone.fr, avec ou sans www', () => {
     expect(estAdresseMesuree(PRODUCTION)).toBe(true)
     expect(estAdresseMesuree('www.duelcarbone.fr')).toBe(true)
   })
 
-  it('compte encore sur l’ancienne adresse, celle des premiers liens partagés et des applications déjà installées', () => {
+  it("compte encore sur l'ancienne adresse, celle des premiers liens partagés et des applications déjà installées", () => {
     expect(estAdresseMesuree(WORKERS)).toBe(true)
   })
 
@@ -30,13 +30,13 @@ describe('Les adresses où l’on mesure l’audience', () => {
     expect(estAdresseMesuree('127.0.0.1')).toBe(false)
   })
 
-  it('ne compte rien depuis l’aperçu d’une branche', () => {
+  it("ne compte rien depuis l'aperçu d'une branche", () => {
     expect(estAdresseMesuree(`feat-17-goatcounter-${WORKERS}`)).toBe(false)
     expect(estAdresseMesuree(`8a3f2c1d-${WORKERS}`)).toBe(false)
   })
 })
 
-describe('La durée d’une Partie, en tranches de 30 secondes', () => {
+describe("La durée d'une Partie, en tranches de 30 secondes", () => {
   it.each([
     [0, '0m00-0m30'],
     [minutes(0.5) - 1, '0m00-0m30'],
@@ -51,7 +51,7 @@ describe('La durée d’une Partie, en tranches de 30 secondes', () => {
   })
 })
 
-describe('La série en cours, telle qu’envoyée', () => {
+describe("La série en cours, telle qu'envoyée", () => {
   it.each([
     [1, '1'],
     [2, '2'],
@@ -59,23 +59,23 @@ describe('La série en cours, telle qu’envoyée', () => {
     [29, '29'],
     [30, '30+'],
     [100, '30+'],
-  ])('%i jour(s) d’affilée → %s', (jours, valeur) => {
+  ])("%i jour(s) d'affilée → %s", (jours, valeur) => {
     expect(serieMesuree(jours)).toBe(valeur)
   })
 
-  it('compte au moins le Duel du jour qu’on lance', () => {
+  it("compte au moins le Duel du jour qu'on lance", () => {
     expect(serieMesuree(0)).toBe('1')
   })
 })
 
-describe('Le score d’une Survie envoyé à sa fin', () => {
+describe("Le score d'une Survie envoyé à sa fin", () => {
   it.each([
     [0, '0'],
     [7, '7'],
     [49, '49'],
     [50, '50+'],
     [120, '50+'],
-  ])('%i Duel(s) d’affilée → %s', (score, valeur) => {
+  ])("%i Duel(s) d'affilée → %s", (score, valeur) => {
     expect(scoreDeSurvieMesure(score)).toBe(valeur)
   })
 })
@@ -89,13 +89,13 @@ describe('Envoyer un événement', () => {
     )
   })
 
-  it('n’envoie rien en dehors de l’adresse publique, même si GoatCounter est là', () => {
+  it("n'envoie rien en dehors de l'adresse publique, même si GoatCounter est là", () => {
     const env = environnement({ hote: 'localhost' })
     mesurer('partage', env)
     expect(env.goatcounter?.count).not.toHaveBeenCalled()
   })
 
-  it('ne fait rien si GoatCounter n’est pas chargé (bloqueur de publicité, réseau lent)', () => {
+  it("ne fait rien si GoatCounter n'est pas chargé (bloqueur de publicité, réseau lent)", () => {
     expect(() => mesurer('rejouer/libre', environnement({ goatcounter: undefined }))).not.toThrow()
   })
 
@@ -126,7 +126,7 @@ describe('Compter les plantages', () => {
     expect(env.goatcounter?.count).toHaveBeenNthCalledWith(2, evenement('erreur/promesse'))
   })
 
-  it('n’envoie que le type de plantage, jamais son message (qui pourrait contenir autre chose)', () => {
+  it("n'envoie que le type de plantage, jamais son message (qui pourrait contenir autre chose)", () => {
     const page = new EventTarget()
     const env = environnement()
     ecouterLesPlantages(page, () => env)
@@ -134,7 +134,7 @@ describe('Compter les plantages', () => {
     expect(JSON.stringify(vi.mocked(env.goatcounter!.count).mock.calls)).not.toMatch(/secret|exemple/)
   })
 
-  it('ne compte rien en dehors de l’adresse publique', () => {
+  it("ne compte rien en dehors de l'adresse publique", () => {
     const page = new EventTarget()
     const env = environnement({ hote: 'localhost' })
     ecouterLesPlantages(page, () => env)
@@ -147,26 +147,26 @@ describe('Charger GoatCounter', () => {
   const script = () => document.head.querySelector('script[data-goatcounter]')
   afterEach(() => script()?.remove())
 
-  it('ajoute son script sur l’adresse publique, en https', () => {
+  it("ajoute son script sur l'adresse publique, en https", () => {
     chargerMesure(PRODUCTION)
     expect(script()).toHaveAttribute('data-goatcounter', 'https://fafou59.goatcounter.com/count')
     expect(script()).toHaveAttribute('src', 'https://gc.zgo.at/count.js')
     expect(script()).toHaveProperty('async', true)
   })
 
-  it('ne le charge pas en local, ni sur l’aperçu d’une branche : aucune demande ne part', () => {
+  it("ne le charge pas en local, ni sur l'aperçu d'une branche : aucune demande ne part", () => {
     chargerMesure('localhost')
     chargerMesure(`feat-17-goatcounter-${WORKERS}`)
     expect(script()).toBeNull()
   })
 
-  it('lui demande de ne pas compter la visite tout seul : c’est le jeu qui la compte, puis nettoie l’adresse', () => {
+  it("lui demande de ne pas compter la visite tout seul : c'est le jeu qui la compte, puis nettoie l'adresse", () => {
     chargerMesure(PRODUCTION)
     expect(JSON.parse(script()?.getAttribute('data-goatcounter-settings') ?? '{}')).toEqual({ no_onload: true })
   })
 })
 
-describe('L’arrivée par le QR code (?ref=qr-code-pc), comptée une fois puis effacée de l’adresse', () => {
+describe("L'arrivée par le QR code (?ref=qr-code-pc), comptée une fois puis effacée de l'adresse", () => {
   afterEach(() => {
     window.history.replaceState(null, '', '/')
     delete window.goatcounter
@@ -188,7 +188,7 @@ describe('L’arrivée par le QR code (?ref=qr-code-pc), comptée une fois puis 
     }
   }
 
-  it('GoatCounter compte la visite avec sa provenance, puis l’adresse redevient propre (sans recharger)', () => {
+  it("GoatCounter compte la visite avec sa provenance, puis l'adresse redevient propre (sans recharger)", () => {
     window.history.replaceState(null, '', '/?ref=qr-code-pc')
     const adresseLueParGoatCounter: string[] = []
     const env = environnement({ goatcounter: { count: vi.fn(() => adresseLueParGoatCounter.push(window.location.search)) } })
@@ -200,7 +200,7 @@ describe('L’arrivée par le QR code (?ref=qr-code-pc), comptée une fois puis 
     expect(window.location.pathname + window.location.search).toBe('/')
   })
 
-  it('attend que la page soit visible pour compter (une page préparée en arrière-plan n’est pas une visite)', () => {
+  it("attend que la page soit visible pour compter (une page préparée en arrière-plan n'est pas une visite)", () => {
     window.history.replaceState(null, '', '/?ref=qr-code-pc')
     const env = environnement()
     const cachee = page('hidden')
@@ -215,14 +215,14 @@ describe('L’arrivée par le QR code (?ref=qr-code-pc), comptée une fois puis 
     expect(cachee.ecouteurs.size).toBe(0)
   })
 
-  it('nettoie l’adresse même si GoatCounter plante', () => {
+  it("nettoie l'adresse même si GoatCounter plante", () => {
     window.history.replaceState(null, '', '/?ref=qr-code-pc')
     const env = environnement({ goatcounter: { count: vi.fn(() => { throw new Error('panne') }) } })
     compterLaVisite(page('visible'), () => env)
     expect(window.location.search).toBe('')
   })
 
-  it('le script chargé, compte la visite ; bloqué, nettoie quand même l’adresse', () => {
+  it("le script chargé, compte la visite ; bloqué, nettoie quand même l'adresse", () => {
     window.history.replaceState(null, '', '/?ref=qr-code-pc')
     const count = vi.fn()
     window.goatcounter = { count }
@@ -238,13 +238,13 @@ describe('L’arrivée par le QR code (?ref=qr-code-pc), comptée une fois puis 
     expect(window.location.search).toBe('')
   })
 
-  it('en local ou sur un aperçu, rien n’est compté : l’adresse est nettoyée tout de suite', () => {
+  it("en local ou sur un aperçu, rien n'est compté : l'adresse est nettoyée tout de suite", () => {
     window.history.replaceState(null, '', '/?ref=qr-code-pc')
     chargerMesure('localhost')
     expect(window.location.search).toBe('')
   })
 
-  it('garde le reste de l’adresse : la page demandée et ses autres réglages', () => {
+  it("garde le reste de l'adresse : la page demandée et ses autres réglages", () => {
     window.history.replaceState(null, '', '/?ref=qr-code-pc&autre=1#en-savoir-plus')
     effacerProvenance()
     expect(window.location.pathname + window.location.search + window.location.hash).toBe('/?autre=1#en-savoir-plus')

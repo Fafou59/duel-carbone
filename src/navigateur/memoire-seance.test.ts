@@ -21,13 +21,13 @@ describe('la mémoire de la Séance animée', () => {
     expect(memoire.animee()).toBeNull()
   })
 
-  it('ignore ce qui n’a pas la forme attendue', () => {
+  it("ignore ce qui n'a pas la forme attendue", () => {
     for (const brut of ['{illisible', 'null', '[]', JSON.stringify({ animee: { code: 'K7RM40', jeton: SEANCE.jeton } }), JSON.stringify({ animee: { code: 'K7RM4P', jeton: 'court' } })]) {
       expect(creerMemoireDeSeance(stockageDeTest({ [CLE_MEMOIRE_SEANCE]: brut })).animee()).toBeNull()
     }
   })
 
-  it('fonctionne sans stockage, ou quand l’écriture est refusée', () => {
+  it("fonctionne sans stockage, ou quand l'écriture est refusée", () => {
     expect(() => creerMemoireDeSeance(null).retenirAnimee(SEANCE)).not.toThrow()
     const plein: Stockage = {
       getItem: () => null,

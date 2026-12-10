@@ -13,7 +13,7 @@ export const ADRESSE_CANONIQUE = 'https://duelcarbone.fr/'
  * Le titre de l'accueil : dans l'onglet, dans les résultats de recherche et en tête des aperçus de lien.
  * Le nom du jeu d'abord (il reste lisible dans un onglet étroit), puis ce qu'on y fait.
  */
-export const TITRE_ACCUEIL = 'Duel Carbone : le jeu qui compare l’empreinte carbone des gestes du quotidien'
+export const TITRE_ACCUEIL = "Duel Carbone : le jeu qui compare l'empreinte carbone des gestes du quotidien"
 
 /** Le titre de l'onglet sur la page En savoir plus. */
 export const TITRE_EN_SAVOIR_PLUS = 'En savoir plus · Duel Carbone'

@@ -14,7 +14,7 @@ describe('Texte de partage de la Partie libre', () => {
 })
 
 describe('Texte de partage du Duel du jour', () => {
-  it('donne l’accroche, le numéro, le score, une case par Duel et le lien du jeu', () => {
+  it("donne l'accroche, le numéro, le score, une case par Duel et le lien du jeu", () => {
     expect(texteDePartageDuJour({ numero: 12, score: 8, bonnes: BONNES })).toBe(
       [
         "C'est l'heure du Duel Carbone ! ⚔️",
@@ -32,8 +32,8 @@ describe('Texte de partage du Duel du jour', () => {
   })
 })
 
-describe('Texte de partage d’une Survie', () => {
-  it('donne les duels d’affilée, sans le Palier, le défi et le lien marqué ?ref=survie', () => {
+describe("Texte de partage d'une Survie", () => {
+  it("donne les duels d'affilée, sans le Palier, le défi et le lien marqué ?ref=survie", () => {
     expect(texteDePartageDeSurvie(17)).toBe(
       ["J'ai survécu 17 duels d'affilée 👑", 'Sauras-tu faire mieux ?', 'https://duelcarbone.fr/?ref=survie'].join('\n'),
     )

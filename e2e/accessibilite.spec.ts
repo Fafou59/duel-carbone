@@ -12,7 +12,7 @@ import { attendreLesAnimations, jouerUnDuel, verifierAccessibilite } from './out
 
 /** Joue une Partie libre jusqu'à l'écran de fin, au clavier. */
 async function jouerJusquALaFin(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'S’entraîner' }).first().click()
+  await page.getByRole('button', { name: "S'entraîner" }).first().click()
   for (let n = 1; n <= 10; n++) {
     await jouerUnDuel(page, n)
     await page.keyboard.press('Enter')
@@ -51,7 +51,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('Duel : la question, puis la réponse et son explication', async ({ page }) => {
       await page.goto('/')
-      await page.getByRole('button', { name: 'S’entraîner' }).first().click()
+      await page.getByRole('button', { name: "S'entraîner" }).first().click()
       await expect(page.getByText('Duel 1/10', { exact: true })).toBeVisible()
       await verifierAccessibilite(page, 'Duel (question)')
 
@@ -63,23 +63,23 @@ for (const theme of ['light', 'dark'] as const) {
       await verifierAccessibilite(page, 'Duel (réponse)')
     })
 
-    test('fin de Partie et détail d’un Duel du Récapitulatif', async ({ page }) => {
+    test("fin de Partie et détail d'un Duel du Récapitulatif", async ({ page }) => {
       await page.goto('/')
       await jouerJusquALaFin(page)
       await verifierAccessibilite(page, 'fin de Partie')
 
       await page.locator('.recap__case').first().click()
       await expect(page.getByRole('dialog', { name: 'Détail du Duel 1' })).toBeVisible()
-      await verifierAccessibilite(page, 'détail d’un Duel')
+      await verifierAccessibilite(page, "détail d'un Duel")
     })
 
-    test.describe('sur un téléphone sans fenêtre d’installation (Firefox Android)', () => {
+    test.describe("sur un téléphone sans fenêtre d'installation (Firefox Android)", () => {
       test.use({
         userAgent: 'Mozilla/5.0 (Android 15; Mobile; rv:145.0) Gecko/145.0 Firefox/145.0',
         viewport: { width: 390, height: 844 },
       })
 
-      test('fin du Duel du jour : l’invitation à installer, étapes dépliées', async ({ page }) => {
+      test("fin du Duel du jour : l'invitation à installer, étapes dépliées", async ({ page }) => {
         await page.goto('/')
         const jouer = page.getByRole('button', { name: /^Jouer le Duel du jour/ })
         await expect(jouer).toBeEnabled()
@@ -89,9 +89,9 @@ for (const theme of ['light', 'dark'] as const) {
           await page.keyboard.press('Enter')
         }
         const invitation = page.getByRole('region', { name: 'Reviens demain en un geste' })
-        await invitation.getByRole('button', { name: 'Comment l’installer ?' }).click()
+        await invitation.getByRole('button', { name: "Comment l'installer ?" }).click()
         await expect(invitation.getByRole('listitem')).toHaveCount(3)
-        await verifierAccessibilite(page, 'fin du Duel du jour, étapes d’installation')
+        await verifierAccessibilite(page, "fin du Duel du jour, étapes d'installation")
       })
     })
   })
@@ -113,7 +113,7 @@ test.describe('zoom à 200 %', () => {
   test('chaque écran se lit sans défiler sur le côté', async ({ page }) => {
     await page.goto('/')
     await sansDefilementHorizontal(page, 'accueil')
-    await page.getByRole('button', { name: 'S’entraîner' }).first().click()
+    await page.getByRole('button', { name: "S'entraîner" }).first().click()
     await jouerUnDuel(page, 1)
     await sansDefilementHorizontal(page, 'Duel (réponse)')
     await page.keyboard.press('Enter')
@@ -139,7 +139,7 @@ test.describe('zoom à 200 %', () => {
    */
   test('chaque titre de Geste tient dans sa colonne du tableau de répartition', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'S’entraîner' }).first().click()
+    await page.getByRole('button', { name: "S'entraîner" }).first().click()
     await jouerUnDuel(page, 1)
     await attendreLesAnimations(page)
     const titres = GESTES.map((geste) => geste.titre)
@@ -173,12 +173,12 @@ test.describe('réglage « réduire les animations »', () => {
         .map((animation) => (animation.effect as KeyframeEffect | null)?.target?.className ?? '?'),
     )
 
-  test('plus rien ne bouge en continu, ni sur l’accueil ni pendant un Duel', async ({ page }) => {
+  test("plus rien ne bouge en continu, ni sur l'accueil ni pendant un Duel", async ({ page }) => {
     await page.goto('/')
     await page.waitForTimeout(500)
     expect(await animationsEnCours(page)).toEqual([])
 
-    await page.getByRole('button', { name: 'S’entraîner' }).first().click()
+    await page.getByRole('button', { name: "S'entraîner" }).first().click()
     await jouerUnDuel(page, 1)
     await page.waitForTimeout(500)
     expect(await animationsEnCours(page)).toEqual([])

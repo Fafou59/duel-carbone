@@ -46,7 +46,7 @@ type Retour = { message: string | null; code: string; pseudo: string }
 function messageDuRefus(raison: string, dejaDansLaSeance: boolean): string | null {
   switch (raison) {
     case 'inconnue':
-      return 'Cette Séance n’existe plus : elle a été effacée.'
+      return "Cette Séance n'existe plus : elle a été effacée."
     case 'terminee':
     case 'fermee':
       // Déjà dans la Séance, on garde l'écran de fin sous les yeux.
@@ -113,7 +113,7 @@ export function TelephoneParticipant({
       return
     }
     if (message.type === 'retire') {
-      quitter('L’Animateur t’a retiré de la Séance. Tu peux la rejoindre à nouveau, sous un autre pseudo.')
+      quitter("L'Animateur t'a retiré de la Séance. Tu peux la rejoindre à nouveau, sous un autre pseudo.")
       return
     }
     if (message.type === 'refus') {
@@ -176,7 +176,7 @@ export function TelephoneParticipant({
       setEnvoi({ duel, idChoisi })
       setErreurEnvoi(null)
     } else {
-      setErreurEnvoi('Pas de connexion : ta réponse n’est pas partie. Réessaie dans un instant.')
+      setErreurEnvoi("Pas de connexion : ta réponse n'est pas partie. Réessaie dans un instant.")
     }
   }
 
@@ -243,7 +243,7 @@ export function TelephoneParticipant({
     contenu = (
       <section className="telephone__centre">
         <h2 ref={retenirTitre} tabIndex={-1}>
-          Cette Séance ne s’affiche pas
+          Cette Séance ne s'affiche pas
         </h2>
         <p>Elle utilise une autre version du jeu : recharge la page pour la mettre à jour.</p>
       </section>
@@ -252,9 +252,9 @@ export function TelephoneParticipant({
     contenu = (
       <section className="telephone__centre">
         <h2 ref={retenirTitre} tabIndex={-1} className="telephone__grand">
-          C’est bon{vue.moi.pseudo ? `, ${vue.moi.pseudo}` : ''} !
+          C'est bon{vue.moi.pseudo ? `, ${vue.moi.pseudo}` : ''} !
         </h2>
-        <p>Regarde l’écran : la Séance va bientôt commencer.</p>
+        <p>Regarde l'écran : la Séance va bientôt commencer.</p>
         <p className="telephone__discret">
           {vue.participants} Participant{vue.participants > 1 ? 's' : ''} dans la Séance
         </p>

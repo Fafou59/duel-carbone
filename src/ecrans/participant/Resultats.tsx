@@ -14,8 +14,8 @@ import type { Evenement } from '../../navigateur/mesure.ts'
 const VALEURS = valeursDe(INSTANTANE)
 
 const MEDAILLES: Record<Medaille, { symbole: string; nom: string }> = {
-  or: { symbole: '🥇', nom: 'médaille d’or' },
-  argent: { symbole: '🥈', nom: 'médaille d’argent' },
+  or: { symbole: '🥇', nom: "médaille d'or" },
+  argent: { symbole: '🥈', nom: "médaille d'argent" },
   bronze: { symbole: '🥉', nom: 'médaille de bronze' },
 }
 
@@ -88,7 +88,7 @@ export function ClassementIntermediaire({
       {phrase && <p className="fin__message">{phrase}</p>}
       <p className="telephone__regarde">
         <span aria-hidden="true">👀 </span>
-        {`Regarde l’écran : le Duel ${index + 2} arrive.`}
+        {`Regarde l'écran : le Duel ${index + 2} arrive.`}
       </p>
     </section>
   )
@@ -116,7 +116,7 @@ export function FinDeSeance({
 
   let message: string
   if (place?.medaille) message = 'Bravo, tu montes sur le podium !'
-  else if (place) message = 'Merci d’avoir joué ! Le podium s’affiche sur l’écran.'
+  else if (place) message = "Merci d'avoir joué ! Le podium s'affiche sur l'écran."
   else message = messageDeScore(score.bonnes, Math.max(1, score.joues))
 
   return (

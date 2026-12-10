@@ -117,7 +117,7 @@ for (const theme of ['light', 'dark'] as const) {
     await tabulerJusqua(page, /Duel 7/)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('dialog', { name: /Détail du Duel 7/ })).toBeVisible()
-    await verifierAccessibilite(page, 'Survie : détail du Duel qui l’a eu')
+    await verifierAccessibilite(page, "Survie : détail du Duel qui l'a eu")
     await page.keyboard.press('Escape')
 
     // Retour à l'accueil par le logo : le record s'affiche à côté du bouton de la Survie.

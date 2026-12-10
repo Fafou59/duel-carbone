@@ -73,9 +73,9 @@ function Presentation() {
     <>
       <h2 className="accueil__titre">Lequel émet le plus ?</h2>
       <p className="accueil__accroche">
-        Un Français émet en moyenne {enTonnes(REPERES_CLIMAT.francais)} de <Co2e /> par an ; l’objectif pour 2050, c’est{' '}
-        {enTonnes(REPERES_CLIMAT.objectif2050)}. Pour s’en rapprocher, il faut d’abord savoir ce qui pèse.{' '}
-        <b>10 Duels par jour pour apprendre à connaître l’empreinte des gestes du quotidien.</b>
+        Un Français émet en moyenne {enTonnes(REPERES_CLIMAT.francais)} de <Co2e /> par an ; l'objectif pour 2050, c'est{' '}
+        {enTonnes(REPERES_CLIMAT.objectif2050)}. Pour s'en rapprocher, il faut d'abord savoir ce qui pèse.{' '}
+        <b>10 Duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.</b>
       </p>
     </>
   )
@@ -85,7 +85,7 @@ function Presentation() {
 const Record = ({ record }: { record: number | null }) =>
   record === null ? null : (
     <p className="accueil__discret">
-      Ton record à l’entraînement : {record}/{NOMBRE_DE_DUELS}
+      Ton record à l'entraînement : {record}/{NOMBRE_DE_DUELS}
     </p>
   )
 
@@ -131,10 +131,10 @@ function AccueilNouveau(props: PropsAccueil) {
 
       {/* Sous la ligne de flottaison : la Partie libre et la Survie, au même rang (le Duel du jour prime). */}
       <section className="accueil__libre">
-        <p>{survie ? 'Envie de t’échauffer avant le Duel du jour ?' : 'Envie de t’entraîner avant le Duel du jour ?'}</p>
+        <p>{survie ? "Envie de t'échauffer avant le Duel du jour ?" : "Envie de t'entraîner avant le Duel du jour ?"}</p>
         <div className="accueil__boutons">
           <button type="button" className="bouton bouton--secondaire" onClick={onPartieLibre}>
-            S’entraîner
+            S'entraîner
           </button>
           {survie && (
             <button type="button" className="bouton bouton--secondaire bouton--survie" onClick={survie.onLancer}>
@@ -203,7 +203,7 @@ function TableauDeBord(props: PropsAccueil) {
               {partage === 'copie' && <p>✓ Score copié ! Colle-le dans un message pour défier tes proches.</p>}
               {partage === 'echec' && (
                 <>
-                  <p>La copie automatique n’a pas fonctionné. Voici le texte à copier :</p>
+                  <p>La copie automatique n'a pas fonctionné. Voici le texte à copier :</p>
                   <p className="accueil__texte-partage">{texte}</p>
                 </>
               )}
@@ -228,7 +228,7 @@ function TableauDeBord(props: PropsAccueil) {
           {survie ? (
             /* Le Duel du jour est joué : la Survie passe au premier plan, dans sa couleur ; l'Entraînement en dessous. */
             <section className="accueil__carte accueil__libre accueil__survie">
-              <p>Envie de continuer ? Des Duels de plus en plus serrés, jusqu’à la première erreur.</p>
+              <p>Envie de continuer ? Des Duels de plus en plus serrés, jusqu'à la première erreur.</p>
               <button type="button" className="bouton bouton--survie accueil__gros" onClick={survie.onLancer}>
                 <span aria-hidden="true">👑 </span>
                 {lancerOuReprendre(survie)}
@@ -246,9 +246,9 @@ function TableauDeBord(props: PropsAccueil) {
           ) : (
             /* Le Duel du jour est joué : la Partie libre passe au premier plan. */
             <section className="accueil__carte accueil__libre">
-              <p>Envie de t’entraîner pour le Duel de demain ?</p>
+              <p>Envie de t'entraîner pour le Duel de demain ?</p>
               <button type="button" className="bouton accueil__gros" onClick={onPartieLibre}>
-                S’entraîner
+                S'entraîner
               </button>
               <Record record={record} />
             </section>

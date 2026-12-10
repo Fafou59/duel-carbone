@@ -35,14 +35,14 @@ for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme })
     await jouerLeDuelDuJour(page)
     const carte = page.getByRole('region', { name: 'Ne rate pas le Duel de demain' })
-    await expect(carte).toContainText('Chaque jour à 7 h, le Rappel du matin t’annonce le nouveau Duel')
+    await expect(carte).toContainText("Chaque jour à 7 h, le Rappel du matin t'annonce le nouveau Duel")
     // Elle remplace l'invitation à installer : plus de ligne pour les favoris.
     await expect(page.getByText(/^Pour revenir demain/)).toHaveCount(0)
     await verifierAccessibilite(page, 'fin du Duel du jour, Rappel proposé')
 
     await tabulerJusqua(page, /^Activer le Rappel$/)
     await page.keyboard.press('Enter')
-    await expect(carte.getByRole('status')).toContainText('Le Rappel n’est pas activé : ton navigateur bloque les notifications de Duel Carbone.')
+    await expect(carte.getByRole('status')).toContainText("Le Rappel n'est pas activé : ton navigateur bloque les notifications de Duel Carbone.")
     await expect(carte.getByRole('button', { name: 'Réessayer' })).toBeFocused()
     await verifierAccessibilite(page, 'fin du Duel du jour, Rappel bloqué')
 

@@ -114,10 +114,10 @@ export async function traiterRequete(requete: Request, env: Environnement, maint
       const corps = await lireJson(requete)
       if (typeof corps === 'string') return erreur(400, corps)
       const reponses = reponsesEnvoyees(corps.duels, corps.choix, GESTES_CALCULES, DUELS_THEMATIQUES)
-      if (reponses === null) return erreur(422, 'ces Duels ou ces choix ne viennent pas d’une Partie')
+      if (reponses === null) return erreur(422, "ces Duels ou ces choix ne viennent pas d'une Partie")
       return json(200, { paires: await compterDesReponses(base, reponses) })
     } catch (panne) {
-      console.error('Taux d’erreur : la base D1 ne répond pas.', panne)
+      console.error("Taux d'erreur : la base D1 ne répond pas.", panne)
       return erreur(503, 'base indisponible')
     }
   }

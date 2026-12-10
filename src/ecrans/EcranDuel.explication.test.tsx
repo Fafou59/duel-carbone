@@ -18,7 +18,7 @@ describe("Explication après un Duel : le tableau comparatif", () => {
     expect(tableau()).toBeInTheDocument()
   })
 
-  it('a une colonne par Geste et une ligne par étape, lisibles par un lecteur d’écran', () => {
+  it("a une colonne par Geste et une ligne par étape, lisibles par un lecteur d'écran", () => {
     render(<DuelDeTest duel={duel('steak-boeuf', 'avocat')} />)
     choisir(/steak/)
     expect(within(tableau()).getByRole('columnheader', { name: /Manger un steak de bœuf/ })).toBeInTheDocument()
@@ -52,7 +52,7 @@ describe("Explication après un Duel : le tableau comparatif", () => {
     expect(within(within(tableau()).getByRole('row', { name: /Total/ })).getByText('713 kg')).toBeInTheDocument()
   })
 
-  it('garde la majuscule des titres et des noms propres dans cette note (« l’intégrale de Friends »)', () => {
+  it("garde la majuscule des titres et des noms propres dans cette note (« l'intégrale de Friends »)", () => {
     render(<DuelDeTest duel={duel('friends', 'steak-boeuf')} />)
     choisir(/Friends/)
     expect(screen.getByText(/ne publie pas le détail pour : regarder l'intégrale de Friends/)).toBeInTheDocument()

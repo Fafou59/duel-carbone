@@ -20,13 +20,13 @@ function jouer(reussis: number[]): EtatPartie {
 }
 
 describe('Récapitulatif', () => {
-  it('donne une ligne par Duel, numérotée de 1 à 10, dans l’ordre de la Partie', () => {
+  it("donne une ligne par Duel, numérotée de 1 à 10, dans l'ordre de la Partie", () => {
     const lignes = recapitulatif(jouer([]))
     expect(lignes.map((l) => l.numero)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     expect(lignes[3].duel).toBe(DUELS[3])
   })
 
-  it('indique pour chaque Duel le choix du joueur et s’il était bon', () => {
+  it("indique pour chaque Duel le choix du joueur et s'il était bon", () => {
     const lignes = recapitulatif(jouer([0, 2]))
     expect(lignes[0]).toMatchObject({ idChoisi: 'gros-0', bonne: true })
     expect(lignes[1]).toMatchObject({ idChoisi: 'petit-1', bonne: false })
@@ -41,7 +41,7 @@ describe('Récapitulatif', () => {
     expect(lignes[9]).toMatchObject({ idChoisi: null, bonne: false })
   })
 
-  it('donne l’équivalence du Duel : le plus émetteur, le moins émetteur et le Rapport', () => {
+  it("donne l'équivalence du Duel : le plus émetteur, le moins émetteur et le Rapport", () => {
     const ligne = recapitulatif(jouer([]))[4]
     expect(ligne.plus.id).toBe('gros-4')
     expect(ligne.moins.id).toBe('petit-4')
@@ -54,7 +54,7 @@ describe('Récapitulatif', () => {
     expect(difficultes[9]).toBe('ultime')
   })
 
-  it('refuse une Partie qui n’est pas terminée', () => {
+  it("refuse une Partie qui n'est pas terminée", () => {
     expect(() => recapitulatif(demarrerPartie(DUELS))).toThrow()
   })
 })

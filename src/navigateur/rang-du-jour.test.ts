@@ -25,14 +25,14 @@ describe('le serveur du Rang du jour, vu du navigateur', () => {
     expect(await serveurDuRang(faireFetch).envoyer(9, [])).toEqual({ effectifs: EFFECTIFS, paires: null })
   })
 
-  it('lit les comptes des paires d’une Partie, à l’adresse du Taux d’erreur', async () => {
+  it("lit les comptes des paires d'une Partie, à l'adresse du Taux d'erreur", async () => {
     const paires = { 'avion|steak': { reponses: 5, fausses: 2 } }
     const faireFetch = vi.fn((_adresse: string) => reponse({ paires }))
     expect(await serveurDuRang(faireFetch as unknown as typeof fetch).lireTaux(['avion|steak', 'jean|pull'])).toEqual(paires)
     expect(faireFetch.mock.calls[0][0]).toBe(`${ADRESSE_DU_TAUX}?paires=avion%7Csteak%2Cjean%7Cpull`)
   })
 
-  it('envoie les 10 Duels et les choix d’une Partie libre à l’adresse du Taux d’erreur, et rend les comptes', async () => {
+  it("envoie les 10 Duels et les choix d'une Partie libre à l'adresse du Taux d'erreur, et rend les comptes", async () => {
     const paires = { 'avion|steak': { reponses: 5, fausses: 2 } }
     const faireFetch = vi.fn((_adresse: string, _init?: RequestInit) => reponse({ paires }))
     const duels = ['avion>steak', 'jean>pull']
@@ -47,7 +47,7 @@ describe('le serveur du Rang du jour, vu du navigateur', () => {
     expect(await serveurDuRang(faireFetch).lire(9)).toEqual(EFFECTIFS)
   })
 
-  it('ignore les Effectifs d’un autre Duel du jour (juste après minuit)', async () => {
+  it("ignore les Effectifs d'un autre Duel du jour (juste après minuit)", async () => {
     const faireFetch = () => reponse({ numero: 10, effectifs: EFFECTIFS })
     expect(await serveurDuRang(faireFetch).lire(9)).toBeNull()
   })
@@ -63,7 +63,7 @@ describe('le serveur du Rang du jour, vu du navigateur', () => {
     expect(await serveurDuRang(faireFetch as typeof fetch).lireTaux(['avion|steak'])).toBeNull()
   })
 
-  it('n’attend pas un serveur trop lent', async () => {
+  it("n'attend pas un serveur trop lent", async () => {
     // Un serveur qui ne répond jamais, sauf à l'abandon de la requête.
     const faireFetch = (_: RequestInfo | URL, init?: RequestInit) =>
       new Promise<Response>((_, rejeter) => init?.signal?.addEventListener('abort', () => rejeter(init.signal?.reason)))

@@ -111,7 +111,7 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
       expect(lignes()).toHaveLength(2)
     })
 
-    it('ne garde que l’adresse, les deux clés et le jour : rien sur les Parties ni sur l’appareil', () => {
+    it("ne garde que l'adresse, les deux clés et le jour : rien sur les Parties ni sur l'appareil", () => {
       const colonnes = base.sqlite.prepare('PRAGMA table_info(abonnements)').all().map((c) => (c as { name: string }).name)
       expect(colonnes).toEqual(['adresse', 'cle', 'secret', 'derniere_ouverture'])
     })
@@ -124,7 +124,7 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
       ['un autre site', 'https://exemple.fr/push', false],
       ['un faux Google', 'https://fcm.googleapis.com.exemple.fr/push', false],
       ['sans https', 'http://fcm.googleapis.com/fcm/send/abc', false],
-    ])('n’écrit qu’aux services push connus (%s)', (_, adresse, connu) => {
+    ])("n'écrit qu'aux services push connus (%s)", (_, adresse, connu) => {
       expect(estUneAdresseDePush(adresse)).toBe(connu)
     })
 
@@ -138,7 +138,7 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
       expect(lignes()).toEqual([])
     })
 
-    it('efface l’abonnement quand le joueur arrête le Rappel', async () => {
+    it("efface l'abonnement quand le joueur arrête le Rappel", async () => {
       const a = await abonnement(1)
       await sAbonner(a)
       await sAbonner(await abonnement(2))
@@ -154,7 +154,7 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
   })
 
   describe('la tâche planifiée du matin', () => {
-    it('n’agit qu’à 7 h à Paris, été comme hiver', async () => {
+    it("n'agit qu'à 7 h à Paris, été comme hiver", async () => {
       await sAbonner(await abonnement(1))
       expect(await planifierLeRappel(env, HIVER_6H)).toBeNull()
       expect(await planifierLeRappel(env, ETE_8H)).toBeNull()
@@ -185,7 +185,7 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
       expect(lignes().map((l) => l.derniere_ouverture)).toEqual(['2026-09-02'])
     })
 
-    it('sans clés ni file, efface quand même les abonnements oubliés, mais n’envoie rien', async () => {
+    it("sans clés ni file, efface quand même les abonnements oubliés, mais n'envoie rien", async () => {
       await sAbonner(await abonnement(1), new Date('2026-08-01T10:00:00Z'))
       vi.spyOn(console, 'error').mockImplementation(() => {})
       expect(await planifierLeRappel({ BASE: base }, HIVER_7H)).toBe(0)
@@ -193,7 +193,7 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
     })
   })
 
-  describe('l’envoi d’un lot', () => {
+  describe("l'envoi d'un lot", () => {
     it('envoie à chaque abonné du lot un Rappel chiffré, signé, qui expire à minuit', async () => {
       for (let n = 1; n <= 30; n++) await sAbonner(await abonnement(n))
       const { recues, transport } = fauxServicePush()
@@ -236,7 +236,7 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
       expect(lignes()).toHaveLength(3)
     })
 
-    it('abandonne un lot arrivé après minuit : ce n’est plus le Duel du jour', async () => {
+    it("abandonne un lot arrivé après minuit : ce n'est plus le Duel du jour", async () => {
       await sAbonner(await abonnement(1))
       const { transport } = fauxServicePush()
       await envoyerLesLots([{ body: { jour: '2026-11-30', de: 1, a: 1 } }], env, HIVER_7H, transport)
@@ -244,8 +244,8 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
     })
   })
 
-  describe('l’essai, sur les aperçus seulement', () => {
-    it('n’existe pas en production', async () => {
+  describe("l'essai, sur les aperçus seulement", () => {
+    it("n'existe pas en production", async () => {
       await sAbonner(await abonnement(1))
       const reponse = await traiterLeRappel(requete('POST', '/api/rappel/essai', { endpoint: 'https://fcm.googleapis.com/fcm/send/appareil-1' }), env)
       expect(reponse!.status).toBe(404)

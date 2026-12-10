@@ -6,13 +6,13 @@ import { expect, test } from '@playwright/test'
  * (en local), rien n'est compté et l'adresse est nettoyée tout de suite (src/navigateur/mesure.ts).
  */
 
-test('l’image du QR code est servie en SVG', async ({ request }) => {
+test("l'image du QR code est servie en SVG", async ({ request }) => {
   const reponse = await request.get('/qr-code-pc.svg')
   expect(reponse.status()).toBe(200)
   expect(reponse.headers()['content-type']).toContain('image/svg+xml')
 })
 
-test('l’arrivée par le QR code ouvre le jeu, et « ?ref=qr-code-pc » disparaît de l’adresse', async ({ page }) => {
+test("l'arrivée par le QR code ouvre le jeu, et « ?ref=qr-code-pc » disparaît de l'adresse", async ({ page }) => {
   await page.goto('/?ref=qr-code-pc')
   await expect(page.getByRole('button', { name: /^Jouer le Duel du jour/ })).toBeVisible()
   await expect(page).toHaveURL(/^http:\/\/[^/]+\/$/)
