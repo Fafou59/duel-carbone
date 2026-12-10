@@ -346,11 +346,16 @@ describe('demander un Code', () => {
     journal.mockRestore()
   })
 
-  it('sur les aperçus, n’écrit qu’aux adresses d’essai ; les autres reçoivent la réponse habituelle', async () => {
+  it('sur les aperçus, n’écrit qu’aux adresses d’essai, et le dit aux autres (sans citer la liste)', async () => {
     const m = monde({ COMPTE_ENVOIS: 'essai', COMPTE_ADRESSES_ESSAI: 'essai1@exemple.fr, Essai2@Exemple.fr' })
     const horsListe = await m.demander('inconnu@exemple.fr')
     const dansLaListe = await m.demander('essai2@exemple.fr')
-    expect(await horsListe.text()).toBe(await dansLaListe.text())
+    expect(await dansLaListe.json()).toEqual({ envoye: true })
+    expect(horsListe.status).toBe(502)
+    expect(await horsListe.json()).toEqual({
+      erreur: 'envoi refusé',
+      raison: 'adresse absente de la liste d’essai de cet aperçu (adresses dans la liste : 2)',
+    })
     expect(m.emails.map((e) => e.adresse)).toEqual(['essai2@exemple.fr'])
   })
 })

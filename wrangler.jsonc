@@ -94,8 +94,8 @@
   //
   // Le Compte n'est ouvert que sur les aperçus (COMPTE_OUVERT), tant que les lots 3 et 4 ne sont pas faits. Les
   // aperçus partagent les envois (et la facture) de la production : avec COMPTE_ENVOIS « essai », le Code n'y part
-  // qu'aux adresses d'essai du secret COMPTE_ADRESSES_ESSAI (séparées par des virgules) ; les autres reçoivent
-  // la réponse habituelle, sans e-mail. Les secrets des aperçus se posent avec
+  // qu'aux adresses d'essai du secret COMPTE_ADRESSES_ESSAI (séparées par des virgules ; le reposer remplace
+  // toute la liste) ; aux autres, l'aperçu répond qu'aucun e-mail n'est parti. Les secrets des aperçus se posent avec
   //   npx wrangler preview base-config secret put <NOM>        (pour les aperçus créés ensuite)
   //   npx wrangler preview secret put <NOM> --name <aperçu>    (pour un aperçu qui existe déjà)
   "previews": {

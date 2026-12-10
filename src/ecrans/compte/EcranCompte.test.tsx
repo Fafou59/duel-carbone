@@ -60,7 +60,7 @@ describe('« Retrouver ma progression »', () => {
     expect(screen.getByText(/Ton adresse sert seulement à t’envoyer tes codes/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
     expect(screen.getByText('Tu as moins de 15 ans ? Parles-en d’abord à un parent.')).toBeInTheDocument()
-    await waitFor(() => expect(verification).toHaveBeenCalledWith(expect.any(HTMLElement), 'cle', expect.any(Function)))
+    await waitFor(() => expect(verification).toHaveBeenCalledWith(expect.any(HTMLElement), 'cle', expect.any(Function), expect.any(Function)))
 
     await taper(screen.getByLabelText('Ton adresse e-mail'), ' Joueur@Exemple.fr')
     expect(serveur.demanderUnCode).toHaveBeenCalledWith('joueur@exemple.fr', 'jeton-turnstile')
@@ -121,6 +121,20 @@ describe('« Retrouver ma progression »', () => {
     expect(bouton).toHaveAttribute('aria-disabled', 'true')
   })
 
+  it('quand Cloudflare demande de cocher sa case, le dit au lieu de faire attendre', async () => {
+    let demanderLaCase!: (aCocher: boolean) => void
+    const verification: Verification = vi.fn(async (_conteneur, _cle, _surJeton, surCase) => {
+      demanderLaCase = surCase
+      return { recommencer: vi.fn(), retirer: vi.fn() }
+    })
+    await afficher(fauxServeur(), verification)
+    act(() => demanderLaCase(true))
+    expect(screen.getByText(/Coche la case ci-dessus/)).toBeInTheDocument()
+    expect(screen.queryByText(/Vérification anti-robots en cours/)).not.toBeInTheDocument()
+    act(() => demanderLaCase(false))
+    expect(screen.getByText(/Vérification anti-robots en cours/)).toBeInTheDocument()
+  })
+
   it('une adresse mal tapée ne perd pas la vérification : corrigée, elle part aussitôt', async () => {
     const serveur = fauxServeur()
     await afficher(serveur)
@@ -133,7 +147,7 @@ describe('« Retrouver ma progression »', () => {
   it('sur un aperçu, dit pourquoi l’e-mail n’est pas parti', async () => {
     await afficher(fauxServeur({ demanderUnCode: vi.fn(async () => ({ envoiRefuse: '403, permissions_denied' })) }))
     await taper(screen.getByLabelText('Ton adresse e-mail'), 'joueur@exemple.fr')
-    expect(await screen.findByRole('alert')).toHaveTextContent('L’e-mail n’est pas parti. Raison donnée par l’envoyeur : 403, permissions_denied.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('L’e-mail n’est pas parti. Raison : 403, permissions_denied.')
   })
 
   it('dit quand Turnstile ne se charge pas', async () => {

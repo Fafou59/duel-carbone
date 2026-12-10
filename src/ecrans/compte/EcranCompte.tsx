@@ -188,7 +188,7 @@ function Connexion({
     }
     else if (typeof reponse === 'object' && reponse) {
       // Sur un aperçu seulement : de quoi comprendre un réglage de travers.
-      setMessage({ sorte: 'probleme', texte: `L’e-mail n’est pas parti. Raison donnée par l’envoyeur : ${reponse.envoiRefuse}.` })
+      setMessage({ sorte: 'probleme', texte: `L’e-mail n’est pas parti. Raison : ${reponse.envoiRefuse}.` })
     }
     else if (reponse === 'verification') setMessage({ sorte: 'probleme', texte: 'La vérification anti-robots n’a pas abouti. Réessaie.' })
     else setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
@@ -299,6 +299,8 @@ function FormulaireDeLAdresse({
   const conteneur = useRef<HTMLDivElement>(null)
   // Le jeton de Turnstile : tant qu'il manque, la vérification tourne encore, et le bouton reste gris.
   const [jeton, setJeton] = useState<string | null>(null)
+  // Cloudflare demande parfois de cocher une case : il ne faut alors pas dire au joueur d'attendre.
+  const [caseACocher, setCaseACocher] = useState(false)
   const widget = useRef<Widget | null>(null)
   const [indisponible, setIndisponible] = useState(false)
 
@@ -307,7 +309,7 @@ function FormulaireDeLAdresse({
     let actif = true
     const element = conteneur.current
     if (!element) return
-    void verification(element, cleDeSite, (j) => actif && setJeton(j)).then((w) => {
+    void verification(element, cleDeSite, (j) => actif && setJeton(j), (aCocher) => actif && setCaseACocher(aCocher)).then((w) => {
       if (!actif) return w?.retirer()
       widget.current = w
       if (!w) setIndisponible(true)
@@ -349,7 +351,11 @@ function FormulaireDeLAdresse({
       <div ref={conteneur} className="compte__verification" />
       <div className="compte__message" role="status">
         {!jeton && !enCours && !indisponible && (
-          <p className="compte__aide">Vérification anti-robots en cours : le bouton s’activera dès qu’elle sera finie.</p>
+          <p className="compte__aide">
+            {caseACocher
+              ? 'Coche la case ci-dessus : le bouton s’activera juste après.'
+              : 'Vérification anti-robots en cours : le bouton s’activera dès qu’elle sera finie.'}
+          </p>
         )}
       </div>
       {indisponible && (

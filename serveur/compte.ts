@@ -393,11 +393,12 @@ async function demanderUnCode(
   // 5. Répondre d'abord, envoyer ensuite : l'e-mail part pendant que le joueur lit déjà la réponse. Le temps de
   //    réponse ne dépend donc pas de l'envoi (un chronomètre ne peut rien en déduire).
   const surUnApercu = env.COMPTE_ENVOIS === 'essai'
-  const adresseDEssai = surUnApercu && adressesDEssai(env).has(adresse)
   const envoi = async (): Promise<string | null> => {
     let refus: string | null = null
     // Les aperçus partagent les envois (et la facture) de la production : on n'y écrit qu'aux adresses d'essai.
-    if (surUnApercu && !adresseDEssai) {
+    const essais = adressesDEssai(env)
+    if (surUnApercu && !essais.has(adresse)) {
+      refus = `adresse absente de la liste d’essai de cet aperçu (adresses dans la liste : ${essais.size})`
       console.log('Compte (aperçu) : adresse hors de la liste d’essai, aucun e-mail envoyé.')
     } else {
       refus = await envoyerLeCode(adresse, code, cleApi, transport)
@@ -406,9 +407,9 @@ async function demanderUnCode(
     await alerterSiBesoin(env, base, jour, envoisDuJour)
     return refus
   }
-  // Sur un aperçu, pour une adresse d'essai, on attend l'envoi et on dit pourquoi il échoue : les journaux des aperçus
-  // ne se relisent pas après coup. Jamais en production : la réponse y trahirait l'envoi.
-  if (adresseDEssai) {
+  // Sur un aperçu, on attend l'envoi et on dit pourquoi il échoue : les journaux des aperçus ne se relisent pas après
+  // coup. Jamais en production : la réponse y trahirait l'envoi.
+  if (surUnApercu) {
     const refus = await envoi()
     return refus === null ? json(200, REPONSE_A_LA_DEMANDE) : json(502, { erreur: 'envoi refusé', raison: refus })
   }

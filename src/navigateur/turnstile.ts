@@ -30,9 +30,15 @@ export type Widget = { recommencer: () => void; retirer: () => void }
 
 /**
  * Affiche la vérification dans `conteneur`. `surJeton` reçoit chaque jeton, puis null quand il expire ou que la
- * vérification échoue. Rend null si le script n'a pas pu se charger (hors ligne, bloqueur…).
+ * vérification échoue. `surCase` dit si Turnstile attend que le joueur coche sa case (vrai), ou non (faux).
+ * Rend null si le script n'a pas pu se charger (hors ligne, bloqueur…).
  */
-export type Verification = (conteneur: HTMLElement, cleDeSite: string, surJeton: (jeton: string | null) => void) => Promise<Widget | null>
+export type Verification = (
+  conteneur: HTMLElement,
+  cleDeSite: string,
+  surJeton: (jeton: string | null) => void,
+  surCase: (aCocher: boolean) => void,
+) => Promise<Widget | null>
 
 let chargement: Promise<Turnstile | null> | null = null
 
@@ -59,7 +65,7 @@ function chargerTurnstile(): Promise<Turnstile | null> {
 }
 
 /** La vraie vérification, celle de Cloudflare. */
-export const verificationTurnstile: Verification = async (conteneur, cleDeSite, surJeton) => {
+export const verificationTurnstile: Verification = async (conteneur, cleDeSite, surJeton, surCase) => {
   const turnstile = await chargerTurnstile()
   if (!turnstile || !conteneur.isConnected) return null
   const id = turnstile.render(conteneur, {
@@ -70,6 +76,8 @@ export const verificationTurnstile: Verification = async (conteneur, cleDeSite, 
     callback: (jeton: string) => surJeton(jeton),
     'expired-callback': () => surJeton(null),
     'error-callback': () => surJeton(null),
+    'before-interactive-callback': () => surCase(true),
+    'after-interactive-callback': () => surCase(false),
   })
   if (!id) return null
   return { recommencer: () => turnstile.reset(id), retirer: () => turnstile.remove(id) }
