@@ -179,3 +179,34 @@ describe('Accueil : la Survie', () => {
     expect(screen.getByRole('button', { name: 'entraîne-toi' })).toBeInTheDocument()
   })
 })
+
+describe("Accueil : le Duel du jour se distingue de l'Entraînement", () => {
+  const principe = 'Le même pour tout le monde, un seul essai. Envoie ton score à tes proches pour les défier.'
+
+  it('le dit sous son bouton, pour un nouveau joueur', () => {
+    afficher()
+    expect(screen.getByText(principe)).toBeInTheDocument()
+  })
+
+  it("et pour un joueur qui revient sans l'avoir encore joué", () => {
+    afficher({ situation: 'hier', serie: 3 })
+    expect(screen.getByText(principe)).toBeInTheDocument()
+  })
+
+  it("plus besoin une fois qu'il est joué", () => {
+    afficher({ situation: 'aujourdhui', serie: 3, resultat: { score: 8, bonnes: [] } })
+    expect(screen.queryByText(principe)).not.toBeInTheDocument()
+  })
+})
+
+describe('Accueil : la Séance à plusieurs', () => {
+  it.each<[string, Partial<PropsAccueil>]>([
+    ['un nouveau joueur', {}],
+    ["un joueur qui revient sans avoir joué aujourd'hui", { situation: 'hier', serie: 3 }],
+    ["un joueur qui a joué aujourd'hui", { situation: 'aujourdhui', serie: 3, resultat: { score: 8, bonnes: [] } }],
+  ])('mène au choix entre animer et rejoindre, pour %s', (_, props) => {
+    afficher(props)
+    expect(screen.getByRole('link', { name: 'Séance à plusieurs' })).toHaveAttribute('href', '#seance')
+    expect(screen.getByText('En simultané, idéalement entre amis, collègues ou en famille.')).toBeInTheDocument()
+  })
+})

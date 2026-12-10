@@ -79,11 +79,6 @@ describe('Application : mémoire locale', () => {
 })
 
 describe('Application : accueil', () => {
-  it('rassure : sans compte ni pistage', () => {
-    render(<App />)
-    expect(screen.getByText(/sans compte ni pistage/i)).toBeInTheDocument()
-  })
-
   it('montre le logo du jeu à côté de son nom', () => {
     const { container } = render(<App />)
     expect(container.querySelector('.entete img')).toHaveAttribute('src', expect.stringMatching(/favicon\.svg$/))
@@ -133,7 +128,7 @@ describe('Application : accueil', () => {
     const pied = screen.getByRole('contentinfo')
     expect(within(pied).getByRole('link', { name: 'En savoir plus' })).toHaveAttribute('href', '#en-savoir-plus')
     expect(within(pied).getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
-    expect(pied).toHaveTextContent("Comment ça marche ? · En savoir plus · Mentions légales · Chiffres de l'ADEME, sans compte ni pistage")
+    expect(pied).toHaveTextContent("Comment ça marche ? · En savoir plus · Mentions légales · Chiffres de l'ADEME")
   })
 
   it("renvoie « Chiffres de l'ADEME » vers la documentation d'Impact CO2, et garde GitHub pour En savoir plus", () => {
@@ -243,9 +238,9 @@ describe('Application : animer ou rejoindre une Séance', () => {
     window.location.hash = ''
   })
 
-  it("s'ouvre depuis le pied de page, avec ses deux chemins", async () => {
+  it("s'ouvre depuis l'accueil, avec ses deux chemins", async () => {
     render(<App />)
-    const lien = within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Jouer à plusieurs : anime une Séance en famille, en atelier…' })
+    const lien = screen.getByRole('link', { name: 'Séance à plusieurs' })
     expect(lien).toHaveAttribute('href', '#seance')
     fireEvent.click(lien)
     expect(await screen.findByRole('heading', { level: 2, name: 'Animer ou rejoindre une Séance' })).toHaveFocus()

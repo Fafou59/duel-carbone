@@ -10,6 +10,7 @@ import { NOMBRE_DE_DUELS } from '../domaine/partie.ts'
 import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
 import { texteDuRecord } from '../domaine/survie-phrases.ts'
 import type { PropositionDeSurvie } from './EcranFin.tsx'
+import { ADRESSES } from '../navigateur/adresse.ts'
 import { partager, type ResultatPartage } from '../navigateur/partager.ts'
 import './Accueil.css'
 
@@ -74,12 +75,17 @@ function Presentation() {
       <h2 className="accueil__titre">Lequel émet le plus ?</h2>
       <p className="accueil__accroche">
         Un Français émet en moyenne {enTonnes(REPERES_CLIMAT.francais)} de <Co2e /> par an ; l'objectif pour 2050, c'est{' '}
-        {enTonnes(REPERES_CLIMAT.objectif2050)}. Pour s'en rapprocher, il faut d'abord savoir ce qui pèse.{' '}
+        {enTonnes(REPERES_CLIMAT.objectif2050)}. Pour s'en approcher, il faut d'abord savoir ce qui émet dans nos gestes du quotidien.{' '}
         <b>10 Duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.</b>
       </p>
     </>
   )
 }
+
+/** Sous le bouton du Duel du jour : ce qui le distingue de l'Entraînement. */
+const PrincipeDuJour = () => (
+  <p className="accueil__discret">Le même pour tout le monde, un seul essai. Envoie ton score à tes proches pour les défier.</p>
+)
 
 /** Le record en Partie libre, sous son bouton. */
 const Record = ({ record }: { record: number | null }) =>
@@ -95,6 +101,16 @@ const RecordSurvie = ({ survie }: { survie: PropositionDeSurvie }) =>
 
 /** Le libellé du bouton de la Survie : une Survie restée en cours se reprend au même Duel. */
 const lancerOuReprendre = (survie: PropositionDeSurvie) => (survie.enCours ? 'Reprendre ma Survie' : 'Lancer une Survie')
+
+/** Le Mode animation, juste après la Survie : animer ou rejoindre une Séance, tous en même temps. */
+const SeanceAPlusieurs = () => (
+  <div className="accueil__seance">
+    <a className="bouton bouton--secondaire" href={ADRESSES.seance}>
+      Séance à plusieurs
+    </a>
+    <p className="accueil__discret">En simultané, idéalement entre amis, collègues ou en famille.</p>
+  </div>
+)
 
 /**
  * La grille du résultat du jour : une case verte marquée ✓ par bonne réponse, rouge marquée ✗ sinon.
@@ -124,6 +140,7 @@ function AccueilNouveau(props: PropsAccueil) {
         <button type="button" className="bouton accueil__gros" onClick={onJouerDuJour} disabled={!calendrierPret}>
           {situation === 'enCours' ? 'Reprendre' : 'Jouer'} le Duel du jour n° {numero}
         </button>
+        <PrincipeDuJour />
         <button type="button" className="lien-bouton" onClick={onTutoriel}>
           Comment ça marche ?
         </button>
@@ -145,6 +162,7 @@ function AccueilNouveau(props: PropsAccueil) {
         </div>
         <Record record={record} />
         {survie && <RecordSurvie survie={survie} />}
+        <SeanceAPlusieurs />
       </section>
     </div>
   )
@@ -284,6 +302,7 @@ function TableauDeBord(props: PropsAccueil) {
             <button type="button" className="bouton accueil__gros" onClick={onJouerDuJour} disabled={!calendrierPret}>
               {situation === 'enCours' ? 'Reprendre' : 'Jouer'} le Duel du jour n° {numero}
             </button>
+            <PrincipeDuJour />
             <p className="accueil__ligne">
               {scoreHier !== undefined ? (
                 <span>
@@ -321,6 +340,8 @@ function TableauDeBord(props: PropsAccueil) {
           </p>
         </>
       )}
+
+      <SeanceAPlusieurs />
 
       {/* Après la Partie libre : le principe du jeu, comme pour un nouveau joueur. */}
       <section className="accueil__presentation">
