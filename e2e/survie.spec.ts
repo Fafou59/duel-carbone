@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { calculerGeste } from '../src/domaine/geste.ts'
+import { GESTE_CREATION_IA } from '../src/donnees/geste-ia.ts'
 import { GESTES } from '../src/donnees/gestes.ts'
 import instantane from '../src/donnees/instantane.json' with { type: 'json' }
 import type { Instantane } from '../src/donnees/referentiel.ts'
@@ -15,8 +16,9 @@ import { focus, tabulerJusqua, verifierAccessibilite } from './outils.ts'
  * le range dès qu'il est tiré (« idA>idB »), et cherche dans le catalogue lequel des deux émet le plus.
  */
 
-/** L'empreinte d'un Geste du catalogue, calculée comme le jeu la calcule (un Geste réservé n'est jamais tiré). */
+/** L'empreinte d'un Geste, calculée comme le jeu la calcule. L'Easter Egg, hors catalogue, sort parfois au hasard. */
 function empreinteDe(id: string): number {
+  if (id === GESTE_CREATION_IA.id) return GESTE_CREATION_IA.empreinte
   const geste = GESTES.find((g) => g.id === id)
   if (!geste) throw new Error(`Geste « ${id} » absent du catalogue.`)
   return calculerGeste(geste, instantane as Instantane).empreinte
