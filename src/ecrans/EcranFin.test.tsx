@@ -140,6 +140,28 @@ describe('Fin du Duel du jour : cap sur le partage', () => {
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
   })
 
+  it('met la Survie en avant, dans sa couleur, avec son record ; l’Entraînement reste proposé en dessous', () => {
+    const onRejouer = vi.fn()
+    const onLancer = vi.fn()
+    render(
+      <EcranFin
+        lignes={LIGNES}
+        score={7}
+        total={10}
+        onRejouer={onRejouer}
+        partieDuJour={{ numero: 12, serie: 3 }}
+        survie={{ enCours: false, record: 17, onLancer }}
+      />,
+    )
+    const lancer = screen.getByRole('button', { name: 'Lancer une Survie' })
+    expect(lancer).toHaveClass('bouton--survie')
+    expect(screen.getByText("Ton record de Survie : 17 Duels d'affilée")).toBeInTheDocument()
+    fireEvent.click(lancer)
+    fireEvent.click(screen.getByRole('button', { name: 'entraîne-toi' }))
+    expect(onLancer).toHaveBeenCalledOnce()
+    expect(onRejouer).toHaveBeenCalledOnce()
+  })
+
   it('invite à revenir demain (#68) : sans serveur du Rappel et sur ordinateur, comme ici (jsdom), une ligne pour les favoris', async () => {
     finDuJour()
     // Le jeu demande d'abord la clé du Rappel du matin (ADR 0008) ; sans réponse, l'ancienne invitation revient.

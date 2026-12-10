@@ -7,8 +7,9 @@
  * - GoatCounter compte des événements mais ne calcule pas de moyenne : la durée d'une Partie
  *   est envoyée sous forme de tranche (voir docs/prd-v1-duel.md, « Événements de mesure d'audience »).
  * - L'arrivée par le QR code (?ref=qr-code-pc, #98) est comptée avec la visite, puis effacée de l'adresse ; de même
- *   l'arrivée depuis la fin d'une Séance du Mode animation (?ref=seance, sur « Jouer le Duel du jour »), et
- *   l'ouverture depuis le Rappel du matin (?ref=notification, l'adresse que la notification ouvre, ADR 0008).
+ *   l'arrivée depuis la fin d'une Séance du Mode animation (?ref=seance, sur « Jouer le Duel du jour »),
+ *   l'ouverture depuis le Rappel du matin (?ref=notification, l'adresse que la notification ouvre, ADR 0008), et
+ *   l'arrivée par le partage d'une Survie (?ref=survie, le lien de son texte).
  */
 import { useEffect, useRef } from 'react'
 import { ADRESSE_DU_JEU } from '../domaine/partage.ts'
@@ -49,6 +50,11 @@ export type Evenement =
   | `seance/${'creee' | 'rejointe'}`
   | `seance/terminee/${number}`
   | `compte/${'formulaire' | 'code-demande' | 'cree' | 'connecte' | 'deconnecte' | 'plafond'}`
+  | 'survie/lancee'
+  | `survie/terminee/${ScoreDeSurvieMesure}`
+
+/** Le score d'une Survie tel qu'il est envoyé : exact jusqu'à 49 Duels, puis « 50+ » (PRD docs/prd-survie.md). */
+export type ScoreDeSurvieMesure = `${number}` | '50+'
 
 /** Les plantages comptés : une erreur de script, ou une promesse rejetée que personne n'a rattrapée. */
 export type Plantage = 'script' | 'promesse'
@@ -103,6 +109,18 @@ const SERIE_MAXIMUM = 30
 export function serieMesuree(jours: number): SerieMesuree {
   if (jours >= SERIE_MAXIMUM) return `${SERIE_MAXIMUM}+`
   return `${Math.max(1, Math.floor(jours))}`
+}
+
+/** Au-delà de 49 Duels d'affilée, on ne détaille plus : une poignée de Survies, et une liste qui ne s'allonge pas. */
+const SCORE_DE_SURVIE_MAXIMUM = 50
+
+/**
+ * Le score d'une Survie à sa fin, pour `survie/terminee/<score>` : « 0 » à « 49 », puis « 50+ ». Le Palier atteint
+ * s'en déduit ; la part des Survies qui dépassent chaque Duel sert au recalage de la courbe (PRD, section 4).
+ */
+export function scoreDeSurvieMesure(score: number): ScoreDeSurvieMesure {
+  if (score >= SCORE_DE_SURVIE_MAXIMUM) return `${SCORE_DE_SURVIE_MAXIMUM}+`
+  return `${Math.max(0, Math.floor(score))}`
 }
 
 /** Envoie un événement à GoatCounter, sur l'adresse publique seulement. Ne lève jamais d'erreur. */

@@ -17,7 +17,7 @@ import { NOMBRE_DE_DUELS } from './partie.ts'
 export type CategorieDePlace = 'seul-en-tete' | 'en-tete-a-egalite' | 'podium' | 'milieu' | 'dernier'
 
 /**
- * Où se trouve le Participant au Classement : sa place par palier de score (`rang`, ex aequo compris), combien de
+ * Où se trouve le Participant au Classement : son rang (partagé avec ses ex aequo : 1, 2, 2, 4…), combien de
  * Participants ont un moins bon score (`derriere`), et combien sont dans la Séance (`participants`).
  */
 export type PlaceAuClassement = { rang: number; exAequo: boolean; derriere: number; participants: number }
@@ -30,10 +30,10 @@ export const PARTICIPANTS_MIN_POUR_LE_PODIUM = 4
 
 /**
  * La catégorie d'une place, dans cet ordre (PRD) :
- * - en tête (1er palier), seul ou à égalité ;
- * - dernier (dernier palier, ex aequo compris), avant le podium : dans une petite salle, le dernier palier peut être
+ * - en tête (rang 1), seul ou à égalité ;
+ * - dernier (personne derrière, ex aequo compris), avant le podium : dans une petite salle, le dernier rang peut être
  *   le 2e ou le 3e, et ses phrases d'encouragement lui vont mieux ;
- * - podium (2e et 3e paliers), à partir de 4 Participants ;
+ * - podium (rangs 2 et 3, ceux qui ont une médaille), à partir de 4 Participants ;
  * - milieu, tous les autres.
  */
 export function categorieDePlace({ rang, exAequo, derriere, participants }: PlaceAuClassement): CategorieDePlace {

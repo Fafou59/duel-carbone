@@ -12,6 +12,7 @@ import type { DonneesImage } from '../domaine/image-de-partage.ts'
 import type { DuelDePartie } from '../domaine/partie.ts'
 import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
 import { REGLES } from '../domaine/regles.ts'
+import { texteDuRecord } from '../domaine/survie-phrases.ts'
 import { CommeToi } from '../composants/CommeToi.tsx'
 import { fabriquerImageDePartage } from '../navigateur/image-de-partage.ts'
 import { mesurer } from '../navigateur/mesure.ts'
@@ -55,6 +56,11 @@ export type PropsFin = {
   conseil?: { choisir: (lignes: LigneRecapitulatif[]) => ConseilAffiche; onVu: (id: string) => void }
   /** Le Taux d'erreur d'un Duel, en pour cent, ou null (ADR 0006) : sa case du Récapitulatif en tire « 72 % comme toi ». */
   tauxDErreur?: (duel: DuelDePartie) => number | null
+  /**
+   * La Survie, mise en avant à la fin du Duel du jour (PRD de la Survie, section 5) : une Survie restée en cours se
+   * reprend. Sans elle, l'Entraînement seul.
+   */
+  survie?: PropositionDeSurvie
   /** Comment partager (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
   onPartager?: (texte: string) => Promise<ResultatPartage>
   /** Comment partager le score en image (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
@@ -79,6 +85,9 @@ const PARTAGE_IMAGE_DU_NAVIGATEUR: PartageImage = {
 
 const jours = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 
+/** Ce qu'il faut pour proposer la Survie : en reprendre une, ou en lancer une nouvelle. */
+export type PropositionDeSurvie = { enCours: boolean; record: number | null; onLancer: () => void }
+
 /**
  * Fin de Partie : le score, un message, puis ce qu'on fait ensuite, et enfin le Récapitulatif des 10 Duels.
  * - Fin du Duel du jour : on pousse au partage (« Défier mes proches »), puis à la Partie libre pour s'entraîner.
@@ -95,6 +104,7 @@ export function EcranFin({
   duJour,
   conseil,
   tauxDErreur: tauxDe = () => null,
+  survie,
   onPartager = partager,
   partageImage = PARTAGE_IMAGE_DU_NAVIGATEUR,
 }: PropsFin) {
@@ -252,7 +262,26 @@ export function EcranFin({
           à installer sans lui. À la fin d'une Partie libre, seulement la ligne de l'ordinateur et son QR code (#103) :
           un joueur qui ne fait que des Parties libres sur PC le découvre aussi ; sur téléphone, rien. */}
       {partieDuJour ? <InvitationRappel /> : <InvitationInstallation surOrdinateurSeulement />}
-      {partieDuJour && (
+      {partieDuJour && survie && (
+        <div className="fin__entrainement fin__survie">
+          <p>
+            <b>Envie de continuer ?</b> Des Duels de plus en plus serrés, jusqu’à la première erreur.
+          </p>
+          <button type="button" className="bouton bouton--survie" onClick={survie.onLancer}>
+            <span aria-hidden="true">👑 </span>
+            {survie.enCours ? 'Reprendre ma Survie' : 'Lancer une Survie'}
+          </button>
+          {survie.record !== null && <p className="fin__survie-record">Ton record de Survie : {texteDuRecord(survie.record)}</p>}
+          <p>
+            ou{' '}
+            <button type="button" className="lien-bouton" onClick={onRejouer}>
+              entraîne-toi
+            </button>{' '}
+            pour le Duel de demain
+          </p>
+        </div>
+      )}
+      {partieDuJour && !survie && (
         <div className="fin__entrainement">
           <p>Envie de t’entraîner pour le Duel de demain ?</p>
           <button type="button" className="bouton bouton--secondaire" onClick={onRejouer}>

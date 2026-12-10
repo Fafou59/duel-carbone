@@ -3,8 +3,9 @@
  * - **la Progression** (domaine/progression.ts) : les Parties du jour terminées et leur score, les jours protégés par
  *   un Joker et les Jokers en réserve, la meilleure Série d'avant, le record d'Entraînement et le Carnet. C'est ce que
  *   le Compte facultatif (ADR 0009) gardera pour la retrouver sur tous les appareils du joueur ;
- * - **ce qui ne quitte pas l'appareil** : la Partie du jour en cours (pour la reprendre ou revoir son résultat), les
- *   paires des dernières Parties libres et les derniers Conseils vus (pour ne pas les redonner trop tôt).
+ * - **ce qui ne quitte pas l'appareil** : la Partie du jour en cours (pour la reprendre ou revoir son résultat), la
+ *   Survie en cours (pour la reprendre au même Duel), les paires des dernières Parties libres, les derniers Conseils
+ *   vus et le tour des Boss thématiques (pour ne pas les redonner trop tôt).
  * Pas de cookie, aucune donnée personnelle. Seuls les choix de la Partie du jour partent, une fois, au serveur du Rang
  * du jour (rang-du-jour.ts), qui n'en garde que le score.
  *
@@ -25,6 +26,7 @@ import {
   type Progression,
 } from '../domaine/progression.ts'
 import { jokersDeLancement, joursDeSuite, serieDu, terminerLeJour, type JokerDuPalier } from '../domaine/serie.ts'
+import type { TourDesBoss } from '../domaine/survie.ts'
 import { PARTIES_MEMORISEES } from './taille-memoire.ts'
 
 export { PARTIES_MEMORISEES }
@@ -46,6 +48,13 @@ export const CLE_MEMOIRE = 'duel-carbone/memoire'
 type DuJour = { jour: string; duels?: string[]; reponses: string[]; conseil?: string }
 
 /**
+ * La Survie en cours sur cet appareil : ses Duels (codes « a>b »), gardés dès qu'ils sont tirés (le dernier est celui
+ * en cours : recharger ne permet pas d'y échapper), et les réponses déjà données. Une Survie finie est effacée : seul
+ * reste le record, dans la Progression.
+ */
+export type SurvieEnCours = { duels: string[]; reponses: string[] }
+
+/**
  * Ce qui est enregistré. Le numéro de version permet de faire évoluer le format sans tout casser, et chaque ancienne
  * version est convertie à la première lecture (`valider`) :
  * - version 1 : le record et les paires récentes ;
@@ -53,7 +62,8 @@ type DuJour = { jour: string; duels?: string[]; reponses: string[]; conseil?: st
  *   ajoutés sans changer de version) ;
  * - version 3 (les Jokers, issue 108) : la Série comme des faits (jours joués, jours protégés, nombre de Jokers) ;
  * - version 4 (lot 1 du Compte, issue 163) : la Progression rangée à part, avec le score de chaque Partie du jour
- *   terminée et le Carnet des Gestes découverts.
+ *   terminée et le Carnet des Gestes découverts. La Survie (issue 169) s'y est ajoutée sans changer de version : la
+ *   Survie en cours, le tour des Boss et, dans la Progression, le record de Survie, absents d'une mémoire plus ancienne.
  */
 type Contenu = {
   version: 4
@@ -69,6 +79,9 @@ type Contenu = {
    * la mémoire connaissait avant d'avoir un Carnet. S'il était perdu, le refaire ne changerait rien (c'est une union).
    */
   carnetDeDepartFait: boolean
+  survie: SurvieEnCours | null
+  /** Le tour des Boss thématiques de la Survie (domaine/survie.ts), d'une Survie à l'autre. */
+  tourDesBoss: TourDesBoss
 }
 
 const VIDE: Contenu = {
@@ -80,6 +93,8 @@ const VIDE: Contenu = {
   jokerExplique: false,
   // Une mémoire neuve n'a rien à reprendre.
   carnetDeDepartFait: true,
+  survie: null,
+  tourDesBoss: {},
 }
 
 /** La série vue un jour donné, telle que l'affichent l'accueil et l'écran de fin. */
@@ -155,6 +170,22 @@ export type Memoire = {
   carnet: () => readonly string[]
   /** La Progression telle quelle : ce que le Compte gardera (lot 3). */
   progression: () => Progression
+  /** La Survie en cours sur cet appareil (null : aucune). */
+  survieEnCours: () => SurvieEnCours | null
+  /** Une nouvelle Survie commence, avec son premier Duel (elle remplace une Survie qui serait restée en cours). */
+  commencerSurvie: (premierDuel: string) => void
+  /** Le Duel suivant de la Survie en cours, dès qu'il est tiré, et le tour des Boss tel qu'il est après ce tirage. */
+  ajouterDuelDeSurvie: (duel: string, tourDesBoss: TourDesBoss) => void
+  /** Une réponse de la Survie en cours, dès qu'elle est donnée. */
+  enregistrerReponseDeSurvie: (idChoisi: string) => void
+  /** La Survie est finie (première erreur) : le record avance s'il est battu, et la Survie en cours est effacée. */
+  terminerSurvie: (score: number) => void
+  /** Oublie la Survie en cours sans rien compter (un Geste a quitté le catalogue : elle ne peut plus reprendre). */
+  oublierSurvie: () => void
+  /** Le record de Survie (Duels gagnés d'affilée), null tant qu'aucune Survie n'est finie. */
+  recordSurvie: () => number | null
+  /** Le tour des Boss thématiques. */
+  tourDesBoss: () => TourDesBoss
 }
 
 /**
@@ -285,6 +316,35 @@ export function creerMemoire(
     },
     carnet: () => lire().progression.carnet,
     progression: () => lire().progression,
+    survieEnCours: () => lire().survie,
+    commencerSurvie: (premierDuel) => {
+      const contenu = lire()
+      ecrire({ ...contenu, survie: { duels: [premierDuel], reponses: [] } })
+    },
+    ajouterDuelDeSurvie: (duel, tourDesBoss) => {
+      const contenu = lire()
+      const survie = contenu.survie ?? { duels: [], reponses: [] }
+      ecrire({ ...contenu, survie: { ...survie, duels: [...survie.duels, duel] }, tourDesBoss })
+    },
+    enregistrerReponseDeSurvie: (idChoisi) => {
+      const contenu = lire()
+      const { survie } = contenu
+      // Une seule réponse par Duel : on ne répond pas à un Duel qui n'est pas encore tiré.
+      if (!survie || survie.reponses.length >= survie.duels.length) return
+      ecrire({ ...contenu, survie: { ...survie, reponses: [...survie.reponses, idChoisi] } })
+    },
+    terminerSurvie: (score) => {
+      const contenu = lire()
+      const { recordSurvie } = contenu.progression
+      const record = recordSurvie === null || score > recordSurvie ? score : recordSurvie
+      ecrire({ ...contenu, survie: null, progression: { ...contenu.progression, recordSurvie: record } })
+    },
+    oublierSurvie: () => {
+      const contenu = lire()
+      if (contenu.survie) ecrire({ ...contenu, survie: null })
+    },
+    recordSurvie: () => lire().progression.recordSurvie,
+    tourDesBoss: () => lire().tourDesBoss,
   }
 }
 
@@ -312,6 +372,8 @@ function valider(brut: unknown, quelJour: () => string): Contenu {
       }
     : null
   const versionActuelle = brut.version === 4
+  const s = estUnObjet(brut.survie) ? brut.survie : null
+  const survieValide = s && textes(s.duels) && textes(s.reponses) && s.duels.length > 0 && s.reponses.length <= s.duels.length
   return {
     version: 4,
     progression: versionActuelle ? lireProgression(brut.progression) : progressionDAvant(brut, quelJour()),
@@ -321,7 +383,15 @@ function valider(brut: unknown, quelJour: () => string): Contenu {
     jokerExplique: brut.jokerExplique === true,
     // Une mémoire d'avant la version 4 n'a pas encore de Carnet : il reste à le reprendre de ses Parties du jour.
     carnetDeDepartFait: versionActuelle ? brut.carnetDeDepartFait === true : false,
+    survie: survieValide ? { duels: s.duels as string[], reponses: s.reponses as string[] } : null,
+    tourDesBoss: lireTourDesBoss(brut.tourDesBoss),
   }
+}
+
+/** Le tour des Boss relu : pour chaque groupe, une liste de paires ; tout le reste est écarté. */
+function lireTourDesBoss(brut: unknown): TourDesBoss {
+  if (!estUnObjet(brut)) return {}
+  return Object.fromEntries(Object.entries(brut).filter((entree): entree is [string, string[]] => textes(entree[1])))
 }
 
 /**

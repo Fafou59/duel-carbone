@@ -6,7 +6,7 @@
  * tiré avec la mémoire de cet ordinateur (ADR 0007). Toutes les commandes marchent au clavier : Espace pour le bouton
  * principal, Tab pour le reste.
  */
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Conseil } from '../../composants/Conseil.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { TableauRepartition } from '../../composants/TableauRepartition.tsx'
@@ -15,6 +15,7 @@ import { duelsDepuisCodes } from '../../domaine/calendrier.ts'
 import { choisirConseilDeSeance, conseilAffiche, valeursDe } from '../../domaine/conseils.ts'
 import { difficulteAttendue } from '../../domaine/difficulte.ts'
 import { moinsEmetteur, plusEmetteur, rapport } from '../../domaine/duel.ts'
+import { tableauComparatif } from '../../domaine/explication.ts'
 import { formaterEmpreinte, formaterMultiple, formaterRapport, queDevant } from '../../domaine/format.ts'
 import type { GesteCalcule } from '../../domaine/geste.ts'
 import type { DuelDePartie } from '../../domaine/partie.ts'
@@ -29,6 +30,7 @@ import { ADRESSES, adresseDeRejoindre } from '../../navigateur/adresse.ts'
 import type { Memoire } from '../../navigateur/memoire.ts'
 import type { Evenement } from '../../navigateur/mesure.ts'
 import type { ConnexionDeSeance, EtatDeConnexion, ServeurDesSeances } from '../../navigateur/seance.ts'
+import { LienDeSeance } from './LienDeSeance.tsx'
 import { QrCode } from './QrCode.tsx'
 import '../EcranPartie.css'
 
@@ -57,9 +59,9 @@ type Props = {
   mesurer: (evenement: Evenement) => void
   /** « Rejouer une nouvelle Séance » (à la fin, ou une Séance fermée). */
   onNouvelle: () => void
-  /** Abandonner cette Séance (avant le premier Duel) pour revenir à la page d'explication. */
+  /** Abandonner cette Séance (avant le premier Duel) pour revenir à l'écran de création. */
   onAbandon: () => void
-  /** La Séance n'existe plus (effacée) ou refuse le jeton : retour à la page d'explication. */
+  /** La Séance n'existe plus (effacée) ou refuse le jeton : retour à l'écran de création. */
   onPerdue: () => void
 }
 
@@ -177,6 +179,7 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
     const minuteur = window.setTimeout(() => revelerSeul(), DELAI_DE_REVELATION_MS)
     return () => window.clearTimeout(minuteur)
   }, [toutLeMondeARepondu, connexion, indexDuDuel])
+  const boutonPrincipal = useRef<HTMLButtonElement>(null)
   const retirer = (numero: number) => envoyer.current({ type: 'retirer', numero })
 
   // Espace : le bouton principal, sauf dans la fenêtre du détail des émissions ou sur un autre bouton.
@@ -184,6 +187,8 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key !== ' ' || e.repeat || e.target !== document.body) return
+      // Le détail des émissions est ouvert : la Séance n'avance pas derrière lui.
+      if (document.querySelector('dialog[open]')) return
       e.preventDefault()
       surEspace()
     }
@@ -230,6 +235,7 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
 
   const bouton = (
     <button
+      ref={boutonPrincipal}
       type="button"
       className="an-bouton"
       onClick={actionPrincipale}
@@ -257,6 +263,7 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
 
   const pseudoDe = (numero: number) => vue.participants.find((p) => p.numero === numero)?.pseudo ?? null
   const commun = { vue, duels, code, bouton, retirer, pseudoDe }
+  const rendreLaMain = () => boutonPrincipal.current?.focus({ preventScroll: true })
 
   return (
     <div className="an">
@@ -271,7 +278,7 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
       ) : vue.etape.phase === 'fin' ? (
         <Final {...commun} />
       ) : (
-        <Plateau {...commun} etape={vue.etape} />
+        <Plateau {...commun} etape={vue.etape} rendreLaMain={rendreLaMain} />
       )}
     </div>
   )
@@ -298,7 +305,7 @@ function Logo({ lien = false }: { lien?: boolean }) {
   return <p className="an-logo">{lien ? <a href={ADRESSES.jeu}>{contenu}</a> : contenu}</p>
 }
 
-/** Le QR code, l'adresse et le code : de quoi rejoindre la Séance. */
+/** Le QR code, l'adresse, le code et le lien à partager : de quoi rejoindre la Séance. */
 function Rejoindre({ code, compact = false }: { code: string; compact?: boolean }) {
   // L'adresse courte, à taper à la main (duelcarbone.fr/rejoindre) : elle mène au champ du code (adresse-courte.ts).
   const adresseCourte = `${window.location.host}${CHEMIN_REJOINDRE}`
@@ -310,6 +317,7 @@ function Rejoindre({ code, compact = false }: { code: string; compact?: boolean 
         <div>
           <p className="an-rejoindre__adresse">{adresseCourte}</p>
           {codeLu}
+          <LienDeSeance code={code} />
         </div>
       ) : (
         // Pendant l'attente, les deux façons de rejoindre, dites pas à pas (retour de Fabien le 28/11).
@@ -322,6 +330,7 @@ function Rejoindre({ code, compact = false }: { code: string; compact?: boolean 
           </p>
           <p className="an-rejoindre__etape">et tape le code :</p>
           {codeLu}
+          <LienDeSeance code={code} />
         </div>
       )}
     </div>
@@ -343,7 +352,7 @@ function Pseudo({ numero, pseudo, retirer }: { numero: number; pseudo: string; r
 function Medaille({ ligne }: { ligne: LigneDeClassement }) {
   if (!ligne.medaille) return null
   return (
-    <span className="an-medaille" role="img" aria-label={`médaille d’${ligne.medaille}`}>
+    <span className="an-medaille" role="img" aria-label={`médaille ${ligne.medaille === 'bronze' ? 'de ' : 'd’'}${ligne.medaille}`}>
       {MEDAILLES[ligne.medaille]}
     </span>
   )
@@ -408,7 +417,13 @@ function Attente({ vue, code, bouton, retirer, onAbandon }: PropsCommunes & { on
 
 // --- Duel, révélation, classement intermédiaire ---
 
-function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, etape }: PropsCommunes & { etape: Etape & { index: number } }) {
+type PropsDuPlateau = PropsCommunes & {
+  etape: Etape & { index: number }
+  /** Donne le focus au bouton principal (à la fermeture du détail des émissions). */
+  rendreLaMain: () => void
+}
+
+function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, etape, rendreLaMain }: PropsDuPlateau) {
   const fenetre = useRef<HTMLDialogElement>(null)
   const n = etape.index
   const duel = duels[n]
@@ -577,7 +592,8 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, etape }: PropsCo
           </p>
         )}
         <h2 className="an-titre">Lequel émet le plus ?</h2>
-        <div className="an-lignes">
+        {/* L'explication d'un Duel thématique prend de la place : les Gestes se resserrent pour que tout tienne à l'écran. */}
+        <div className={`an-lignes${revele && thematique ? ' an-lignes--resserrees' : ''}`}>
           {ligne(duel.a)}
           <div className="an-entre">
             {revele ? (
@@ -604,12 +620,25 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, etape }: PropsCo
             <button type="button" className="an-bouton-secondaire" onClick={() => fenetre.current?.showModal()}>
               Voir le détail des émissions
             </button>
-            <dialog ref={fenetre} className="an-fenetre" aria-labelledby="an-detail-titre" onClick={(e) => e.target === fenetre.current && fenetre.current?.close()}>
-              <h2 id="an-detail-titre">Le détail des émissions</h2>
+            {/* À la fermeture, le navigateur rendrait le focus à « Voir le détail » : Espace le rouvrirait, alors que le
+                bouton principal annonce « Espace ». Le focus va donc au bouton principal (constaté par Fabien le 10/12). */}
+            <dialog
+              ref={fenetre}
+              className="an-fenetre"
+              aria-labelledby="an-detail-titre"
+              // Le nombre d'étapes du tableau règle la taille de son texte (ModeAnimation.css).
+              style={{ '--lignes': tableauComparatif(duel).lignes.length } as CSSProperties}
+              onClose={rendreLaMain}
+              onClick={(e) => e.target === fenetre.current && fenetre.current?.close()}
+            >
+              <div className="an-fenetre__tete">
+                <h2 id="an-detail-titre">Le détail des émissions</h2>
+                <span className="an-fenetre__unite">en CO2e</span>
+                <button type="button" className="an-bouton-secondaire" onClick={() => fenetre.current?.close()}>
+                  Fermer
+                </button>
+              </div>
               <TableauRepartition duel={duel} />
-              <button type="button" className="an-bouton-secondaire" onClick={() => fenetre.current?.close()}>
-                Fermer
-              </button>
             </dialog>
           </>
         )}

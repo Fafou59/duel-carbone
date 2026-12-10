@@ -1,0 +1,300 @@
+/*
+ * Les écrans propres à la Survie (PRD docs/prd-survie.md, section 5), repris du prototype de l'issue 168 : le sentier
+ * du Palier, l'annonce du Boss en plein écran, le passage de Palier et la fin. L'or (--boss, index.css) est la couleur
+ * de la Survie.
+ */
+
+.survie__etiquette-boss {
+  --c: var(--boss);
+  background: var(--boss);
+  color: var(--sur-boss);
+}
+
+.survie__record-battu {
+  margin: -6px 0 10px;
+  color: var(--boss-texte);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* ─── Le sentier du Palier en cours : 5 pastilles, puis la case dorée du Boss ─── */
+.survie__sentier {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 8px -16px 12px;
+  padding: 10px 16px 14px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.survie__pas {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.survie__pas--a-venir {
+  opacity: 0.28;
+}
+
+/* Le Duel en cours est entouré d'un anneau à sa couleur (--c, défini avec les couleurs de Difficulté). */
+.survie__pas--courant {
+  box-shadow:
+    0 0 0 2px var(--fond),
+    0 0 0 4px var(--c);
+}
+
+.survie__pas--boss {
+  --c: var(--boss);
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--boss);
+  font-size: 14px;
+}
+
+.survie__drapeau {
+  position: absolute;
+  top: -16px;
+  left: 6px;
+  font-size: 16px;
+}
+
+/* ─── L'annonce du Boss : plein écran, sombre et doré ─── */
+.survie__annonce {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(circle at 50% 30%, #4a3a0c, #120f06 70%);
+  color: #fff7dc;
+}
+
+.survie__annonce::backdrop {
+  background: #000;
+}
+
+.survie__annonce-contenu {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 100%;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.survie__annonce-palier {
+  margin: 0;
+  color: #e9d38f;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.survie__annonce-titre {
+  display: grid;
+  margin: 0;
+  color: #f2c443;
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.survie__annonce-couronne {
+  font-size: 56px;
+}
+
+.survie__annonce-duo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0;
+}
+
+.survie__annonce-duo span {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  background: #fff7dc;
+}
+
+.survie__annonce-duo img {
+  width: 60px;
+  height: 60px;
+}
+
+.survie__annonce-duo b {
+  color: #f2c443;
+  font-size: 22px;
+}
+
+.survie__annonce-nom,
+.survie__annonce-noms {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.survie__annonce-noms small {
+  color: #e9d38f;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.survie__annonce-texte {
+  max-width: 340px;
+  margin: 0;
+  color: #efe6c8;
+}
+
+.survie__annonce-enjeu {
+  max-width: 360px;
+  margin: 0 0 12px;
+  color: #f2c443;
+  font-weight: 700;
+}
+
+/* Sur le fond sombre de l'annonce, l'or vif, quel que soit le thème de l'appareil. */
+.survie__annonce-bouton {
+  justify-self: center;
+  padding: 14px 30px;
+  background: #f2c443;
+  font-size: 18px;
+}
+
+.survie__annonce-bouton:focus-visible {
+  outline-color: #f2c443;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .survie__annonce[open] .survie__annonce-titre {
+    animation: survie-frappe 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  .survie__annonce[open] .survie__annonce-duo,
+  .survie__annonce[open] .survie__annonce-nom,
+  .survie__annonce[open] .survie__annonce-noms,
+  .survie__annonce[open] .survie__annonce-texte,
+  .survie__annonce[open] .survie__annonce-enjeu,
+  .survie__annonce[open] .survie__annonce-bouton {
+    animation: survie-monte 0.5s 0.6s ease-out both;
+  }
+}
+
+@keyframes survie-frappe {
+  0% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes survie-monte {
+  0% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+body:has(.survie__annonce[open]) {
+  overflow: hidden;
+}
+
+/* ─── Le passage de Palier ─── */
+.survie__passage {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-height: 60svh;
+  align-content: center;
+  text-align: center;
+}
+
+.survie__passage-battu {
+  margin: 0;
+  color: var(--boss-texte);
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.survie__passage-titre {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.survie__passage-titre:focus {
+  outline: none;
+}
+
+.survie__passage-titre b {
+  display: block;
+  font-size: 110px;
+  font-weight: 900;
+}
+
+.survie__passage-texte {
+  max-width: 320px;
+  margin: 0;
+  color: var(--discret);
+}
+
+.survie__passage-temps {
+  width: 160px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--marque);
+  transform-origin: left;
+  animation: survie-temps linear both;
+}
+
+@keyframes survie-temps {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.survie__passage-actions {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .survie__passage-titre b {
+    animation: survie-frappe 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+
+/* ─── La fin de la Survie ─── */
+.survie__fin-sous-titre {
+  margin: 20px 0 6px;
+  font-size: 18px;
+}
+
+.survie__fin-rate {
+  display: block;
+  max-width: 420px;
+}
+
+.survie__fin-deplier {
+  margin-top: 12px;
+}

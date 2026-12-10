@@ -29,8 +29,9 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Sans cookie, sans compte. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta
-          série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu’ils ont protégés), les Gestes
+          Sans cookie, sans compte. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
+          cours (pour la reprendre au même Duel), ton record de Survie et les Boss thématiques déjà croisés (pour ne pas te
+          les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu’ils ont protégés), les Gestes
           que tu as découverts dans les Duels, les derniers Duels joués et les derniers Conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à
           l’invitation à installer le jeu ou au Rappel du matin et, sur Firefox, le fait que le jeu t’a déjà demandé de garder sa
           mémoire (pour ne pas te le redemander) sont gardés dans ton navigateur, sur cet appareil. Ils ne sont envoyés nulle part.
@@ -46,8 +47,9 @@ const PARTIES: PartieDeLecture[] = [
           confondus. Ni tes choix un par un, ni l’heure, ni ton adresse IP, ni aucun identifiant : personne, pas même
           nous, ne peut savoir qui a répondu quoi. Ces chiffres sont gardés chez Cloudflare, dans l’Union européenne.
           L’Entraînement fait de même pour la part des réponses (ses {REGLES.nombreDeDuels} paires au début, ses{' '}
-          {REGLES.nombreDeDuels} Duels et tes choix à la fin), sans rien pour le Rang du jour. Sans réseau, le jeu marche
-          tout autant.
+          {REGLES.nombreDeDuels} Duels et tes choix à la fin), sans rien pour le Rang du jour. La Survie aussi : la paire
+          de chaque Duel quand il arrive, puis ses Duels et tes choix par {REGLES.nombreDeDuels}, et le reste à la fin.
+          Sans réseau, le jeu marche tout autant.
         </p>
         <p>
           Pour que le jeu marche sans réseau (et s'installe sur ton écran d'accueil), ton navigateur garde aussi une
@@ -56,8 +58,8 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Rien ne part sans toi : quand tu défies tes proches, c'est toi qui choisis où envoyer le texte. Il ne contient
-          que ton score, une case verte ou rouge par Duel et le lien du jeu, jamais le nom des gestes : il ne gâche pas
-          la Partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
+          que ton score, une case verte ou rouge par Duel et le lien du jeu (pour une Survie, le nombre de Duels gagnés
+          d'affilée), jamais le nom des gestes : il ne gâche pas la Partie des autres. L'image à partager en Story est fabriquée sur ton appareil, avec les mêmes
           informations, et ne part que là où tu l'envoies.
         </p>
         <p>
@@ -66,10 +68,10 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Pour savoir si le jeu plaît, nous comptons les visites et quelques moments de jeu (une Partie lancée, terminée
-          et sa durée approximative, la longueur de ta série quand tu lances le Duel du jour, « Rejouer », un partage en texte ou en image, le lien « En savoir plus » d'un Conseil, l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur, la proposition du Rappel du matin et sa réponse (acceptée, refusée ou bloquée par le navigateur), l'ouverture du jeu depuis un Rappel, les Séances du Mode animation créées, rejointes et terminées, avec leur nombre de Participants, et les plantages du jeu, sans leur détail) avec{' '}
+          et sa durée approximative, la longueur de ta série quand tu lances le Duel du jour, « Rejouer », un partage en texte ou en image, le lien « En savoir plus » d'un Conseil, l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur, la proposition du Rappel du matin et sa réponse (acceptée, refusée ou bloquée par le navigateur), l'ouverture du jeu depuis un Rappel, les Séances du Mode animation créées, rejointes et terminées, avec leur nombre de Participants, une Survie lancée et terminée, avec son nombre de Duels gagnés d'affilée, et les plantages du jeu, sans leur détail) avec{' '}
           <a href={GOATCOUNTER}>GoatCounter</a>, une mesure
           d'audience sans cookie ni identifiant. Elle ne donne que des chiffres agrégés : elle ne peut pas te suivre
-          d'un site à l'autre, n'enregistre pas ton adresse IP, et ni ton score ni tes réponses ne lui sont envoyés. Si
+          d'un site à l'autre, n'enregistre pas ton adresse IP, et ni le score de tes Parties ni tes réponses ne lui sont envoyés. Si
           ton navigateur la bloque, le jeu marche tout autant.
         </p>
       </>
@@ -89,9 +91,9 @@ const PARTIES: PartieDeLecture[] = [
           Quand tu rejoins une Séance, ton téléphone tire au hasard un jeton, qu'il garde dans ton navigateur et envoie
           avec chacune de tes réponses : il te rend ta place si la connexion se coupe ou si ton téléphone se met en
           veille. Il ne vaut que pour cette Séance : il ne permet pas de te reconnaître d'une Séance à l'autre. Le
-          serveur de la Séance garde ce jeton, tes réponses (pour ton score, le classement et la part de la salle) et,
-          si l'Animateur a choisi un classement, ton pseudo ({longueurMaxDuPseudo} caractères au plus), que
-          l'Animateur peut retirer d'un clic. L'ordinateur de l'Animateur garde de même son propre jeton, qui lui
+          serveur de la Séance garde ce jeton, tes réponses (pour ton score, le classement et la part de la salle) et
+          le pseudo que tu choisis en entrant ({longueurMaxDuPseudo} caractères au plus) : toute la salle le voit sur
+          l'écran commun, il n'a pas besoin d'être ton vrai nom, et l'Animateur peut le retirer d'un clic. L'ordinateur de l'Animateur garde de même son propre jeton, qui lui
           seul permet de faire avancer la Séance. Jamais ton adresse IP.
         </p>
         <p>

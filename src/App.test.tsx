@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { redigerConseil, valeursDe } from './domaine/conseils.ts'
 import { CONSEILS } from './donnees/conseils.ts'
-import { chargerCalendrier, INSTANTANE } from './donnees/index.ts'
+import { chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
+import { moinsEmetteur, plusEmetteur } from './domaine/duel.ts'
+import { contenant } from './test/texte.ts'
 import { codesDuCalendrier, pairesDesDerniersJours } from './domaine/calendrier.ts'
 import { genererPartie } from './domaine/generateur.ts'
 import type { ComptesDesPaires } from './domaine/taux-d-erreur.ts'
@@ -326,7 +328,9 @@ describe('Application : le Duel Carbone du jour', () => {
     }
     expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
     expect(screen.getByText(/Série : 1 jour d'affilée/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    // Après le Duel du jour, la Survie est mise en avant ; l'Entraînement reste proposé, en dessous.
+    expect(screen.getByRole('button', { name: 'Lancer une Survie' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'entraîne-toi' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
   })
 
@@ -810,5 +814,109 @@ describe('Application : le Conseil de fin de Partie', () => {
     const nouveau = creerMemoire(s).conseilsRecents().at(-1)!
     expect(dejaVus).not.toContain(nouveau)
     expect(conseilAffiche()).toHaveTextContent(texteDu(nouveau))
+  })
+})
+
+describe('Application : la Survie', () => {
+  const geste = (id: string) => GESTES_CALCULES.find((g) => g.id === id)!
+  /** Le Duel en cours, lu dans la mémoire (c'est elle qui garde chaque Duel dès qu'il est tiré). */
+  const duelEnCours = (s: Stockage) => {
+    const [a, b] = creerMemoire(s).survieEnCours()!.duels.at(-1)!.split('>').map(geste)
+    return { a, b }
+  }
+  const repondre = (s: Stockage, bien: boolean) => {
+    const duel = duelEnCours(s)
+    fireEvent.click(screen.getByRole('button', { name: contenant((bien ? plusEmetteur(duel) : moinsEmetteur(duel)).titre) }))
+  }
+
+  it('se lance depuis l’accueil, au même rang que l’Entraînement avant le Duel du jour', () => {
+    const s = stockage()
+    render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
+    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
+    expect(screen.getByText('Palier 1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Quitter la Survie' })).toBeInTheDocument()
+    expect(creerMemoire(s).survieEnCours()?.duels).toHaveLength(1)
+  })
+
+  it('reprend au même Duel après un rechargement : recharger ne fait pas changer de Duel', () => {
+    const s = stockage()
+    const premier = render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
+    repondre(s, true)
+    fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
+    const garde = duelEnCours(s)
+    premier.unmount()
+    render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre ma Survie' }))
+    expect(screen.getByText(/1 d'affilée/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: contenant(garde.a.titre) })).toBeEnabled()
+    expect(duelEnCours(s)).toEqual(garde)
+  })
+
+  it('finit à la première erreur, dès la réponse, et garde le record pour l’accueil', async () => {
+    const s = stockage()
+    render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
+    for (let i = 0; i < 2; i++) {
+      repondre(s, true)
+      fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
+    }
+    repondre(s, false)
+    // Fini dès la réponse fausse : un rechargement ne permettrait pas d'y échapper.
+    expect(creerMemoire(s).survieEnCours()).toBeNull()
+    expect(creerMemoire(s).recordSurvie()).toBe(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Voir ma Survie' }))
+    expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Quitter la Survie' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
+    expect(await screen.findByText("Ton record de Survie : 2 Duels d'affilée")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lancer une Survie' })).toBeInTheDocument()
+  })
+
+  it('remplit le Carnet et envoie ses réponses pour le Taux d’erreur par 10 Duels, puis le reste à la fin', async () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    const serveur = {
+      envoyer: vi.fn(async () => null),
+      lire: vi.fn(async () => null),
+      lireTaux: vi.fn(async (_cles: string[]) => null),
+      envoyerReponses: vi.fn(async (_duels: string[], _choix: string[]) => null),
+    }
+    render(<App memoire={memoire} aujourdhui="2026-11-20" serveur={serveur} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
+    const premier = duelEnCours(s)
+    // 12 Duels gagnés (deux Boss compris), puis l'erreur au 13e.
+    for (let i = 0; i < 12; i++) {
+      const boss = screen.queryByRole('button', { name: 'Affronter le Boss' })
+      if (boss) fireEvent.click(boss)
+      repondre(s, true)
+      fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
+      const passage = screen.queryByRole('button', { name: "C'est parti →" })
+      if (passage) fireEvent.click(passage)
+    }
+    const codes = creerMemoire(s).survieEnCours()!.duels
+    repondre(s, false)
+
+    expect(memoire.carnet()).toEqual(expect.arrayContaining([premier.a.id, premier.b.id]))
+    expect(serveur.envoyerReponses).toHaveBeenCalledTimes(2)
+    expect(serveur.envoyerReponses.mock.calls[0][0]).toEqual(codes.slice(0, 10))
+    expect(serveur.envoyerReponses.mock.calls[1][0]).toEqual(codes.slice(10, 13))
+    expect(serveur.envoyerReponses.mock.calls[1][1]).toHaveLength(3)
+    // Le Taux d'erreur de chaque Duel est lu : le premier au lancement, puis chacun dès qu'il est tiré.
+    await waitFor(() => expect(serveur.lireTaux).toHaveBeenCalledTimes(13))
+  })
+
+  it('est proposée en retrait tant que le Duel du jour n’est pas joué, puis mise en avant une fois joué', async () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    memoire.terminerPartieDuJour('2026-11-19', 7)
+    const avant = render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
+    expect(await screen.findByRole('button', { name: 'tente une Survie' })).toBeInTheDocument()
+    avant.unmount()
+    memoire.terminerPartieDuJour('2026-11-20', 8)
+    render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
+    expect(await screen.findByRole('button', { name: 'Lancer une Survie' })).toHaveClass('bouton--survie')
+    expect(screen.getByRole('button', { name: 'entraîne-toi' })).toBeInTheDocument()
   })
 })
