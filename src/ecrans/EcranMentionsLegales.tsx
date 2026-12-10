@@ -29,7 +29,7 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Sans cookie, sans compte. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
+          Sans cookie. Ton record, ta Partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
           cours (pour la reprendre au même Duel), ton record de Survie et les Boss thématiques déjà croisés (pour ne pas te
           les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes Jokers et les jours qu'ils ont protégés), les Gestes
           que tu as découverts dans les Duels, les derniers Duels joués et les derniers Conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à

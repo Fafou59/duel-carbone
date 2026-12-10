@@ -46,7 +46,7 @@ describe('Page Mentions légales et vie privée', () => {
     expect(partie).toHaveTextContent(/au plus tard 90 jours après ta dernière ouverture du jeu/)
     expect(partie).toHaveTextContent(/ton accord \(article 6\.1\.a du RGPD\)/)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/la proposition du Rappel du matin et sa réponse/)
-    expect(screen.getByText(/Sans cookie, sans compte/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu ou au Rappel du matin/)
+    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu ou au Rappel du matin/)
   })
 
   it("compte les Séances dans la mesure d'audience, et les nomme dans la base légale", () => {
@@ -129,14 +129,14 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("dit ce que la Survie garde sur l'appareil", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Sans cookie, sans compte/)).toHaveTextContent(
+    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(
       /ta Survie en cours \(pour la reprendre au même Duel\), ton record de Survie et les Boss thématiques déjà croisés/,
     )
   })
 
   it("dit ce que l'invitation à installer garde et compte", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Sans cookie, sans compte/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu/)
+    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu/)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur,/)
   })
 

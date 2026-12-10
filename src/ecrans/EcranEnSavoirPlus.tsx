@@ -98,7 +98,7 @@ const PARTIES: PartieDeLecture[] = [
           trompant, sans leçon de morale.
         </p>
         <p>
-          C'est un jeu gratuit, sans publicité, sans compte et sans cookie : un projet indépendant, pour que chacun
+          C'est un jeu gratuit, sans publicité et sans cookie : un projet indépendant, pour que chacun
           sache où portent ses efforts.
         </p>
       </>
@@ -228,7 +228,7 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Pour un atelier, une Fresque du Climat ou une réunion d'équipe, le Mode animation fait jouer toute une salle
-          en direct. L'Animateur crée une Séance depuis son ordinateur ou son téléphone, sans compte, et la projette
+          en direct. L'Animateur crée une Séance depuis son ordinateur ou son téléphone et la projette
           (ou pose son téléphone au milieu de la table) : jusqu'à{' '}
           {REGLES.seance.participantsMax} Participants la rejoignent avec leur téléphone, en scannant un QR code, en
           ouvrant le lien de la Séance ou en tapant son code. Il lance chaque Duel, sans chrono ; la réponse se révèle dès que tout le monde a répondu, ou
