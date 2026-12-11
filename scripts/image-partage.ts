@@ -44,8 +44,8 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" 
 <svg x="${centre - TAILLE_LOGO / 2}" y="56" width="${TAILLE_LOGO}" height="${TAILLE_LOGO}" viewBox="0 0 32 32">${logo}</svg>
 ${ligne(366, 84, ENCRE, 'Duel Carbone', 700)}
 ${ligne(436, 50, MARQUE, 'Lequel émet le plus ?', 700)}
-${ligne(500, 32, ENCRE, 'Deux gestes du quotidien s’affrontent sur leur empreinte carbone.')}
-${ligne(556, 28, DISCRET, '10 Duels par jour · Chiffres de l’ADEME · duelcarbone.fr')}
+${ligne(500, 32, ENCRE, "Deux gestes du quotidien s'affrontent sur leur empreinte carbone.")}
+${ligne(556, 28, DISCRET, "10 Duels par jour · Chiffres de l'ADEME · duelcarbone.fr")}
 <path d="M0 ${H - 14}H${centre + 14}L${centre} ${H}H0Z" fill="${MARQUE}"/>
 <path d="M${centre + 14} ${H - 14}H${L}V${H}H${centre}Z" fill="${ROUGE}"/>
 </svg>

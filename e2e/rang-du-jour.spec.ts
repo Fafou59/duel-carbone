@@ -10,7 +10,7 @@ import { jouerUnDuel, verifierAccessibilite } from './outils.ts'
 /** 213 joueurs du jour, au moins un par score : le Rang s'affiche quel que soit le score du joueur. */
 const EFFECTIFS = [1, 3, 7, 15, 26, 38, 44, 37, 24, 12, 6]
 
-const PHRASE_DU_RANG = /des joueurs jusqu’ici|Sans-faute|Revanche demain/
+const PHRASE_DU_RANG = /des joueurs jusqu'ici|Sans-faute|Revanche demain/
 
 /** Les comptes des paires demandées : 10 réponses chacune, dont 7 fausses (70 %). */
 const comptesDe = (cles: string[]) => Object.fromEntries(cles.map((cle) => [cle, { reponses: 10, fausses: 7 }]))
@@ -53,7 +53,7 @@ for (const theme of ['light', 'dark'] as const) {
   test.describe(`mode ${theme === 'light' ? 'clair' : 'sombre'}`, () => {
     test.use({ colorScheme: theme })
 
-    test('le Rang du jour s’affiche sous le score, puis sur l’accueil', async ({ page }) => {
+    test("le Rang du jour s'affiche sous le score, puis sur l'accueil", async ({ page }) => {
       let numero = 0
       const envois = await fauxServeur(page, () => numero)
       await page.goto('/')
@@ -65,20 +65,20 @@ for (const theme of ['light', 'dark'] as const) {
       expect(Object.keys(envois[0]).sort()).toEqual(['choix', 'numero'])
       expect(envois[0].numero).toBe(numero)
       expect(envois[0].choix).toHaveLength(10)
-      await verifierAccessibilite(page, 'fin du Duel du jour, avec le Rang du jour')
+      await verifierAccessibilite(page, 'fin du Duel du jour, avec le rang du jour')
 
       // Sur l'accueil, le Rang se relit (sans nouvel envoi).
       await page.getByRole('link', { name: 'Duel Carbone' }).click()
       await expect(page.locator('.accueil .rang-du-jour')).toHaveText(PHRASE_DU_RANG)
-      await verifierAccessibilite(page, 'accueil, avec le Rang du jour')
+      await verifierAccessibilite(page, 'accueil, avec le rang du jour')
 
       // Et quand on revoit son Récapitulatif.
-      await page.getByRole('button', { name: 'Revoir mon Récapitulatif' }).click()
+      await page.getByRole('button', { name: 'Revoir mon récapitulatif' }).click()
       await expect(page.locator('.fin .rang-du-jour')).toHaveText(PHRASE_DU_RANG)
       expect(envois).toHaveLength(1)
     })
 
-    test('le Taux d’erreur s’affiche à la révélation de chaque Duel, puis dans le Récapitulatif', async ({ page }) => {
+    test("le Taux d'erreur s'affiche à la révélation de chaque Duel, puis dans le Récapitulatif", async ({ page }) => {
       let numero = 0
       await fauxServeur(page, () => numero)
       await page.goto('/')
@@ -92,7 +92,7 @@ for (const theme of ['light', 'dark'] as const) {
       const bon = await jouerUnDuel(page, 1)
       // 70 % de réponses fausses : « 30 % comme toi » si le joueur a trouvé, « 70 % comme toi » sinon, sur la ligne du verdict.
       await expect(page.locator('.duel__verdict .comme-toi')).toContainText(new RegExp(`^, ${bon ? 30 : 70}\\s% comme toi`))
-      await verifierAccessibilite(page, 'révélation d’un Duel, avec le Taux d’erreur')
+      await verifierAccessibilite(page, "révélation d'un duel, avec le Taux d'erreur")
       await page.keyboard.press('Enter')
       for (let n = 2; n <= 10; n++) {
         await jouerUnDuel(page, n)
@@ -100,7 +100,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
       await expect(page.locator('.recap__taux')).toHaveCount(10)
       await expect(page.locator('.recap__taux').first()).toContainText(/(30|70)\s% comme toi/)
-      await verifierAccessibilite(page, 'fin du Duel du jour, avec les Taux d’erreur')
+      await verifierAccessibilite(page, "fin du Duel du jour, avec les Taux d'erreur")
     })
   })
 }
@@ -114,7 +114,7 @@ test('serveur en panne : le Duel du jour se joue normalement, sans Rang', async 
   await expect(page.getByText(PHRASE_DU_RANG)).toHaveCount(0)
 })
 
-test('la Partie libre : le Taux d’erreur à la révélation et un seul envoi à la fin, jamais le Rang du jour', async ({ page }) => {
+test("la Partie libre : le Taux d'erreur à la révélation et un seul envoi à la fin, jamais le Rang du jour", async ({ page }) => {
   const appelsAuRang: string[] = []
   const envois: { duels: string[]; choix: string[] }[] = []
   await page.route('**/api/rang-du-jour', (route) => {
@@ -132,7 +132,7 @@ test('la Partie libre : le Taux d’erreur à la révélation et un seul envoi �
     return route.fulfill({ json: { paires: comptesDe(cles) } })
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'S’entraîner' }).first().click()
+  await page.getByRole('button', { name: "S'entraîner" }).first().click()
   const bon = await jouerUnDuel(page, 1)
   await expect(page.locator('.duel__verdict .comme-toi')).toContainText(new RegExp(`^, ${bon ? 30 : 70}\\s% comme toi`))
   await page.keyboard.press('Enter')

@@ -44,7 +44,7 @@ describe('Demander une mémoire durable', () => {
     expect(env.rendreDurable).toHaveBeenCalledTimes(2)
   })
 
-  it('avec une fenêtre (Firefox), ne la montre qu’une fois par appareil, même après un refus', async () => {
+  it("avec une fenêtre (Firefox), ne la montre qu'une fois par appareil, même après un refus", async () => {
     const s = stockage()
     const env = environnement({ avecFenetre: true, stockage: s, rendreDurable: vi.fn(async () => false) })
     expect(await demanderMemoireDurable(env)).toBe('refusee')
@@ -53,7 +53,7 @@ describe('Demander une mémoire durable', () => {
     expect(s.contenu.get(CLE_MEMOIRE_DURABLE)).toBe('demandee')
   })
 
-  it('avec une fenêtre, ne la montre pas si l’on ne peut pas retenir qu’elle l’a été', async () => {
+  it("avec une fenêtre, ne la montre pas si l'on ne peut pas retenir qu'elle l'a été", async () => {
     const plein: Stockage = {
       getItem: () => null,
       setItem: () => {
@@ -76,7 +76,7 @@ describe('Demander une mémoire durable', () => {
     expect(await demanderMemoireDurable(env)).toBe('accordee')
   })
 
-  it('ne lève jamais d’erreur si le navigateur tombe en panne', async () => {
+  it("ne lève jamais d'erreur si le navigateur tombe en panne", async () => {
     const panne = vi.fn(async () => Promise.reject(new Error('panne')))
     expect(await demanderMemoireDurable(environnement({ estDurable: panne }))).toBe('sans-demande')
     expect(await demanderMemoireDurable(environnement({ rendreDurable: panne }))).toBe('sans-demande')

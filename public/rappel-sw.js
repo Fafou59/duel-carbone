@@ -7,7 +7,7 @@
  * notifications du site) : on l'affiche donc dans tous les cas, même si le message est illisible.
  */
 self.addEventListener('push', (evenement) => {
-  let message = { titre: 'Duel Carbone', texte: 'C’est l’heure du Duel Carbone ! ⚔️', adresse: '/?ref=notification' }
+  let message = { titre: 'Duel Carbone', texte: "C'est l'heure du Duel Carbone ! ⚔️", adresse: '/?ref=notification' }
   try {
     message = { ...message, ...evenement.data.json() }
   } catch {

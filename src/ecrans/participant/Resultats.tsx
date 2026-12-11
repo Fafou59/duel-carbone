@@ -14,8 +14,8 @@ import type { Evenement } from '../../navigateur/mesure.ts'
 const VALEURS = valeursDe(INSTANTANE)
 
 const MEDAILLES: Record<Medaille, { symbole: string; nom: string }> = {
-  or: { symbole: '🥇', nom: 'médaille d’or' },
-  argent: { symbole: '🥈', nom: 'médaille d’argent' },
+  or: { symbole: '🥇', nom: "médaille d'or" },
+  argent: { symbole: '🥈', nom: "médaille d'argent" },
   bronze: { symbole: '🥉', nom: 'médaille de bronze' },
 }
 
@@ -99,14 +99,14 @@ export function ClassementIntermediaire({
       aria-labelledby="telephone-classement-titre"
     >
       <h2 id="telephone-classement-titre" ref={refTitre} tabIndex={-1}>
-        Classement après le Duel {index + 1}
+        Classement après le duel {index + 1}
       </h2>
       <Score vue={vue} ancien={anime ? (place?.bonnesAvant ?? null) : null} />
       {place && <Place place={place} participants={vue.participants} fin={false} />}
       {phrase && <p className="fin__message">{phrase}</p>}
       <p className="telephone__regarde">
         <span aria-hidden="true">👀 </span>
-        {`Regarde l’écran : le Duel ${index + 2} arrive.`}
+        {`Regarde l'écran : le duel ${index + 2} arrive.`}
       </p>
     </section>
   )
@@ -120,7 +120,7 @@ export function PodiumEnCours({ refTitre }: { refTitre: Ref<HTMLHeadingElement> 
         🥁
       </p>
       <h2 ref={refTitre} tabIndex={-1} className="telephone__grand">
-        Regarde l’écran : le podium se dévoile !
+        Regarde l'écran : le podium se dévoile !
       </h2>
     </section>
   )
@@ -148,7 +148,7 @@ export function FinDeSeance({
 
   let message: string
   if (place?.medaille) message = 'Bravo, tu montes sur le podium !'
-  else if (place) message = 'Merci d’avoir joué ! Le podium s’affiche sur l’écran.'
+  else if (place) message = "Merci d'avoir joué ! Le podium s'affiche sur l'écran."
   else message = messageDeScore(score.bonnes, Math.max(1, score.joues))
 
   return (
@@ -164,7 +164,7 @@ export function FinDeSeance({
       <a className="bouton fin__gros telephone__bouton-large" href={`${import.meta.env.BASE_URL}?ref=seance`}>
         Jouer le Duel du jour
       </a>
-      <p className="telephone__discret">Un nouveau Duel chaque jour, sur duelcarbone.fr</p>
+      <p className="telephone__discret">Un nouveau duel chaque jour, sur duelcarbone.fr</p>
 
       {conseil && <Conseil conseil={conseilAffiche(conseil, VALEURS)} onLien={() => mesurer('conseil/lien')} />}
 

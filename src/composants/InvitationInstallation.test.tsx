@@ -8,8 +8,8 @@ const afficher = (props: Partial<Parameters<typeof InvitationInstallationVue>[0]
   return p
 }
 
-describe('L’invitation à installer le jeu, à la fin du Duel du jour', () => {
-  it('propose d’installer en un bouton quand le navigateur le permet, et le compte', async () => {
+describe("L'invitation à installer le jeu, à la fin du Duel du jour", () => {
+  it("propose d'installer en un bouton quand le navigateur le permet, et le compte", async () => {
     const p = afficher()
     expect(screen.getByRole('region', { name: 'Reviens demain en un geste' })).toBeInTheDocument()
     expect(p.mesurer).toHaveBeenCalledWith('installation/proposee')
@@ -19,7 +19,7 @@ describe('L’invitation à installer le jeu, à la fin du Duel du jour', () => 
     expect(screen.queryByRole('region', { name: 'Reviens demain en un geste' })).not.toBeInTheDocument()
   })
 
-  it('reste là si le joueur ferme la fenêtre d’installation sans installer', async () => {
+  it("reste là si le joueur ferme la fenêtre d'installation sans installer", async () => {
     const p = afficher({ installer: vi.fn(async () => false) })
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Installer Duel Carbone' })))
     expect(p.mesurer).toHaveBeenCalledWith('installation/refusee')
@@ -27,17 +27,17 @@ describe('L’invitation à installer le jeu, à la fin du Duel du jour', () => 
   })
 
   it.each([
-    ['firefox-android', ['Touche ⋮ en bas à droite, puis « Plus ».', 'Touche « Ajouter l’application à l’écran d’accueil ».', 'Confirme avec « Ajouter ».']],
-    ['safari-ios', ['Touche ⋯ puis « Partager » (ou directement le bouton Partager).', 'Fais défiler et touche « Sur l’écran d’accueil ».', 'Laisse « Ouvrir comme app web » activé et touche « Ajouter ».']],
-    ['ios-autre', ['Touche le bouton Partager de la barre d’adresse.', 'Touche « Sur l’écran d’accueil ».', 'Touche « Ajouter ».']],
-    ['mobile-autre', ['Ouvre le menu de ton navigateur.', 'Cherche « Ajouter à l’écran d’accueil » ou « Installer ».']],
-  ] as const)('déplie les étapes du navigateur (%s), sans bouton d’installation', (situation, etapes) => {
+    ['firefox-android', ['Touche ⋮ en bas à droite, puis « Plus ».', "Touche « Ajouter l'application à l'écran d'accueil ».", 'Confirme avec « Ajouter ».']],
+    ['safari-ios', ['Touche ⋯ puis « Partager » (ou directement le bouton Partager).', "Fais défiler et touche « Sur l'écran d'accueil ».", 'Laisse « Ouvrir comme app web » activé et touche « Ajouter ».']],
+    ['ios-autre', ["Touche le bouton Partager de la barre d'adresse.", "Touche « Sur l'écran d'accueil ».", 'Touche « Ajouter ».']],
+    ['mobile-autre', ['Ouvre le menu de ton navigateur.', "Cherche « Ajouter à l'écran d'accueil » ou « Installer »."]],
+  ] as const)("déplie les étapes du navigateur (%s), sans bouton d'installation", (situation, etapes) => {
     const p = afficher({ situation, installer: undefined })
     expect(screen.getByRole('region', { name: 'Reviens demain en un geste' })).toBeInTheDocument()
     expect(p.mesurer).toHaveBeenCalledWith('installation/proposee')
     expect(screen.queryByRole('button', { name: 'Installer Duel Carbone' })).not.toBeInTheDocument()
 
-    const comment = screen.getByRole('button', { name: 'Comment l’installer ?' })
+    const comment = screen.getByRole('button', { name: "Comment l'installer ?" })
     expect(comment).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
 
@@ -50,9 +50,9 @@ describe('L’invitation à installer le jeu, à la fin du Duel du jour', () => 
     expect(p.mesurer).toHaveBeenCalledWith('installation/guide')
   })
 
-  it('compte l’ouverture des étapes une seule fois, et les replie', () => {
+  it("compte l'ouverture des étapes une seule fois, et les replie", () => {
     const p = afficher({ situation: 'firefox-android', installer: undefined })
-    const comment = screen.getByRole('button', { name: 'Comment l’installer ?' })
+    const comment = screen.getByRole('button', { name: "Comment l'installer ?" })
     fireEvent.click(comment)
     fireEvent.click(comment)
     expect(comment).toHaveAttribute('aria-expanded', 'false')
@@ -141,7 +141,7 @@ describe('L’invitation à installer le jeu, à la fin du Duel du jour', () => 
     },
   )
 
-  it('ne s’affiche pas si le jeu est déjà installé', () => {
+  it("ne s'affiche pas si le jeu est déjà installé", () => {
     const p = afficher({ situation: 'installe', installer: undefined })
     expect(screen.queryByRole('region')).not.toBeInTheDocument()
     expect(p.mesurer).not.toHaveBeenCalled()

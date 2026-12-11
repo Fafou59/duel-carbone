@@ -15,11 +15,11 @@ const meta = (cle: string) =>
   page.querySelector(`meta[property="${cle}"], meta[name="${cle}"]`)?.getAttribute('content') ?? null
 
 describe('index.html : la page lue par les moteurs de recherche', () => {
-  it('a le titre de l’accueil, le même que celui que le jeu affiche ensuite', () => {
+  it("a le titre de l'accueil, le même que celui que le jeu affiche ensuite", () => {
     expect(page.title).toBe(TITRE_ACCUEIL)
   })
 
-  it('a une description qui dit ce qu’on fait et d’où viennent les chiffres', () => {
+  it("a une description qui dit ce qu'on fait et d'où viennent les chiffres", () => {
     const description = meta('description')
     expect(description).toMatch(/Lequel émet le plus/)
     expect(description).toMatch(/ADEME/)
@@ -27,12 +27,12 @@ describe('index.html : la page lue par les moteurs de recherche', () => {
     expect(description!.length).toBeLessThanOrEqual(160)
   })
 
-  it('désigne duelcarbone.fr comme adresse officielle (l’ancienne adresse workers.dev sert aussi le jeu)', () => {
+  it("désigne duelcarbone.fr comme adresse officielle (l'ancienne adresse workers.dev sert aussi le jeu)", () => {
     expect(page.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(ADRESSE_CANONIQUE)
   })
 })
 
-describe('index.html : l’aperçu d’un lien partagé (Open Graph et carte X)', () => {
+describe("index.html : l'aperçu d'un lien partagé (Open Graph et carte X)", () => {
   it('décrit le site en français, à son adresse officielle', () => {
     expect(meta('og:type')).toBe('website')
     expect(meta('og:locale')).toBe('fr_FR')
@@ -42,7 +42,7 @@ describe('index.html : l’aperçu d’un lien partagé (Open Graph et carte X)'
     expect(meta('og:description')).toMatch(/ADEME/)
   })
 
-  it('montre l’image de partage, en adresse complète et avec ses dimensions', () => {
+  it("montre l'image de partage, en adresse complète et avec ses dimensions", () => {
     // Une adresse relative (« /apercu-partage.png ») n'est pas comprise par tous les réseaux.
     expect(meta('og:image')).toBe(`${ADRESSE_CANONIQUE}${IMAGE_PARTAGE.fichier}`)
     expect(meta('og:image:type')).toBe('image/png')
@@ -80,11 +80,11 @@ describe('robots.txt et sitemap.xml', () => {
     expect(robots).toMatch(/^Sitemap: https:\/\/duelcarbone\.fr\/sitemap\.xml$/m)
   })
 
-  it('robots.txt s’écrit sans accent (Cloudflare le sert sans encodage : « é » s’afficherait « Ã© »)', () => {
+  it("robots.txt s'écrit sans accent (Cloudflare le sert sans encodage : « é » s'afficherait « Ã© »)", () => {
     expect(robots).toMatch(/^[\x20-\x7E\n]*$/)
   })
 
-  it('sitemap.xml ne liste que l’accueil (En savoir plus et les Mentions légales sont des ancres, invisibles pour les moteurs)', () => {
+  it("sitemap.xml ne liste que l'accueil (En savoir plus et les Mentions légales sont des ancres, invisibles pour les moteurs)", () => {
     const plan = new DOMParser().parseFromString(sitemap, 'application/xml')
     expect(plan.querySelector('parsererror')).toBeNull()
     expect(plan.documentElement.namespaceURI).toBe('http://www.sitemaps.org/schemas/sitemap/0.9')

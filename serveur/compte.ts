@@ -264,7 +264,7 @@ export async function envoyerLeCode(adresse: string, code: string, cleApi: strin
       return null
     }
     const raison = `${reponse.status}, ${raisonDeScaleway(await reponse.json().catch(() => null))}`
-    console.error(`Compte : Scaleway refuse l’envoi du Code (${raison}).`)
+    console.error(`Compte : Scaleway refuse l'envoi du Code (${raison}).`)
     return raison
   } catch {
     console.error('Compte : Scaleway injoignable, Code non envoyé.')
@@ -287,7 +287,7 @@ async function alerterSiBesoin(env: EnvironnementDuCompte, base: BaseD1, jour: s
     const { results } = await base.prepare(NOTER_L_ALERTE).bind(jour, seuil).all()
     if (results.length === 0) continue // déjà envoyée aujourd'hui
     if (!alertes || !destinataire) {
-      console.error(`Compte : ${seuil} Codes envoyés aujourd’hui, mais l’alerte n’est pas réglée (ALERTES ou COMPTE_ADRESSE_ALERTES).`)
+      console.error(`Compte : ${seuil} Codes envoyés aujourd'hui, mais l'alerte n'est pas réglée (ALERTES ou COMPTE_ADRESSE_ALERTES).`)
       continue
     }
     const plafond = seuil >= COMPTE.envoisParJour
@@ -295,19 +295,19 @@ async function alerterSiBesoin(env: EnvironnementDuCompte, base: BaseD1, jour: s
       await alertes.send({
         from: EXPEDITEUR_DES_ALERTES,
         to: destinataire,
-        subject: `Duel Carbone : ${seuil} codes de connexion envoyés aujourd’hui`,
+        subject: `Duel Carbone : ${seuil} codes de connexion envoyés aujourd'hui`,
         text: [
-          `${seuil} e-mails de Code de connexion sont partis aujourd’hui (${jour}, heure de Paris).`,
+          `${seuil} e-mails de Code de connexion sont partis aujourd'hui (${jour}, heure de Paris).`,
           plafond
-            ? `C’est le plafond : plus aucun Code ne part avant minuit. Les joueurs lisent « Trop de demandes aujourd’hui ».`
+            ? `C'est le plafond : plus aucun Code ne part avant minuit. Les joueurs lisent « Trop de demandes aujourd'hui ».`
             : `Le plafond est à ${COMPTE.envoisParJour} (Scaleway offre 300 e-mails par mois, puis facture 0,25 € HT les 1 000).`,
           '',
-          'Un pic soudain peut venir d’un robot : regarder les journaux du Worker et les statistiques de Turnstile.',
+          "Un pic soudain peut venir d'un robot : regarder les journaux du Worker et les statistiques de Turnstile.",
         ].join('\n'),
       })
       console.log(`Compte : alerte des ${seuil} envois envoyée.`)
     } catch (panne) {
-      console.error(`Compte : l’alerte des ${seuil} envois n’est pas partie.`, panne)
+      console.error(`Compte : l'alerte des ${seuil} envois n'est pas partie.`, panne)
     }
   }
 }
@@ -372,7 +372,7 @@ async function demanderUnCode(
   //    dit pas « limite atteinte » : ce serait dire à un curieux qu'on a déjà demandé des Codes pour cette adresse.
   const pourLAdresse = await base.prepare(RESERVER).bind(jour, adresse, COMPTE.codesParJourEtParAdresse).all()
   if (pourLAdresse.results.length === 0) {
-    console.log('Compte : limite de Codes du jour atteinte pour une adresse, rien n’est envoyé.')
+    console.log("Compte : limite de Codes du jour atteinte pour une adresse, rien n'est envoyé.")
     return json(200, REPONSE_A_LA_DEMANDE)
   }
   // 3. Le plafond du jeu : 250 envois par jour. Lui se dit : il ne concerne aucune adresse en particulier.
@@ -398,8 +398,8 @@ async function demanderUnCode(
     // Les aperçus partagent les envois (et la facture) de la production : on n'y écrit qu'aux adresses d'essai.
     const essais = adressesDEssai(env)
     if (surUnApercu && !essais.has(adresse)) {
-      refus = `adresse absente de la liste d’essai de cet aperçu (adresses dans la liste : ${essais.size})`
-      console.log('Compte (aperçu) : adresse hors de la liste d’essai, aucun e-mail envoyé.')
+      refus = `adresse absente de la liste d'essai de cet aperçu (adresses dans la liste : ${essais.size})`
+      console.log("Compte (aperçu) : adresse hors de la liste d'essai, aucun e-mail envoyé.")
     } else {
       refus = await envoyerLeCode(adresse, code, cleApi, transport)
       if (refus === null) console.log('Compte : un Code de connexion envoyé.')

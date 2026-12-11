@@ -59,13 +59,13 @@ type Retour = { message: string | null; code: string; pseudo: string }
 function messageDuRefus(raison: string, dejaDansLaSeance: boolean): string | null {
   switch (raison) {
     case 'inconnue':
-      return 'Cette Séance n’existe plus : elle a été effacée.'
+      return "Cette séance n'existe plus : elle a été effacée."
     case 'terminee':
     case 'fermee':
       // Déjà dans la Séance, on garde l'écran de fin sous les yeux.
-      return dejaDansLaSeance ? null : 'Cette Séance est terminée : on ne peut plus la rejoindre.'
+      return dejaDansLaSeance ? null : 'Cette séance est terminée : on ne peut plus la rejoindre.'
     case 'pleine':
-      return 'La Séance est complète : elle accueille 100 Participants au plus.'
+      return 'La séance est complète : elle accueille 100 participants au plus.'
     case 'pseudo':
       return 'Ce pseudo ne convient pas : choisis-en un autre, de 20 caractères au plus.'
     default:
@@ -128,7 +128,7 @@ export function TelephoneParticipant({
       return
     }
     if (message.type === 'retire') {
-      quitter('L’Animateur t’a retiré de la Séance. Tu peux la rejoindre à nouveau, sous un autre pseudo.')
+      quitter("L'animateur t'a retiré de la séance. Tu peux la rejoindre à nouveau, sous un autre pseudo.")
       return
     }
     if (message.type === 'refus') {
@@ -202,7 +202,7 @@ export function TelephoneParticipant({
       setEnvoi({ duel, idChoisi })
       setErreurEnvoi(null)
     } else {
-      setErreurEnvoi('Pas de connexion : ta réponse n’est pas partie. Réessaie dans un instant.')
+      setErreurEnvoi("Pas de connexion : ta réponse n'est pas partie. Réessaie dans un instant.")
     }
   }
 
@@ -249,20 +249,20 @@ export function TelephoneParticipant({
       connexion === 'arretee' ? (
         <section className="telephone__centre">
           <h2 ref={retenirTitre} tabIndex={-1}>
-            La Séance ne répond pas
+            La séance ne répond pas
           </h2>
           <p>Vérifie ta connexion, puis réessaie.</p>
           <button type="button" className="bouton telephone__bouton-large" onClick={() => setTentative((n) => n + 1)}>
             Réessayer
           </button>
           <button type="button" className="lien-bouton" onClick={() => quitter(null)}>
-            Rejoindre une autre Séance
+            Rejoindre une autre séance
           </button>
         </section>
       ) : (
         <section className="telephone__centre" aria-busy="true">
           <h2 ref={retenirTitre} tabIndex={-1}>
-            Connexion à la Séance…
+            Connexion à la séance…
           </h2>
         </section>
       )
@@ -270,7 +270,7 @@ export function TelephoneParticipant({
     contenu = (
       <section className="telephone__centre">
         <h2 ref={retenirTitre} tabIndex={-1}>
-          Cette Séance ne s’affiche pas
+          Cette séance ne s'affiche pas
         </h2>
         <p>Elle utilise une autre version du jeu : recharge la page pour la mettre à jour.</p>
       </section>
@@ -279,11 +279,11 @@ export function TelephoneParticipant({
     contenu = (
       <section className="telephone__centre">
         <h2 ref={retenirTitre} tabIndex={-1} className="telephone__grand">
-          C’est bon{vue.moi.pseudo ? `, ${vue.moi.pseudo}` : ''} !
+          C'est bon{vue.moi.pseudo ? `, ${vue.moi.pseudo}` : ''} !
         </h2>
-        <p>Regarde l’écran : la Séance va bientôt commencer.</p>
+        <p>Regarde l'écran : la séance va bientôt commencer.</p>
         <p className="telephone__discret">
-          {vue.participants} Participant{vue.participants > 1 ? 's' : ''} dans la Séance
+          {vue.participants} participant{vue.participants > 1 ? 's' : ''} dans la séance
         </p>
       </section>
     )
@@ -346,7 +346,7 @@ export function TelephoneParticipant({
         <main>
           <div role="status" className="telephone__connexion">
             {coupee && <p>Connexion perdue : on te reconnecte…</p>}
-            {fermee && <p>Cette Séance est fermée : elle ne dure que 3 heures.</p>}
+            {fermee && <p>Cette séance est fermée : elle ne dure que 3 heures.</p>}
           </div>
           {contenu}
         </main>

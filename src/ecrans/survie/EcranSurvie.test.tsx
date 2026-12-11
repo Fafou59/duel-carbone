@@ -44,9 +44,9 @@ function jouer(duel: DuelDeSurvie, bien: boolean) {
 }
 
 /** Ferme l'annonce du Boss, comme le bouton « Affronter le Boss ». */
-const affronterLeBoss = () => fireEvent.click(screen.getByRole('button', { name: 'Affronter le Boss' }))
+const affronterLeBoss = () => fireEvent.click(screen.getByRole('button', { name: 'Affronter le boss' }))
 
-describe('La Survie à l’écran : les Duels', () => {
+describe("La Survie à l'écran : les Duels", () => {
   it('commence au Palier 1, en difficulté facile, sans Duel gagné', () => {
     const { duels, tirerSuivant } = survieDeTest()
     render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
@@ -55,7 +55,7 @@ describe('La Survie à l’écran : les Duels', () => {
     expect(screen.getByText(/0 d'affilée/)).toBeInTheDocument()
   })
 
-  it('demande le Duel suivant à chaque Duel gagné, et compte les Duels d’affilée', () => {
+  it("demande le Duel suivant à chaque Duel gagné, et compte les Duels d'affilée", () => {
     const { duels, tirerSuivant } = survieDeTest()
     render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
     jouer(duels[0], true)
@@ -64,7 +64,7 @@ describe('La Survie à l’écran : les Duels', () => {
     expect(screen.getByRole('button', { name: contenant(duels[1].a.titre) })).toBeEnabled()
   })
 
-  it('ne tire qu’un seul Duel suivant, même sur un double clic', () => {
+  it("ne tire qu'un seul Duel suivant, même sur un double clic", () => {
     const { duels, tirerSuivant } = survieDeTest()
     render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: contenant(plusEmetteur(duels[0]).titre) }))
@@ -74,7 +74,7 @@ describe('La Survie à l’écran : les Duels', () => {
     expect(tirerSuivant).toHaveBeenCalledTimes(1)
   })
 
-  it('signale chaque réponse, avec le score, pour qu’elle soit gardée aussitôt', () => {
+  it("signale chaque réponse, avec le score, pour qu'elle soit gardée aussitôt", () => {
     const { duels, tirerSuivant } = survieDeTest()
     const onReponse = vi.fn()
     render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onReponse={onReponse} onRejouer={() => {}} />)
@@ -102,14 +102,14 @@ describe('La Survie à l’écran : les Duels', () => {
   })
 })
 
-describe('La Survie à l’écran : le Boss et le passage de Palier', () => {
+describe("La Survie à l'écran : le Boss et le passage de Palier", () => {
   it('annonce le Boss au hasard en plein écran, avec son enjeu', () => {
     const { duels, tirerSuivant } = survieDeTest()
     render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
     for (let i = 0; i < 5; i++) jouer(duels[i], true)
     const annonce = screen.getByRole('dialog', { name: /Boss/ })
     expect(annonce).toHaveTextContent('Palier 1 · Duel 6')
-    expect(annonce).toHaveTextContent('Plus difficile que tous les Duels jusqu\'ici. Réussis-le pour passer au Palier 2.')
+    expect(annonce).toHaveTextContent('Plus difficile que tous les duels jusqu\'ici. Réussis-le pour passer au palier 2.')
     affronterLeBoss()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByText('Boss')).toBeInTheDocument()
@@ -122,10 +122,10 @@ describe('La Survie à l’écran : le Boss et le passage de Palier', () => {
     const annonce = screen.getByRole('dialog', { name: /Boss/ })
     expect(annonce).toHaveTextContent(duels[5].thematique!.titre)
     expect(annonce).toHaveTextContent(duels[5].thematique!.accroche)
-    expect(annonce).toHaveTextContent('Réussis ce Duel pour passer au Palier 2.')
+    expect(annonce).toHaveTextContent('Réussis ce duel pour passer au palier 2.')
   })
 
-  it('après un Boss battu, annonce le Palier suivant avec l’une de ses phrases, puis passe au Duel suivant', () => {
+  it("après un Boss battu, annonce le Palier suivant avec l'une de ses phrases, puis passe au Duel suivant", () => {
     const { duels, tirerSuivant } = survieDeTest()
     render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} hasard={() => 0} />)
     for (let i = 0; i < 5; i++) jouer(duels[i], true)
@@ -166,7 +166,7 @@ describe('La Survie à l’écran : le Boss et le passage de Palier', () => {
   })
 })
 
-describe('La Survie à l’écran : la fin à la première erreur', () => {
+describe("La Survie à l'écran : la fin à la première erreur", () => {
   it('finit à la première erreur : score, message et Duel raté, sans le Palier atteint', () => {
     const { duels, tirerSuivant } = survieDeTest()
     const onTerminee = vi.fn()
@@ -175,8 +175,8 @@ describe('La Survie à l’écran : la fin à la première erreur', () => {
     jouer(duels[3], false)
     expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
     expect(screen.queryByText(/Palier \d+ atteint/)).not.toBeInTheDocument()
-    expect(screen.getByText('Tombé avant le premier Boss, au Duel 4. La prochaine sera la bonne !')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: "Le Duel qui t'a eu" })).toBeInTheDocument()
+    expect(screen.getByText('Tombé avant le premier boss, au duel 4. La prochaine sera la bonne !')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: "Le duel qui t'a eu" })).toBeInTheDocument()
     expect(onTerminee).toHaveBeenCalledWith(3)
     // Le Duel raté n'a pas tiré de Duel suivant.
     expect(tirerSuivant).toHaveBeenCalledTimes(3)
@@ -188,8 +188,8 @@ describe('La Survie à l’écran : la fin à la première erreur', () => {
     for (let i = 0; i < 5; i++) jouer(duels[i], true)
     affronterLeBoss()
     jouer(duels[5], false)
-    expect(screen.getByText('Le Boss du Palier 1 a eu raison de toi.')).toBeInTheDocument()
-    expect(screen.getByText("Ton record : 12 Duels d'affilée")).toBeInTheDocument()
+    expect(screen.getByText('Le boss du palier 1 a eu raison de toi.')).toBeInTheDocument()
+    expect(screen.getByText("Ton record : 12 duels d'affilée")).toBeInTheDocument()
   })
 
   it('fête un nouveau record', () => {
@@ -197,7 +197,7 @@ describe('La Survie à l’écran : la fin à la première erreur', () => {
     render(<EcranSurvie duels={duels.slice(0, 1)} record={1} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
     for (let i = 0; i < 3; i++) jouer(duels[i], true)
     jouer(duels[3], false)
-    expect(screen.getByText("🏆 Nouveau record ! (ancien : 1 Duel d'affilée)")).toBeInTheDocument()
+    expect(screen.getByText("🏆 Nouveau record ! (ancien : 1 duel d'affilée)")).toBeInTheDocument()
   })
 
   it('réduit le Récapitulatif aux 10 derniers Duels au-delà de 10, et les montre tous à la demande', () => {
@@ -207,7 +207,7 @@ describe('La Survie à l’écran : la fin à la première erreur', () => {
     expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Duel 1 ?\(/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Duel 14 ?\(raté\)/ })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Voir les 14 Duels' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Voir les 14 duels' }))
     expect(screen.getByRole('button', { name: /^Duel 1 ?\(réussi\)/ })).toBeInTheDocument()
   })
 

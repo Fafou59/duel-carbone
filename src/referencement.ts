@@ -13,7 +13,7 @@ export const ADRESSE_CANONIQUE = 'https://duelcarbone.fr/'
  * Le titre de l'accueil : dans l'onglet, dans les résultats de recherche et en tête des aperçus de lien.
  * Le nom du jeu d'abord (il reste lisible dans un onglet étroit), puis ce qu'on y fait.
  */
-export const TITRE_ACCUEIL = 'Duel Carbone : le jeu qui compare l’empreinte carbone des gestes du quotidien'
+export const TITRE_ACCUEIL = "Duel Carbone : le jeu qui compare l'empreinte carbone des gestes du quotidien"
 
 /** Le titre de l'onglet sur la page En savoir plus. */
 export const TITRE_EN_SAVOIR_PLUS = 'En savoir plus · Duel Carbone'
@@ -24,10 +24,10 @@ export const TITRE_MENTIONS_LEGALES = 'Mentions légales et vie privée · Duel 
 /** Le titre de l'onglet de la page qui mène au Mode animation (animer ou rejoindre une Séance). */
 export const TITRE_COMPTE = 'Retrouver ma progression · Duel Carbone'
 
-export const TITRE_CHOIX_SEANCE = 'Animer ou rejoindre une Séance · Duel Carbone'
+export const TITRE_CHOIX_SEANCE = 'Animer ou rejoindre une séance · Duel Carbone'
 
 /** Le titre de l'onglet du Mode animation (l'écran de l'Animateur). */
-export const TITRE_MODE_ANIMATION = 'Animer une Séance · Duel Carbone'
+export const TITRE_MODE_ANIMATION = 'Animer une séance · Duel Carbone'
 
 /** Le titre de l'onglet sur le téléphone d'un Participant (Mode animation). */
 export const TITRE_SEANCE_PARTICIPANT = 'Séance · Duel Carbone'

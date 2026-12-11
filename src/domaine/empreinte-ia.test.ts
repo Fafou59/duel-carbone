@@ -9,7 +9,7 @@ describe('Empreinte de la création du jeu par IA', () => {
     expect(jetonsEquivalents({ entree: 0, ecritureCache: 0, lectureCache: 0, sortie: 1000 })).toBe(5000)
   })
 
-  it('multiplie ces jetons par l’énergie d’un jeton, puis par le CO2e d’un kWh', () => {
+  it("multiplie ces jetons par l'énergie d'un jeton, puis par le CO2e d'un kWh", () => {
     const jetons = { entree: 1_000_000, ecritureCache: 0, lectureCache: 0, sortie: 0 }
     // 1 million de jetons × 0,3 mWh = 0,3 kWh ; × 0,37 kg CO2e par kWh = 0,111 kg.
     const { energieKwh, kgCo2e } = empreinteDeLaCreation(jetons, { whParJeton: 0.0003, kgCo2eParKwh: 0.37 })

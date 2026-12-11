@@ -25,7 +25,7 @@ function fauxNavigateur({ refuse = false } = {}) {
 }
 const laisserFaire = () => new Promise((suite) => setTimeout(suite))
 
-describe('garder l’écran allumé', () => {
+describe("garder l'écran allumé", () => {
   it('demande le verrou tout de suite, une seule fois, et le rend à la fin', async () => {
     const { env, demander, verrous, emettre } = fauxNavigateur()
     const arreter = garderLEcranAllume(env)
@@ -36,7 +36,7 @@ describe('garder l’écran allumé', () => {
     expect(verrous[0].released).toBe(true)
   })
 
-  it('le redemande au retour sur l’onglet, car le navigateur l’a lâché', async () => {
+  it("le redemande au retour sur l'onglet, car le navigateur l'a lâché", async () => {
     const { env, page, demander, verrous, emettre } = fauxNavigateur()
     garderLEcranAllume(env)
     await laisserFaire()
@@ -60,7 +60,7 @@ describe('garder l’écran allumé', () => {
     expect(verrous).toHaveLength(1)
   })
 
-  it('rend un verrou obtenu trop tard, une fois l’écran quitté', async () => {
+  it("rend un verrou obtenu trop tard, une fois l'écran quitté", async () => {
     const { env, verrous } = fauxNavigateur()
     garderLEcranAllume(env)()
     await laisserFaire()

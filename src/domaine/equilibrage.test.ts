@@ -35,7 +35,7 @@ describe("Empreinte du tirage : ce dont dépendent les Coefficients d'équilibra
     expect(empreinteDuTirage(RICHE.map((g) => (g.id === 'g3' ? { ...g, seulementEnDuelThematique: true } : g)))).not.toBe(reference)
   })
 
-  it('change si la Nature ou le Parcours d’un Geste change (paires exclues différentes)', () => {
+  it("change si la Nature ou le Parcours d'un Geste change (paires exclues différentes)", () => {
     const reference = empreinteDuTirage(RICHE)
     expect(empreinteDuTirage(RICHE.map((g) => (g.id === 'g3' ? { ...g, nature: 'repas' as const } : g)))).not.toBe(reference)
     expect(empreinteDuTirage(RICHE.map((g) => (g.id === 'g3' ? { ...g, parcours: 'ailleurs' } : g)))).not.toBe(reference)

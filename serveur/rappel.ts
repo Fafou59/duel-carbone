@@ -135,7 +135,7 @@ const LIRE_UN = 'SELECT adresse, cle, secret FROM abonnements WHERE adresse = ?'
 export function messageDuJour(maintenant: Date): string {
   return JSON.stringify({
     titre: `Duel Carbone n° ${numeroDuJour(jourDeParis(maintenant))}`,
-    texte: 'C’est l’heure du Duel Carbone ! ⚔️',
+    texte: "C'est l'heure du Duel Carbone ! ⚔️",
     adresse: '/?ref=notification',
   })
 }
@@ -218,7 +218,7 @@ export async function planifierLeRappel(env: EnvironnementDuRappel, maintenant =
   // D'abord, les abonnements oubliés : sans ouverture du jeu depuis plus de 90 jours, on les efface (ADR 0008).
   await base.prepare(OUBLIER).bind(decalerJour(jour, -JOURS_DE_CONSERVATION)).all()
   if (!file || !clesDe(env)) {
-    console.error('Rappel du matin : file (FILE_DU_RAPPEL) ou clés VAPID absentes, rien n’est envoyé.')
+    console.error("Rappel du matin : file (FILE_DU_RAPPEL) ou clés VAPID absentes, rien n'est envoyé.")
     return 0
   }
   // Les numéros de ligne seulement (de petits entiers) : chaque lot dit de quel numéro à quel numéro il va, et
@@ -299,7 +299,7 @@ export async function traiterLeRappel(
 
   try {
     if (route === 'DELETE /api/rappel/abonnement') {
-      if (!estUneAdresseDePush(corps.endpoint)) return erreur(400, 'adresse d’abonnement illisible')
+      if (!estUneAdresseDePush(corps.endpoint)) return erreur(400, "adresse d'abonnement illisible")
       await base.prepare(EFFACER).bind(corps.endpoint).all()
       return json(200, { efface: true })
     }
@@ -313,7 +313,7 @@ export async function traiterLeRappel(
 
     // L'essai (aperçus seulement) : le Rappel du jour à cet appareil, dans 10 s (le temps de fermer le jeu, pour
     // le voir arriver écran verrouillé). Attendre ne coûte pas de calcul.
-    if (!estUneAdresseDePush(corps.endpoint)) return erreur(400, 'adresse d’abonnement illisible')
+    if (!estUneAdresseDePush(corps.endpoint)) return erreur(400, "adresse d'abonnement illisible")
     const { results } = await base.prepare(LIRE_UN).bind(corps.endpoint).all<Abonne>()
     if (results.length === 0) return erreur(404, 'abonnement inconnu')
     const envoi = async (instant: Date) => {

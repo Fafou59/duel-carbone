@@ -34,17 +34,17 @@ for (const theme of ['light', 'dark'] as const) {
   test(`le Rappel refusé par le navigateur : la carte le dit, au clavier (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })
     await jouerLeDuelDuJour(page)
-    const carte = page.getByRole('region', { name: 'Ne rate pas le Duel de demain' })
-    await expect(carte).toContainText('Chaque jour à 7 h, le Rappel du matin t’annonce le nouveau Duel')
+    const carte = page.getByRole('region', { name: 'Ne rate pas le duel de demain' })
+    await expect(carte).toContainText("Chaque jour à 7 h, le rappel du matin t'annonce le nouveau duel")
     // Elle remplace l'invitation à installer : plus de ligne pour les favoris.
     await expect(page.getByText(/^Pour revenir demain/)).toHaveCount(0)
-    await verifierAccessibilite(page, 'fin du Duel du jour, Rappel proposé')
+    await verifierAccessibilite(page, 'fin du Duel du jour, rappel proposé')
 
-    await tabulerJusqua(page, /^Activer le Rappel$/)
+    await tabulerJusqua(page, /^Activer le rappel$/)
     await page.keyboard.press('Enter')
-    await expect(carte.getByRole('status')).toContainText('Le Rappel n’est pas activé : ton navigateur bloque les notifications de Duel Carbone.')
+    await expect(carte.getByRole('status')).toContainText("Le rappel n'est pas activé : ton navigateur bloque les notifications de Duel Carbone.")
     await expect(carte.getByRole('button', { name: 'Réessayer' })).toBeFocused()
-    await verifierAccessibilite(page, 'fin du Duel du jour, Rappel bloqué')
+    await verifierAccessibilite(page, 'fin du Duel du jour, rappel bloqué')
 
     await tabulerJusqua(page, /^Non merci$/)
     await page.keyboard.press('Enter')
@@ -60,9 +60,9 @@ test.describe('sur Firefox Android réglé sur « Notifications : Bloqué »', (
 
   test('la carte dit où changer le réglage', async ({ page }) => {
     await jouerLeDuelDuJour(page)
-    const carte = page.getByRole('region', { name: 'Ne rate pas le Duel de demain' })
-    await carte.getByRole('button', { name: 'Activer le Rappel' }).click()
+    const carte = page.getByRole('region', { name: 'Ne rate pas le duel de demain' })
+    await carte.getByRole('button', { name: 'Activer le rappel' }).click()
     await expect(carte.getByRole('status')).toContainText('⋮ › Paramètres › Permissions des sites › Notifications, et choisis « Demander »')
-    await verifierAccessibilite(page, 'fin du Duel du jour, Rappel bloqué sur Firefox Android')
+    await verifierAccessibilite(page, 'fin du Duel du jour, rappel bloqué sur Firefox Android')
   })
 })

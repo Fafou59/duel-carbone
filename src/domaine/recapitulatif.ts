@@ -39,7 +39,7 @@ export function lignesDuRecapitulatif(duels: DuelDePartie[], choix: readonly (st
 }
 
 export function recapitulatif(etat: EtatPartie): LigneRecapitulatif[] {
-  if (etat.phase !== 'fin') throw new Error('Le Récapitulatif n’existe qu’à la fin de la Partie.')
+  if (etat.phase !== 'fin') throw new Error("Le Récapitulatif n'existe qu'à la fin de la Partie.")
   return lignesDuRecapitulatif(
     etat.duels,
     etat.reponses.map((r) => r.idChoisi),

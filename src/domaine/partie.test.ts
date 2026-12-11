@@ -46,18 +46,18 @@ describe("Machine à états d'une Partie", () => {
     expect(etat.reponses).toEqual([{ idChoisi: 'fort-0', bonne: true }])
   })
 
-  it('ignore un second choix pendant la révélation : impossible de changer d’avis', () => {
+  it("ignore un second choix pendant la révélation : impossible de changer d'avis", () => {
     const revelation = avancer(demarrerPartie(DUELS), { type: 'choisir', idGeste: 'faible-0' })
     const apres = avancer(revelation, { type: 'choisir', idGeste: 'fort-0' })
     expect(apres).toBe(revelation)
   })
 
-  it('ignore « suivant » tant que le joueur n’a pas choisi', () => {
+  it("ignore « suivant » tant que le joueur n'a pas choisi", () => {
     const etat = demarrerPartie(DUELS)
     expect(avancer(etat, { type: 'suivant' })).toBe(etat)
   })
 
-  it('ignore le choix d’un Geste qui ne fait pas partie du Duel', () => {
+  it("ignore le choix d'un Geste qui ne fait pas partie du Duel", () => {
     const etat = demarrerPartie(DUELS)
     expect(avancer(etat, { type: 'choisir', idGeste: 'fort-5' })).toBe(etat)
   })
@@ -99,7 +99,7 @@ describe('Duel thématique', () => {
   })
 })
 
-describe('Reprise d’une Partie interrompue (Partie du jour)', () => {
+describe("Reprise d'une Partie interrompue (Partie du jour)", () => {
   it('reprend au Duel suivant, avec les réponses déjà données et le même score', () => {
     const etat = reprendrePartie(DUELS, ['fort-0', 'faible-1', 'fort-2'])
     expect(etat.phase).toBe('duel')
@@ -115,7 +115,7 @@ describe('Reprise d’une Partie interrompue (Partie du jour)', () => {
     expect(score(etat)).toBe(NOMBRE_DE_DUELS)
   })
 
-  it('ignore une réponse qui ne correspond pas au Duel (mémoire abîmée) et s’arrête là', () => {
+  it("ignore une réponse qui ne correspond pas au Duel (mémoire abîmée) et s'arrête là", () => {
     const etat = reprendrePartie(DUELS, ['fort-0', 'licorne', 'fort-2'])
     expect(etat.index).toBe(1)
     expect(etat.reponses).toHaveLength(1)

@@ -7,7 +7,7 @@ import { HYPOTHESES, JETONS } from './empreinte-ia.ts'
 import { GESTE_CREATION_IA } from './geste-ia.ts'
 import { GESTES_CALCULES, gesteCalcule } from './index.ts'
 
-describe('L’Easter Egg : le Geste « Créer Duel Carbone (assisté par IA) »', () => {
+describe("L'Easter Egg : le Geste « Créer Duel Carbone (assisté par IA) »", () => {
   it('se présente comme les autres Gestes', () => {
     expect(GESTE_CREATION_IA.titre).toBe('Créer Duel Carbone')
     expect(GESTE_CREATION_IA.sousTitre).toBe('assisté par IA')

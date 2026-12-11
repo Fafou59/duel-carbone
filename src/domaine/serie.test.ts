@@ -12,7 +12,7 @@ const jouer = (faits: FaitsDeSerie, ...jours: string[]) => jours.reduce((f, jour
 const aPartirDe = (debut: string, n: number) => joursDeSuite(decalerJour(debut, n - 1), n)
 
 describe('la Série, sans Joker', () => {
-  it('compte les Duels du jour terminés d’affilée, et tient jusqu’au soir du lendemain', () => {
+  it("compte les Duels du jour terminés d'affilée, et tient jusqu'au soir du lendemain", () => {
     const faits = jouer(RIEN, '2026-12-01', '2026-12-02', '2026-12-03')
     expect(serieDu(faits, '2026-12-03').actuelle).toBe(3)
     // Le lendemain, avant de jouer : la Série est toujours là, en jeu.
@@ -25,7 +25,7 @@ describe('la Série, sans Joker', () => {
     expect(serieDu(jouer(faits, '2026-12-04'), '2026-12-04').actuelle).toBe(1)
   })
 
-  it('vaut 0 pour un joueur qui n’a jamais joué', () => {
+  it("vaut 0 pour un joueur qui n'a jamais joué", () => {
     expect(serieDu(RIEN, '2026-12-05')).toEqual({ actuelle: 0, joursProteges: [], jokers: 0 })
   })
 
@@ -35,7 +35,7 @@ describe('la Série, sans Joker', () => {
     expect(serieDu(faits, '2026-12-05').actuelle).toBe(1)
   })
 
-  it('traverse les fins de mois, d’année, et les changements d’heure', () => {
+  it("traverse les fins de mois, d'année, et les changements d'heure", () => {
     // Le passage à l'heure d'hiver (25/10/2026) et à l'heure d'été (28/03/2027), la Saint-Sylvestre, février.
     for (const debut of ['2026-10-23', '2026-12-30', '2027-02-27', '2027-03-26']) {
       const faits = jouer(RIEN, ...aPartirDe(debut, 5))
@@ -100,7 +100,7 @@ describe('utiliser un Joker', () => {
     expect(serieDu(apres, '2026-12-13').actuelle).toBe(11)
   })
 
-  it('n’est dépensé que lorsque le joueur revient jouer', () => {
+  it("n'est dépensé que lorsque le joueur revient jouer", () => {
     // Le 12 au matin, le Joker protège le 11 ; s'il ne joue pas le 12, il a manqué deux jours avec un seul Joker :
     // la Série est cassée, et le Joker reste.
     expect(serieDu(DIX_JOURS, '2026-12-13')).toEqual({ actuelle: 0, joursProteges: [], jokers: 1 })
@@ -125,7 +125,7 @@ describe('utiliser un Joker', () => {
     })
   })
 
-  it('seulement s’il sauve la Série : plus de jours manqués que de Jokers, Série à zéro, Jokers gardés', () => {
+  it("seulement s'il sauve la Série : plus de jours manqués que de Jokers, Série à zéro, Jokers gardés", () => {
     const deuxJokers = { ...DIX_JOURS, jokers: 2 }
     expect(serieDu(deuxJokers, '2026-12-14')).toEqual({ actuelle: 0, joursProteges: [], jokers: 2 })
     const apres = jouer(deuxJokers, '2026-12-14')
@@ -139,7 +139,7 @@ describe('utiliser un Joker', () => {
     expect(serieDu(sansJoker, '2026-12-12')).toEqual({ actuelle: 0, joursProteges: [], jokers: 0 })
   })
 
-  it('ne sert pas quand il n’y a pas de jour manqué', () => {
+  it("ne sert pas quand il n'y a pas de jour manqué", () => {
     expect(serieDu(DIX_JOURS, '2026-12-11')).toEqual({ actuelle: 10, joursProteges: [], jokers: 1 })
     expect(jouer(DIX_JOURS, '2026-12-11').jokers).toBe(1)
   })
@@ -157,7 +157,7 @@ describe('utiliser un Joker', () => {
     expect(serieDu(faits, '2026-12-14').actuelle).toBe(12)
   })
 
-  it('un jour joué l’emporte sur le même jour protégé (deux appareils réunis par le Compte)', () => {
+  it("un jour joué l'emporte sur le même jour protégé (deux appareils réunis par le Compte)", () => {
     const faits: FaitsDeSerie = { joursJoues: ['2026-12-01', '2026-12-02'], joursProteges: ['2026-12-02'], jokers: 0 }
     expect(serieDu(faits, '2026-12-02').actuelle).toBe(2)
   })
@@ -187,7 +187,7 @@ describe('à la mise en production', () => {
     expect([0, 6, 7, 13, 14, 20, 21, 28, 100].map(jokersDeLancement)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 3])
   })
 
-  it('retrouve les jours de la Série d’avant (ils se suivent)', () => {
+  it("retrouve les jours de la Série d'avant (ils se suivent)", () => {
     expect(joursDeSuite('2027-01-02', 3)).toEqual(['2026-12-31', '2027-01-01', '2027-01-02'])
     expect(joursDeSuite('2027-01-02', 0)).toEqual([])
   })

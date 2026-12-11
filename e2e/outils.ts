@@ -69,7 +69,7 @@ export async function jouerUnDuel(page: Page, numero: number, touche: '1' | '2' 
   if ((await page.locator('.partie__entete .difficulte--thematique').count()) > 0) {
     const annonce = page.getByRole('dialog', { name: /Duel thématique/ })
     await expect(annonce).toBeVisible()
-    await expect(focus(page)).toHaveText('Au Duel !')
+    await expect(focus(page)).toHaveText('Au duel !')
     await page.keyboard.press('Enter')
     await expect(annonce).toBeHidden()
     // Le jeu rend le focus à « Duel n/10 » : tant qu'il est encore dans l'annonce, les touches 1 et 2 lui

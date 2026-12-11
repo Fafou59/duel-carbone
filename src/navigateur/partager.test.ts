@@ -49,7 +49,7 @@ describe('Partager un score', () => {
     expect(await partager(TEXTE, env)).toBe('echec')
   })
 
-  it('signale un échec si le presse-papiers n’existe pas', async () => {
+  it("signale un échec si le presse-papiers n'existe pas", async () => {
     const env = environnement({ writeText: undefined })
     expect(await partager(TEXTE, env)).toBe('echec')
   })
@@ -77,7 +77,7 @@ describe('Partager le score en image', () => {
     expect(peutPartagerUnFichier(telephone({ tactile: false }))).toBe(false)
   })
 
-  it('sur téléphone, ouvre le menu de partage avec l’image seule, sous son nom', async () => {
+  it("sur téléphone, ouvre le menu de partage avec l'image seule, sous son nom", async () => {
     const env = telephone()
     expect(await partagerImage(Promise.resolve(IMAGE), NOM, env)).toBe('partage')
     const [donnees] = vi.mocked(env.share!).mock.calls[0]
@@ -93,13 +93,13 @@ describe('Partager le score en image', () => {
     expect(env.enregistrer).not.toHaveBeenCalled()
   })
 
-  it('enregistre l’image si le menu échoue pour une autre raison', async () => {
+  it("enregistre l'image si le menu échoue pour une autre raison", async () => {
     const env = telephone({ share: vi.fn(async () => Promise.reject(erreur('NotAllowedError'))) })
     expect(await partagerImage(Promise.resolve(IMAGE), NOM, env)).toBe('enregistre')
     expect(env.enregistrer).toHaveBeenCalledWith(expect.objectContaining({ name: NOM }))
   })
 
-  it('sur ordinateur ou sans partage de fichier, enregistre l’image', async () => {
+  it("sur ordinateur ou sans partage de fichier, enregistre l'image", async () => {
     for (const env of [telephone({ tactile: false }), telephone({ canShare: undefined })]) {
       expect(await partagerImage(Promise.resolve(IMAGE), NOM, env)).toBe('enregistre')
       expect(env.share).not.toHaveBeenCalled()
@@ -107,7 +107,7 @@ describe('Partager le score en image', () => {
     }
   })
 
-  it('signale un échec si l’image n’a pas pu être dessinée', async () => {
+  it("signale un échec si l'image n'a pas pu être dessinée", async () => {
     const env = telephone()
     expect(await partagerImage(Promise.reject(new Error('pas de Canvas')), NOM, env)).toBe('echec')
     expect(env.share).not.toHaveBeenCalled()

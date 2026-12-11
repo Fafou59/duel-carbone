@@ -93,7 +93,7 @@ describe('Générateur de Partie : les règles de base', () => {
   })
 })
 
-describe('Générateur de Partie : un Geste d’abord, puis son adversaire', () => {
+describe("Générateur de Partie : un Geste d'abord, puis son adversaire", () => {
   const candidat = (a: GesteCalcule, b: GesteCalcule): Candidat => ({
     duel: { a, b },
     cle: cleDePaire(a.id, b.id),
@@ -102,7 +102,7 @@ describe('Générateur de Partie : un Geste d’abord, puis son adversaire', () 
   const [H, A, B, P, Q] = ['H', 'A', 'B', 'P', 'Q'].map((id) => geste(id, 1))
   const egal = () => 1
 
-  it('donne à chaque Geste la même chance d’être tiré en premier, quel que soit son nombre de paires', () => {
+  it("donne à chaque Geste la même chance d'être tiré en premier, quel que soit son nombre de paires", () => {
     // Une « étoile » : H a 9 paires, P n'en a qu'une (face à Q). 12 Gestes en tout.
     const feuilles = Array.from({ length: 9 }, (_, k) => geste(`L${k}`, 1))
     const candidats = [...feuilles.map((l) => candidat(H, l)), candidat(P, Q)]
@@ -114,13 +114,13 @@ describe('Générateur de Partie : un Geste d’abord, puis son adversaire', () 
     expect(pq / tirages).toBeCloseTo(2 / 12, 1)
   })
 
-  it('tire le premier Geste selon son Coefficient d’équilibrage', () => {
+  it("tire le premier Geste selon son Coefficient d'équilibrage", () => {
     // Gestes rencontrés : H, A, B, de poids 1, 1 et 8. Le tirage 0,25 tombe dans la part de B.
     const choisi = tirerPaire([candidat(H, A), candidat(H, B)], (id) => (id === 'B' ? 8 : 1), () => 0.25)
     expect(choisi.cle).toBe(cleDePaire('H', 'B'))
   })
 
-  it('tire aussi l’adversaire selon son Coefficient d’équilibrage', () => {
+  it("tire aussi l'adversaire selon son Coefficient d'équilibrage", () => {
     // 1er tirage (0,05) : H. 2e tirage (0,15) parmi ses adversaires A (poids 1) et B (poids 8) : B.
     const suite = [0.05, 0.15]
     const choisi = tirerPaire([candidat(H, A), candidat(H, B)], (id) => (id === 'B' ? 8 : 1), () => suite.shift()!)
@@ -136,7 +136,7 @@ describe('Générateur de Partie : un Geste d’abord, puis son adversaire', () 
   })
 })
 
-describe('Générateur de Partie : les paires récentes et l’assouplissement', () => {
+describe("Générateur de Partie : les paires récentes et l'assouplissement", () => {
   const { min, max } = REGLES.tranchesParDuel[9]
   const ultimes = pairesEntre(RICHE, min, max)
   const toutes = pairesEntre(RICHE, REGLES.plancher, REGLES.plafond)
@@ -161,7 +161,7 @@ describe('Générateur de Partie : les paires récentes et l’assouplissement',
     }
   })
 
-  it('assouplissement n°2 : si plus aucune paire n’est jamais vue, il réutilise une paire récente de la tranche', () => {
+  it("assouplissement n°2 : si plus aucune paire n'est jamais vue, il réutilise une paire récente de la tranche", () => {
     const duels = genererPartie({ gestes: RICHE, pairesRecentes: new Set(toutes), hasard: hasardReproductible(1) })
     expect(ultimes).toContain(cle(duels[9]))
     expect(duels[9].niveau).toBe('paire-recente')
@@ -206,7 +206,7 @@ describe('Générateur de Partie : les Duels thématiques', () => {
     expect(avec).toBeLessThan(0.57)
   })
 
-  it('en place un à coup sûr quand la garantie le demande, même si le tirage ne l’aurait pas donné', () => {
+  it("en place un à coup sûr quand la garantie le demande, même si le tirage ne l'aurait pas donné", () => {
     for (const duels of parties({ probabiliteThematique: 0, forcerThematique: true })) {
       expect(thematiquesDe(duels)).toHaveLength(1)
     }
@@ -219,7 +219,7 @@ describe('Générateur de Partie : les Duels thématiques', () => {
     expect(duel.thematique?.texte).toBe(`Écart : ${formaterMultiple(rapport(duel))} fois.`)
   })
 
-  it('jamais plus d’un par Partie', () => {
+  it("jamais plus d'un par Partie", () => {
     for (const duels of parties()) expect(thematiquesDe(duels).length).toBeLessThanOrEqual(1)
   })
 
@@ -241,7 +241,7 @@ describe('Générateur de Partie : les Duels thématiques', () => {
     }
   })
 
-  it('préfère un Duel thématique qui n’a pas été vu récemment', () => {
+  it("préfère un Duel thématique qui n'a pas été vu récemment", () => {
     const recentes = new Set([cleDePaire('g0', 'g4'), cleDePaire('g0', 'g50')])
     for (const duels of parties({ probabiliteThematique: 1, pairesRecentes: recentes })) {
       const [duel] = thematiquesDe(duels)
@@ -249,7 +249,7 @@ describe('Générateur de Partie : les Duels thématiques', () => {
     }
   })
 
-  it('ne choisit son Duel thématique que parmi ceux qu’on lui propose (le cycle de la Partie du jour)', () => {
+  it("ne choisit son Duel thématique que parmi ceux qu'on lui propose (le cycle de la Partie du jour)", () => {
     const [, seul] = THEMATIQUES
     for (const duels of parties({ probabiliteThematique: 1, parmiThematiques: [seul] })) {
       const [duel] = thematiquesDe(duels)
@@ -273,7 +273,7 @@ describe('Générateur de Partie : les Duels thématiques', () => {
 })
 
 describe('Générateur de Partie : les paires exclues du tirage', () => {
-  it('n’oppose jamais deux Natures qui forment une Combinaison interdite (un repas et un aliment)', () => {
+  it("n'oppose jamais deux Natures qui forment une Combinaison interdite (un repas et un aliment)", () => {
     const natures: Nature[] = ['repas', 'aliment', 'objet']
     const melange = RICHE.map((g, k) => ({ ...g, nature: natures[k % 3] }))
     const interdite = (d: { a: GesteCalcule; b: GesteCalcule }) =>
@@ -284,7 +284,7 @@ describe('Générateur de Partie : les paires exclues du tirage', () => {
     }
   })
 
-  it('n’oppose deux trajets que s’ils font le même Parcours', () => {
+  it("n'oppose deux trajets que s'ils font le même Parcours", () => {
     const trajets = RICHE.map((g, k) => ({ ...g, nature: 'trajet' as const, parcours: k % 2 ? 'court' : 'long' }))
     for (const graine of graines) {
       const duels = genererPartie({ gestes: trajets, hasard: hasardReproductible(graine) })

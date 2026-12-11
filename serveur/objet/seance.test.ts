@@ -129,8 +129,8 @@ async function dernierEtat<V>(ecran: Ecran, condition: (v: V) => boolean): Promi
   }
 }
 
-describe('la création d’une Séance', () => {
-  it('donne un code de 6 caractères et un jeton d’Animateur', async () => {
+describe("la création d'une Séance", () => {
+  it("donne un code de 6 caractères et un jeton d'Animateur", async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/)
     expect(jetonAnimateur.length).toBeGreaterThanOrEqual(43)
@@ -148,7 +148,7 @@ describe('la création d’une Séance', () => {
     }
   })
 
-  it('refuse des Duels qui ne viennent pas d’un tirage (paire injouable, doublon, Geste inconnu)', async () => {
+  it("refuse des Duels qui ne viennent pas d'un tirage (paire injouable, doublon, Geste inconnu)", async () => {
     const creer = (duels: unknown, type = 'application/json') =>
       appeler('/api/seance', { method: 'POST', headers: { 'Content-Type': type }, body: JSON.stringify({ duels }) })
     expect((await creer(CODES.slice(0, 9))).status).toBe(400)
@@ -160,7 +160,7 @@ describe('la création d’une Séance', () => {
     expect((await creer(CODES, 'text/plain')).status).toBe(415)
   })
 
-  it('répond 404 à un code inconnu ou mal formé, sans créer d’objet à effacer', async () => {
+  it("répond 404 à un code inconnu ou mal formé, sans créer d'objet à effacer", async () => {
     expect((await appeler('/api/seance/ZZZZZZ')).status).toBe(404)
     expect((await appeler('/api/seance/ZZZZZZ/connexion', { headers: { Upgrade: 'websocket' } })).status).toBe(404)
     expect((await appeler('/api/seance/K7RM40')).status).toBe(404)
@@ -173,7 +173,7 @@ describe('la création d’une Séance', () => {
 })
 
 describe('les connexions', () => {
-  it('donnent à l’Animateur l’état complet, puis chaque arrivée', async () => {
+  it("donnent à l'Animateur l'état complet, puis chaque arrivée", async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
     const vue = await ecran.etat<VueAnimateur>()
@@ -185,7 +185,7 @@ describe('les connexions', () => {
     expect((await ecran.etat<VueAnimateur>()).participants).toEqual([{ numero: 1, pseudo: 'Camille' }])
   })
 
-  it('refusent un faux jeton d’Animateur, et un pseudo manquant', async () => {
+  it("refusent un faux jeton d'Animateur, et un pseudo manquant", async () => {
     const { code } = await creerUneSeance()
     const intrus = await animateur(code, 'un-faux-jeton-d-animateur-tres-long')
     expect(await intrus.prochain()).toEqual({ type: 'refus', raison: 'jeton' })
@@ -195,14 +195,14 @@ describe('les connexions', () => {
     expect(await anonyme.prochain()).toEqual({ type: 'refus', raison: 'pseudo' })
   })
 
-  it('refusent toute commande avant de s’être présenté', async () => {
+  it("refusent toute commande avant de s'être présenté", async () => {
     const { code } = await creerUneSeance()
     const ecran = await brancher(code)
     ecran.envoyer({ type: 'avancer', depuis: { phase: 'attente' } })
     expect(await ecran.prochain()).toEqual({ type: 'refus', raison: 'message' })
   })
 
-  it('laissent un Participant reprendre sa place avec son jeton, après une coupure ou la mise en veille de l’objet', async () => {
+  it("laissent un Participant reprendre sa place avec son jeton, après une coupure ou la mise en veille de l'objet", async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
     await ecran.etat()
@@ -226,7 +226,7 @@ describe('les connexions', () => {
 })
 
 describe('le déroulé', () => {
-  it('réserve les commandes au jeton d’Animateur', async () => {
+  it("réserve les commandes au jeton d'Animateur", async () => {
     const { code } = await creerUneSeance()
     const camille = await participant(code, 'Camille')
     await camille.etat()
@@ -236,7 +236,7 @@ describe('le déroulé', () => {
     expect(await camille.prochain()).toEqual({ type: 'refus', raison: 'jeton' })
   })
 
-  it('ferme les réponses à la révélation, et ajoute celles de la salle au Taux d’erreur', async () => {
+  it("ferme les réponses à la révélation, et ajoute celles de la salle au Taux d'erreur", async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
     await ecran.etat()
@@ -265,7 +265,7 @@ describe('le déroulé', () => {
     expect(apres).toEqual({ reponses: ((avant?.reponses as number) ?? 0) + 2, fausses: ((avant?.fausses as number) ?? 0) + 1 })
   })
 
-  it('se joue sans aucun Participant (discussion collective), sans classement, jusqu’à la fin', async () => {
+  it("se joue sans aucun Participant (discussion collective), sans classement, jusqu'à la fin", async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
     let vue = await ecran.etat<VueAnimateur>()
@@ -280,7 +280,7 @@ describe('le déroulé', () => {
     expect(vue.classement).toBeNull()
   })
 
-  it('ne bouge pas quand l’Animateur appuie deux fois depuis la même étape', async () => {
+  it("ne bouge pas quand l'Animateur appuie deux fois depuis la même étape", async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
     await ecran.etat()
@@ -293,7 +293,7 @@ describe('le déroulé', () => {
     expect(deuxieme.etape).toEqual({ phase: 'duel', index: 0 })
   })
 
-  it('va jusqu’au Classement final et au Conseil choisi par l’Animateur', async () => {
+  it("va jusqu'au Classement final et au Conseil choisi par l'Animateur", async () => {
     const { code, jetonAnimateur } = await creerUneSeance()
     const ecran = await animateur(code, jetonAnimateur)
     let vue = await ecran.etat<VueAnimateur>()

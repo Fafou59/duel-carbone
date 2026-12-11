@@ -47,7 +47,10 @@ export type Conseil = {
    * change, il nomme le Conseil à relire, car le texte autour du chiffre peut ne plus tenir (« plus que… »).
    */
   relu: Record<string, string>
-  /** La page de l'ADEME vers laquelle mène « En savoir plus », et son titre (question de FAQ ou action). */
+  /**
+   * La page de l'ADEME vers laquelle mène « En savoir plus », et son titre (question de FAQ ou action), transposé en
+   * tutoiement quand la page vouvoie.
+   */
   lien: { url: string; titre: string }
   /** Les Gestes (identifiants du catalogue) qui amènent ce Conseil quand ils sont dans la Partie. */
   declencheurs: string[]

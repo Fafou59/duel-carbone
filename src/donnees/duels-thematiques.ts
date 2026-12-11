@@ -24,16 +24,16 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'eau-robinet',
     relu: 'ee11066c',
     titre: 'Robinet contre bouteille',
-    accroche: "Même eau, même verre… mais pas le même chemin pour arriver jusqu'à toi.",
+    accroche: "Le grand clash de l'eau. Cette fois, sous l'angle écologique.",
     texte:
-      "L'eau du robinet arrive par des canalisations déjà en place : 0,2 g de CO2e pour 1,5 L. En bouteille, presque tout vient de l'emballage (58 %) et du transport (36 %). Ce qu'on paie en carbone, c'est le plastique et le camion, pas l'eau.",
+      "L'eau du robinet arrive par des canalisations déjà en place : 0,2 g de CO2e pour 1,5 L. En bouteille, presque tout vient de l'emballage (58 %) et du transport (36 %). Ce qui émet, c'est l'emballage et le transport.",
   },
   {
     a: 'mangue-avion',
     b: 'mangue-bateau',
     relu: '4b3feb03',
     titre: 'Le match des mangues',
-    accroche: 'Même fruit, même poids… mais pas le même voyage.',
+    accroche: "Le même fruit, arrivé à toi par l'eau ou par les airs ?",
     texte:
       "Les deux mangues sont cultivées de la même façon : 60 g de CO2e chacune. Tout se joue pendant le voyage. Par avion, le transport pèse 4,6 kg, soit 98 % de l'empreinte ; par bateau, 189 g.",
   },
@@ -132,7 +132,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: "Covoit' ou TGV ?",
     accroche: 'À quatre dans la voiture, on partage les frais… et les émissions. Assez pour battre le train ?',
     texte:
-      'Le covoiturage divise bien l’empreinte de la voiture par quatre : ta part tombe à {a}. Mais le TGV part de beaucoup plus bas, car il roule à l’électricité : {b} par passager. Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50.',
+      "Le covoiturage divise bien l'empreinte de la voiture par quatre : ta part tombe à {a}. Mais le TGV part de beaucoup plus bas, car il roule à l'électricité : {b} par passager. Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50.",
   },
   {
     a: 'paris-marseille-avion',
@@ -152,7 +152,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Deux-roues contre souterrain',
     accroche: '10 km pour aller au travail : en pédalant avec un coup de pouce électrique, ou sous terre en métro ?',
     texte:
-      'Le vélo électrique émet surtout à sa fabrication (80 %), et un seul cycliste l’utilise. Le métro roule à l’électricité et partage ses rames entre des milliers de voyageurs : {b} pour 10 km. Les deux restent très loin de la voiture (1,4 kg).',
+      "Le vélo électrique émet surtout à sa fabrication (80 %), et un seul cycliste l'utilise. Le métro roule à l'électricité et partage ses rames entre des milliers de voyageurs : {b} pour 10 km. Les deux restent très loin de la voiture (1,4 kg).",
   },
   {
     a: 'bus-10km',
@@ -160,7 +160,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     relu: 'cc520d27',
     cites: ['bus-electrique-10km'],
     titre: 'Bus ou voiture électrique ?',
-    accroche: '10 km en bus avec les autres passagers, ou seul au volant d’une voiture électrique ?',
+    accroche: "10 km en bus avec les autres passagers, ou seul au volant d'une voiture électrique ?",
     texte:
       "Le bus thermique brûle du gazole : ta part pèse {a} pour 10 km, avec le remplissage moyen retenu par l'ADEME. La voiture électrique émet surtout à sa fabrication (82 %), puis roule avec peu d'émissions. Un bus électrique, lui, ne pèse que 217 g.",
   },
@@ -180,7 +180,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Bus électrique ou tramway ?',
     accroche: 'Deux transports en commun électriques, 10 km en ville. Lequel pèse le plus ?',
     texte:
-      'Tous deux roulent à l’électricité, mais le bus en consomme plus par passager (95 g pour 10 km, contre 38 g pour le tramway). Et surtout, sa construction pèse lourd : 122 g, plus de la moitié de son empreinte (56 %), contre 4,8 g pour le tramway.',
+      "Tous deux roulent à l'électricité, mais le bus en consomme plus par passager (95 g pour 10 km, contre 38 g pour le tramway). Et surtout, sa construction pèse lourd : 122 g, plus de la moitié de son empreinte (56 %), contre 4,8 g pour le tramway.",
   },
   {
     a: 'ter-100km',
@@ -200,7 +200,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Car ou TER ?',
     accroche: '100 km : en autocar ou en TER ?',
     texte:
-      'Car ou TER, l’écart est mince : l’essentiel, c’est de laisser la voiture. Seul au volant, les mêmes 100 km émettent 14,2 kg, près de quatre fois plus qu’en autocar thermique.',
+      "Car ou TER, l'écart est mince : l'essentiel, c'est de laisser la voiture. Seul au volant, les mêmes 100 km émettent 14,2 kg, près de quatre fois plus qu'en autocar thermique.",
   },
 
   // ─── Livraison ───
@@ -219,9 +219,9 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'livraison-domicile',
     relu: '8ad4ff6a',
     titre: 'Le détour du point relais',
-    accroche: 'Ton colis t’attend. Chez toi, ou au point relais, où tu passes le prendre en voiture ?',
+    accroche: "Ton colis t'attend. Chez toi, ou au point relais, où tu passes le prendre en voiture ?",
     texte:
-      'Le point relais évite au livreur de passer chez chacun… mais si tu y vas en voiture, tes 7 km aller-retour pèsent 1 kg, soit 60 % de l’empreinte. À pied ou à vélo, il ne reste que 656 g : un peu moins qu’à domicile.',
+      "Le point relais évite au livreur de passer chez chacun… mais si tu y vas en voiture, tes 7 km aller-retour pèsent 1 kg, soit 60 % de l'empreinte. À pied ou à vélo, il ne reste que 656 g : un peu moins qu'à domicile.",
   },
 
   // ─── Objets, numérique et chauffage ───
@@ -232,7 +232,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Laine ou synthétique ?',
     accroche: "Deux pulls bien chauds, portés 5 ans. L'un est naturel, l'autre synthétique.",
     texte:
-      'Naturel ne veut pas dire peu émetteur : les matières premières du pull en laine pèsent à elles seules 39,3 kg de CO2e (69 % de son empreinte), presque trois fois celles du pull en acrylique (13,9 kg). La mise en forme et l’assemblage, eux, pèsent à peu près pareil.',
+      "Naturel ne veut pas dire peu émetteur : les matières premières du pull en laine pèsent à elles seules 39,3 kg de CO2e (69 % de son empreinte), presque trois fois celles du pull en acrylique (13,9 kg). La mise en forme et l'assemblage, eux, pèsent à peu près pareil.",
   },
   {
     a: 'smartphone',
@@ -258,9 +258,9 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'the',
     relu: '3471c21c',
     titre: 'Une matinée de bureau',
-    accroche: "Un mug de thé d'un côté, dix e-mails envoyés de l'autre.",
+    accroche: "Un mug de thé d'un côté, dix mails envoyés de l'autre.",
     texte:
-      "Un e-mail pèse surtout par la fabrication des appareils (52 %) et des data-centers (38 %) qui servent à l'écrire, l'envoyer et le stocker. L'électricité pour les faire fonctionner ne compte que pour 10 %. Pour alléger son numérique, garder plus longtemps son téléphone et son ordinateur compte donc bien plus que de trier ses e-mails.",
+      "Un mail pèse surtout par la fabrication des appareils (52 %) et des data-centers (38 %) qui servent à l'écrire, l'envoyer et le stocker. L'électricité pour les faire fonctionner ne compte que pour 10 %. Pour alléger son numérique, garder plus longtemps son téléphone et son ordinateur compte donc bien plus que de trier ses mails.",
   },
   {
     a: 'streaming-film',
@@ -298,7 +298,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les géants : voitures contre écrans',
     accroche: 'Sur un an en France : les voitures thermiques, ou le numérique, fabrication des appareils comprise ?',
     texte:
-      'On parle beaucoup de l’empreinte du numérique ({b} en 2022, fabrication des appareils comprise). Les voitures particulières thermiques pèsent pourtant bien plus lourd : {a} par an en moyenne en France.',
+      "On parle beaucoup de l'empreinte du numérique ({b} en 2022, fabrication des appareils comprise). Les voitures particulières thermiques pèsent pourtant bien plus lourd : {a} par an en moyenne en France.",
   },
   {
     a: 'voitures-france',
@@ -343,7 +343,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     relu: 'a468315c',
     cites: ['paris-marseille-voiture'],
     titre: 'Tente ou chambre ?',
-    accroche: 'Pour les vacances : une nuit au camping, ou une nuit à l’hôtel ?',
+    accroche: "Pour les vacances : une nuit au camping, ou une nuit à l'hôtel ?",
     texte:
       "Une nuit à l'hôtel pèse {b} : près de la moitié vient de l'énergie qu'il consomme (2,1 kg), plus d'un tiers des services d'entretien (1,5 kg). Au camping, la nuit ne pèse que {a}. Mais le trajet compte souvent bien plus que l'hébergement : Paris–Marseille seul en voiture émet 110 kg, plus que 25 nuits à l'hôtel.",
   },
@@ -352,9 +352,9 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     b: 'emails',
     relu: '20cf9ab3',
     titre: 'Chercher ou écrire ?',
-    accroche: 'Dix recherches sur le web, ou dix e-mails envoyés ?',
+    accroche: 'Dix recherches sur le web, ou dix mails envoyés ?',
     texte:
-      "Dix recherches pèsent {a}, dix e-mails {b}. Pour l'un comme pour l'autre, l'essentiel ne vient pas de l'électricité, mais de la construction du matériel : les appareils, les data-centers et les réseaux font 60 % de l'empreinte des recherches, et 90 % de celle des e-mails.",
+      "Dix recherches pèsent {a}, dix mails {b}. Pour l'un comme pour l'autre, l'essentiel ne vient pas de l'électricité, mais de la construction du matériel : les appareils, les data-centers et les réseaux font 60 % de l'empreinte des recherches, et 90 % de celle des mails.",
   },
   // Sa dernière phrase, sur la santé, sort des données ADEME à la demande de Fabien :
   // elle ne donne aucun chiffre et renvoie aux recommandations de santé publique.

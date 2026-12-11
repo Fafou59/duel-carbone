@@ -80,11 +80,11 @@ type Props = {
 
 /** Le texte du bouton principal à chaque étape. */
 function libelleDuBouton(vue: VueAnimateur): string {
-  if (vue.fermee) return 'Nouvelle Séance'
+  if (vue.fermee) return 'Nouvelle séance'
   const { etape } = vue
   switch (etape.phase) {
     case 'attente':
-      return 'Lancer le premier Duel'
+      return 'Lancer le premier duel'
     case 'duel':
       return 'Révéler la réponse'
     case 'revelation':
@@ -93,7 +93,7 @@ function libelleDuBouton(vue: VueAnimateur): string {
     case 'classement':
       return `Duel ${etape.index + 2}`
     case 'fin':
-      return 'Rejouer une nouvelle Séance'
+      return 'Rejouer une nouvelle séance'
   }
 }
 
@@ -252,24 +252,24 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
         <main className="an-message">
           {connexion === 'arretee' ? (
             <>
-              <p>La connexion à la Séance {code} s’est arrêtée.</p>
+              <p>La connexion à la séance {code} s'est arrêtée.</p>
               <p>
                 <button type="button" className="an-bouton-secondaire" onClick={onPerdue}>
-                  Revenir à l’accueil du Mode animation
+                  Revenir à l'accueil du mode animation
                 </button>
               </p>
             </>
           ) : vue && !duels ? (
             <>
-              <p>Cette Séance a été créée avec une ancienne version du jeu et ne peut plus s’afficher.</p>
+              <p>Cette séance a été créée avec une ancienne version du jeu et ne peut plus s'afficher.</p>
               <p>
                 <button type="button" className="an-bouton-secondaire" onClick={onNouvelle}>
-                  Nouvelle Séance
+                  Nouvelle séance
                 </button>
               </p>
             </>
           ) : (
-            <p role="status">Connexion à la Séance {code}…</p>
+            <p role="status">Connexion à la séance {code}…</p>
           )}
         </main>
       </div>
@@ -300,10 +300,10 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
       <div className={racine}>
         <main className="an-message">
           <Logo lien />
-          <p>La Séance {code} est fermée : elle a été créée il y a plus de 3 heures.</p>
+          <p>La séance {code} est fermée : elle a été créée il y a plus de 3 heures.</p>
           <p>
             <button type="button" className="an-bouton-secondaire" onClick={onNouvelle}>
-              Nouvelle Séance
+              Nouvelle séance
             </button>
           </p>
         </main>
@@ -325,7 +325,7 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
       )}
       {vue.fermee && (
         <p className="an-connexion" role="status">
-          Cette Séance est fermée (3 heures après sa création).
+          Cette séance est fermée (3 heures après sa création).
         </p>
       )}
       {vue.etape.phase === 'attente' ? (
@@ -438,7 +438,7 @@ function Inviter({ vue, code, retirer }: Pick<PropsCommunes, 'vue' | 'code' | 'r
         onClick={(e) => e.target === fenetre.current && fenetre.current?.close()}
       >
         <div className="an-fenetre__tete">
-          <h2 id="an-inviter-titre">Rejoindre la Séance</h2>
+          <h2 id="an-inviter-titre">Rejoindre la séance</h2>
           <button type="button" className="an-bouton-secondaire" onClick={() => fenetre.current?.close()}>
             Fermer
           </button>
@@ -516,15 +516,15 @@ function Attente({ vue, code, bouton, retirer, petit, onAbandon }: PropsCommunes
     <main className="an-attente">
       <Logo lien />
       <div className="an-attente__centre">
-        <h1>Rejoins la Séance avec ton téléphone</h1>
+        <h1>Rejoins la séance avec ton téléphone</h1>
         <Rejoindre code={code} />
         <p className="an-attente__compte" aria-live="polite">
-          <strong>{nombre}</strong> Participant{nombre > 1 ? 's' : ''}
+          <strong>{nombre}</strong> participant{nombre > 1 ? 's' : ''}
         </p>
         {/* Personne n'est obligé de rejoindre : sans téléphone, la Séance devient une discussion collective (28/11). */}
         {nombre === 0 && (
           <p className="an-attente__astuce">
-            Pas de téléphone dans la salle ? Lance quand même les Duels : la salle en débat à voix haute.
+            Pas de téléphone dans la salle ? Lance quand même les duels : la salle en débat à voix haute.
           </p>
         )}
         <Pseudos vue={vue} retirer={retirer} />
@@ -536,7 +536,7 @@ function Attente({ vue, code, bouton, retirer, petit, onAbandon }: PropsCommunes
       )}
       <div className="an-pied">
         <button type="button" className="lien-bouton an-attente__abandon" onClick={onAbandon}>
-          Abandonner cette Séance
+          Abandonner cette séance
         </button>
         {bouton}
       </div>
@@ -610,7 +610,7 @@ function Plateau({
   )
   const titre = (
     <h2 className="an-titre">
-      {enClassement && vue.classement ? `Le classement après ${n + 1} Duel${n > 0 ? 's' : ''}` : enClassement ? `Après ${n + 1} Duel${n > 0 ? 's' : ''}` : 'Lequel émet le plus ?'}
+      {enClassement && vue.classement ? `Le classement après ${n + 1} duel${n > 0 ? 's' : ''}` : enClassement ? `Après ${n + 1} duel${n > 0 ? 's' : ''}` : 'Lequel émet le plus ?'}
     </h2>
   )
 
@@ -663,7 +663,7 @@ function Plateau({
         <p className="an-teaser__tambour" aria-hidden="true">
           🥁
         </p>
-        <p className="an-teaser__texte">{vue.classementEnJeu ? 'Qui monte sur le podium ?' : 'Les 10 Duels sont joués !'}</p>
+        <p className="an-teaser__texte">{vue.classementEnJeu ? 'Qui monte sur le podium ?' : 'Les 10 duels sont joués !'}</p>
         <p className="an-teaser__sous-texte">
           {vue.salle.some((s) => s.reponses > 0) ? 'Place aux résultats de la salle.' : 'Place au conseil pour agir.'}
         </p>
@@ -824,7 +824,7 @@ function Final({ vue, duels, bouton, anime, enDirect }: PropsCommunes) {
     <main className={`an-final${anime ? ' an-final--podium' : enDirect ? ' an-final--suite' : ''}`}>
       <div className="an-final__tete">
         <Logo lien />
-        <h1>{vue.classement ? 'Classement final' : reponses > 0 ? 'Les résultats de la salle' : 'Les 10 Duels sont joués !'}</h1>
+        <h1>{vue.classement ? 'Classement final' : reponses > 0 ? 'Les résultats de la salle' : 'Les 10 duels sont joués !'}</h1>
       </div>
       {vue.classement ? (
         <ClassementFinal lignes={vue.classement} devoile={anime} />
@@ -841,7 +841,7 @@ function Final({ vue, duels, bouton, anime, enDirect }: PropsCommunes) {
           {/* En discussion collective (aucune réponse), ni tableau des Duels ratés, ni « bravo ». */}
           {reponses === 0 ? null : rates.length > 0 ? (
             <section className="an-final__rates">
-              <h2>Les Duels qui ont le plus trompé la salle</h2>
+              <h2>Les duels qui ont le plus trompé la salle</h2>
               <table className="an-rates">
                 <thead>
                   <tr>
@@ -875,7 +875,7 @@ function Final({ vue, duels, bouton, anime, enDirect }: PropsCommunes) {
             </section>
           ) : (
             <section className="an-final__rates">
-              <h2>Aucun Duel n’a trompé la salle : bravo !</h2>
+              <h2>Aucun duel n'a trompé la salle : bravo !</h2>
             </section>
           )}
           {conseil && <Conseil conseil={conseilAffiche(conseil, VALEURS)} />}
@@ -886,7 +886,7 @@ function Final({ vue, duels, bouton, anime, enDirect }: PropsCommunes) {
         {!anime && (
           <p className="an-final__invitation">
             <span aria-hidden="true">📱 </span>
-            <strong>Le Duel du jour</strong> t’attend sur ton téléphone, un nouveau chaque jour sur <strong>duelcarbone.fr</strong>
+            <strong>Le Duel du jour</strong> t'attend sur ton téléphone, un nouveau chaque jour sur <strong>duelcarbone.fr</strong>
           </p>
         )}
         <div className="an-pied">{bouton}</div>

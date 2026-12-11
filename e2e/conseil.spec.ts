@@ -9,9 +9,9 @@ for (const theme of ['light', 'dark'] as const) {
   test.describe(`mode ${theme === 'light' ? 'clair' : 'sombre'}`, () => {
     test.use({ colorScheme: theme })
 
-    test('un Conseil sous le partage, et son lien vers l’ADEME au clavier', async ({ page }) => {
+    test("un Conseil sous le partage, et son lien vers l'ADEME au clavier", async ({ page }) => {
       await page.goto('/')
-      await page.getByRole('button', { name: 'S’entraîner' }).first().click()
+      await page.getByRole('button', { name: "S'entraîner" }).first().click()
       for (let n = 1; n <= 10; n++) {
         await jouerUnDuel(page, n)
         await page.keyboard.press('Enter')
@@ -32,7 +32,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(lien).toHaveAttribute('href', /^https:\/\/(nosgestesclimat\.fr\/actions\/|impactco2\.fr\/)/)
       await expect(lien).toHaveAttribute('target', '_blank')
 
-      await verifierAccessibilite(page, 'fin de Partie, avec le Conseil')
+      await verifierAccessibilite(page, 'fin de partie, avec le conseil')
     })
   })
 }

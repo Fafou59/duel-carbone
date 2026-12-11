@@ -25,11 +25,11 @@ const enPanne: Stockage = {
 const partie = (n: number) => Array.from({ length: 10 }, (_, i) => `p${n}-${i}`)
 
 describe('Mémoire locale : meilleur score', () => {
-  it('n’a aucun meilleur score au départ', () => {
+  it("n'a aucun meilleur score au départ", () => {
     expect(creerMemoire(stockage()).meilleurScore()).toBeNull()
   })
 
-  it('retient le meilleur score, et seulement s’il est battu', () => {
+  it("retient le meilleur score, et seulement s'il est battu", () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     memoire.enregistrerScore(6)
@@ -72,7 +72,7 @@ describe('Mémoire locale : paires récentes', () => {
 })
 
 describe('Mémoire locale : robustesse', () => {
-  it('fonctionne sans stockage (navigation privée stricte) : rien n’est retenu, rien ne plante', () => {
+  it("fonctionne sans stockage (navigation privée stricte) : rien n'est retenu, rien ne plante", () => {
     const memoire = creerMemoire(null)
     memoire.enregistrerScore(8)
     memoire.enregistrerPartie(partie(1))
@@ -97,7 +97,7 @@ describe('Mémoire locale : robustesse', () => {
     expect(memoire.pairesRecentes().size).toBe(0)
   })
 
-  it('n’enregistre aucune donnée personnelle : seulement le score et des identifiants de paires', () => {
+  it("n'enregistre aucune donnée personnelle : seulement le score et des identifiants de paires", () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     memoire.enregistrerScore(5)
@@ -130,7 +130,7 @@ describe('Mémoire locale : robustesse', () => {
     })
   })
 
-  it('garde le record et les paires récentes d’un joueur de l’ancienne version (format 1)', () => {
+  it("garde le record et les paires récentes d'un joueur de l'ancienne version (format 1)", () => {
     const ancien = JSON.stringify({ version: 1, meilleurScore: 7, partiesRecentes: [['a|b']] })
     const memoire = creerMemoire(stockage({ [CLE_MEMOIRE]: ancien }))
     expect(memoire.meilleurScore()).toBe(7)
@@ -150,7 +150,7 @@ describe('Mémoire locale : la Partie du jour', () => {
     expect(memoire.partieDuJour(JOUR)).toEqual({ reponses: ['steak-boeuf', 'tgv-100km'], score: null })
   })
 
-  it('oublie une Partie du jour d’hier restée inachevée : elle est perdue à minuit', () => {
+  it("oublie une Partie du jour d'hier restée inachevée : elle est perdue à minuit", () => {
     const memoire = creerMemoire(stockage())
     memoire.enregistrerReponseDuJour('2026-11-19', 'steak-boeuf')
     expect(memoire.partieDuJour(JOUR)).toBeNull()
@@ -203,7 +203,7 @@ describe('Mémoire locale : la Partie du jour', () => {
     expect(memoire.partieDuJour(JOUR)?.duels).toEqual(['steak-boeuf>avocat'])
   })
 
-  it('retient que le serveur a compté le score du jour (Rang du jour), pour ne comparer le joueur qu’aux autres', () => {
+  it("retient que le serveur a compté le score du jour (Rang du jour), pour ne comparer le joueur qu'aux autres", () => {
     const contenu = stockage()
     const memoire = creerMemoire(contenu)
     memoire.commencerPartieDuJour(JOUR, ['steak-boeuf>avocat'])
@@ -217,7 +217,7 @@ describe('Mémoire locale : la Partie du jour', () => {
     expect(memoire.partieDuJour('2026-11-21')).toBeNull()
   })
 
-  it('reste jouable sans stockage : rien n’est retenu, rien ne plante', () => {
+  it("reste jouable sans stockage : rien n'est retenu, rien ne plante", () => {
     const memoire = creerMemoire(null)
     memoire.commencerPartieDuJour(JOUR, ['steak-boeuf>avocat'])
     memoire.enregistrerReponseDuJour(JOUR, 'steak-boeuf')
@@ -261,7 +261,7 @@ describe('Mémoire locale : les Jokers de la Série', () => {
     expect(JSON.parse(s.donnees.get(CLE_MEMOIRE)!).progression).toMatchObject({ jokers: 0, joursProteges: ['2026-12-08'] })
   })
 
-  it('garde le compte d’un jour à l’autre et d’un onglet à l’autre (tout est relu dans le stockage)', () => {
+  it("garde le compte d'un jour à l'autre et d'un onglet à l'autre (tout est relu dans le stockage)", () => {
     const s = stockage()
     jouerTout(creerMemoire(s), decembre(7))
     expect(creerMemoire(s).serie('2026-12-08')).toMatchObject({ actuelle: 7, jokers: 1 })
@@ -278,7 +278,7 @@ describe('Mémoire locale : les Jokers de la Série', () => {
     expect(lire(1).actuelle).toBe(1)
   })
 
-  it('reste jouable si le stockage tombe en panne ou refuse d’écrire', () => {
+  it("reste jouable si le stockage tombe en panne ou refuse d'écrire", () => {
     const memoire = creerMemoire(enPanne)
     // Rien ne s'accumule (chaque jour repart d'une mémoire vide) : pas de palier, mais rien ne plante.
     expect(jouerTout(memoire, decembre(7))[6]).toEqual({ joker: null, expliquer: false })
@@ -360,7 +360,7 @@ describe('Mémoire locale : les Conseils vus', () => {
     expect(creerMemoire(contenu).conseilsRecents()).toHaveLength(CONSEILS_RECENTS)
   })
 
-  it('ne compte pas deux fois un Conseil revu sur le même écran (le Duel du jour qu’on revoit)', () => {
+  it("ne compte pas deux fois un Conseil revu sur le même écran (le Duel du jour qu'on revoit)", () => {
     const memoire = creerMemoire(stockage())
     memoire.noterConseil('repas-vegetarien')
     memoire.noterConseil('repas-vegetarien')
@@ -378,7 +378,7 @@ describe('Mémoire locale : les Conseils vus', () => {
     expect(memoire.partieDuJour(JOUR)?.conseil).toBe('repas-vegetarien')
   })
 
-  it('garde le Conseil du jour noté juste avant le score (l’écran de fin s’affiche en même temps)', () => {
+  it("garde le Conseil du jour noté juste avant le score (l'écran de fin s'affiche en même temps)", () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerPartieDuJour(JOUR, ['steak-boeuf>avocat'])
     memoire.noterConseil('repas-vegetarien', JOUR)
@@ -422,7 +422,7 @@ describe('Mémoire locale : le passage à la Progression en faits (version 4), s
   }
   const depuis = (contenu: unknown) => stockage({ [CLE_MEMOIRE]: JSON.stringify(contenu) })
 
-  it('garde la même Série, la même meilleure Série et les mêmes Jokers qu’avant', () => {
+  it("garde la même Série, la même meilleure Série et les mêmes Jokers qu'avant", () => {
     const memoire = creerMemoire(depuis(VERSION_3), () => AUJOURDHUI)
     expect(memoire.serie(AUJOURDHUI)).toEqual({ actuelle: 15, meilleure: 20, jokers: 1, joursProteges: [] })
     expect(memoire.serie('2026-12-06')).toEqual({ actuelle: 15, meilleure: 20, jokers: 1, joursProteges: [] })
@@ -430,7 +430,7 @@ describe('Mémoire locale : le passage à la Progression en faits (version 4), s
     expect(memoire.serie('2026-12-07')).toEqual({ actuelle: 15, meilleure: 20, jokers: 0, joursProteges: ['2026-12-06'] })
   })
 
-  it('retrouve la Partie du jour, son score, son Rang du jour et son Conseil, le record et ce qui reste sur l’appareil', () => {
+  it("retrouve la Partie du jour, son score, son Rang du jour et son Conseil, le record et ce qui reste sur l'appareil", () => {
     const memoire = creerMemoire(depuis(VERSION_3), () => AUJOURDHUI)
     expect(memoire.partieDuJour(AUJOURDHUI)).toEqual({
       duels: ['steak-boeuf>pates'],
@@ -485,7 +485,7 @@ describe('Mémoire locale : le passage à la Progression en faits (version 4), s
     expect(memoire.progression()).toMatchObject({ recordEntrainement: 7, partiesDuJour: [], carnet: [] })
   })
 
-  it('part de zéro sans mémoire, avec une mémoire illisible ou d’une forme inconnue, sans jamais planter', () => {
+  it("part de zéro sans mémoire, avec une mémoire illisible ou d'une forme inconnue, sans jamais planter", () => {
     const vide = { actuelle: 0, meilleure: 0, jokers: 0, joursProteges: [] }
     for (const brut of [undefined, '{pas du json', 'null', '"texte"', '[1,2]', '{"version":4,"progression":"rien"}']) {
       const memoire = creerMemoire(stockage(brut === undefined ? {} : { [CLE_MEMOIRE]: brut }), () => AUJOURDHUI)
@@ -495,7 +495,7 @@ describe('Mémoire locale : le passage à la Progression en faits (version 4), s
     }
   })
 
-  it('avec une mémoire pleine (écriture refusée), relit l’ancienne version à chaque fois, sans rien perdre', () => {
+  it("avec une mémoire pleine (écriture refusée), relit l'ancienne version à chaque fois, sans rien perdre", () => {
     const plein: Stockage = {
       getItem: () => JSON.stringify(VERSION_3),
       setItem: () => {
@@ -510,14 +510,14 @@ describe('Mémoire locale : le passage à la Progression en faits (version 4), s
 })
 
 describe('Mémoire locale : le Carnet des Gestes découverts', () => {
-  it('retient les Gestes découverts, sans doublon, d’un affichage à l’autre', () => {
+  it("retient les Gestes découverts, sans doublon, d'un affichage à l'autre", () => {
     const s = stockage()
     creerMemoire(s).decouvrirGestes(['steak-boeuf', 'pates'])
     creerMemoire(s).decouvrirGestes(['pates', 'tgv-100km'])
     expect(creerMemoire(s).carnet()).toEqual(['pates', 'steak-boeuf', 'tgv-100km'])
   })
 
-  it('n’écrit rien quand le Duel ne fait rien découvrir de nouveau', () => {
+  it("n'écrit rien quand le Duel ne fait rien découvrir de nouveau", () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     memoire.decouvrirGestes(['steak-boeuf', 'pates'])
@@ -529,13 +529,13 @@ describe('Mémoire locale : le Carnet des Gestes découverts', () => {
     expect(s.donnees.get(CLE_MEMOIRE)).toBe(avant)
   })
 
-  it('garde l’identifiant d’un Geste retiré du catalogue (s’il revient, il est déjà découvert)', () => {
+  it("garde l'identifiant d'un Geste retiré du catalogue (s'il revient, il est déjà découvert)", () => {
     const s = stockage()
     creerMemoire(s).decouvrirGestes(['geste-retire-du-catalogue'])
     expect(creerMemoire(s).carnet()).toEqual(['geste-retire-du-catalogue'])
   })
 
-  describe('le Carnet de départ, repris une seule fois d’une ancienne mémoire', () => {
+  describe("le Carnet de départ, repris une seule fois d'une ancienne mémoire", () => {
     const CALENDRIER: Record<string, string[]> = {
       '2026-12-03': ['lait>oeufs'],
       '2026-12-04': ['porc>poulet'],
@@ -561,7 +561,7 @@ describe('Mémoire locale : le Carnet des Gestes découverts', () => {
       expect(memoire.carnet()).toEqual(['jean', 'lait', 'oeufs', 'porc', 'poulet', 'tshirt-coton'])
     })
 
-    it('préfère les Duels retenus par la mémoire pour le jour qu’elle a gardé', () => {
+    it("préfère les Duels retenus par la mémoire pour le jour qu'elle a gardé", () => {
       const duJour = { jour: '2026-12-04', duels: ['riz>quinoa'], reponses: ['riz'], score: 7 }
       const memoire = creerMemoire(ancienne(duJour), () => '2026-12-05')
       memoire.amorcerLeCarnet(calendrier)
@@ -586,14 +586,14 @@ describe('Mémoire locale : le Carnet des Gestes découverts', () => {
 })
 
 describe('Mémoire locale : la Survie', () => {
-  it('n’a ni Survie en cours, ni record, ni tour des Boss au départ', () => {
+  it("n'a ni Survie en cours, ni record, ni tour des Boss au départ", () => {
     const memoire = creerMemoire(stockage())
     expect(memoire.survieEnCours()).toBeNull()
     expect(memoire.recordSurvie()).toBeNull()
     expect(memoire.tourDesBoss()).toEqual({})
   })
 
-  it('garde chaque Duel dès qu’il est tiré, et chaque réponse dès qu’elle est donnée', () => {
+  it("garde chaque Duel dès qu'il est tiré, et chaque réponse dès qu'elle est donnée", () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     memoire.commencerSurvie('a>b')
@@ -603,7 +603,7 @@ describe('Mémoire locale : la Survie', () => {
     expect(creerMemoire(s).survieEnCours()).toEqual({ duels: ['a>b', 'c>d'], reponses: ['a'] })
   })
 
-  it('ne retient pas une réponse à un Duel qui n’est pas encore tiré', () => {
+  it("ne retient pas une réponse à un Duel qui n'est pas encore tiré", () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerSurvie('a>b')
     memoire.enregistrerReponseDeSurvie('a')
@@ -611,7 +611,7 @@ describe('Mémoire locale : la Survie', () => {
     expect(memoire.survieEnCours()?.reponses).toEqual(['a'])
   })
 
-  it('garde le tour des Boss avec le Duel tiré, d’une Survie à l’autre', () => {
+  it("garde le tour des Boss avec le Duel tiré, d'une Survie à l'autre", () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerSurvie('a>b')
     memoire.ajouterDuelDeSurvie('c>d', { 'moyen-difficile': ['c|d'] })
@@ -620,7 +620,7 @@ describe('Mémoire locale : la Survie', () => {
     expect(memoire.tourDesBoss()).toEqual({ 'moyen-difficile': ['c|d'] })
   })
 
-  it('efface la Survie finie, et ne fait avancer le record que s’il est battu', () => {
+  it("efface la Survie finie, et ne fait avancer le record que s'il est battu", () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerSurvie('a>b')
     memoire.terminerSurvie(12)
@@ -634,7 +634,7 @@ describe('Mémoire locale : la Survie', () => {
     expect(memoire.progression().recordSurvie).toBe(17)
   })
 
-  it('remplace une Survie restée en cours par une nouvelle, et sait l’oublier', () => {
+  it("remplace une Survie restée en cours par une nouvelle, et sait l'oublier", () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerSurvie('a>b')
     memoire.commencerSurvie('c>d')
@@ -643,7 +643,7 @@ describe('Mémoire locale : la Survie', () => {
     expect(memoire.survieEnCours()).toBeNull()
   })
 
-  it('relit sans rien perdre une mémoire version 4 d’avant la Survie', () => {
+  it("relit sans rien perdre une mémoire version 4 d'avant la Survie", () => {
     const avant = creerMemoire(stockage())
     avant.enregistrerScore(7)
     const s = stockage()

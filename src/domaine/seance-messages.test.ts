@@ -80,7 +80,7 @@ describe('ce que voit chaque écran', () => {
   enDuel = repondre(repondre(enDuel, 2, 0, faux), 1, 0, bon)
   const vues = (etat: EtatSeance) => preparerLesVues(etat, { code: 'K7RM4P', fermee: false })
 
-  it('pendant un Duel, l’Animateur voit qui a répondu, dans l’ordre, sans voir les choix', () => {
+  it("pendant un Duel, l'Animateur voit qui a répondu, dans l'ordre, sans voir les choix", () => {
     const { animateur } = vues(enDuel)
     expect(animateur.repondus).toEqual([2, 1])
     expect(animateur.salle).toEqual([])
@@ -106,7 +106,7 @@ describe('ce que voit chaque écran', () => {
     expect(participant(1)?.moi).toMatchObject({ score: { bonnes: 1, joues: 1 }, place: null })
   })
 
-  it('à l’étape du classement, tous voient le Classement', () => {
+  it("à l'étape du classement, tous voient le Classement", () => {
     const { animateur, participant } = vues(avancer(avancer(enDuel)))
     expect(animateur.classement?.map((l) => [l.pseudo, l.rang])).toEqual([
       ['Camille', 1],

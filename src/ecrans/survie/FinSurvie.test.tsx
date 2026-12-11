@@ -40,7 +40,7 @@ describe('La fin de la Survie : défier ses proches', () => {
     return onPartager
   }
 
-  it('partage le texte de la Survie : les duels d’affilée et le lien ?ref=survie', async () => {
+  it("partage le texte de la Survie : les duels d'affilée et le lien ?ref=survie", async () => {
     const onPartager = afficher('copie')
     expect(onPartager).toHaveBeenCalledWith(expect.stringContaining("J'ai survécu 7 duels d'affilée 👑"))
     expect(onPartager).toHaveBeenCalledWith(expect.stringContaining('https://duelcarbone.fr/?ref=survie'))
@@ -54,8 +54,8 @@ describe('La fin de la Survie : défier ses proches', () => {
   })
 })
 
-describe('La fin de la Survie : le Duel qui t’a eu', () => {
-  it('ne montre que l’équation, et garde la phrase pour les lecteurs d’écran', () => {
+describe("La fin de la Survie : le Duel qui t'a eu", () => {
+  it("ne montre que l'équation, et garde la phrase pour les lecteurs d'écran", () => {
     const lignes = lignesDeTest()
     const rate = lignes[lignes.length - 1]
     const { container } = render(<FinSurvie refTitre={() => {}} lignes={lignes} ancienRecord={null} onRejouer={() => {}} />)

@@ -7,7 +7,7 @@ function fauxFetch(statut: number, corps: unknown, type = 'application/json; cha
 }
 
 describe('le serveur du Compte, côté navigateur', () => {
-  it('lit l’état : connecté ou non, et la clé de site de Turnstile', async () => {
+  it("lit l'état : connecté ou non, et la clé de site de Turnstile", async () => {
     expect(await serveurDuCompte(fauxFetch(200, { connecte: false, cleDeSite: 'cle' })).etat()).toEqual({ connecte: false, cleDeSite: 'cle' })
     expect(await serveurDuCompte(fauxFetch(200, { connecte: true, adresse: 'a@b.fr', cleDeSite: null })).etat()).toEqual({
       connecte: true,

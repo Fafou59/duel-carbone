@@ -80,7 +80,7 @@ export function EcranCompte({
       {etat === undefined && <p className="compte__chapo">Un instant…</p>}
       {etat === null && (
         <p className="compte__chapo" role="status">
-          Le compte n’est pas disponible pour le moment. Tu peux continuer à jouer sans compte : ta progression reste sur
+          Le compte n'est pas disponible pour le moment. Tu peux continuer à jouer sans compte : ta progression reste sur
           cet appareil.
         </p>
       )}
@@ -92,7 +92,7 @@ export function EcranCompte({
           mesurer={mesurer}
           onConnecte={(nouveau, cree) => {
             mesurer(cree ? 'compte/cree' : 'compte/connecte')
-            changerDEtat(nouveau, cree ? 'C’est fait : ton compte est créé.' : 'Te revoilà : cet appareil est connecté.')
+            changerDEtat(nouveau, cree ? "C'est fait : ton compte est créé." : 'Te revoilà : cet appareil est connecté.')
           }}
         />
       )}
@@ -161,7 +161,7 @@ function Connexion({
     if (enCours) return false
     const propre = normaliserAdresse(adresse)
     if (!estUneAdresse(propre)) {
-      setMessage({ sorte: 'probleme', texte: 'Cette adresse e-mail semble incomplète. Vérifie-la (par exemple : prenom@exemple.fr).' })
+      setMessage({ sorte: 'probleme', texte: 'Cette adresse mail semble incomplète. Vérifie-la (par exemple : prenom@exemple.fr).' })
       return false
     }
     void envoyer(propre, jeton, widget)
@@ -188,9 +188,9 @@ function Connexion({
     }
     else if (typeof reponse === 'object' && reponse) {
       // Sur un aperçu seulement : de quoi comprendre un réglage de travers.
-      setMessage({ sorte: 'probleme', texte: `L’e-mail n’est pas parti. Raison : ${reponse.envoiRefuse}.` })
+      setMessage({ sorte: 'probleme', texte: `Le mail n'est pas parti. Raison : ${reponse.envoiRefuse}.` })
     }
-    else if (reponse === 'verification') setMessage({ sorte: 'probleme', texte: 'La vérification anti-robots n’a pas abouti. Réessaie.' })
+    else if (reponse === 'verification') setMessage({ sorte: 'probleme', texte: "La vérification anti-robots n'a pas abouti. Réessaie." })
     else setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
   }
 
@@ -199,7 +199,7 @@ function Connexion({
     if (enCours) return
     const propre = lireCode(code)
     if (!propre) {
-      setMessage({ sorte: 'probleme', texte: `Le code a ${COMPTE.chiffresDuCode} chiffres. Recopie-le depuis l’e-mail.` })
+      setMessage({ sorte: 'probleme', texte: `Le code a ${COMPTE.chiffresDuCode} chiffres. Recopie-le depuis le mail.` })
       return
     }
     setEnCours(true)
@@ -207,7 +207,7 @@ function Connexion({
     const reponse = await serveur.seConnecter(adresse, propre)
     setEnCours(false)
     if (reponse === 'refuse') {
-      setMessage({ sorte: 'probleme', texte: 'Ce code n’est pas le bon, ou il a expiré. Vérifie-le, ou demande-en un nouveau.' })
+      setMessage({ sorte: 'probleme', texte: "Ce code n'est pas le bon, ou il a expiré. Vérifie-le, ou demande-en un nouveau." })
     } else if (reponse === null) setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
     else onConnecte({ connecte: true, adresse: reponse.adresse, cleDeSite }, reponse.nouveau)
   }
@@ -215,8 +215,8 @@ function Connexion({
   return (
     <>
       <p className="compte__chapo">
-        Avec un compte, ta Série et ton Carnet te suivent sur tous tes appareils, même si ce navigateur oublie tout.
-        C’est facultatif : le jeu se joue entièrement sans.
+        Avec un compte, ta série et ton carnet te suivent sur tous tes appareils, même si ce navigateur oublie tout.
+        C'est facultatif : le jeu se joue entièrement sans.
       </p>
 
       {etape === 'adresse' ? (
@@ -232,9 +232,9 @@ function Connexion({
       ) : (
         <form className="compte__carte" onSubmit={verifier} noValidate>
           <p role="status">
-            Si l’adresse <b>{adresse}</b> est juste, un code vient d’y partir. Il est valable {COMPTE.minutesDuCode} minutes.
+            Si l'adresse <b>{adresse}</b> est juste, un code vient d'y partir. Il est valable {COMPTE.minutesDuCode} minutes.
           </p>
-          <label htmlFor={`${id}-code`}>Le code reçu par e-mail</label>
+          <label htmlFor={`${id}-code`}>Le code reçu par mail</label>
           <div className="compte__ligne">
             <input
               id={`${id}-code`}
@@ -264,7 +264,7 @@ function Connexion({
               setEtape('adresse')
             }}
           >
-            Changer d’adresse ou redemander un code
+            Changer d'adresse ou redemander un code
           </button>
         </form>
       )}
@@ -329,8 +329,8 @@ function FormulaireDeLAdresse({
 
   return (
     <form className="compte__carte" onSubmit={soumettre} noValidate>
-      <p>Pas de mot de passe : on t’envoie un code à {COMPTE.chiffresDuCode} chiffres par e-mail. Créer son compte ou s’y reconnecter, c’est le même geste.</p>
-      <label htmlFor={`${id}-adresse`}>Ton adresse e-mail</label>
+      <p>Pas de mot de passe : on t'envoie un code à {COMPTE.chiffresDuCode} chiffres par mail. Créer son compte ou s'y reconnecter, c'est le même geste.</p>
+      <label htmlFor={`${id}-adresse`}>Ton adresse mail</label>
       <div className="compte__ligne">
         <input
           id={`${id}-adresse`}
@@ -353,22 +353,22 @@ function FormulaireDeLAdresse({
         {!jeton && !enCours && !indisponible && (
           <p className="compte__aide">
             {caseACocher
-              ? 'Coche la case ci-dessus : le bouton s’activera juste après.'
-              : 'Vérification anti-robots en cours : le bouton s’activera dès qu’elle sera finie.'}
+              ? "Coche la case ci-dessus : le bouton s'activera juste après."
+              : "Vérification anti-robots en cours : le bouton s'activera dès qu'elle sera finie."}
           </p>
         )}
       </div>
       {indisponible && (
         <p className="compte__aide">
-          La vérification anti-robots ne s’est pas chargée (pas de réseau, ou un bloqueur ?). Sans elle, impossible
-          d’envoyer un code ; le jeu, lui, marche sans.
+          La vérification anti-robots ne s'est pas chargée (pas de réseau, ou un bloqueur ?). Sans elle, impossible
+          d'envoyer un code ; le jeu, lui, marche sans.
         </p>
       )}
       <p id={`${id}-info`} className="compte__aide">
-        Ton adresse sert seulement à t’envoyer tes codes et à retrouver ta progression : ni lettre d’information, ni
+        Ton adresse sert seulement à t'envoyer tes codes et à retrouver ta progression : ni lettre d'information, ni
         publicité. Tout est expliqué dans les <a href={ADRESSES.mentionsLegales}>Mentions légales</a>.
       </p>
-      <p className="compte__aide">Tu as moins de 15 ans ? Parles-en d’abord à un parent.</p>
+      <p className="compte__aide">Tu as moins de 15 ans ? Parles-en d'abord à un parent.</p>
     </form>
   )
 }
@@ -403,8 +403,8 @@ function Connecte({
     const autres = await serveur.deconnecterLesAutres()
     setEnCours(false)
     if (autres === null) setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
-    else if (autres === 0) setMessage({ sorte: 'info', texte: 'Aucun autre appareil n’était connecté à ton compte.' })
-    else setMessage({ sorte: 'info', texte: `C’est fait : ${autres === 1 ? '1 autre appareil déconnecté' : `${autres} autres appareils déconnectés`}.` })
+    else if (autres === 0) setMessage({ sorte: 'info', texte: "Aucun autre appareil n'était connecté à ton compte." })
+    else setMessage({ sorte: 'info', texte: `C'est fait : ${autres === 1 ? '1 autre appareil déconnecté' : `${autres} autres appareils déconnectés`}.` })
   }
 
   return (
@@ -414,7 +414,7 @@ function Connecte({
           Cet appareil est connecté au compte <b>{adresse}</b>.
         </p>
         <p className="compte__aide">
-          Bientôt, ta Série et ton Carnet passeront d’un appareil à l’autre. Pour l’instant, ta progression reste sur
+          Bientôt, ta série et ton carnet passeront d'un appareil à l'autre. Pour l'instant, ta progression reste sur
           cet appareil.
         </p>
         <div className="compte__actions">

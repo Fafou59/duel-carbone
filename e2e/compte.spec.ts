@@ -56,7 +56,7 @@ async function fauxServeur(page: Page, { ouvert = true } = {}): Promise<FauxServ
   return suivi
 }
 
-test('Compte fermé (la production pour l’instant) : aucune entrée sur l’accueil, et Turnstile jamais chargé', async ({ page }) => {
+test("Compte fermé (la production pour l'instant) : aucune entrée sur l'accueil, et Turnstile jamais chargé", async ({ page }) => {
   await fauxServeur(page, { ouvert: false })
   const scripts: string[] = []
   page.on('request', (r) => scripts.push(r.url()))
@@ -68,7 +68,7 @@ test('Compte fermé (la production pour l’instant) : aucune entrée sur l’ac
 })
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`se connecter au clavier : l’adresse, puis le Code (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
+  test(`se connecter au clavier : l'adresse, puis le Code (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })
     const serveur = await fauxServeur(page)
     const turnstile: string[] = []
@@ -85,34 +85,34 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByText('Vérification réussie')).toBeVisible()
     expect(turnstile).toHaveLength(1)
     await expect(page.getByRole('link', { name: 'Mentions légales' }).first()).toBeVisible()
-    await expect(page.getByText('Tu as moins de 15 ans ? Parles-en d’abord à un parent.')).toBeVisible()
-    await verifierAccessibilite(page, 'Retrouver ma progression : l’adresse')
+    await expect(page.getByText("Tu as moins de 15 ans ? Parles-en d'abord à un parent.")).toBeVisible()
+    await verifierAccessibilite(page, "Retrouver ma progression : l'adresse")
 
     await page.keyboard.press('Tab') // du titre au champ de l'adresse
     await expect(focus(page)).toHaveAttribute('type', 'email')
     await page.keyboard.type('Joueur@Exemple.fr')
     await page.keyboard.press('Enter')
-    const champDuCode = page.getByLabel('Le code reçu par e-mail')
+    const champDuCode = page.getByLabel('Le code reçu par mail')
     await expect(champDuCode).toBeFocused()
-    await expect(page.getByText(/un code vient d’y partir/)).toContainText('joueur@exemple.fr')
+    await expect(page.getByText(/un code vient d'y partir/)).toContainText('joueur@exemple.fr')
     expect(serveur.demandes).toEqual([{ adresse: 'joueur@exemple.fr', jeton: 'XXXX.DUMMY.TOKEN.XXXX' }])
     await verifierAccessibilite(page, 'Retrouver ma progression : le Code')
 
     // Un Code faux, puis le bon.
     await page.keyboard.type('000000')
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('alert')).toContainText('Ce code n’est pas le bon, ou il a expiré.')
+    await expect(page.getByRole('alert')).toContainText("Ce code n'est pas le bon, ou il a expiré.")
     await champDuCode.fill('')
     await champDuCode.focus()
     await page.keyboard.type('123 456')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeFocused()
-    await expect(page.getByText('C’est fait : ton compte est créé.')).toBeVisible()
+    await expect(page.getByText("C'est fait : ton compte est créé.")).toBeVisible()
     await verifierAccessibilite(page, 'Mon compte')
 
     await tabulerJusqua(page, /^Déconnecter mes autres appareils$/)
     await page.keyboard.press('Enter')
-    await expect(page.getByText('C’est fait : 1 autre appareil déconnecté.')).toBeVisible()
+    await expect(page.getByText("C'est fait : 1 autre appareil déconnecté.")).toBeVisible()
     await tabulerJusqua(page, /^← Retour au jeu$/)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('link', { name: 'Mon compte' })).toBeVisible()
@@ -134,7 +134,7 @@ test.describe('zoom à 200 %', () => {
   test('le formulaire tient sans défiler sur le côté', async ({ page }) => {
     await fauxServeur(page)
     await page.goto('/#compte')
-    await expect(page.getByLabel('Ton adresse e-mail')).toBeVisible()
+    await expect(page.getByLabel('Ton adresse mail')).toBeVisible()
     const largeur = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(largeur).toBeLessThanOrEqual(320)
     await verifierAccessibilite(page, 'Retrouver ma progression, à 320 px')

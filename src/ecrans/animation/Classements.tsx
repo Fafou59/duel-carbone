@@ -9,7 +9,7 @@ const NOMBRE_AFFICHE = 10
 function Medaille({ ligne }: { ligne: LigneDeClassement }) {
   if (!ligne.medaille) return null
   return (
-    <span className="an-medaille" role="img" aria-label={`médaille ${ligne.medaille === 'bronze' ? 'de ' : 'd’'}${ligne.medaille}`}>
+    <span className="an-medaille" role="img" aria-label={`médaille ${ligne.medaille === 'bronze' ? 'de ' : "d'"}${ligne.medaille}`}>
       {MEDAILLES[ligne.medaille]}
     </span>
   )

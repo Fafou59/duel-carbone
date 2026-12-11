@@ -54,13 +54,13 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('La mesure d’audience d’une Partie', () => {
-  it('compte une Partie libre lancée dès l’affichage du premier Duel', () => {
+describe("La mesure d'audience d'une Partie", () => {
+  it("compte une Partie libre lancée dès l'affichage du premier Duel", () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     expect(recus()).toEqual(['partie_lancee/libre'])
   })
 
-  it('compte la Partie terminée, avec sa durée en tranche, à l’écran de fin', () => {
+  it("compte la Partie terminée, avec sa durée en tranche, à l'écran de fin", () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     jouerDuels(0, 9)
     vi.setSystemTime(minutes(3))
@@ -98,21 +98,21 @@ describe('La mesure d’audience d’une Partie', () => {
     expect(recus()).toEqual(['partie_lancee/libre'])
   })
 
-  it('ne relance pas une Partie du jour reprise, et n’envoie pas sa durée (incomplète)', () => {
+  it("ne relance pas une Partie du jour reprise, et n'envoie pas sa durée (incomplète)", () => {
     const dejaDonnees = DUELS.slice(0, 4).map((duel) => moinsEmetteur(duel).id)
     render(<EcranPartie mode="jour" serie={5} duels={DUELS} reponsesInitiales={dejaDonnees} onRejouer={() => {}} />)
     jouerDuels(4, 10)
     expect(recus()).toEqual(['partie_terminee/jour'])
   })
 
-  it('n’envoie rien quand on revoit une Partie du jour déjà terminée', () => {
+  it("n'envoie rien quand on revoit une Partie du jour déjà terminée", () => {
     const toutes = DUELS.map((duel) => plusEmetteur(duel).id)
     render(<EcranPartie mode="jour" serie={5} duels={DUELS} reponsesInitiales={toutes} onRejouer={() => {}} />)
     expect(screen.getByRole('heading', { name: /Partie terminée|Duel Carbone du jour/ })).toBeInTheDocument()
     expect(recus()).toEqual([])
   })
 
-  it('compte « Rejouer » depuis l’écran de fin, puis relance la Partie', () => {
+  it("compte « Rejouer » depuis l'écran de fin, puis relance la Partie", () => {
     const onRejouer = vi.fn()
     render(<EcranPartie duels={DUELS} onRejouer={onRejouer} />)
     jouerDuels(0, 10)
@@ -123,13 +123,13 @@ describe('La mesure d’audience d’une Partie', () => {
   })
 })
 
-describe('La mesure d’audience depuis l’accueil', () => {
+describe("La mesure d'audience depuis l'accueil", () => {
   // L'accueil attend le calendrier (chargé à part) : on garde la vraie horloge pour l'attendre.
   beforeEach(() => vi.useRealTimers())
 
-  it('compte une Partie libre lancée depuis l’accueil', () => {
+  it("compte une Partie libre lancée depuis l'accueil", () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(recus()).toEqual(['partie_lancee/libre'])
   })
 
@@ -140,13 +140,13 @@ describe('La mesure d’audience depuis l’accueil', () => {
     fireEvent.click(bouton)
   }
 
-  it('compte une Partie du jour lancée depuis l’accueil, et le premier jour de la série', async () => {
+  it("compte une Partie du jour lancée depuis l'accueil, et le premier jour de la série", async () => {
     render(<App aujourdhui="2026-11-20" />)
     await lancerLeDuelDuJour()
     expect(recus()).toEqual(['partie_lancee/jour', 'serie/1'])
   })
 
-  it('compte la série en y ajoutant le Duel du jour qu’on lance', async () => {
+  it("compte la série en y ajoutant le Duel du jour qu'on lance", async () => {
     const memoire = creerMemoire(stockage())
     memoire.terminerPartieDuJour('2026-11-18', 6)
     memoire.terminerPartieDuJour('2026-11-19', 7)
@@ -164,7 +164,7 @@ describe('La mesure d’audience depuis l’accueil', () => {
     expect(recus()).toEqual(['partie_lancee/jour', 'serie/1'])
   })
 
-  it('compte le Joker qui a protégé la veille : la série continue, et le retour n’est pas un « joué hier »', async () => {
+  it("compte le Joker qui a protégé la veille : la série continue, et le retour n'est pas un « joué hier »", async () => {
     const memoire = creerMemoire(stockage())
     // 7 jours joués (un Joker gagné au 7e), le 19 manqué : le 20, le Joker protège le 19.
     for (const jour of ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18'])
@@ -174,7 +174,7 @@ describe('La mesure d’audience depuis l’accueil', () => {
     expect(recus()).toEqual(['partie_lancee/jour', 'serie/8', 'joker/utilise/1'])
   })
 
-  it('mesure la même série qu’avant la Progression en faits (lot 1 de l’issue 163), avec une mémoire de la version 3', async () => {
+  it("mesure la même série qu'avant la Progression en faits (lot 1 de l'issue 163), avec une mémoire de la version 3", async () => {
     // Le 20/11 : 7 jours joués jusqu'au 18, le 19 manqué, un Joker en réserve. Avant la version 4 : serie/8 et un Joker.
     const ancienne: Stockage = stockage()
     ancienne.setItem(
@@ -207,7 +207,7 @@ describe('La mesure d’audience depuis l’accueil', () => {
   })
 })
 
-describe('La mesure d’audience des Jokers à l’écran de fin', () => {
+describe("La mesure d'audience des Jokers à l'écran de fin", () => {
   const lignes = lignesDuRecapitulatif(
     DUELS,
     DUELS.map((duel) => plusEmetteur(duel).id),
@@ -216,7 +216,7 @@ describe('La mesure d’audience des Jokers à l’écran de fin', () => {
     <EcranFin lignes={lignes} score={10} total={10} onRejouer={() => {}} partieDuJour={{ numero: 12, serie: 7, joker }} />
   )
 
-  it('compte un Joker gagné, une seule fois même si l’écran se redessine', () => {
+  it("compte un Joker gagné, une seule fois même si l'écran se redessine", () => {
     const { rerender } = render(fin({ palier: 'gagne', expliquer: true }))
     rerender(fin({ palier: 'gagne', expliquer: true }))
     expect(recus()).toEqual(['joker/gagne'])
@@ -229,7 +229,7 @@ describe('La mesure d’audience des Jokers à l’écran de fin', () => {
   })
 })
 
-describe('La mesure d’audience du partage', () => {
+describe("La mesure d'audience du partage", () => {
   const TEXTE = "J'ai fait 8/10 à Duel Carbone"
 
   it('compte un partage par le menu du téléphone', async () => {
@@ -242,7 +242,7 @@ describe('La mesure d’audience du partage', () => {
     expect(recus()).toEqual(['partage'])
   })
 
-  it('ne compte pas le lien d’une Séance : l’événement est réservé au partage du jeu', async () => {
+  it("ne compte pas le lien d'une Séance : l'événement est réservé au partage du jeu", async () => {
     const lien = 'https://duelcarbone.fr/rejoindre/K7RM4P'
     expect(await partagerLeLien(lien, { tactile: true, share: async () => {} })).toBe('partage')
     expect(await partagerLeLien(lien, { tactile: false, writeText: async () => {} })).toBe('copie')
