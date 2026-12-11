@@ -88,7 +88,7 @@ describe('Une Partie de 10 Duels', () => {
     expect(screen.getByText('Duel 2/10')).toBeInTheDocument()
   })
 
-  it('consomme la touche Entrée qui passe au Duel suivant : elle ne déclenche rien d’autre (Firefox)', () => {
+  it("consomme la touche Entrée qui passe au Duel suivant : elle ne déclenche rien d'autre (Firefox)", () => {
     // Firefox active un bouton avec Entrée un instant après l'appui (événement « keypress ») :
     // sans cela, l'Entrée qui ouvre un Duel thématique « cliquait » aussitôt « Au Duel ! » et fermait l'annonce.
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
@@ -127,7 +127,7 @@ describe('Les icônes du Duel suivant', () => {
   const prechargees = () =>
     [...document.head.querySelectorAll('link[rel="preload"][as="image"]')].map((l) => l.getAttribute('href'))
 
-  it('sont téléchargées pendant le Duel en cours, pour s’afficher sans attendre', () => {
+  it("sont téléchargées pendant le Duel en cours, pour s'afficher sans attendre", () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     expect(prechargees()).toEqual(
       expect.arrayContaining([`/icones/${DUELS[1].a.id}.svg`, `/icones/${DUELS[1].b.id}.svg`]),
@@ -196,7 +196,7 @@ describe('Un Duel thématique dans la Partie', () => {
     render(<EcranPartie duels={AVEC_THEMATIQUE} onRejouer={() => {}} />)
     jouerDuel(0, true)
     jouerDuel(1, true)
-    fireEvent.click(screen.getByRole('button', { name: 'Au Duel !' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Au duel !' }))
     expect(screen.queryByText(TEXTES.texte)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: contenant(plusEmetteur(DUELS[2]).titre) }))
     expect(within(screen.getByRole('region', { name: 'Explication' })).getByText(TEXTES.texte)).toBeInTheDocument()
@@ -206,7 +206,7 @@ describe('Un Duel thématique dans la Partie', () => {
     render(<EcranPartie duels={AVEC_THEMATIQUE} onRejouer={() => {}} />)
     jouerDuel(0, true)
     jouerDuel(1, true)
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Au Duel !' }), { key: '1' })
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Au duel !' }), { key: '1' })
     expect(screen.queryByRole('button', { name: 'Duel suivant →' })).not.toBeInTheDocument()
   })
 
@@ -214,7 +214,7 @@ describe('Un Duel thématique dans la Partie', () => {
     const { container } = render(<EcranPartie duels={AVEC_THEMATIQUE} onRejouer={() => {}} />)
     jouerDuel(0, true)
     jouerDuel(1, true)
-    fireEvent.click(screen.getByRole('button', { name: 'Au Duel !' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Au duel !' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByText('Duel 3/10')).toHaveFocus()
     jouerDuel(2, true)
@@ -232,7 +232,7 @@ describe('La Partie du jour : reprise, mémoire de chaque réponse, fin sans « 
     expect(screen.getByText('Score : 2')).toBeInTheDocument()
   })
 
-  it('signale chaque réponse dès qu’elle est donnée, pour pouvoir reprendre plus tard', () => {
+  it("signale chaque réponse dès qu'elle est donnée, pour pouvoir reprendre plus tard", () => {
     const onReponse = vi.fn()
     render(<EcranPartie duels={DUELS} onReponse={onReponse} onRejouer={() => {}} />)
     jouerDuel(0, true)
@@ -240,7 +240,7 @@ describe('La Partie du jour : reprise, mémoire de chaque réponse, fin sans « 
     expect(onReponse.mock.calls.map(([id]) => id)).toEqual([plusEmetteur(DUELS[0]).id, moinsEmetteur(DUELS[1]).id])
   })
 
-  it('ne signale pas à nouveau les réponses d’une Partie reprise', () => {
+  it("ne signale pas à nouveau les réponses d'une Partie reprise", () => {
     const onReponse = vi.fn()
     render(<EcranPartie duels={DUELS} reponsesInitiales={[plusEmetteur(DUELS[0]).id]} onReponse={onReponse} onRejouer={() => {}} />)
     expect(onReponse).not.toHaveBeenCalled()
@@ -258,7 +258,7 @@ describe('La Partie du jour : reprise, mémoire de chaque réponse, fin sans « 
     )
     expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 12' })).toBeInTheDocument()
     expect(screen.getByText(/Série : 3 jours/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
   })
 })

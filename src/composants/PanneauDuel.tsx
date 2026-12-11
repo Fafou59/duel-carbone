@@ -43,7 +43,7 @@ export function PanneauDuel({ ligne, onFermer }: Props) {
 
   return (
     // Échap ferme la boîte nativement : l'événement « close » nous prévient dans tous les cas.
-    <dialog ref={boite} className="panneau" aria-label={`Détail du Duel ${numero}`} onClose={onFermer} onClick={surClic}>
+    <dialog ref={boite} className="panneau" aria-label={`Détail du duel ${numero}`} onClose={onFermer} onClick={surClic}>
       <div className="panneau__contenu">
         {/* La poignée : sur téléphone, elle montre que le panneau se ferme en le tirant vers le bas. */}
         <span className="panneau__poignee" aria-hidden="true" />
@@ -64,7 +64,7 @@ export function PanneauDuel({ ligne, onFermer }: Props) {
             ? '✓ Bonne réponse !'
             : choisi
               ? `✗ Raté ! Tu avais choisi : ${choisi.titre} (${choisi.sousTitre}).`
-              : '✗ Pas de réponse à ce Duel.'}
+              : '✗ Pas de réponse à ce duel.'}
         </p>
         <ExplicationDuel duel={duel} />
       </div>

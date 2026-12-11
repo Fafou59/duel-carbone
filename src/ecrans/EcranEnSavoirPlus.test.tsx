@@ -15,7 +15,7 @@ describe('Page En savoir plus', () => {
     expect(screen.getByText(/On apprend en se trompant/)).toBeInTheDocument()
   })
 
-  it('présente l’ADEME et ses missions, au-delà de la mesure de l’empreinte', () => {
+  it("présente l'ADEME et ses missions, au-delà de la mesure de l'empreinte", () => {
     render(<EcranEnSavoirPlus />)
     const ademe = screen.getByText(/établissement public/)
     expect(ademe).toHaveTextContent(/énergies renouvelables/)
@@ -23,9 +23,9 @@ describe('Page En savoir plus', () => {
     expect(screen.getByRole('link', { name: /missions de l'ADEME/ })).toHaveAttribute('href', 'https://www.ademe.fr/lagence/')
   })
 
-  it('estime l’empreinte de la création du jeu par IA, avec sa fourchette et sa méthode', () => {
+  it("estime l'empreinte de la création du jeu par IA, avec sa fourchette et sa méthode", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByRole('heading', { name: 'L’empreinte de ce jeu' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: "L'empreinte de ce jeu" })).toBeInTheDocument()
     const estimation = screen.getByText(/Estimation au/)
     // Les chiffres sont calculés depuis les données (donnees/empreinte-ia.ts), arrondis au kilo.
     const kg = (h: keyof typeof HYPOTHESES) => Math.round(empreinteDeLaCreation(JETONS, HYPOTHESES[h]).kgCo2e)
@@ -38,19 +38,19 @@ describe('Page En savoir plus', () => {
     )
   })
 
-  it('glisse un indice sur l’Easter Egg, sans dire où il se cache', () => {
+  it("glisse un indice sur l'Easter Egg, sans dire où il se cache", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByText(/caché dans deux Duels ★/)).toBeInTheDocument()
+    expect(screen.getByText(/caché dans deux duels ★/)).toBeInTheDocument()
   })
 
-  it('ne compte que les Gestes construits à partir des fiches de l’ADEME', () => {
+  it("ne compte que les Gestes construits à partir des fiches de l'ADEME", () => {
     render(<EcranEnSavoirPlus />)
     const ademe = GESTES_CALCULES.filter((g) => !g.horsAdeme)
     const reserves = ademe.filter((g) => g.seulementEnDuelThematique).length
     expect(screen.getByText(new RegExp(`${ademe.length} gestes \\(dont ${reserves}`))).toBeInTheDocument()
   })
 
-  it('propose d’écrire, pas seulement GitHub, pour signaler une erreur', () => {
+  it("propose d'écrire, pas seulement GitHub, pour signaler une erreur", () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getByText(/Une erreur, une idée \?/)).toHaveTextContent(/contact@duelcarbone\.fr/)
   })
@@ -63,7 +63,7 @@ describe('Page En savoir plus', () => {
     )
   })
 
-  it('garde un bouton « Retour au jeu » toujours visible en bas de l’écran', () => {
+  it("garde un bouton « Retour au jeu » toujours visible en bas de l'écran", () => {
     const { container } = render(<EcranEnSavoirPlus />)
     expect(screen.getByRole('link', { name: '← Retour au jeu' })).toHaveAttribute('href', '#')
     expect(container.querySelector('.lecture__suite')).toContainElement(screen.getByRole('link', { name: '← Retour au jeu' }))
@@ -99,27 +99,27 @@ describe('Page En savoir plus', () => {
     expect(container.querySelectorAll('img')).toHaveLength(0)
   })
 
-  it('explique la Survie : Paliers, Boss, reprise et record, d’après les règles', () => {
+  it("explique la Survie : Paliers, Boss, reprise et record, d'après les règles", () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getByRole('heading', { name: 'La Survie' })).toBeInTheDocument()
-    expect(screen.getByText(/La Survie enchaîne les Duels/)).toHaveTextContent(/5 Duels de plus en plus serrés, puis un Boss, le 6e Duel/)
-    expect(screen.getByText(/Le Boss est un Duel ★/)).toHaveTextContent(
-      /4 fois sur 10, de Difficulté moyen ou difficile aux premiers Paliers, difficile ou ultime ensuite/,
+    expect(screen.getByText(/La Survie enchaîne les duels/)).toHaveTextContent(/5 duels de plus en plus serrés, puis un boss, le 6e duel/)
+    expect(screen.getByText(/Le boss est un duel ★/)).toHaveTextContent(
+      /4 fois sur 10, de difficulté moyen ou difficile aux premiers paliers, difficile ou ultime ensuite/,
     )
-    expect(screen.getByText(/ta Survie t'attend/)).toHaveTextContent(/ne compte ni pour ta Série ni pour le Rang du jour/)
+    expect(screen.getByText(/ta Survie t'attend/)).toHaveTextContent(/ne compte ni pour ta série ni pour le rang du jour/)
   })
 
-  it('définit le CO2e, comme la fenêtre de l’accueil', () => {
+  it("définit le CO2e, comme la fenêtre de l'accueil", () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getByRole('heading', { name: "L'unité : le CO2e" })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 4, name: 'Le CO2e, c’est quoi ?' })).toBeInTheDocument()
-    expect(screen.getByText(/1 kg de méthane réchauffe autant qu’environ 30 kg de CO2/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 4, name: "Le CO2e, c'est quoi ?" })).toBeInTheDocument()
+    expect(screen.getByText(/1 kg de méthane réchauffe autant qu'environ 30 kg de CO2/)).toBeInTheDocument()
   })
 
   it('explique le calcul Geste = Équivalent × Quantité sur un exemple tiré du catalogue', () => {
     render(<EcranEnSavoirPlus />)
     const steak = gesteCalcule('steak-boeuf')
-    expect(screen.getByRole('heading', { name: /Geste = Équivalent × Quantité/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /geste = équivalent × quantité/ })).toBeInTheDocument()
     expect(screen.getByText(new RegExp(formaterEmpreinte(steak.empreinte)))).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /fiche ADEME du bœuf/i })).toHaveAttribute('href', steak.equivalent.url)
   })
@@ -132,19 +132,19 @@ describe('Page En savoir plus', () => {
 
   it('explique les Duels ★ : leur fréquence (lue dans les règles) et les gestes qui leur sont réservés', () => {
     render(<EcranEnSavoirPlus />)
-    const paragraphe = screen.getByText(/Le Duel du jour contient un Duel ★ 2 jours sur 3/)
+    const paragraphe = screen.getByText(/Le Duel du jour contient un duel ★ 2 jours sur 3/)
     expect(paragraphe).toHaveTextContent(`jamais plus de ${REGLES.duelDuJour.joursMaxSansDuelThematique} jours de suite sans`)
     expect(paragraphe).toHaveTextContent('chacun revient à son tour')
     expect(paragraphe).toHaveTextContent(
-      `À l'Entraînement, c'est une Partie sur deux, et jamais plus de ${REGLES.partiesMaxSansDuelThematique} Parties de suite sans`,
+      `À l'entraînement, c'est une partie sur deux, et jamais plus de ${REGLES.partiesMaxSansDuelThematique} parties de suite sans`,
     )
     // Les exemples de Gestes réservés en sont vraiment.
     expect(paragraphe).toHaveTextContent("comme l'eau du robinet ou les recherches sur le web")
     // Le décompte des Gestes réservés : voir « ne compte que les Gestes construits à partir des fiches de l’ADEME ».
-    expect(screen.getByText(/réservés aux Duels ★/)).toBeInTheDocument()
+    expect(screen.getByText(/réservés aux duels ★/)).toBeInTheDocument()
   })
 
-  it('signale le streaming compté sans la construction de l’écran, et le périmètre des grands secteurs', () => {
+  it("signale le streaming compté sans la construction de l'écran, et le périmètre des grands secteurs", () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getByText(/streaming est compté sans la construction de l'écran/)).toBeInTheDocument()
     expect(screen.getByText(/ne sont pas tous mesurés de la même façon/)).toBeInTheDocument()
@@ -160,16 +160,16 @@ describe('Page En savoir plus', () => {
 
   it('explique le Rang du jour et la part des réponses identiques, et leurs seuils lus dans les règles', () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByText(/le Rang du jour te dit où tu te situes/)).toHaveTextContent(/à partir de 4 joueurs/)
+    expect(screen.getByText(/le rang du jour te dit où tu te situes/)).toHaveTextContent(/à partir de 4 joueurs/)
     expect(screen.getByText(/la part des réponses identiques à la tienne : « 72/)).toHaveTextContent(/à partir de 4 réponses/)
   })
 
   it('explique le Duel Carbone du jour', () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByText(/le Duel Carbone du jour propose la même Partie à tous les joueurs/)).toBeInTheDocument()
+    expect(screen.getByText(/le Duel Carbone du jour propose la même partie à tous les joueurs/)).toBeInTheDocument()
   })
 
-  it('crédite le jeu d’icônes, comme le demande sa licence', () => {
+  it("crédite le jeu d'icônes, comme le demande sa licence", () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getByRole('link', { name: /Fluent Emoji/ })).toHaveAttribute(
       'href',
@@ -178,7 +178,7 @@ describe('Page En savoir plus', () => {
     expect(screen.getByText(/Les icônes viennent de/)).toHaveTextContent(/de Microsoft, sous licence MIT/)
   })
 
-  it('ouvre sur un sommaire qui mène à chaque partie, dans l’ordre de la page', () => {
+  it("ouvre sur un sommaire qui mène à chaque partie, dans l'ordre de la page", () => {
     render(<EcranEnSavoirPlus />)
     const sommaire = screen.getByRole('navigation', { name: 'Sommaire' })
     const liens = within(sommaire).getAllByRole('link')
@@ -187,7 +187,7 @@ describe('Page En savoir plus', () => {
     expect(liens.map((l) => l.getAttribute('href'))).toEqual(titres.map((t) => `#${t.id}`))
   })
 
-  it('descend à la partie choisie sans changer l’adresse (l’ancre y désigne la page affichée)', () => {
+  it("descend à la partie choisie sans changer l'adresse (l'ancre y désigne la page affichée)", () => {
     const defiler = vi.fn()
     Element.prototype.scrollIntoView = defiler
     render(<EcranEnSavoirPlus />)
@@ -197,14 +197,14 @@ describe('Page En savoir plus', () => {
     expect(screen.getByRole('heading', { name: 'Suivre le projet' })).toHaveFocus()
   })
 
-  it('remonte au sommaire d’un bouton, à droite de « Retour au jeu »', () => {
+  it("remonte au sommaire d'un bouton, à droite de « Retour au jeu »", () => {
     Element.prototype.scrollIntoView = vi.fn()
     render(<EcranEnSavoirPlus />)
     fireEvent.click(screen.getByRole('button', { name: 'Remonter au sommaire' }))
     expect(screen.getByText('Sommaire')).toHaveFocus()
   })
 
-  it('explique comment installer le jeu et qu’il marche hors ligne, même après « Non merci »', () => {
+  it("explique comment installer le jeu et qu'il marche hors ligne, même après « Non merci »", () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getByRole('heading', { name: 'Jouer hors ligne : installer le jeu' })).toBeInTheDocument()
     expect(screen.getByText(/Il fonctionne aussi hors ligne/)).toBeInTheDocument()
@@ -215,37 +215,37 @@ describe('Page En savoir plus', () => {
     expect(screen.getByText(/mix électrique moyen\s+français/)).toBeInTheDocument()
   })
 
-  it('suit l’ordre décidé : le jeu, puis ses chiffres, ce qu’il a coûté et le projet', () => {
+  it("suit l'ordre décidé : le jeu, puis ses chiffres, ce qu'il a coûté et le projet", () => {
     render(<EcranEnSavoirPlus />)
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Pourquoi Duel Carbone ?',
       'Les règles du jeu',
       'La Survie',
-      'Les Conseils de fin de Partie',
-      'Jouer à plusieurs : le Mode animation',
+      'Les conseils de fin de partie',
+      'Jouer à plusieurs : le mode animation',
       "D'où viennent les chiffres",
       "L'unité : le CO2e",
-      'Le calcul : Geste = Équivalent × Quantité',
+      'Le calcul : geste = équivalent × quantité',
       "Les objets : la durée d'utilisation retenue par l'ADEME",
       "Les réglages : ceux de l'ADEME, par défaut",
-      'Le Rappel du matin',
+      'Le rappel du matin',
       'Jouer hors ligne : installer le jeu',
-      'L’empreinte de ce jeu',
+      "L'empreinte de ce jeu",
       'Suivre le projet',
     ])
   })
 
-  it('présente le Mode animation, avec ses limites lues dans les règles, et mène à l’écran de l’Animateur', () => {
+  it("présente le Mode animation, avec ses limites lues dans les règles, et mène à l'écran de l'Animateur", () => {
     render(<EcranEnSavoirPlus />)
-    const partie = screen.getByRole('region', { name: 'Jouer à plusieurs : le Mode animation' })
-    expect(partie).toHaveTextContent(/jusqu'à 100 Participants la rejoignent avec leur téléphone/)
-    expect(partie).toHaveTextContent(/Sans aucun téléphone, la Séance sert aussi de discussion collective/)
+    const partie = screen.getByRole('region', { name: 'Jouer à plusieurs : le mode animation' })
+    expect(partie).toHaveTextContent(/jusqu'à 100 participants la rejoignent avec leur téléphone/)
+    expect(partie).toHaveTextContent(/Sans aucun téléphone, la séance sert aussi de discussion collective/)
     // Le classement est systématique, et les ex aequo partagent leur rang (issue 179).
-    expect(partie).toHaveTextContent(/Chacun prend un pseudo, et à partir de 2 Participants le classement s'affiche entre les Duels/)
+    expect(partie).toHaveTextContent(/Chacun prend un pseudo, et à partir de 2 participants le classement s'affiche entre les duels/)
     expect(partie).toHaveTextContent(/après deux premiers, on est 3e/)
-    expect(partie).toHaveTextContent(/avec toujours un Duel ★/)
+    expect(partie).toHaveTextContent(/avec toujours un duel ★/)
     expect(partie).toHaveTextContent(/ne compte ni pour ta série, ni pour ton record/)
-    expect(within(partie).getByRole('link', { name: 'Animer une Séance' })).toHaveAttribute('href', '#animer')
+    expect(within(partie).getByRole('link', { name: 'Animer une séance' })).toHaveAttribute('href', '#animer')
     expect(within(partie).getByRole('link', { name: /mentions légales et la vie privée/ })).toHaveAttribute('href', '#mentions-legales')
   })
 

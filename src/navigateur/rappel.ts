@@ -290,12 +290,12 @@ export function aideAuDeblocage(userAgent: string, pointsTactiles = 0): string {
     return 'Dans Firefox, touche ⋮ › Paramètres › Permissions des sites › Notifications, et choisis « Demander ».'
   }
   if (/Firefox\//.test(userAgent)) {
-    return 'Clique sur l’icône à gauche de l’adresse, retire le blocage des notifications, puis recharge la page.'
+    return "Clique sur l'icône à gauche de l'adresse, retire le blocage des notifications, puis recharge la page."
   }
   if (/Android/.test(userAgent)) {
-    return 'Touche l’icône à gauche de l’adresse, puis Autorisations › Notifications, et autorise-les. Dans le jeu installé : appui long sur son icône › Infos sur l’appli › Notifications.'
+    return "Touche l'icône à gauche de l'adresse, puis Autorisations › Notifications, et autorise-les. Dans le jeu installé : appui long sur son icône › Infos sur l'appli › Notifications."
   }
-  return 'Clique sur l’icône à gauche de l’adresse (le cadenas ou les réglages du site), et autorise les notifications.'
+  return "Clique sur l'icône à gauche de l'adresse (le cadenas ou les réglages du site), et autorise les notifications."
 }
 
 // --- « Non merci », gardé sur l'appareil ---

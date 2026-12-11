@@ -34,10 +34,10 @@ for (const [appareil, viewport] of [
 test.describe('téléphone : « Duel suivant »', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })
 
-  test('reste au même endroit de l’écran, et laisse le pied de page accessible', async ({ page }) => {
+  test("reste au même endroit de l'écran, et laisse le pied de page accessible", async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'S’entraîner' }).click()
-    const auDuel = page.getByRole('button', { name: 'Au Duel !' })
+    await page.getByRole('button', { name: "S'entraîner" }).click()
+    const auDuel = page.getByRole('button', { name: 'Au duel !' })
     if (await auDuel.isVisible()) await auDuel.click()
     await page.locator('.duel__cartes .carte').first().click()
     const suivant = page.getByRole('button', { name: 'Duel suivant →' })

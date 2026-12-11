@@ -150,7 +150,7 @@ export function DuelDeSeance({
     } else {
       verdict = (
         <p className="duel__verdict telephone__sans-reponse">
-          {arriveApres ? 'Tu joues dès le prochain Duel !' : '⏱ Pas de réponse à temps : ce Duel ne compte pas pour toi.'}
+          {arriveApres ? 'Tu joues dès le prochain duel !' : '⏱ Pas de réponse à temps : ce duel ne compte pas pour toi.'}
         </p>
       )
     }
@@ -237,7 +237,7 @@ export function DuelDeSeance({
                 <span aria-hidden="true">✓ </span>Réponse envoyée · <strong>{repondus}</strong>/{participants} ont répondu
               </p>
               <p className="telephone__bandeau-discret">
-                <span aria-hidden="true">👀 </span>Regarde l’écran : la réponse va être révélée.
+                <span aria-hidden="true">👀 </span>Regarde l'écran : la réponse va être révélée.
               </p>
             </>
           ) : (

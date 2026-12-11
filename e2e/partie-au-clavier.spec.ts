@@ -65,7 +65,7 @@ test('le Duel du jour se joue en entier au clavier', async ({ page }) => {
   const caseDuel1 = page.getByRole('button', { name: /^Duel 1 ?\((réussi|raté)\)/ })
   await expect(caseDuel1).toBeFocused()
   await page.keyboard.press('Enter')
-  const detail = page.getByRole('dialog', { name: 'Détail du Duel 1' })
+  const detail = page.getByRole('dialog', { name: 'Détail du duel 1' })
   await expect(detail).toBeVisible()
   await expect(focus(page)).toHaveAccessibleName('Fermer le détail')
   await page.keyboard.press('Escape')
@@ -82,8 +82,8 @@ test('une Partie libre se lance et se joue au clavier', async ({ page }) => {
   await page.goto('/')
   // Le jeu a remplacé la présentation sans JavaScript : sinon, le premier Tab pourrait tomber sur une page
   // qui disparaît aussitôt, et le focus retomberait sur le document.
-  await expect(page.getByRole('button', { name: /^S’entraîner$/ })).toBeVisible()
-  await tabulerJusqua(page, /^S’entraîner$/)
+  await expect(page.getByRole('button', { name: /^S'entraîner$/ })).toBeVisible()
+  await tabulerJusqua(page, /^S'entraîner$/)
   await page.keyboard.press('Enter')
   for (let n = 1; n <= 10; n++) {
     await jouerUnDuel(page, n)

@@ -8,12 +8,12 @@ import type { Instantane } from './referentiel.ts'
 
 const instantane = instantaneJson as Instantane
 
-describe('Catalogue des Gestes face à l’Instantané actuel', () => {
+describe("Catalogue des Gestes face à l'Instantané actuel", () => {
   it('est valide', () => {
     expect(() => validerCatalogue(GESTES, instantane)).not.toThrow()
   })
 
-  it('compte 119 Gestes tirés au hasard : les 81 du lancement et les 38 de l’issue 93', () => {
+  it("compte 119 Gestes tirés au hasard : les 81 du lancement et les 38 de l'issue 93", () => {
     expect(GESTES.filter((g) => !g.seulementEnDuelThematique)).toHaveLength(119)
   })
 
@@ -32,7 +32,7 @@ describe('Catalogue des Gestes face à l’Instantané actuel', () => {
     expect(sansIcone).toEqual([])
   })
 
-  it('garde des Quantités comparables au sein d’une même Nature (un repas est un plat complet, un aliment une portion)', () => {
+  it("garde des Quantités comparables au sein d'une même Nature (un repas est un plat complet, un aliment une portion)", () => {
     const horsFourchette = GESTES.flatMap((g) => {
       const fourchettes = FOURCHETTES_DE_QUANTITE[g.nature]
       if (!fourchettes) return []

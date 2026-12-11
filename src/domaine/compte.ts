@@ -59,7 +59,7 @@ export function lireCode(brut: unknown): string | null {
 export const formaterCode = (code: string): string => `${code.slice(0, 3)} ${code.slice(3)}`
 
 /** Ce que le jeu affiche quand le plafond du jour est atteint (ADR 0009). */
-export const PHRASE_DU_PLAFOND = 'Trop de demandes aujourd’hui, réessaie demain ; tu peux continuer à jouer sans compte.'
+export const PHRASE_DU_PLAFOND = "Trop de demandes aujourd'hui, réessaie demain ; tu peux continuer à jouer sans compte."
 
 /** L'objet de l'e-mail du Code (issue 163). */
 export const OBJET_DE_L_EMAIL = 'Ton code de connexion Duel Carbone'
@@ -76,7 +76,7 @@ export function texteDeLEmail(code: string): string {
     '',
     'Ne donne ce code à personne. Duel Carbone ne te le demandera jamais.',
     '',
-    'Tu n’as rien demandé ? Ignore cet e-mail : sans ce code, personne ne peut se connecter à ta place.',
+    "Tu n'as rien demandé ? Ignore ce mail : sans ce code, personne ne peut se connecter à ta place.",
     '',
     'Duel Carbone, le jeu des gestes du quotidien et de leur empreinte carbone (duelcarbone.fr)',
   ].join('\n')

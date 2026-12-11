@@ -62,7 +62,7 @@ describe('le serveur du Rang du jour', () => {
     expect(await reponse.json()).toEqual({ numero: NUMERO, effectifs: [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1] })
   })
 
-  it('ne garde rien d’autre que des totaux : par jour et par score, puis par paire de Gestes', async () => {
+  it("ne garde rien d'autre que des totaux : par jour et par score, puis par paire de Gestes", async () => {
     await envoyer({ numero: NUMERO, choix: choixPour(4), pseudo: 'Camille' }, base, {
       'Content-Type': 'application/json',
       'CF-Connecting-IP': '203.0.113.7',
@@ -74,7 +74,7 @@ describe('le serveur du Rang du jour', () => {
     for (const ligne of lignes) expect(Object.keys(ligne as object).sort()).toEqual(['fausses', 'paire', 'reponses'])
   })
 
-  it('ne compte que le Duel du jour d’aujourd’hui, heure de Paris', async () => {
+  it("ne compte que le Duel du jour d'aujourd'hui, heure de Paris", async () => {
     // Hier, ou demain : refusé.
     expect((await envoyer({ numero: NUMERO - 1, choix: choixPour(5) }, base)).status).toBe(409)
     expect((await envoyer({ numero: NUMERO + 1, choix: choixPour(5) }, base)).status).toBe(409)
@@ -97,15 +97,15 @@ describe('le serveur du Rang du jour', () => {
   })
 
   it.each([
-    ['du texte qui n’est pas du JSON', 'bonjour'],
-    ['un numéro qui n’est pas un nombre', { numero: '9', choix: choixPour(5) }],
+    ["du texte qui n'est pas du JSON", 'bonjour'],
+    ["un numéro qui n'est pas un nombre", { numero: '9', choix: choixPour(5) }],
     ['des choix qui ne sont pas du texte', { numero: 9, choix: Array(10).fill(1) }],
     ['un envoi trop long', { numero: 9, choix: choixPour(5), bourrage: 'x'.repeat(5000) }],
   ])('refuse %s', async (_, corps) => {
     expect((await envoyer(corps, base)).status).toBe(400)
   })
 
-  it('n’accepte que du JSON (un autre site ne peut pas envoyer de score à la place d’un joueur)', async () => {
+  it("n'accepte que du JSON (un autre site ne peut pas envoyer de score à la place d'un joueur)", async () => {
     const reponse = await envoyer(JSON.stringify({ numero: NUMERO, choix: choixPour(5) }), base, { 'Content-Type': 'text/plain' })
     expect(reponse.status).toBe(415)
   })
@@ -124,7 +124,7 @@ describe('le serveur du Rang du jour', () => {
     expect(cles[0]).toBe(cleDePaire(DUELS[0].b.id, DUELS[0].a.id))
   })
 
-  it('ajoute d’un coup les réponses d’une salle (une Séance) aux comptes de la paire', async () => {
+  it("ajoute d'un coup les réponses d'une salle (une Séance) aux comptes de la paire", async () => {
     const cle = cleDuDuel(DUELS[0])
     await envoyer({ numero: NUMERO, choix: choixPour(7) }, base)
     await compterUneSalle(base, { cle, reponses: 24, fausses: 13 })
@@ -153,11 +153,11 @@ describe('le serveur du Rang du jour', () => {
     ['aucune paire', []],
     ['plus de 10 paires', Array.from({ length: 11 }, (_, i) => `a${i}|b${i}`)],
     ['une paire mal formée', ["avion|steak'; DROP TABLE reponses; --"]],
-  ])('refuse une lecture du Taux d’erreur avec %s', async (_, cles) => {
+  ])("refuse une lecture du Taux d'erreur avec %s", async (_, cles) => {
     expect((await lireTaux(cles, base)).status).toBe(400)
   })
 
-  describe('la fin d’une Partie libre (issue 122, étape 2)', () => {
+  describe("la fin d'une Partie libre (issue 122, étape 2)", () => {
     // Une vraie Partie libre, tirée comme dans le jeu, avec un Duel thématique.
     const LIBRE = genererPartie({
       gestes: GESTES_CALCULES,
@@ -202,7 +202,7 @@ describe('le serveur du Rang du jour', () => {
     it.each([
       ['un Geste inconnu', (c: string[]) => c.with(2, 'geste-inconnu>avion-paris-new-york')],
       ['la même paire deux fois', (c: string[]) => c.with(3, c[4])],
-      ['la même paire deux fois, dans l’autre sens', (c: string[]) => c.with(3, c[4].split('>').reverse().join('>'))],
+      ["la même paire deux fois, dans l'autre sens", (c: string[]) => c.with(3, c[4].split('>').reverse().join('>'))],
       ['un Duel mal écrit', (c: string[]) => c.with(5, 'avion>steak>bus')],
     ])('refuse %s', async (_, modifier) => {
       expect((await envoyerLibre({ duels: modifier(codes), choix: choixLibres(5) })).status).toBe(422)
@@ -225,7 +225,7 @@ describe('le serveur du Rang du jour', () => {
       }
     })
 
-    it('accepte un envoi plus court, comme la fin d’une Survie (issue 169), mais pas plus de 10 Duels', async () => {
+    it("accepte un envoi plus court, comme la fin d'une Survie (issue 169), mais pas plus de 10 Duels", async () => {
       const reponse = await envoyerLibre({ duels: codes.slice(0, 3), choix: choixLibres(2).slice(0, 3) })
       expect(reponse.status).toBe(200)
       const { paires } = (await reponse.json()) as { paires: Record<string, { reponses: number; fausses: number }> }
@@ -235,7 +235,7 @@ describe('le serveur du Rang du jour', () => {
       expect((await envoyerLibre({ duels: [...codes, codes[0]], choix: [...choixLibres(5), choixLibres(5)[0]] })).status).toBe(422)
     })
 
-    it('refuse un choix qui n’est aucun des deux Gestes, et autre chose que du JSON', async () => {
+    it("refuse un choix qui n'est aucun des deux Gestes, et autre chose que du JSON", async () => {
       expect((await envoyerLibre({ duels: codes, choix: choixLibres(5).with(1, 'geste-inconnu') })).status).toBe(422)
       expect((await envoyerLibre({ duels: codes, choix: choixLibres(5).slice(0, 9) })).status).toBe(422)
       const texte = JSON.stringify({ duels: codes, choix: choixLibres(5) })
@@ -249,7 +249,7 @@ describe('le serveur du Rang du jour', () => {
     expect((await traiterRequete(supprimer, { BASE: base }, MAINTENANT)).status).toBe(405)
   })
 
-  it('répond 503 si la base ne répond pas (quota du jour épuisé, panne) : le jeu n’affiche alors rien', async () => {
+  it("répond 503 si la base ne répond pas (quota du jour épuisé, panne) : le jeu n'affiche alors rien", async () => {
     const enPanne: BaseD1 = {
       prepare: () => {
         throw new Error('D1_ERROR: quota journalier atteint')

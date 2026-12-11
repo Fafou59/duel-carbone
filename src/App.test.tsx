@@ -49,9 +49,9 @@ describe('Application', () => {
     expect(screen.getByRole('link', { name: /ADEME/ })).toHaveAttribute('href', 'https://impactco2.fr/doc')
   })
 
-  it('lance une Partie libre depuis l’accueil, en un clic', () => {
+  it("lance une Partie libre depuis l'accueil, en un clic", () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Lequel émet le plus ?' })).toBeInTheDocument()
   })
@@ -61,58 +61,53 @@ describe('Application : mémoire locale', () => {
   it('retient les 10 paires de la Partie lancée, pour les éviter ensuite', () => {
     const memoire = creerMemoire(stockage())
     render(<App memoire={memoire} />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(memoire.pairesRecentes().size).toBe(10)
   })
 
-  it('affiche le record sur l’accueil, même après un rechargement', () => {
+  it("affiche le record sur l'accueil, même après un rechargement", () => {
     const s = stockage()
     creerMemoire(s).enregistrerScore(8)
     render(<App memoire={creerMemoire(s)} />)
-    expect(screen.getByText('Ton record à l’entraînement : 8/10')).toBeInTheDocument()
+    expect(screen.getByText("Ton record à l'entraînement : 8/10")).toBeInTheDocument()
   })
 
   it('reste jouable sans stockage', () => {
     render(<App memoire={creerMemoire(null)} />)
     expect(screen.queryByText(/record/i)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
   })
 })
 
 describe('Application : accueil', () => {
-  it('rassure : sans compte ni pistage', () => {
-    render(<App />)
-    expect(screen.getByText(/sans compte ni pistage/i)).toBeInTheDocument()
-  })
-
   it('montre le logo du jeu à côté de son nom', () => {
     const { container } = render(<App />)
     expect(container.querySelector('.entete img')).toHaveAttribute('src', expect.stringMatching(/favicon\.svg$/))
   })
 
-  it('ramène à l’accueil d’un clic sur le logo, même en pleine Partie', async () => {
+  it("ramène à l'accueil d'un clic sur le logo, même en pleine Partie", async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
     await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
     expect(screen.getByRole('button', { name: /Duel du jour n° / })).toBeInTheDocument()
   })
 
-  it('ramène à l’accueil avec le bouton « Retour » du téléphone, au lieu de quitter le jeu', async () => {
+  it("ramène à l'accueil avec le bouton « Retour » du téléphone, au lieu de quitter le jeu", async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     act(() => window.history.back())
     await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
-    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
   })
 
   it('propose une croix pour quitter la Partie, pendant les Duels seulement', async () => {
     render(<App />)
     expect(screen.queryByRole('button', { name: 'Quitter la partie' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     fireEvent.click(screen.getByRole('button', { name: 'Quitter la partie' }))
     await waitFor(() => expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Quitter la partie' })).not.toBeInTheDocument()
@@ -122,12 +117,12 @@ describe('Application : accueil', () => {
 
   it('ouvre « Comment ça marche ? » depuis le pied de page, sur tous les écrans, même en pleine Partie', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
     expect(screen.getByRole('button', { name: 'Duel suivant →' })).toBeInTheDocument()
     fireEvent.click(within(screen.getByRole('contentinfo')).getByRole('button', { name: 'Comment ça marche ?' }))
     const fenetre = screen.getByRole('dialog', { name: 'Comment ça marche ?' })
-    expect(within(fenetre).getByRole('heading', { name: '1. Deux gestes s’affrontent' })).toBeInTheDocument()
+    expect(within(fenetre).getByRole('heading', { name: "1. Deux gestes s'affrontent" })).toBeInTheDocument()
   })
 
   it('mène aux deux pages à lire : En savoir plus, puis Mentions légales', () => {
@@ -135,12 +130,12 @@ describe('Application : accueil', () => {
     const pied = screen.getByRole('contentinfo')
     expect(within(pied).getByRole('link', { name: 'En savoir plus' })).toHaveAttribute('href', '#en-savoir-plus')
     expect(within(pied).getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
-    expect(pied).toHaveTextContent('Comment ça marche ? · En savoir plus · Mentions légales · Chiffres de l’ADEME, sans compte ni pistage')
+    expect(pied).toHaveTextContent("Comment ça marche ? · En savoir plus · Mentions légales · Chiffres de l'ADEME")
   })
 
-  it('renvoie « Chiffres de l’ADEME » vers la documentation d’Impact CO2, et garde GitHub pour En savoir plus', () => {
+  it("renvoie « Chiffres de l'ADEME » vers la documentation d'Impact CO2, et garde GitHub pour En savoir plus", () => {
     render(<App />)
-    expect(screen.getByRole('link', { name: 'Chiffres de l’ADEME' })).toHaveAttribute('href', 'https://impactco2.fr/doc')
+    expect(screen.getByRole('link', { name: "Chiffres de l'ADEME" })).toHaveAttribute('href', 'https://impactco2.fr/doc')
     expect(screen.queryByRole('link', { name: /GitHub/ })).not.toBeInTheDocument()
   })
 })
@@ -155,7 +150,7 @@ describe('Application : page En savoir plus', () => {
     window.location.hash = '#en-savoir-plus'
     render(<App />)
     expect(screen.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'S’entraîner' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
     expect(document.title).toBe(TITRE_EN_SAVOIR_PLUS)
     // La frise d'icônes accompagne la lecture.
     expect(document.querySelector('.frise')).toBeInTheDocument()
@@ -172,13 +167,13 @@ describe('Application : page En savoir plus', () => {
     fireEvent.click(screen.getAllByRole('link', { name: 'En savoir plus' })[0])
     expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: /Retour au jeu/ }))
-    expect(await screen.findByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
     expect(document.title).toBe(TITRE_ACCUEIL)
   })
 
   it('garde la Partie en cours pendant la lecture des sources', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     // Le joueur répond au Duel 1 : la révélation s'affiche.
     fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
     const suivant = screen.getByRole('button', { name: 'Duel suivant →' })
@@ -192,7 +187,7 @@ describe('Application : page En savoir plus', () => {
 
   it('garde aussi la Partie quand on revient de la lecture par le bouton « Retour »', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     window.location.hash = '#en-savoir-plus'
     await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })
     act(() => window.history.back())
@@ -211,7 +206,7 @@ describe('Application : page Mentions légales et vie privée', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Qui est responsable, et sur quelle base' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'adresser une plainte à la CNIL' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'S’entraîner' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
     expect(document.title).toBe(TITRE_MENTIONS_LEGALES)
   })
 
@@ -224,12 +219,12 @@ describe('Application : page Mentions légales et vie privée', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toHaveFocus()
     expect(document.title).toBe(TITRE_EN_SAVOIR_PLUS)
     fireEvent.click(screen.getByRole('link', { name: /Retour au jeu/ }))
-    expect(await screen.findByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
   })
 
   it('garde la Partie en cours pendant la lecture', async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
     const suivant = screen.getByRole('button', { name: 'Duel suivant →' })
     fireEvent.click(screen.getByRole('link', { name: 'Mentions légales' }))
@@ -245,21 +240,21 @@ describe('Application : animer ou rejoindre une Séance', () => {
     window.location.hash = ''
   })
 
-  it('s’ouvre depuis le pied de page, avec ses deux chemins', async () => {
+  it("s'ouvre depuis l'accueil, avec ses deux chemins", async () => {
     render(<App />)
-    const lien = within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Jouer à plusieurs : anime une Séance en famille, en atelier…' })
+    const lien = screen.getByRole('link', { name: 'Séance à plusieurs' })
     expect(lien).toHaveAttribute('href', '#seance')
     fireEvent.click(lien)
-    expect(await screen.findByRole('heading', { level: 2, name: 'Animer ou rejoindre une Séance' })).toHaveFocus()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Animer ou rejoindre une séance' })).toHaveFocus()
     expect(document.title).toBe(TITRE_CHOIX_SEANCE)
-    expect(screen.getByRole('link', { name: 'Créer une Séance' })).toHaveAttribute('href', '#animer')
-    expect(screen.queryByRole('button', { name: 'S’entraîner' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Créer une séance' })).toHaveAttribute('href', '#animer')
+    expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
   })
 
   it('mène le Participant à la page du téléphone, avec le code tapé', () => {
     window.location.hash = '#seance'
     render(<App />)
-    fireEvent.change(screen.getByLabelText('Le code affiché sur l’écran de la Séance'), { target: { value: 'k7rm 4p' } })
+    fireEvent.change(screen.getByLabelText("Le code affiché sur l'écran de la séance"), { target: { value: 'k7rm 4p' } })
     fireEvent.click(screen.getByRole('button', { name: 'Rejoindre' }))
     expect(window.location.hash).toBe('#rejoindre/K7RM4P')
   })
@@ -270,13 +265,13 @@ describe('Application : le Duel Carbone du jour', () => {
   const JOUR = '2026-11-20'
   // Le bouton reste désactivé tant que le calendrier (chargé à part) n'est pas arrivé.
   const boutonDuJour = async () => {
-    const bouton = await screen.findByRole('button', { name: /Duel du jour n° 7|Revoir mon Récapitulatif/ })
+    const bouton = await screen.findByRole('button', { name: /Duel du jour n° 7|Revoir mon récapitulatif/ })
     await waitFor(() => expect(bouton).toBeEnabled())
     return bouton
   }
   // Un Duel thématique s'annonce d'abord : on ferme l'annonce pour accéder aux cartes.
   const fermerAnnonce = () => {
-    const auDuel = screen.queryByRole('button', { name: 'Au Duel !' })
+    const auDuel = screen.queryByRole('button', { name: 'Au duel !' })
     if (auDuel) fireEvent.click(auDuel)
   }
   const titresDesCartes = () =>
@@ -287,7 +282,7 @@ describe('Application : le Duel Carbone du jour', () => {
   it('propose le Duel Carbone du jour, numéroté, et la Partie libre', async () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     expect(await boutonDuJour()).toHaveTextContent('Jouer le Duel du jour n° 7')
-    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
   })
 
   it('donne les mêmes Duels sur deux appareils différents, le même jour', async () => {
@@ -319,7 +314,7 @@ describe('Application : le Duel Carbone du jour', () => {
     expect(screen.getByText('Duel 3/10')).toBeInTheDocument()
   })
 
-  it('ne se rejoue pas : une fois terminé, l’accueil propose de revoir le résultat, et la Partie libre reste là', async () => {
+  it("ne se rejoue pas : une fois terminé, l'accueil propose de revoir le résultat, et la Partie libre reste là", async () => {
     const s = stockage()
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
     fireEvent.click(await boutonDuJour())
@@ -336,7 +331,7 @@ describe('Application : le Duel Carbone du jour', () => {
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
   })
 
-  it('affiche le résultat et la série sur l’accueil le jour même, et la série encore le lendemain', async () => {
+  it("affiche le résultat et la série sur l'accueil le jour même, et la série encore le lendemain", async () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     memoire.terminerPartieDuJour('2026-11-19', 7)
@@ -346,7 +341,7 @@ describe('Application : le Duel Carbone du jour', () => {
     for (const code of duels) memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0])
     memoire.terminerPartieDuJour(JOUR, 8)
     const jourMeme = render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
-    expect(await boutonDuJour()).toHaveTextContent('Revoir mon Récapitulatif')
+    expect(await boutonDuJour()).toHaveTextContent('Revoir mon récapitulatif')
     expect(screen.getByLabelText('8 bonnes réponses sur 10')).toBeInTheDocument()
     expect(screen.getByText('🔥 2 jours')).toBeInTheDocument()
     jourMeme.unmount()
@@ -364,7 +359,7 @@ describe('Application : le Duel Carbone du jour', () => {
     for (let jour = 7; jour <= 18; jour++) memoire.terminerPartieDuJour(`2026-11-${String(jour).padStart(2, '0')}`, 7)
     const accueil = render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
     expect(await boutonDuJour()).toHaveTextContent('Jouer le Duel du jour n° 7')
-    expect(screen.getByText('Ton Joker a protégé ta Série hier')).toBeInTheDocument()
+    expect(screen.getByText('Ton joker a protégé ta série hier')).toBeInTheDocument()
     expect(screen.getByText(/Série de 12 jours\./)).toBeInTheDocument()
     fireEvent.click(await boutonDuJour())
     for (let i = 0; i < 10; i++) {
@@ -393,13 +388,13 @@ describe('Application : le Duel Carbone du jour', () => {
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
     }
-    expect(screen.getByText('Tu gagnes un Joker !').closest('p')).toHaveTextContent('protégera ta Série')
+    expect(screen.getByText('Tu gagnes un joker !').closest('p')).toHaveTextContent('protégera ta série')
     // Retour à l'accueil : le Joker est à côté de la série.
     fireEvent.click(screen.getByRole('link', { name: /Duel Carbone/ }))
-    expect(await screen.findByText(/🃏 1 Joker/)).toBeInTheDocument()
+    expect(await screen.findByText(/🃏 1 joker/)).toBeInTheDocument()
     fireEvent.click(await boutonDuJour())
     expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
-    expect(screen.queryByText('Tu gagnes un Joker !')).not.toBeInTheDocument()
+    expect(screen.queryByText('Tu gagnes un joker !')).not.toBeInTheDocument()
   })
 
   it('montre la grille du Duel du jour joué, une case par réponse', async () => {
@@ -420,10 +415,10 @@ describe('Application : le Duel Carbone du jour', () => {
     expect(grille.querySelectorAll('.mauvais')).toHaveLength(10 - score)
   })
 
-  it('à la fin d’une Partie libre, propose d’abord le Duel du jour, qui se lance d’un clic', async () => {
+  it("à la fin d'une Partie libre, propose d'abord le Duel du jour, qui se lance d'un clic", async () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     await boutonDuJour()
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     for (let i = 0; i < 10; i++) {
       fermerAnnonce()
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
@@ -434,11 +429,11 @@ describe('Application : le Duel Carbone du jour', () => {
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
   })
 
-  it('ne montre la frise qui défile qu’à l’écran de fin : ni sur l’accueil (la vitrine y défile déjà), ni pendant les Duels', async () => {
+  it("ne montre la frise qui défile qu'à l'écran de fin : ni sur l'accueil (la vitrine y défile déjà), ni pendant les Duels", async () => {
     const { container } = render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     await boutonDuJour()
     expect(container.querySelector('.frise')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     for (let i = 0; i < 10; i++) {
       fermerAnnonce()
       expect(container.querySelector('.frise')).not.toBeInTheDocument()
@@ -465,10 +460,10 @@ describe('Application : le Duel Carbone du jour', () => {
     expect(titresDesCartes().join(' ')).toMatch(/jean.*Paris–Marseille en TGV/)
   })
 
-  it('écarte de la Partie libre les Duels du jour des 10 derniers jours, aujourd’hui compris (issue 127)', async () => {
+  it("écarte de la Partie libre les Duels du jour des 10 derniers jours, aujourd'hui compris (issue 127)", async () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} />)
     await boutonDuJour() // le calendrier est arrivé
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     const duJour = pairesDesDerniersJours(await chargerCalendrier(), JOUR)
     expect(duJour).toHaveLength(100)
     const ecartees = vi.mocked(genererPartie).mock.lastCall?.[0].pairesRecentes ?? new Set()
@@ -482,15 +477,15 @@ describe('Application : le Duel Carbone du jour', () => {
   })
 })
 
-describe('Application : le Carnet se remplit sans rien afficher (lot 1 de l’issue 163)', () => {
+describe("Application : le Carnet se remplit sans rien afficher (lot 1 de l'issue 163)", () => {
   const JOUR = '2026-11-20'
   const jouerUnDuel = () => {
-    const annonce = screen.queryByRole('button', { name: 'Au Duel !' })
+    const annonce = screen.queryByRole('button', { name: 'Au duel !' })
     if (annonce) fireEvent.click(annonce)
     fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
   }
 
-  it('découvre les deux Gestes d’un Duel du jour dès sa révélation, pas avant', async () => {
+  it("découvre les deux Gestes d'un Duel du jour dès sa révélation, pas avant", async () => {
     const memoire = creerMemoire(stockage())
     render(<App memoire={memoire} aujourdhui={JOUR} />)
     const bouton = await screen.findByRole('button', { name: /Duel du jour n° 7/ })
@@ -502,16 +497,16 @@ describe('Application : le Carnet se remplit sans rien afficher (lot 1 de l’is
     expect(memoire.carnet()).toEqual(premier.split('>').sort())
   })
 
-  it('découvre aussi les Gestes d’un Duel d’Entraînement révélé', () => {
+  it("découvre aussi les Gestes d'un Duel d'Entraînement révélé", () => {
     const memoire = creerMemoire(stockage())
     render(<App memoire={memoire} />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     jouerUnDuel()
     const duel = vi.mocked(genererPartie).mock.results.at(-1)?.value[0]
     expect(memoire.carnet()).toEqual([duel.a.id, duel.b.id].sort())
   })
 
-  it('reprend une fois, à l’arrivée du calendrier, les Gestes des Parties du jour d’une ancienne mémoire', async () => {
+  it("reprend une fois, à l'arrivée du calendrier, les Gestes des Parties du jour d'une ancienne mémoire", async () => {
     const s = stockage()
     // Une mémoire de la version 3 : le Duel du jour de la veille terminé, rien d'autre.
     s.setItem(
@@ -544,7 +539,7 @@ describe('Application : le Rang du jour', () => {
   /** Joue les 10 Duels de la Partie en cours en touchant toujours la première carte ; rend le score. */
   const jouerDixDuels = () => {
     for (let i = 0; i < 10; i++) {
-      const auDuel = screen.queryByRole('button', { name: 'Au Duel !' })
+      const auDuel = screen.queryByRole('button', { name: 'Au duel !' })
       if (auDuel) fireEvent.click(auDuel)
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
@@ -573,7 +568,7 @@ describe('Application : le Rang du jour', () => {
     // Pas de lecture à la première fin : c'est l'envoi qui rapporte les Effectifs.
     expect(serveur.lire).not.toHaveBeenCalled()
     const attendu =
-      score === 0 ? /Revanche demain/ : score === 10 ? /Sans-faute/ : /mieux ou autant que 75 % des joueurs jusqu’ici/
+      score === 0 ? /Revanche demain/ : score === 10 ? /Sans-faute/ : /mieux ou autant que 75 % des joueurs jusqu'ici/
     expect(await screen.findByText(attendu)).toBeInTheDocument()
     expect(memoire.partieDuJour(JOUR)?.compteAuRang).toBe(true)
   })
@@ -588,7 +583,7 @@ describe('Application : le Rang du jour', () => {
     expect(demanderMemoireDurable).toHaveBeenCalledOnce()
     premier.unmount()
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} serveur={fauxServeur(null)} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon Récapitulatif' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon récapitulatif' }))
     expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
     expect(demanderMemoireDurable).toHaveBeenCalledOnce()
   })
@@ -601,14 +596,14 @@ describe('Application : le Rang du jour', () => {
     premier.unmount()
     const ensuite = fauxServeur(effectifsAutourDe(score))
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} serveur={ensuite} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon Récapitulatif' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon récapitulatif' }))
     expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
     await waitFor(() => expect(ensuite.lire).toHaveBeenCalledTimes(2))
     expect(ensuite.lire).toHaveBeenCalledWith(NUMERO)
     expect(ensuite.envoyer).not.toHaveBeenCalled()
   })
 
-  it('affiche le Rang sur l’accueil une fois le Duel du jour joué, sans compter deux fois le joueur', async () => {
+  it("affiche le Rang sur l'accueil une fois le Duel du jour joué, sans compter deux fois le joueur", async () => {
     const memoire = creerMemoire(stockage())
     memoire.terminerPartieDuJour(JOUR, 6)
     memoire.noterScoreCompte(JOUR)
@@ -616,11 +611,11 @@ describe('Application : le Rang du jour', () => {
     const serveur = fauxServeur([0, 0, 0, 2, 0, 1, 2, 0, 0, 1, 0])
     render(<App memoire={memoire} aujourdhui={JOUR} serveur={serveur} />)
     // (Testing Library lit l'espace insécable comme une espace ordinaire.)
-    expect(await screen.findByText('Tu as fait mieux ou autant que 80 % des joueurs jusqu’ici.')).toBeInTheDocument()
+    expect(await screen.findByText("Tu as fait mieux ou autant que 80 % des joueurs jusqu'ici.")).toBeInTheDocument()
     expect(serveur.lire).toHaveBeenCalledWith(NUMERO)
   })
 
-  it('n’affiche rien sous 4 joueurs', async () => {
+  it("n'affiche rien sous 4 joueurs", async () => {
     const memoire = creerMemoire(stockage())
     memoire.terminerPartieDuJour(JOUR, 6)
     memoire.noterScoreCompte(JOUR)
@@ -628,31 +623,31 @@ describe('Application : le Rang du jour', () => {
     const serveur = fauxServeur([0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0])
     render(<App memoire={memoire} aujourdhui={JOUR} serveur={serveur} />)
     await waitFor(() => expect(serveur.lire).toHaveBeenCalled())
-    expect(screen.queryByText(/des joueurs jusqu’ici/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/des joueurs jusqu'ici/)).not.toBeInTheDocument()
   })
 
-  it('se joue normalement sans serveur (hors ligne, en panne) : le Rang ne s’affiche pas, c’est tout', async () => {
+  it("se joue normalement sans serveur (hors ligne, en panne) : le Rang ne s'affiche pas, c'est tout", async () => {
     const serveur = fauxServeur(null)
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} />)
     await lancerLeDuelDuJour()
     jouerDixDuels()
     expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
     await waitFor(() => expect(serveur.envoyer).toHaveBeenCalled())
-    expect(screen.queryByText(/des joueurs jusqu’ici|Sans-faute|Revanche demain/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/des joueurs jusqu'ici|Sans-faute|Revanche demain/)).not.toBeInTheDocument()
   })
 
   it('ne touche pas au Rang du jour pendant une Partie libre', async () => {
     const serveur = fauxServeur(effectifsAutourDe(5))
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} />)
     await screen.findByRole('button', { name: /Jouer le Duel du jour/ })
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     jouerDixDuels()
     expect(screen.getByRole('heading', { name: 'Partie terminée !' })).toBeInTheDocument()
     expect(serveur.envoyer).not.toHaveBeenCalled()
     expect(serveur.lire).not.toHaveBeenCalled()
   })
 
-  it('montre le Taux d’erreur reçu au lancement à chaque révélation, puis celui à jour dans le Récapitulatif', async () => {
+  it("montre le Taux d'erreur reçu au lancement à chaque révélation, puis celui à jour dans le Récapitulatif", async () => {
     const serveur = fauxServeur(null)
     // Au lancement : 10 réponses par paire, dont 7 fausses. À la fin, le joueur compté : 11 réponses, dont 8 fausses.
     const comptes = (cles: string[], reponses: number, fausses: number) =>
@@ -668,7 +663,7 @@ describe('Application : le Rang du jour', () => {
     await waitFor(() => expect(serveur.lireTaux).toHaveBeenCalledTimes(1))
     expect(clesDeLaPartie).toHaveLength(10)
 
-    const auDuel = screen.queryByRole('button', { name: 'Au Duel !' })
+    const auDuel = screen.queryByRole('button', { name: 'Au duel !' })
     if (auDuel) fireEvent.click(auDuel)
     // Avant le choix, rien : le chiffre ne doit pas souffler la réponse.
     expect(document.querySelector('.comme-toi')).toBeNull()
@@ -679,7 +674,7 @@ describe('Application : le Rang du jour', () => {
     // On finit la Partie (le premier Duel est déjà choisi).
     fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
     for (let i = 1; i < 10; i++) {
-      const annonce = screen.queryByRole('button', { name: 'Au Duel !' })
+      const annonce = screen.queryByRole('button', { name: 'Au duel !' })
       if (annonce) fireEvent.click(annonce)
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
@@ -689,7 +684,7 @@ describe('Application : le Rang du jour', () => {
     for (const caseDuRecap of document.querySelectorAll('.recap__taux .comme-toi')) expect(caseDuRecap.textContent).toMatch(/(27|73)\s% comme toi/)
   })
 
-  it('ne montre aucun Taux d’erreur sous le minimum de réponses, ni sans serveur', async () => {
+  it("ne montre aucun Taux d'erreur sous le minimum de réponses, ni sans serveur", async () => {
     const serveur = fauxServeur(null)
     serveur.lireTaux.mockImplementation(async (cles) => Object.fromEntries(cles.map((cle) => [cle, { reponses: 3, fausses: 2 }])))
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} />)
@@ -699,7 +694,7 @@ describe('Application : le Rang du jour', () => {
     expect(document.querySelector('.comme-toi')).toBeNull()
   })
 
-  it('en Partie libre aussi : le Taux d’erreur lu au lancement, puis les 10 Duels et les choix envoyés une fois à la fin', async () => {
+  it("en Partie libre aussi : le Taux d'erreur lu au lancement, puis les 10 Duels et les choix envoyés une fois à la fin", async () => {
     const serveur = fauxServeur(null)
     const comptes = (cles: string[], reponses: number, fausses: number) =>
       Object.fromEntries(cles.map((cle) => [cle, { reponses, fausses }]))
@@ -711,7 +706,7 @@ describe('Application : le Rang du jour', () => {
     serveur.envoyerReponses.mockImplementation(async () => comptes(clesDeLaPartie, 11, 8))
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} />)
     await screen.findByRole('button', { name: /Jouer le Duel du jour/ })
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     await waitFor(() => expect(serveur.lireTaux).toHaveBeenCalledTimes(1))
     jouerDixDuels()
     expect(screen.getByRole('heading', { name: 'Partie terminée !' })).toBeInTheDocument()
@@ -725,7 +720,7 @@ describe('Application : le Rang du jour', () => {
     for (const caseDuRecap of document.querySelectorAll('.recap__taux .comme-toi')) expect(caseDuRecap.textContent).toMatch(/(27|73)\s% comme toi/)
   })
 
-  it('revient à l’accueil au retour sur l’onglet un autre jour, plutôt que de montrer un ancien Duel du jour', async () => {
+  it("revient à l'accueil au retour sur l'onglet un autre jour, plutôt que de montrer un ancien Duel du jour", async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       vi.setSystemTime(new Date('2026-11-20T10:00:00+01:00'))
@@ -742,7 +737,7 @@ describe('Application : le Rang du jour', () => {
     }
   })
 
-  it('n’envoie pas une Partie du jour finie après minuit : ce n’est plus le Duel du jour', async () => {
+  it("n'envoie pas une Partie du jour finie après minuit : ce n'est plus le Duel du jour", async () => {
     const serveur = fauxServeur(null)
     const memoire = creerMemoire(stockage())
     const { rerender } = render(<App memoire={memoire} aujourdhui={JOUR} serveur={serveur} />)
@@ -755,16 +750,16 @@ describe('Application : le Rang du jour', () => {
 })
 
 describe('Application : mise à jour silencieuse (application installée)', () => {
-  it('applique une nouvelle version dès qu’elle est prête, si le joueur est sur l’accueil', () => {
+  it("applique une nouvelle version dès qu'elle est prête, si le joueur est sur l'accueil", () => {
     render(<App />)
     const appliquer = vi.fn()
     act(() => signalerNouvelleVersion(appliquer))
     expect(appliquer).toHaveBeenCalledOnce()
   })
 
-  it('n’interrompt jamais une Partie : la nouvelle version attend le retour à l’accueil', async () => {
+  it("n'interrompt jamais une Partie : la nouvelle version attend le retour à l'accueil", async () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     const appliquer = vi.fn()
     act(() => signalerNouvelleVersion(appliquer))
     expect(appliquer).not.toHaveBeenCalled()
@@ -777,7 +772,7 @@ describe('Application : le Conseil de fin de Partie', () => {
   const JOUR = '2026-11-20'
   const jouerDixDuels = () => {
     for (let i = 0; i < 10; i++) {
-      const auDuel = screen.queryByRole('button', { name: 'Au Duel !' })
+      const auDuel = screen.queryByRole('button', { name: 'Au duel !' })
       if (auDuel) fireEvent.click(auDuel)
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
@@ -803,19 +798,19 @@ describe('Application : le Conseil de fin de Partie', () => {
     premier.unmount()
 
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon Récapitulatif' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon récapitulatif' }))
     expect(conseilAffiche()).toHaveTextContent(texteDu(id!))
     // Revu, il n'est pas compté une seconde fois.
     expect(creerMemoire(s).conseilsRecents()).toEqual([id])
   })
 
-  it('en montre un à la fin d’une Partie libre, jamais l’un des 5 derniers vus', async () => {
+  it("en montre un à la fin d'une Partie libre, jamais l'un des 5 derniers vus", async () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     const dejaVus = CONSEILS.slice(0, 5).map((c) => c.id)
     for (const id of dejaVus) memoire.noterConseil(id)
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     jouerDixDuels()
     const nouveau = creerMemoire(s).conseilsRecents().at(-1)!
     expect(dejaVus).not.toContain(nouveau)
@@ -835,10 +830,10 @@ describe('Application : la Survie', () => {
     fireEvent.click(screen.getByRole('button', { name: contenant((bien ? plusEmetteur(duel) : moinsEmetteur(duel)).titre) }))
   }
 
-  it('se lance depuis l’accueil, au même rang que l’Entraînement avant le Duel du jour', () => {
+  it("se lance depuis l'accueil, au même rang que l'Entraînement avant le Duel du jour", () => {
     const s = stockage()
     render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
-    expect(screen.getByRole('button', { name: 'S’entraîner' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
     expect(screen.getByText('Palier 1')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Quitter la Survie' })).toBeInTheDocument()
@@ -860,7 +855,7 @@ describe('Application : la Survie', () => {
     expect(duelEnCours(s)).toEqual(garde)
   })
 
-  it('finit à la première erreur, dès la réponse, et garde le record pour l’accueil', async () => {
+  it("finit à la première erreur, dès la réponse, et garde le record pour l'accueil", async () => {
     const s = stockage()
     render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
     fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
@@ -876,11 +871,11 @@ describe('Application : la Survie', () => {
     expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Quitter la Survie' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Duel Carbone' }))
-    expect(await screen.findByText("Ton record de Survie : 2 Duels d'affilée")).toBeInTheDocument()
+    expect(await screen.findByText("Ton record de Survie : 2 duels d'affilée")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lancer une Survie' })).toBeInTheDocument()
   })
 
-  it('remplit le Carnet et envoie ses réponses pour le Taux d’erreur par 10 Duels, puis le reste à la fin', async () => {
+  it("remplit le Carnet et envoie ses réponses pour le Taux d'erreur par 10 Duels, puis le reste à la fin", async () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     const serveur = {
@@ -894,7 +889,7 @@ describe('Application : la Survie', () => {
     const premier = duelEnCours(s)
     // 12 Duels gagnés (deux Boss compris), puis l'erreur au 13e.
     for (let i = 0; i < 12; i++) {
-      const boss = screen.queryByRole('button', { name: 'Affronter le Boss' })
+      const boss = screen.queryByRole('button', { name: 'Affronter le boss' })
       if (boss) fireEvent.click(boss)
       repondre(s, true)
       fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
@@ -913,7 +908,7 @@ describe('Application : la Survie', () => {
     await waitFor(() => expect(serveur.lireTaux).toHaveBeenCalledTimes(13))
   })
 
-  it('est proposée en retrait tant que le Duel du jour n’est pas joué, puis mise en avant une fois joué', async () => {
+  it("est proposée en retrait tant que le Duel du jour n'est pas joué, puis mise en avant une fois joué", async () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     memoire.terminerPartieDuJour('2026-11-19', 7)
@@ -927,7 +922,7 @@ describe('Application : la Survie', () => {
   })
 })
 
-describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () => {
+describe("Application : la Progression du Compte (lot 3 de l'issue 163)", () => {
   const JOUR = '2026-11-20'
   const REPERE = 'f'.repeat(32)
   const CONNECTE: EtatDuCompte = { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' }
@@ -967,19 +962,19 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     fireEvent.click(bouton)
   }
 
-  it('au lancement : le Duel du jour terminé ailleurs s’affiche (score, grille, Récapitulatif), sans se rejouer ni se recompter', async () => {
+  it("au lancement : le Duel du jour terminé ailleurs s'affiche (score, grille, Récapitulatif), sans se rejouer ni se recompter", async () => {
     const rendu = await termineAuTelephone()
     const serveur = rang()
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} compte={fauxCompte(() => rendu)} />)
     expect(await screen.findByText('Ton Duel du jour')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Jouer le Duel du jour/ })).not.toBeInTheDocument()
     expect(await screen.findByRole('img', { name: '6 bonnes réponses sur 10' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Revoir mon Récapitulatif' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Revoir mon récapitulatif' }))
     expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
     expect(serveur.envoyer).not.toHaveBeenCalled()
   })
 
-  it('en pleine Partie : le Duel du jour terminé ailleurs s’arrête ici, et l’accueil explique pourquoi', async () => {
+  it("en pleine Partie : le Duel du jour terminé ailleurs s'arrête ici, et l'accueil explique pourquoi", async () => {
     const rendu = await termineAuTelephone()
     let reponse: ReponseAuDepot = duCompte()
     const serveur = rang()
@@ -992,12 +987,12 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     expect(serveur.envoyer).not.toHaveBeenCalled()
   })
 
-  it('sans les réponses, le score seul s’affiche, et rien ne permet de rejouer', async () => {
+  it("sans les réponses, le score seul s'affiche, et rien ne permet de rejouer", async () => {
     const rendu = duCompte({ partiesDuJour: [{ jour: JOUR, score: 6, compteAuRang: true }] })
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={fauxCompte(() => rendu)} />)
     expect(await screen.findByText('Ton Duel du jour')).toBeInTheDocument()
     await act(async () => void (await chargerCalendrier()))
-    expect(screen.queryByRole('button', { name: 'Revoir mon Récapitulatif' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Revoir mon récapitulatif' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /le Duel du jour/ })).not.toBeInTheDocument()
   })
 
@@ -1012,13 +1007,13 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     expect(depose.reponses?.choix).toHaveLength(10)
   })
 
-  it('à la fin d’un Entraînement, et au retour sur l’onglet', async () => {
+  it("à la fin d'un Entraînement, et au retour sur l'onglet", async () => {
     const compte = fauxCompte(() => duCompte({ recordEntrainement: 10 }))
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
     // Le record du Compte s'affiche sans recharger la page.
-    expect(await screen.findByText('Ton record à l’entraînement : 10/10')).toBeInTheDocument()
+    expect(await screen.findByText("Ton record à l'entraînement : 10/10")).toBeInTheDocument()
     expect(compte.deposer).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole('button', { name: 'S’entraîner' }))
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     jouerUnePartie()
     await waitFor(() => expect(compte.deposer).toHaveBeenCalledTimes(2))
     expect(compte.deposer.mock.calls[1][1]).toBe(REPERE)
@@ -1030,7 +1025,7 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     for (const etat of [null, { connecte: false, cleDeSite: 'cle' } as const]) {
       const compte = fauxCompte(() => duCompte(), etat)
       const { unmount } = render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
-      fireEvent.click(await screen.findByRole('button', { name: 'S’entraîner' }))
+      fireEvent.click(await screen.findByRole('button', { name: "S'entraîner" }))
       jouerUnePartie()
       await act(async () => {})
       expect(compte.deposer).not.toHaveBeenCalled()
@@ -1038,7 +1033,7 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     }
   })
 
-  it('serveur en panne au lancement : on joue comme d’habitude, et un appareil déjà relié réessaie à la fin', async () => {
+  it("serveur en panne au lancement : on joue comme d'habitude, et un appareil déjà relié réessaie à la fin", async () => {
     const memoire = creerMemoire(stockage())
     memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
     const compte = fauxCompte(() => null, null)
@@ -1051,7 +1046,7 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     expect(memoire.partieDuJour(JOUR)?.score).not.toBeNull()
   })
 
-  it('lancé hors ligne sur un appareil relié : « Mon compte » reste, et le retour du réseau fait repartir l’échange', async () => {
+  it("lancé hors ligne sur un appareil relié : « Mon compte » reste, et le retour du réseau fait repartir l'échange", async () => {
     const memoire = creerMemoire(stockage())
     memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
     let enLigne = false
@@ -1061,11 +1056,11 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     expect(screen.getByRole('link', { name: 'Mon compte' })).toBeInTheDocument()
     enLigne = true
     await act(async () => void window.dispatchEvent(new Event('online')))
-    expect(await screen.findByText('Ton record à l’entraînement : 9/10')).toBeInTheDocument()
+    expect(await screen.findByText("Ton record à l'entraînement : 9/10")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Mon compte' })).toBeInTheDocument()
   })
 
-  it('lancé hors ligne, alors qu’un autre appareil l’a déconnecté : au retour du réseau, l’accueil le montre', async () => {
+  it("lancé hors ligne, alors qu'un autre appareil l'a déconnecté : au retour du réseau, l'accueil le montre", async () => {
     const memoire = creerMemoire(stockage())
     memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
     let etat: EtatDuCompte | null = null
@@ -1078,7 +1073,7 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     expect(memoire.repereDuCompte()).toBe(REPERE)
   })
 
-  it('déconnecté depuis un autre appareil : l’accueil propose de nouveau de se connecter, la Progression reste', async () => {
+  it("déconnecté depuis un autre appareil : l'accueil propose de nouveau de se connecter, la Progression reste", async () => {
     const memoire = creerMemoire(stockage())
     memoire.enregistrerScore(7)
     render(<App memoire={memoire} aujourdhui={JOUR} serveur={rang()} compte={fauxCompte(() => 'deconnecte')} />)

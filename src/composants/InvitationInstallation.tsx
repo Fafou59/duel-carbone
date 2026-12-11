@@ -102,7 +102,7 @@ export function InvitationInstallationVue({ situation, installer, onEcarter, mes
   return (
     <section className="installation" aria-labelledby="installation-titre">
       <h3 id="installation-titre">Reviens demain en un geste</h3>
-      <p>Installe Duel Carbone sur ton écran d’accueil : le Duel du jour t’y attendra, même hors ligne.</p>
+      <p>Installe Duel Carbone sur ton écran d'accueil : le Duel du jour t'y attendra, même hors ligne.</p>
       <div className="installation__actions">
         {etapes ? (
           <button
@@ -112,7 +112,7 @@ export function InvitationInstallationVue({ situation, installer, onEcarter, mes
             aria-controls={idEtapes}
             onClick={basculerEtapes}
           >
-            Comment l’installer ?
+            Comment l'installer ?
           </button>
         ) : (
           <button type="button" className="bouton" onClick={() => void installerMaintenant()}>
@@ -173,11 +173,11 @@ function FenetreQrCode({ onFermer }: { onFermer: () => void }) {
           </svg>
         </button>
       </div>
-      <p>Scanne ce code avec l’appareil photo de ton téléphone : le jeu s’ouvre, et tu pourras l’installer sur ton écran d’accueil.</p>
+      <p>Scanne ce code avec l'appareil photo de ton téléphone : le jeu s'ouvre, et tu pourras l'installer sur ton écran d'accueil.</p>
       {/* 45 cases de 6 px (marge comprise) : des carrés entiers restent nets. */}
       <img className="qr-code__image" src="/qr-code-pc.svg" alt="QR code vers duelcarbone.fr" width={270} height={270} />
       <p className="qr-code__adresse">
-        Ou tape l’adresse : <strong>{new URL(ADRESSE_DU_JEU).hostname}</strong>
+        Ou tape l'adresse : <strong>{new URL(ADRESSE_DU_JEU).hostname}</strong>
       </p>
     </dialog>
   )
@@ -208,14 +208,14 @@ export function GuideInstallation() {
   const { situation, installer } = useInstallation()
   const [installe, setInstalle] = useState(false)
   if (situation === 'installe' || installe) {
-    return <p>C’est déjà fait : tu joues dans le jeu installé. Merci !</p>
+    return <p>C'est déjà fait : tu joues dans le jeu installé. Merci !</p>
   }
   if (situation === 'ordinateur' || situation === 'mac') {
     return (
       <p>
-        Sur ordinateur, le plus simple est d’ajouter le jeu à tes favoris ({situation === 'mac' ? '⌘' : 'Ctrl'} + D).
-        Pour l’installer sur ton téléphone, ouvre cette page depuis celui-ci : les étapes de ton navigateur
-        s’afficheront ici.
+        Sur ordinateur, le plus simple est d'ajouter le jeu à tes favoris ({situation === 'mac' ? '⌘' : 'Ctrl'} + D).
+        Pour l'installer sur ton téléphone, ouvre cette page depuis celui-ci : les étapes de ton navigateur
+        s'afficheront ici.
       </p>
     )
   }

@@ -67,8 +67,8 @@ const partie = (jour: string, score: number | null, compteAuRang = false) => ({ 
 
 afterEach(() => vi.restoreAllMocks())
 
-describe('deux appareils d’un même joueur', () => {
-  it('la première Connexion d’un appareil qui a déjà joué : sa Progression rejoint celle du Compte', async () => {
+describe("deux appareils d'un même joueur", () => {
+  it("la première Connexion d'un appareil qui a déjà joué : sa Progression rejoint celle du Compte", async () => {
     const m = monde()
     const telephone = m.appareil()
     telephone.jouer(LUNDI, 7)
@@ -91,7 +91,7 @@ describe('deux appareils d’un même joueur', () => {
     expect(telephone.memoire.recordSurvie()).toBe(12)
   })
 
-  it('hors ligne chacun de son côté, puis réunis : rien n’est perdu, et leurs Séries se touchent', async () => {
+  it("hors ligne chacun de son côté, puis réunis : rien n'est perdu, et leurs Séries se touchent", async () => {
     const m = monde()
     const [telephone, ordinateur] = [m.appareil(), m.appareil()]
     await telephone.synchroniser()
@@ -116,7 +116,7 @@ describe('deux appareils d’un même joueur', () => {
     }
   })
 
-  it('un dépôt répété (la réponse s’est perdue en route) ne compte rien deux fois, et n’écrit plus rien', async () => {
+  it("un dépôt répété (la réponse s'est perdue en route) ne compte rien deux fois, et n'écrit plus rien", async () => {
     const m = monde()
     const telephone = m.appareil()
     telephone.jouer(MARDI, 8)
@@ -130,7 +130,7 @@ describe('deux appareils d’un même joueur', () => {
     expect(ligne(m.base)!.version).toBe(1)
   })
 
-  it('le joueur finit une Partie pendant l’échange : elle n’est pas écrasée par la réponse', async () => {
+  it("le joueur finit une Partie pendant l'échange : elle n'est pas écrasée par la réponse", async () => {
     const m = monde()
     const telephone = m.appareil()
     const echange = telephone.synchroniser()
@@ -177,7 +177,7 @@ describe('le Duel du jour terminé sur un autre appareil', () => {
     for (const { memoire } of [telephone, ordinateur]) expect(memoire.partieDuJour(MARDI)).toMatchObject({ score: 5, reponses: choix('a') })
   })
 
-  it('une Partie du jour en cours n’est jamais déposée', async () => {
+  it("une Partie du jour en cours n'est jamais déposée", async () => {
     const m = monde()
     const telephone = m.appareil()
     telephone.memoire.commencerPartieDuJour(MARDI, DUELS)
@@ -187,7 +187,7 @@ describe('le Duel du jour terminé sur un autre appareil', () => {
     expect(telephone.memoire.partieDuJour(MARDI)).toMatchObject({ reponses: ['a0'], score: null })
   })
 
-  it('les réponses ne durent qu’un jour : le ménage du matin les efface, le score reste', async () => {
+  it("les réponses ne durent qu'un jour : le ménage du matin les efface, le score reste", async () => {
     const m = monde()
     const telephone = m.appareil()
     telephone.jouer(MARDI, 8)
@@ -251,7 +251,7 @@ describe('dépôts simultanés', () => {
     expect(JSON.parse(ligne(m.base)!.faits).carnet).toEqual(['de-l-intrus', 'le-mien'])
   })
 
-  it('si la place n’est jamais libre, rend null plutôt que d’écraser', async () => {
+  it("si la place n'est jamais libre, rend null plutôt que d'écraser", async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const m = monde()
     await deposer(m.base, 1, { progression: PROGRESSION_VIDE, repere: null }, MARDI)
@@ -265,7 +265,7 @@ describe('dépôts simultanés', () => {
 })
 
 describe('le Joker offert', () => {
-  it('s’ajoute après la première fusion : un joueur qui en a déjà un en a deux, puis plus jamais', async () => {
+  it("s'ajoute après la première fusion : un joueur qui en a déjà un en a deux, puis plus jamais", async () => {
     const m = monde()
     const [telephone, ordinateur] = [m.appareil(), m.appareil()]
     for (let i = 6; i >= 0; i--) telephone.jouer(decalerJour(MARDI, -i), 5) // une Série de 7 : un Joker
@@ -277,7 +277,7 @@ describe('le Joker offert', () => {
     expect(ordinateur.memoire.serie(MARDI).jokers).toBe(2)
   })
 
-  it('jamais plus de 3, et il n’est pas mis de côté pour plus tard', async () => {
+  it("jamais plus de 3, et il n'est pas mis de côté pour plus tard", async () => {
     const m = monde()
     const plein = (await deposer(m.base, 1, { progression: avec({ jokers: 3 }), repere: null }, MARDI)) as Depot
     expect(plein).toMatchObject({ joker: 'maximum', progression: { jokers: 3 } })
@@ -286,7 +286,7 @@ describe('le Joker offert', () => {
 })
 
 describe('deux Comptes ne se mélangent jamais', () => {
-  it('la Connexion s’est fermée toute seule, un autre joueur se connecte : refusé, rien n’est lu ni écrit', async () => {
+  it("la Connexion s'est fermée toute seule, un autre joueur se connecte : refusé, rien n'est lu ni écrit", async () => {
     const m = monde()
     const tablette = m.appareil(1)
     tablette.jouer(MARDI, 8)
@@ -307,7 +307,7 @@ describe('deux Comptes ne se mélangent jamais', () => {
     expect(JSON.parse(ligne(m.base, 1)!.faits).partiesDuJour).toHaveLength(1) // le premier Compte n'a pas bougé
   })
 
-  it('le même joueur se reconnecte : tout se réunit, y compris ce qu’il a joué entre-temps', async () => {
+  it("le même joueur se reconnecte : tout se réunit, y compris ce qu'il a joué entre-temps", async () => {
     const m = monde()
     const tablette = m.appareil(1)
     tablette.jouer(LUNDI, 8)
@@ -321,7 +321,7 @@ describe('deux Comptes ne se mélangent jamais', () => {
 })
 
 describe('se déconnecter', () => {
-  it('dépose une dernière fois, puis l’appareil oublie la Progression ; elle revient à la reconnexion', async () => {
+  it("dépose une dernière fois, puis l'appareil oublie la Progression ; elle revient à la reconnexion", async () => {
     const m = monde()
     const telephone = m.appareil()
     await telephone.synchroniser()
@@ -338,7 +338,7 @@ describe('se déconnecter', () => {
     expect(telephone.memoire.partieDuJour(MARDI)).toMatchObject({ score: 8 })
   })
 
-  it('si le dernier dépôt échoue, l’appareil n’oublie rien et reste connecté', async () => {
+  it("si le dernier dépôt échoue, l'appareil n'oublie rien et reste connecté", async () => {
     const m = monde()
     const telephone = m.appareil()
     telephone.jouer(MARDI, 8)
@@ -352,7 +352,7 @@ describe('se déconnecter', () => {
     expect(telephone.memoire.partieDuJour(MARDI)).toMatchObject({ score: 8 })
   })
 
-  it('un échange parti avant la déconnexion et revenu après ne remet pas la Progression sur l’appareil', async () => {
+  it("un échange parti avant la déconnexion et revenu après ne remet pas la Progression sur l'appareil", async () => {
     const depots: ((d: Depot) => void)[] = []
     const memoire = monde().appareil().memoire
     const serveur = { deposer: vi.fn(() => new Promise<Depot>((r) => void depots.push(r))), seDeconnecter: vi.fn(async () => true) }
@@ -369,7 +369,7 @@ describe('se déconnecter', () => {
 })
 
 describe('ce que le serveur accepte', () => {
-  it('écarte les jours impossibles (avant le premier Duel du jour, ou demain) et tout ce qui n’a pas la bonne forme', async () => {
+  it("écarte les jours impossibles (avant le premier Duel du jour, ou demain) et tout ce qui n'a pas la bonne forme", async () => {
     const m = monde()
     const brut = {
       partiesDuJour: [partie('2020-01-01', 10), partie(MARDI, 99), partie(MERCREDI, 10), { jour: '<script>' }, null],
@@ -384,7 +384,7 @@ describe('ce que le serveur accepte', () => {
     expect(ligne(m.base)!.faits).not.toContain('intrus')
   })
 
-  it('une ligne abîmée dans la base ne bloque pas le joueur : l’appareil la répare', async () => {
+  it("une ligne abîmée dans la base ne bloque pas le joueur : l'appareil la répare", async () => {
     const m = monde()
     const telephone = m.appareil()
     telephone.jouer(MARDI, 8)

@@ -42,8 +42,8 @@ const NOMBRE_DE_FICHES = new Set(GESTES_ADEME.map((g) => g.equivalent.slug)).siz
 /** La fréquence des Duels ★, lue dans les règles : « une Partie sur deux », « 30 % des Parties »… */
 const FREQUENCE_THEMATIQUE =
   REGLES.probabiliteDuelThematique === 0.5
-    ? 'une Partie sur deux'
-    : `${nombre(REGLES.probabiliteDuelThematique * 100)} % des Parties`
+    ? 'une partie sur deux'
+    : `${nombre(REGLES.probabiliteDuelThematique * 100)} % des parties`
 /** Et dans le Duel du jour : « 2 jours sur 3 », « 70 % des jours »… */
 const FREQUENCE_THEMATIQUE_DU_JOUR =
   Math.abs(REGLES.duelDuJour.probabiliteDuelThematique - 2 / 3) < 1e-9
@@ -98,7 +98,7 @@ const PARTIES: PartieDeLecture[] = [
           trompant, sans leçon de morale.
         </p>
         <p>
-          C'est un jeu gratuit, sans publicité, sans compte et sans cookie : un projet indépendant, pour que chacun
+          C'est un jeu gratuit, sans publicité et sans cookie : un projet indépendant, pour que chacun
           sache où portent ses efforts.
         </p>
       </>
@@ -110,58 +110,58 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Chaque jour, le Duel Carbone du jour propose la même Partie à tous les joueurs : elle change à minuit, heure
-          de Paris, et ne se joue qu'une fois. Ses Duels sont tirés à l'avance, selon les mêmes règles que
-          l'Entraînement, que tu peux rejouer à volonté. Un même Duel ne revient pas avant{' '}
-          {MEMOIRE_DU_CALENDRIER} jours dans le Duel du jour, ni avant {PARTIES_MEMORISEES} Parties à l'Entraînement,
+          Chaque jour, le Duel Carbone du jour propose la même partie à tous les joueurs : elle change à minuit, heure
+          de Paris, et ne se joue qu'une fois. Ses duels sont tirés à l'avance, selon les mêmes règles que
+          l'entraînement, que tu peux rejouer à volonté. Un même duel ne revient pas avant{' '}
+          {MEMOIRE_DU_CALENDRIER} jours dans le Duel du jour, ni avant {PARTIES_MEMORISEES} parties à l'entraînement,
           qui évite aussi les Duels du jour récents.
         </p>
         <p>
-          Une Partie, c'est {REGLES.nombreDeDuels} Duels, sans chrono, de plus en plus serrés. Au Duel 1, l'un des
+          Une partie, c'est {REGLES.nombreDeDuels} duels, sans chrono, de plus en plus serrés. Au duel 1, l'un des
           deux gestes émet entre {nombre(PREMIERE_TRANCHE.min)} et {nombre(PREMIERE_TRANCHE.max)} fois plus que
-          l'autre ; au Duel {REGLES.nombreDeDuels}, entre {nombre(DERNIERE_TRANCHE.min)} et{' '}
+          l'autre ; au duel {REGLES.nombreDeDuels}, entre {nombre(DERNIERE_TRANCHE.min)} et{' '}
           {nombre(DERNIERE_TRANCHE.max)} fois seulement. Jamais moins de {nombre(REGLES.plancher)} fois : en dessous,
           l'écart pourrait tenir dans la marge d'erreur des données.
         </p>
         <p>
-          Le Duel du jour contient un Duel ★ {FREQUENCE_THEMATIQUE_DU_JOUR}, et jamais plus de{' '}
+          Le Duel du jour contient un duel ★ {FREQUENCE_THEMATIQUE_DU_JOUR}, et jamais plus de{' '}
           {REGLES.duelDuJour.joursMaxSansDuelThematique} jours de suite sans : un piège choisi à la main pour ce
           qu'il nous apprend, annoncé quand tu arrives dessus, et expliqué après ta réponse. Et chacun revient à son
-          tour, une fois que tous les autres sont passés. À l'Entraînement, c'est {FREQUENCE_THEMATIQUE}, et jamais
-          plus de {REGLES.partiesMaxSansDuelThematique} Parties de suite sans. Un Duel ★ prend la place que lui
-          donne son écart : un piège serré tombe en fin de Partie. Certains gestes, comme l'eau du robinet ou les
-          recherches sur le web, ne servent qu'à ces Duels.
+          tour, une fois que tous les autres sont passés. À l'entraînement, c'est {FREQUENCE_THEMATIQUE}, et jamais
+          plus de {REGLES.partiesMaxSansDuelThematique} parties de suite sans. Un duel ★ prend la place que lui
+          donne son écart : un piège serré tombe en fin de partie. Certains gestes, comme l'eau du robinet ou les
+          recherches sur le web, ne servent qu'à ces duels.
         </p>
         <p>
-          Quelques Duels ★ comparent des secteurs entiers, sur un an en France : le numérique, les voitures, les
+          Quelques duels ★ comparent des secteurs entiers, sur un an en France : le numérique, les voitures, les
           bovins… Ce sont des cas pratiques de l'ADEME, dont le périmètre est rappelé sous leur nom. Ils ne sont pas
           tous mesurés de la même façon : le numérique compte la fabrication des appareils, où qu'ils soient
           fabriqués, alors que les autres sont des inventaires des émissions en France.
         </p>
         <p>
-          Chaque Duel du jour terminé fait grandir ta Série : le nombre de Duels du jour joués d’affilée. Si tu manques
-          un jour, elle retombe à zéro, sauf si un Joker la protège. Tu gagnes un Joker tous les{' '}
-          {REGLES.serie.palierDuJoker} jours de Série ({REGLES.serie.palierDuJoker}, {2 * REGLES.serie.palierDuJoker},{' '}
+          Chaque Duel du jour terminé fait grandir ta série : le nombre de Duels du jour joués d'affilée. Si tu manques
+          un jour, elle retombe à zéro, sauf si un joker la protège. Tu gagnes un joker tous les{' '}
+          {REGLES.serie.palierDuJoker} jours de série ({REGLES.serie.palierDuJoker}, {2 * REGLES.serie.palierDuJoker},{' '}
           {3 * REGLES.serie.palierDuJoker} jours…), et tu peux en garder {REGLES.serie.jokersMaximum}. Il sert tout seul,
-          un par jour manqué, et seulement s’il sauve ta Série : si tu manques plus de jours que tu n’as de Jokers, elle
-          repart de zéro et tes Jokers restent pour la suivante. Un jour protégé ne casse pas la Série, mais ne la fait
-          pas avancer : 10 jours joués, un jour protégé puis un jour joué, cela fait 11. Ta Série et tes Jokers sont
+          un par jour manqué, et seulement s'il sauve ta série : si tu manques plus de jours que tu n'as de jokers, elle
+          repart de zéro et tes jokers restent pour la suivante. Un jour protégé ne casse pas la série, mais ne la fait
+          pas avancer : 10 jours joués, un jour protégé puis un jour joué, cela fait 11. Ta série et tes jokers sont
           gardés dans ton navigateur, sur cet appareil.
         </p>
         <p>
-          Une fois ton Duel du jour joué, le Rang du jour te dit où tu te situes : « Tu as fait mieux ou autant que
-          x % des joueurs jusqu’ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
-          bouge au fil de la journée. Il n’apparaît qu’à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la
-          journée, et seule la première Partie du jour de chaque appareil compte, si elle se termine avant minuit. L’Entraînement
-          n’a pas de Rang.
+          Une fois ton Duel du jour joué, le rang du jour te dit où tu te situes : « Tu as fait mieux ou autant que
+          x % des joueurs jusqu'ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
+          bouge au fil de la journée. Il n'apparaît qu'à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la
+          journée, et seule la première partie du jour de chaque appareil compte, si elle se termine avant minuit. L'entraînement
+          n'a pas de rang.
         </p>
         <p>
-          Dans le Duel du jour comme à l’Entraînement, chaque réponse dévoile aussi la part des réponses identiques à la
+          Dans le Duel du jour comme à l'entraînement, chaque réponse dévoile aussi la part des réponses identiques à la
           tienne : « 72&nbsp;%
-          comme toi », avec une petite barre. Si tu as trouvé, c’est la part des bonnes réponses ; si tu t’es trompé,
+          comme toi », avec une petite barre. Si tu as trouvé, c'est la part des bonnes réponses ; si tu t'es trompé,
           celle des réponses fausses. Elle compte toutes les réponses données à cette paire de gestes, quel que soit le
-          jour, dans un sens ou dans l’autre (le jean face au pull, ou le pull face au jean). Ce sont des réponses et
-          non des joueurs : on peut retomber sur une même paire. Elle n’apparaît qu’à partir de{' '}
+          jour, dans un sens ou dans l'autre (le jean face au pull, ou le pull face au jean). Ce sont des réponses et
+          non des joueurs : on peut retomber sur une même paire. Elle n'apparaît qu'à partir de{' '}
           {REGLES.tauxDErreur.reponsesMinimum} réponses.
         </p>
       </>
@@ -173,39 +173,39 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          La Survie enchaîne les Duels jusqu'à ta première erreur : ton score est le nombre de Duels gagnés d'affilée.
-          Les Duels vont par Paliers : {DUELS_PAR_PALIER - 1} Duels de plus en plus serrés, puis un Boss, le{' '}
-          {DUELS_PAR_PALIER}e Duel. Réussis-le pour passer au Palier suivant. Le Palier 1 commence par les Duels les plus
-          faciles d'une Partie ; au Palier {PALIERS_DE_SURVIE.length}, qui se répète tant que tu ne te trompes pas, les
-          Duels sont aussi serrés que les derniers d'une Partie.
+          La Survie enchaîne les duels jusqu'à ta première erreur : ton score est le nombre de duels gagnés d'affilée.
+          Les duels vont par paliers : {DUELS_PAR_PALIER - 1} duels de plus en plus serrés, puis un boss, le{' '}
+          {DUELS_PAR_PALIER}e duel. Réussis-le pour passer au palier suivant. Le palier 1 commence par les duels les plus
+          faciles d'une partie ; au palier {PALIERS_DE_SURVIE.length}, qui se répète tant que tu ne te trompes pas, les
+          duels sont aussi serrés que les derniers d'une partie.
         </p>
         <p>
-          Le Boss est un Duel ★ {BOSS_THEMATIQUE}, de Difficulté {enOu(PALIERS_DE_SURVIE[0].bossThematique)} aux premiers
-          Paliers, {enOu(DERNIER_PALIER.bossThematique)} ensuite : chacun revient à son tour. Sinon, c'est un Duel tiré
-          au hasard, plus serré que ceux de son Palier. Une même paire de gestes ne revient jamais dans une Survie.
+          Le boss est un duel ★ {BOSS_THEMATIQUE}, de difficulté {enOu(PALIERS_DE_SURVIE[0].bossThematique)} aux premiers
+          paliers, {enOu(DERNIER_PALIER.bossThematique)} ensuite : chacun revient à son tour. Sinon, c'est un duel tiré
+          au hasard, plus serré que ceux de son palier. Une même paire de gestes ne revient jamais dans une Survie.
         </p>
         <p>
-          Si tu fermes le jeu, ta Survie t'attend : elle reprend au même Duel. Ton record, en Duels d'affilée, est
-          gardé dans ton navigateur, sur cet appareil. La Survie ne compte ni pour ta Série ni pour le Rang du jour, mais
-          ses réponses s'ajoutent à la part des réponses de chaque paire de gestes, comme celles de l'Entraînement.
+          Si tu fermes le jeu, ta Survie t'attend : elle reprend au même duel. Ton record, en duels d'affilée, est
+          gardé dans ton navigateur, sur cet appareil. La Survie ne compte ni pour ta série ni pour le rang du jour, mais
+          ses réponses s'ajoutent à la part des réponses de chaque paire de gestes, comme celles de l'entraînement.
         </p>
       </>
     ),
   },
   {
     id: 'conseils',
-    titre: 'Les Conseils de fin de Partie',
+    titre: 'Les conseils de fin de partie',
     contenu: (
       <>
         <p>
-          À la fin de chaque Partie, un Conseil propose une action concrète, liée à un geste de ta Partie, de
-          préférence à un Duel que tu as raté. Le jeu en compte {CONSEILS.length}, écrits par Duel Carbone : l'ADEME
-          publie des idées pour agir, mais pas de conseil chiffré pour chaque geste. Un même Conseil ne revient pas
-          avant {CONSEILS_RECENTS} Parties.
+          À la fin de chaque partie, un conseil propose une action concrète, liée à un geste de ta partie, de
+          préférence à un duel que tu as raté. Le jeu en compte {CONSEILS.length}, écrits par Duel Carbone : l'ADEME
+          publie des idées pour agir, mais pas de conseil chiffré pour chaque geste. Un même conseil ne revient pas
+          avant {CONSEILS_RECENTS} parties.
         </p>
         <p>
           Leurs chiffres ne sont jamais écrits à la main : ils sont calculés avec les mêmes valeurs de l'ADEME que les
-          Duels, pour ne jamais les contredire. Seules les hypothèses sont notre choix (2 repas par semaine, 10 km
+          duels, pour ne jamais les contredire. Seules les hypothèses sont notre choix (2 repas par semaine, 10 km
           pour aller au travail, 220 jours de travail par an…), et elles sont écrites dans le texte. Par exemple :
         </p>
         <p className="savoir__formule">
@@ -214,7 +214,7 @@ const PARTIES: PartieDeLecture[] = [
           {formaterEmpreinte(ECONOMIE_VEGETARIENNE)} de moins par an
         </p>
         <p>
-          Le Conseil l'arrondit (« environ {formaterEmpreinte(Math.round(ECONOMIE_VEGETARIENNE / 10) * 10)} ») et
+          Le conseil l'arrondit (« environ {formaterEmpreinte(Math.round(ECONOMIE_VEGETARIENNE / 10) * 10)} ») et
           renvoie vers une page de l'ADEME pour aller plus loin : une action de Nos Gestes Climat, ou les questions
           fréquentes d'Impact CO2. Les liens vers les actions de Nos Gestes Climat sont faits avec l'accord de l'ADEME.
         </p>
@@ -223,31 +223,31 @@ const PARTIES: PartieDeLecture[] = [
   },
   {
     id: 'animation',
-    titre: 'Jouer à plusieurs : le Mode animation',
+    titre: 'Jouer à plusieurs : le mode animation',
     contenu: (
       <>
         <p>
-          Pour un atelier, une Fresque du Climat ou une réunion d'équipe, le Mode animation fait jouer toute une salle
-          en direct. L'Animateur crée une Séance depuis son ordinateur ou son téléphone, sans compte, et la projette
+          Pour un atelier, une Fresque du Climat ou une réunion d'équipe, le mode animation fait jouer toute une salle
+          en direct. L'animateur crée une séance depuis son ordinateur ou son téléphone et la projette
           (ou pose son téléphone au milieu de la table) : jusqu'à{' '}
-          {REGLES.seance.participantsMax} Participants la rejoignent avec leur téléphone, en scannant un QR code, en
-          ouvrant le lien de la Séance ou en tapant son code. Il lance chaque Duel, sans chrono ; la réponse se révèle dès que tout le monde a répondu, ou
+          {REGLES.seance.participantsMax} participants la rejoignent avec leur téléphone, en scannant un QR code, en
+          ouvrant le lien de la séance ou en tapant son code. Il lance chaque duel, sans chrono ; la réponse se révèle dès que tout le monde a répondu, ou
           plus tôt s'il le décide : chacun voit alors s'il a trouvé, et la part de la salle qui a répondu comme lui. Sans
-          aucun téléphone, la Séance sert aussi de discussion collective : la salle débat de chaque Duel à voix haute.
+          aucun téléphone, la séance sert aussi de discussion collective : la salle débat de chaque duel à voix haute.
         </p>
         <p>
-          Une Séance compte {REGLES.nombreDeDuels} Duels, tirés comme ceux de l'Entraînement, du plus facile au plus serré,
-          avec toujours un Duel ★. Chacun prend un pseudo, et à partir de {REGLES.seance.participantsPourUnClassement}{' '}
-          Participants le classement s'affiche entre les Duels, puis à la fin avec les médailles. Les ex aequo partagent
+          Une séance compte {REGLES.nombreDeDuels} duels, tirés comme ceux de l'entraînement, du plus facile au plus serré,
+          avec toujours un duel ★. Chacun prend un pseudo, et à partir de {REGLES.seance.participantsPourUnClassement}{' '}
+          participants le classement s'affiche entre les duels, puis à la fin avec les médailles. Les ex aequo partagent
           leur rang, et le suivant compte tous ceux qui le précèdent : après deux premiers, on est 3e. L'or va au rang 1,
           l'argent au rang 2, le bronze au rang 3. La vitesse de réponse ne compte pas.
         </p>
         <p>
-          Une Séance ne compte ni pour ta série, ni pour ton record ; ses réponses s'ajoutent à la part des réponses de
-          chaque paire de gestes, comme celles d'une Partie.
+          Une séance ne compte ni pour ta série, ni pour ton record ; ses réponses s'ajoutent à la part des réponses de
+          chaque paire de gestes, comme celles d'une partie.
         </p>
         <p>
-          <a href={ADRESSES.animer}>Animer une Séance</a>. Ce qu'une Séance garde, et combien de temps : voir les{' '}
+          <a href={ADRESSES.animer}>Animer une séance</a>. Ce qu'une séance garde, et combien de temps : voir les{' '}
           <a href={ADRESSES.mentionsLegales}>mentions légales et la vie privée</a>.
         </p>
       </>
@@ -268,11 +268,11 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Parmi ses outils, <a href={IMPACT_CO2}>Impact CO2</a> mesure l'empreinte des objets et des gestes du
-          quotidien sur tout leur cycle de vie : fabrication, transport, usage, fin de vie.
+          quotidien tout au long de leur cycle de vie.
         </p>
         <p>
           Le jeu en garde une copie datée, mise à jour à la main : {NOMBRE_DE_GESTES} gestes (dont {NOMBRE_DE_RESERVES}{' '}
-          réservés aux Duels ★), construits à partir de {NOMBRE_DE_FICHES} fiches de l'ADEME.
+          réservés aux duels ★), construits à partir de {NOMBRE_DE_FICHES} fiches de l'ADEME.
         </p>
         <p className="savoir__citation">Source : ADEME, Impact CO2, données du {DATE_INSTANTANE}.</p>
         <p>
@@ -292,7 +292,7 @@ const PARTIES: PartieDeLecture[] = [
   { id: 'co2e', titre: "L'unité : le CO2e", contenu: <DefinitionCo2e niveau="h4" /> },
   {
     id: 'calcul',
-    titre: 'Le calcul : Geste = Équivalent × Quantité',
+    titre: 'Le calcul : geste = équivalent × quantité',
     contenu: (
       <>
         <p>
@@ -306,7 +306,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           La valeur par unité est toujours celle de l'ADEME, sans retouche : seule la quantité est notre choix, et
-          chaque geste l'affiche sous son nom. Après chaque Duel, un lien mène à la fiche ADEME de chaque geste ; ici,
+          chaque geste l'affiche sous son nom. Après chaque duel, un lien mène à la fiche ADEME de chaque geste ; ici,
           la <a href={STEAK.equivalent.url}>fiche ADEME du bœuf</a>.
         </p>
       </>
@@ -347,7 +347,7 @@ const PARTIES: PartieDeLecture[] = [
           L'électricité, enfin, est celle de la France. Pour tout ce qui en consomme pendant son usage (appareils,
           numérique, chauffage électrique, train, voiture électrique…), l'ADEME compte le mix électrique moyen
           français, l'un des moins carbonés d'Europe grâce au nucléaire et aux renouvelables. Dans un pays où
-          l'électricité vient davantage du charbon ou du gaz, les mêmes Gestes émettent plus, parfois plusieurs fois
+          l'électricité vient davantage du charbon ou du gaz, les mêmes gestes émettent plus, parfois plusieurs fois
           plus : les chiffres du jeu valent pour la France.
         </p>
       </>
@@ -355,19 +355,19 @@ const PARTIES: PartieDeLecture[] = [
   },
   {
     id: 'rappel',
-    titre: 'Le Rappel du matin',
+    titre: 'Le rappel du matin',
     contenu: (
       <>
         <p>
-          Chaque jour à {HEURE_DU_RAPPEL} h, heure de Paris, le Rappel du matin t’annonce par une notification que le nouveau Duel du
-          jour est prêt : « Duel Carbone n° … – C’est l’heure du Duel Carbone ! ⚔️ ». Le même pour tous, il ne
-          dévoile rien des Duels, et un toucher ouvre le jeu. S’il n’a pas pu t’arriver avant minuit (téléphone
-          éteint), il disparaît : tu ne recevras jamais l’annonce du Duel de la veille.
+          Chaque jour à {HEURE_DU_RAPPEL} h, heure de Paris, le rappel du matin t'annonce par une notification que le nouveau duel du
+          jour est prêt : « Duel Carbone n° … – C'est l'heure du Duel Carbone ! ⚔️ ». Le même pour tous, il ne
+          dévoile rien des duels, et un toucher ouvre le jeu. S'il n'a pas pu t'arriver avant minuit (téléphone
+          éteint), il disparaît : tu ne recevras jamais l'annonce du duel de la veille.
         </p>
         <p>
-          Tu le demandes toi-même, à la fin du Duel du jour ou ici, et tu l’arrêtes quand tu veux. Sur iPhone et
-          iPad, il faut d’abord installer le jeu sur l’écran d’accueil. Pour l’envoyer, le serveur garde l’adresse de
-          notification de ton appareil, sans rien savoir de tes Parties : le détail est dans les{' '}
+          Tu le demandes toi-même, à la fin du Duel du jour ou ici, et tu l'arrêtes quand tu veux. Sur iPhone et
+          iPad, il faut d'abord installer le jeu sur l'écran d'accueil. Pour l'envoyer, le serveur garde l'adresse de
+          notification de ton appareil, sans rien savoir de tes parties : le détail est dans les{' '}
           <a href={ADRESSES.mentionsLegales}>Mentions légales et vie privée</a>.
         </p>
         <ReglageRappel />
@@ -380,10 +380,10 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Pour ne manquer aucun Duel du jour, installe Duel Carbone sur l’écran d’accueil de ton téléphone : il
-          s’ouvre en un geste, en plein écran, comme une appli. Il fonctionne aussi hors ligne : une fois le jeu
+          Pour ne manquer aucun Duel du jour, installe Duel Carbone sur l'écran d'accueil de ton téléphone : il
+          s'ouvre en un geste, en plein écran, comme une appli. Il fonctionne aussi hors ligne : une fois le jeu
           ouvert, plus besoin de réseau pour jouer (dans le métro, en avion…). Rien à télécharger depuis un magasin
-          d’applications, et toujours ni compte ni cookie.
+          d'applications, et toujours ni compte ni cookie.
         </p>
         <GuideInstallation />
       </>
@@ -391,12 +391,12 @@ const PARTIES: PartieDeLecture[] = [
   },
   {
     id: 'empreinte',
-    titre: 'L’empreinte de ce jeu',
+    titre: "L'empreinte de ce jeu",
     contenu: (
       <>
         <p>
           Ce jeu a été codé avec l'aide d'une IA, Claude (d'Anthropic) : un humain pilote et valide, l'IA écrit le code
-          et l'explique. Cela consomme de l'électricité, dans les centres de données qui font tourner le modèle.
+          et l'explique. Cela consomme de l'électricité, dans les data-centers qui font tourner le modèle.
         </p>
         <p className="savoir__citation">
           Estimation au {formaterDate(DATE_DU_DECOMPTE)} : environ {kgIa('centrale')} kg CO2e, entre{' '}
@@ -413,8 +413,8 @@ const PARTIES: PartieDeLecture[] = [
           projet. La <a href={METHODE_EMPREINTE_IA}>méthode détaillée</a> est sur GitHub.
         </p>
         <p>
-          Cette estimation est aussi devenue un Geste du jeu, caché dans deux Duels ★. Ouvre l'œil : c'est le seul
-          chiffre d'un Duel qui ne vient pas de l'ADEME.
+          Cette estimation est aussi devenue un geste du jeu, caché dans deux duels ★. Ouvre l'œil : c'est le seul
+          chiffre d'un duel qui ne vient pas de l'ADEME.
         </p>
       </>
     ),

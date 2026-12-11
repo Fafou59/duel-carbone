@@ -127,6 +127,6 @@ export async function deposer(
     const ecriture = await base.prepare(ECRIRE).bind(...colonnes, compte, ligne.version).all()
     if (ecriture.results.length > 0) return rendu
   }
-  console.error('Compte : trop de dépôts en même temps, la Progression n’est pas enregistrée.')
+  console.error("Compte : trop de dépôts en même temps, la Progression n'est pas enregistrée.")
   return null
 }

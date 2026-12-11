@@ -47,7 +47,7 @@ describe('la catégorie de place', () => {
   })
 })
 
-describe('la catégorie de place, d’après le vrai Classement', () => {
+describe("la catégorie de place, d'après le vrai Classement", () => {
   const DUELS = genererPartie({
     gestes: GESTES_CALCULES,
     thematiques: DUELS_THEMATIQUES,
@@ -107,7 +107,7 @@ describe('les phrases', () => {
   })
 
   // « Un seul Duel » parle du Duel, pas du Participant : il est permis.
-  it('n’accorde rien au masculin ni au féminin (on ne sait rien du Participant)', () => {
+  it("n'accorde rien au masculin ni au féminin (on ne sait rien du Participant)", () => {
     for (const phrase of Object.values(PHRASES_DE_PLACE).flat()) {
       expect(phrase).not.toMatch(/\b(seule?(?! Duel)|placée?|prête?|arrivée?|concentrée?|premiers? ex aequo|dernière? place)\b/i)
     }
@@ -118,8 +118,8 @@ describe('les phrases', () => {
       const lues = Array.from({ length: CLASSEMENTS_INTERMEDIAIRES }, (_, index) => phraseDePlace(categorie, index))
       expect(new Set(lues).size).toBe(CLASSEMENTS_INTERMEDIAIRES)
     }
-    expect(phraseDePlace('seul-en-tete', 0)).toBe('Premier Duel, première place : joli départ !')
-    expect(phraseDePlace('podium', 8)).toBe('Sur le podium avant le Duel ultime : tiens bon !')
+    expect(phraseDePlace('seul-en-tete', 0)).toBe('Premier duel, première place : joli départ !')
+    expect(phraseDePlace('podium', 8)).toBe('Sur le podium avant le duel ultime : tiens bon !')
   })
 
   it('se rabat sur la plus proche hors des bornes', () => {

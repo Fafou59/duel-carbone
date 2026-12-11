@@ -48,7 +48,7 @@ function fauxServeur(statut = 200, corps: unknown = { cle: CLE }) {
 }
 
 describe('Le Rappel du matin, côté navigateur', () => {
-  it('lit la clé du serveur, et rien s’il ne répond pas ou pas en JSON (le site servi sans le serveur)', async () => {
+  it("lit la clé du serveur, et rien s'il ne répond pas ou pas en JSON (le site servi sans le serveur)", async () => {
     expect(await serviceDuRappel(null, fauxServeur(200, { cle: CLE }).faireFetch).lireLesInfos()).toEqual({ cle: CLE, essai: false })
     expect(await serviceDuRappel(null, fauxServeur(200, { cle: CLE, essai: true }).faireFetch).lireLesInfos()).toEqual({ cle: CLE, essai: true })
     expect(await serviceDuRappel(null, fauxServeur(503).faireFetch).lireLesInfos()).toBeNull()
@@ -56,7 +56,7 @@ describe('Le Rappel du matin, côté navigateur', () => {
     expect(await serviceDuRappel(null, html).lireLesInfos()).toBeNull()
   })
 
-  it('confie l’abonnement au serveur, avec la clé en octets', async () => {
+  it("confie l'abonnement au serveur, avec la clé en octets", async () => {
     const { push } = fauxPush()
     const { appels, faireFetch } = fauxServeur()
     expect(await serviceDuRappel(push, faireFetch).sAbonner(CLE)).toBe(true)
@@ -65,7 +65,7 @@ describe('Le Rappel du matin, côté navigateur', () => {
     expect(appels).toEqual([{ adresse: '/api/rappel/abonnement', methode: 'POST', corps: JSON_DE_L_ABONNEMENT }])
   })
 
-  it('défait l’abonnement si le serveur ne l’a pas pris : pas de Rappel imaginaire', async () => {
+  it("défait l'abonnement si le serveur ne l'a pas pris : pas de Rappel imaginaire", async () => {
     const f = fauxPush()
     const service = serviceDuRappel(f.push, fauxServeur(503).faireFetch)
     expect(await service.sAbonner(CLE)).toBe(false)
@@ -81,7 +81,7 @@ describe('Le Rappel du matin, côté navigateur', () => {
     expect(f.actuel()).toBeNull()
   })
 
-  it('à chaque ouverture, renvoie l’abonnement s’il existe, et rien sinon', async () => {
+  it("à chaque ouverture, renvoie l'abonnement s'il existe, et rien sinon", async () => {
     const abonne = fauxServeur()
     await serviceDuRappel(fauxPush('granted', true).push, abonne.faireFetch).renvoyer()
     expect(abonne.appels.map((a) => a.methode)).toEqual(['POST'])
@@ -93,7 +93,7 @@ describe('Le Rappel du matin, côté navigateur', () => {
     expect(sansAbonnement.appels).toEqual([])
   })
 
-  it('n’est actif qu’avec l’autorisation et un abonnement', async () => {
+  it("n'est actif qu'avec l'autorisation et un abonnement", async () => {
     expect(await serviceDuRappel(fauxPush('granted', true).push).estActif()).toBe(true)
     expect(await serviceDuRappel(fauxPush('granted', false).push).estActif()).toBe(false)
     expect(await serviceDuRappel(fauxPush('denied', true).push).estActif()).toBe(false)
@@ -112,13 +112,13 @@ describe('Le Rappel du matin, côté navigateur', () => {
   })
 })
 
-describe('« Non merci » à la carte du Rappel, gardé sur l’appareil', () => {
+describe("« Non merci » à la carte du Rappel, gardé sur l'appareil", () => {
   const stockage = (valeurs: Record<string, string> = {}): Stockage => ({
     getItem: (cle) => valeurs[cle] ?? null,
     setItem: (cle, valeur) => void (valeurs[cle] = valeur),
   })
 
-  it('propose la carte jusqu’au « Non merci », puis plus jamais', () => {
+  it("propose la carte jusqu'au « Non merci », puis plus jamais", () => {
     const s = stockage()
     expect(invitationAuRappelAProposer(s)).toBe(true)
     noterInvitationVue(s)
@@ -127,7 +127,7 @@ describe('« Non merci » à la carte du Rappel, gardé sur l’appareil', () =>
     expect(invitationAuRappelAProposer(s)).toBe(false)
   })
 
-  it('la montre une fois, une seule, à qui avait refusé l’ancienne invitation à installer', () => {
+  it("la montre une fois, une seule, à qui avait refusé l'ancienne invitation à installer", () => {
     const s = stockage({ [CLE_INSTALLATION]: 'ecartee' })
     expect(invitationAuRappelAProposer(s)).toBe(true)
     noterInvitationVue(s)
@@ -135,7 +135,7 @@ describe('« Non merci » à la carte du Rappel, gardé sur l’appareil', () =>
     expect(invitationAuRappelAProposer(s)).toBe(false)
   })
 
-  it('tolère un stockage absent ou qui refuse d’écrire', () => {
+  it("tolère un stockage absent ou qui refuse d'écrire", () => {
     const casse: Stockage = {
       getItem: () => {
         throw new Error('refusé')

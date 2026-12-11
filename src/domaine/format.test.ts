@@ -32,7 +32,7 @@ describe("Mise en forme d'une empreinte carbone", () => {
     expect(formaterEmpreinte(1_234_567)).toBe('1\u202f230 t CO2e')
   })
 
-  it('affiche en millions de tonnes au-delà d’un million de tonnes (les agrégats nationaux)', () => {
+  it("affiche en millions de tonnes au-delà d'un million de tonnes (les agrégats nationaux)", () => {
     expect(formaterEmpreinte(29_500_000_000)).toBe('29,5 millions de t CO2e')
     expect(formaterEmpreinte(1_200_000_000)).toBe('1,2 million de t CO2e')
   })
@@ -64,7 +64,7 @@ describe("Mise en forme d'une empreinte carbone", () => {
 })
 
 describe("Mise en forme d'un Rapport", () => {
-  it('arrondit à l’unité à partir de ×10', () => {
+  it("arrondit à l'unité à partir de ×10", () => {
     expect(formaterRapport(10.8)).toBe('×11')
   })
 

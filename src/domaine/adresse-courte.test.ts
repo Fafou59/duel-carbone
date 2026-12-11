@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { adresseAPartager, ancreDuCheminCourt } from './adresse-courte.ts'
 
-describe('l’adresse courte à taper à la main (duelcarbone.fr/rejoindre)', () => {
-  it('mène à la page du téléphone, avec le code s’il est dans l’adresse', () => {
+describe("l'adresse courte à taper à la main (duelcarbone.fr/rejoindre)", () => {
+  it("mène à la page du téléphone, avec le code s'il est dans l'adresse", () => {
     expect(ancreDuCheminCourt('/rejoindre')).toBe('#rejoindre')
     expect(ancreDuCheminCourt('/rejoindre/')).toBe('#rejoindre')
     expect(ancreDuCheminCourt('/Rejoindre')).toBe('#rejoindre')

@@ -70,7 +70,7 @@ function jusqua(etat: EtatSeance, phase: string, index?: number): EtatSeance {
   return courant
 }
 
-describe('le code d’une Séance', () => {
+describe("le code d'une Séance", () => {
   it('compte 6 caractères, sans 0 ni O, ni 1 ni I', () => {
     const hasard = hasardReproductible(1)
     for (let i = 0; i < 500; i++) {
@@ -81,7 +81,7 @@ describe('le code d’une Séance', () => {
     }
   })
 
-  it('se tape sans souci de casse ni d’espaces', () => {
+  it("se tape sans souci de casse ni d'espaces", () => {
     expect(normaliserCode(' k7rm 4p ')).toBe('K7RM4P')
     expect(normaliserCode('K7R-M4P')).toBe('K7RM4P')
     expect(normaliserCode('K7RM40')).toBeNull()
@@ -89,7 +89,7 @@ describe('le code d’une Séance', () => {
     expect(normaliserCode(42)).toBeNull()
   })
 
-  it('n’accepte comme jeton qu’au moins 22 caractères base64url', () => {
+  it("n'accepte comme jeton qu'au moins 22 caractères base64url", () => {
     expect(estUnJeton('abcdefghijklmnopqrstuv')).toBe(true)
     expect(estUnJeton('abc')).toBe(false)
     expect(estUnJeton('abcdefghijklmnopqrstu!')).toBe(false)
@@ -97,8 +97,8 @@ describe('le code d’une Séance', () => {
   })
 })
 
-describe('les étapes d’une Séance', () => {
-  it('vont de l’attente à la fin, avec un classement après les Duels 1 à 9 seulement', () => {
+describe("les étapes d'une Séance", () => {
+  it("vont de l'attente à la fin, avec un classement après les Duels 1 à 9 seulement", () => {
     let etat = avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo')
     const etapes = [etat.etape]
     while (etapeSuivante(etat)) {
@@ -117,7 +117,7 @@ describe('les étapes d’une Séance', () => {
     expect(etapes).toHaveLength(1 + 10 * 2 + 9 + 1)
   })
 
-  it('vont au bout, sans classement, dans une Séance créée avant qu’il devienne systématique', () => {
+  it("vont au bout, sans classement, dans une Séance créée avant qu'il devienne systématique", () => {
     let etat = avecParticipants(ancienneSansClassement(), 'A', 'B')
     const phases: string[] = []
     while (etapeSuivante(etat)) {
@@ -128,7 +128,7 @@ describe('les étapes d’une Séance', () => {
     expect(phases).toHaveLength(10 * 2 + 1)
   })
 
-  it('ne bougent pas si l’Animateur appuie deux fois depuis la même étape', () => {
+  it("ne bougent pas si l'Animateur appuie deux fois depuis la même étape", () => {
     const lance = avancer(avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo'))
     const revele = avancerSeance(lance, { phase: 'duel', index: 0 })
     expect(revele.etape).toEqual({ phase: 'revelation', index: 0 })
@@ -149,7 +149,7 @@ describe('les étapes d’une Séance', () => {
     expect(avancer(vide).etape).toEqual({ phase: 'duel', index: 0 })
   })
 
-  it('ne mettent le Classement en jeu qu’à partir de 2 Participants : à 0 ou 1, pas d’étape « classement »', () => {
+  it("ne mettent le Classement en jeu qu'à partir de 2 Participants : à 0 ou 1, pas d'étape « classement »", () => {
     expect(REGLES.seance.participantsPourUnClassement).toBe(2)
     const vide = creerSeance({ duels: DUELS })
     const seul = avecParticipants(vide, 'Camille')
@@ -161,7 +161,7 @@ describe('les étapes d’une Séance', () => {
     expect(classementEnJeu(avecParticipants(ancienneSansClassement(), 'A', 'B', 'C'))).toBe(false)
   })
 
-  it('continuent même s’il ne reste qu’un Participant (ou aucun) une fois lancées', () => {
+  it("continuent même s'il ne reste qu'un Participant (ou aucun) une fois lancées", () => {
     const lancee = avancer(avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo'))
     const seule = retirerParticipant(retirerParticipant(lancee, 1), 2)
     expect(avancer(seule).etape).toEqual({ phase: 'revelation', index: 0 })
@@ -188,7 +188,7 @@ describe('les Participants', () => {
     expect('participant' in sans && sans.participant.pseudo).toBeNull()
   })
 
-  it('reçoivent un numéro d’arrivée jamais réutilisé, même après un retrait', () => {
+  it("reçoivent un numéro d'arrivée jamais réutilisé, même après un retrait", () => {
     let etat = avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo')
     expect(etat.participants.map((p) => p.numero)).toEqual([1, 2])
     etat = retirerParticipant(etat, 2)
@@ -205,7 +205,7 @@ describe('les Participants', () => {
     expect(ajouterParticipant(pleine, 'Un de trop')).toEqual({ refus: 'pleine' })
   })
 
-  it('peuvent arriver en cours, jusqu’à la fin', () => {
+  it("peuvent arriver en cours, jusqu'à la fin", () => {
     const seance = avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo')
     const premier = (etat: EtatSeance) => {
       const arrivee = ajouterParticipant(etat, 'Retard')
@@ -231,7 +231,7 @@ describe('les Participants', () => {
 describe('les réponses', () => {
   const lancee = jusqua(avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo'), 'duel', 0)
 
-  it('se donnent une fois par Duel, sans changer d’avis', () => {
+  it("se donnent une fois par Duel, sans changer d'avis", () => {
     const une = repondre(lancee, 1, 0, faux(0))
     expect(une.reponses).toEqual([{ numero: 1, duel: 0, idChoisi: faux(0) }])
     expect(repondre(une, 1, 0, bon(0))).toBe(une)
@@ -242,7 +242,7 @@ describe('les réponses', () => {
     expect(repondre(revele, 2, 0, bon(0))).toBe(revele)
   })
 
-  it('ne valent que pour le Duel en cours, l’un de ses deux Gestes, et un Participant de la Séance', () => {
+  it("ne valent que pour le Duel en cours, l'un de ses deux Gestes, et un Participant de la Séance", () => {
     expect(repondre(lancee, 1, 1, bon(1))).toBe(lancee)
     expect(repondre(lancee, 1, 0, bon(1) === bon(0) ? faux(1) : bon(1))).toBe(lancee)
     expect(repondre(lancee, 42, 0, bon(0))).toBe(lancee)
@@ -272,7 +272,7 @@ describe('le score', () => {
     expect(scoreDuParticipant(etat, retard)).toEqual({ bonnes: 1, joues: 1 })
   })
 
-  it('ne donne rien à qui n’a pas répondu', () => {
+  it("ne donne rien à qui n'a pas répondu", () => {
     const etat = avancer(jusqua(avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo'), 'duel', 0))
     expect(scoreDuParticipant(etat, etat.participants[0])).toEqual({ bonnes: 0, joues: 1 })
     expect(duelsReveles(etat)).toBe(1)
@@ -320,7 +320,7 @@ describe('le Classement', () => {
     expect(rangs({ A: 0, B: 0, C: 0 })).toEqual([1, 1, 1])
   })
 
-  it('range les meilleurs d’abord, les ex aequo par pseudo', () => {
+  it("range les meilleurs d'abord, les ex aequo par pseudo", () => {
     const etat = seanceJouee({ Léo: [true, false], Camille: [true, true], Inès: [false, true], Hugo: [false, false], Adam: [true, true] })
     expect(classementDeLaSeance(etat).map((l) => [l.pseudo, l.bonnes, l.rang, l.exAequo])).toEqual([
       ['Adam', 2, 1, true],
@@ -357,7 +357,7 @@ describe('le Classement', () => {
     expect(classementDeLaSeance(etat, 1).every((l) => l.evolution === null)).toBe(true)
   })
 
-  it('se souvient du classement d’avant, pour l’animer : anciens scores, ancien ordre, anciens rangs', () => {
+  it("se souvient du classement d'avant, pour l'animer : anciens scores, ancien ordre, anciens rangs", () => {
     const etat = seanceJouee({ Camille: [true, false], Léo: [false, true], Inès: [false, true] })
     const avant = (reveles?: number) => classementAvant(classementDeLaSeance(etat, reveles)).map((l) => [l.pseudo, l.rang, l.bonnes])
     expect(classementDeLaSeance(etat).map((l) => [l.pseudo, l.bonnesAvant, l.bonnes])).toEqual([
@@ -416,17 +416,17 @@ describe('la salle', () => {
     })
   })
 
-  it('ne montre 0 % qu’à un Geste que personne n’a choisi', () => {
+  it("ne montre 0 % qu'à un Geste que personne n'a choisi", () => {
     const etat = revelee([])
     expect(partDeLaSalle(etat, 0).parGeste[bon(0)]).toEqual({ nombre: 0, pourcentage: 0 })
     expect(reponsesPourLeTauxDErreur(etat, 0)).toBeNull()
   })
 
-  it('ajoute ses réponses au Taux d’erreur de la paire', () => {
+  it("ajoute ses réponses au Taux d'erreur de la paire", () => {
     expect(reponsesPourLeTauxDErreur(revelee([bon(0), faux(0), faux(0)]), 0)).toEqual({ cle: cleDuDuel(DUELS[0]), reponses: 3, fausses: 2 })
   })
 
-  it('désigne les Duels qui l’ont le plus trompée, sans ceux où personne ne s’est trompé', () => {
+  it("désigne les Duels qui l'ont le plus trompée, sans ceux où personne ne s'est trompé", () => {
     let etat = jusqua(avecParticipants(creerSeance({ duels: DUELS }), 'A', 'B', 'C', 'D'), 'duel', 0)
     // Fausses réponses par Duel : 0, 3, 1, 3, 2 (sur 4).
     const fausses = [0, 3, 1, 3, 2]

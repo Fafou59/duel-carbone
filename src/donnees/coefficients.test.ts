@@ -19,7 +19,7 @@ describe("Coefficients d'équilibrage du vrai catalogue", () => {
   })
 
   it(
-    'font apparaître le Geste le moins vu dans au moins 80 % des Parties d’un Geste moyen (2 000 Parties simulées)',
+    "font apparaître le Geste le moins vu dans au moins 80 % des Parties d'un Geste moyen (2 000 Parties simulées)",
     { timeout: 60_000 },
     () => {
       const frequences = frequencesDApparition(GESTES_CALCULES, {

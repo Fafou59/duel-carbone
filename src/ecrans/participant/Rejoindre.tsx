@@ -70,16 +70,16 @@ export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, ser
 
   // Ce que l'on dit sous le code, selon la réponse du serveur.
   let etatDuCode: string | null = null
-  if (saisie.trim() && !code && saisie.replace(/[\s-]/g, '').length >= LONGUEUR_DU_CODE) etatDuCode = 'Ce code n’existe pas : vérifie-le sur l’écran.'
-  else if (informations === 'lecture') etatDuCode = 'On cherche la Séance…'
-  else if (informations === 'inconnue') etatDuCode = 'Aucune Séance avec ce code : vérifie-le sur l’écran.'
-  else if (informations === 'injoignable') etatDuCode = 'La Séance ne répond pas : vérifie ta connexion, puis réessaie.'
-  else if (seance && !ouverte) etatDuCode = 'Cette Séance est terminée : on ne peut plus la rejoindre.'
+  if (saisie.trim() && !code && saisie.replace(/[\s-]/g, '').length >= LONGUEUR_DU_CODE) etatDuCode = "Ce code n'existe pas : vérifie-le sur l'écran."
+  else if (informations === 'lecture') etatDuCode = 'On cherche la séance…'
+  else if (informations === 'inconnue') etatDuCode = "Aucune séance avec ce code : vérifie-le sur l'écran."
+  else if (informations === 'injoignable') etatDuCode = 'La séance ne répond pas : vérifie ta connexion, puis réessaie.'
+  else if (seance && !ouverte) etatDuCode = 'Cette séance est terminée : on ne peut plus la rejoindre.'
 
   return (
     <section className="telephone__rejoindre" aria-labelledby={`${id}-titre`}>
       <h2 id={`${id}-titre`} ref={refTitre} tabIndex={-1}>
-        Rejoindre la Séance
+        Rejoindre la séance
       </h2>
       {message && (
         <p className="telephone__message" role="alert">
@@ -87,7 +87,7 @@ export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, ser
         </p>
       )}
       <form className="telephone__formulaire" onSubmit={soumettre} noValidate>
-        <label htmlFor={`${id}-code`}>Code de la Séance</label>
+        <label htmlFor={`${id}-code`}>Code de la séance</label>
         <input
           id={`${id}-code`}
           className="telephone__code"
@@ -101,12 +101,12 @@ export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, ser
           aria-describedby={`${id}-aide-code`}
         />
         <p id={`${id}-aide-code`} className="telephone__aide" aria-live="polite">
-          {etatDuCode ?? 'Rempli tout seul quand tu scannes le QR code ; sinon, tape celui de l’écran.'}
+          {etatDuCode ?? "Rempli tout seul quand tu scannes le QR code ; sinon, tape celui de l'écran."}
         </p>
 
         {avecClassement && ouverte && (
           <>
-            <label htmlFor={`${id}-pseudo`}>Ton pseudo (affiché au Classement)</label>
+            <label htmlFor={`${id}-pseudo`}>Ton pseudo (affiché au classement)</label>
             <input
               id={`${id}-pseudo`}
               value={pseudo}
@@ -125,7 +125,7 @@ export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, ser
             <p id={`${id}-aide-pseudo`} className={erreurPseudo ? 'telephone__aide telephone__aide--erreur' : 'telephone__aide'}>
               {erreurPseudo
                 ? `Choisis un pseudo, de ${maximum} caractères au plus.`
-                : `${maximum} caractères au plus (${[...pseudo].length}/${maximum}). Il est effacé à la fin de la Séance.`}
+                : `${maximum} caractères au plus (${[...pseudo].length}/${maximum}). Il est effacé à la fin de la séance.`}
             </p>
           </>
         )}

@@ -8,18 +8,18 @@ import type { Guide } from '../navigateur/installation.ts'
 export const ETAPES: Record<Guide, string[]> = {
   'firefox-android': [
     'Touche ⋮ en bas à droite, puis « Plus ».',
-    'Touche « Ajouter l’application à l’écran d’accueil ».',
+    "Touche « Ajouter l'application à l'écran d'accueil ».",
     'Confirme avec « Ajouter ».',
   ],
   'safari-ios': [
     'Touche ⋯ puis « Partager » (ou directement le bouton Partager).',
-    'Fais défiler et touche « Sur l’écran d’accueil ».',
+    "Fais défiler et touche « Sur l'écran d'accueil ».",
     'Laisse « Ouvrir comme app web » activé et touche « Ajouter ».',
   ],
   'ios-autre': [
-    'Touche le bouton Partager de la barre d’adresse.',
-    'Touche « Sur l’écran d’accueil ».',
+    "Touche le bouton Partager de la barre d'adresse.",
+    "Touche « Sur l'écran d'accueil ».",
     'Touche « Ajouter ».',
   ],
-  'mobile-autre': ['Ouvre le menu de ton navigateur.', 'Cherche « Ajouter à l’écran d’accueil » ou « Installer ».'],
+  'mobile-autre': ['Ouvre le menu de ton navigateur.', "Cherche « Ajouter à l'écran d'accueil » ou « Installer »."],
 }

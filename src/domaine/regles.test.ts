@@ -8,7 +8,7 @@ describe('Règles du jeu : la courbe de difficulté', () => {
     expect(tranches).toHaveLength(REGLES.nombreDeDuels)
   })
 
-  it('part du plafond au Duel 1 et descend jusqu’au plancher au dernier Duel', () => {
+  it("part du plafond au Duel 1 et descend jusqu'au plancher au dernier Duel", () => {
     expect(tranches[0].max).toBe(REGLES.plafond)
     expect(tranches.at(-1)!.min).toBe(REGLES.plancher)
   })

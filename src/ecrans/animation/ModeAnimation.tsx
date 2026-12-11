@@ -96,7 +96,7 @@ export function ModeAnimation({
       setEtat({
         ecran: 'creation',
         enCreation: false,
-        erreur: 'La Séance n’a pas pu être créée. Vérifie la connexion à Internet, puis réessaie.',
+        erreur: "La séance n'a pas pu être créée. Vérifie la connexion à Internet, puis réessaie.",
       })
       return
     }
@@ -118,7 +118,7 @@ export function ModeAnimation({
     return (
       <div className="an">
         <main className="an-message">
-          <p role="status">Reprise de la Séance en cours…</p>
+          <p role="status">Reprise de la séance en cours…</p>
         </main>
       </div>
     )
@@ -151,8 +151,8 @@ export function ModeAnimation({
           </a>
         </p>
         <div className="an-creation__centre">
-          <h1>Animer une Séance</h1>
-          <p className="an-creation__intro">Projette les Duels, chacun répond sur son téléphone.</p>
+          <h1>Animer une séance</h1>
+          <p className="an-creation__intro">Projette les duels, chacun répond sur son téléphone.</p>
           {etat.erreur && (
             <p className="an-erreur" role="alert">
               {etat.erreur}
@@ -160,7 +160,7 @@ export function ModeAnimation({
           )}
           <div className="an-creation__boutons">
             <button type="button" className="bouton" disabled={etat.enCreation} onClick={() => void creer()}>
-              {etat.enCreation ? 'Création de la Séance…' : 'Créer la Séance'}
+              {etat.enCreation ? 'Création de la séance…' : 'Créer la séance'}
             </button>
             <CommentCaMarche />
           </div>

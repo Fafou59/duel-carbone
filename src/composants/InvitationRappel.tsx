@@ -28,12 +28,12 @@ const aideIci = () => aideAuDeblocage(navigator.userAgent, navigator.maxTouchPoi
 function Message({ rappel, aide }: { rappel: Rappel; aide: string }) {
   switch (rappel.etat) {
     case 'actif':
-      return <p>✓ C’est noté : le Rappel du matin arrivera demain à 7 h. Tu peux l’arrêter quand tu veux.</p>
+      return <p>✓ C'est noté : le rappel du matin arrivera demain à 7 h. Tu peux l'arrêter quand tu veux.</p>
     case 'bloque':
       return (
         <>
           <p>
-            <strong>Le Rappel n’est pas activé :</strong> ton navigateur bloque les notifications de Duel Carbone.
+            <strong>Le rappel n'est pas activé :</strong> ton navigateur bloque les notifications de Duel Carbone.
           </p>
           <p>{aide} Puis touche « Réessayer ».</p>
         </>
@@ -41,18 +41,18 @@ function Message({ rappel, aide }: { rappel: Rappel; aide: string }) {
     case 'ignore':
       return (
         <p>
-          <strong>Le Rappel n’est pas activé :</strong> tu n’as pas autorisé les notifications. Touche à nouveau le
+          <strong>Le rappel n'est pas activé :</strong> tu n'as pas autorisé les notifications. Touche à nouveau le
           bouton pour réessayer.
         </p>
       )
     case 'echec':
       return (
         <p>
-          <strong>Le Rappel n’a pas pu être activé</strong> (le serveur ne répond pas). Réessaie un peu plus tard.
+          <strong>Le rappel n'a pas pu être activé</strong> (le serveur ne répond pas). Réessaie un peu plus tard.
         </p>
       )
     default:
-      return rappel.arrete ? <p>Le Rappel est arrêté : tu ne recevras plus de notification.</p> : null
+      return rappel.arrete ? <p>Le rappel est arrêté : tu ne recevras plus de notification.</p> : null
   }
 }
 
@@ -64,16 +64,16 @@ function Boutons({ rappel, children }: { rappel: Rappel; children?: ReactNode })
       <>
         <div className="installation__actions">
           <button type="button" className="bouton bouton--secondaire" onClick={rappel.arreter}>
-            Arrêter le Rappel
+            Arrêter le rappel
           </button>
           {rappel.essai && (
             // Sur les aperçus seulement (le serveur le dit) : la tâche de 7 h n'y tourne pas.
             <button type="button" className="bouton bouton--secondaire" onClick={() => void rappel.essayer().then((ok) => setEssai(ok ? 'envoye' : 'echec'))}>
-              Essai : m’envoyer le Rappel dans 10 s
+              Essai : m'envoyer le rappel dans 10 s
             </button>
           )}
         </div>
-        {essai && <p>{essai === 'envoye' ? 'Envoi demandé : ferme le jeu, le Rappel arrive dans 10 s.' : 'L’essai n’a pas pu être demandé.'}</p>}
+        {essai && <p>{essai === 'envoye' ? 'Envoi demandé : ferme le jeu, le rappel arrive dans 10 s.' : "L'essai n'a pas pu être demandé."}</p>}
       </>
     )
   }
@@ -83,7 +83,7 @@ function Boutons({ rappel, children }: { rappel: Rappel; children?: ReactNode })
     <div className="installation__actions">
       {/* aria-disabled plutôt que disabled : le bouton garde le focus du clavier pendant la demande. */}
       <button type="button" className="bouton" aria-disabled={enCours || undefined} onClick={enCours ? undefined : rappel.activer}>
-        {enCours ? 'Activation…' : reessayer ? 'Réessayer' : 'Activer le Rappel'}
+        {enCours ? 'Activation…' : reessayer ? 'Réessayer' : 'Activer le rappel'}
       </button>
       {children}
     </div>
@@ -143,14 +143,14 @@ export function InvitationRappelVue({ rappel, situation, onEcarter, mesurer, aid
     }
     return (
       <section className="installation" aria-labelledby="rappel-titre">
-        <h3 id="rappel-titre">Ne rate pas le Duel de demain</h3>
+        <h3 id="rappel-titre">Ne rate pas le duel de demain</h3>
         <p>
-          Pour recevoir le Rappel du matin, chaque jour à 7 h, installe d’abord Duel Carbone sur ton écran d’accueil, puis
+          Pour recevoir le rappel du matin, chaque jour à 7 h, installe d'abord Duel Carbone sur ton écran d'accueil, puis
           ouvre-le depuis là : le jeu te le proposera.
         </p>
         <div className="installation__actions">
           <button type="button" className="bouton" aria-expanded={deplie} aria-controls={idEtapes} onClick={basculer}>
-            Comment l’installer ?
+            Comment l'installer ?
           </button>
           {boutonNonMerci}
         </div>
@@ -165,9 +165,9 @@ export function InvitationRappelVue({ rappel, situation, onEcarter, mesurer, aid
 
   return (
     <section className="installation" aria-labelledby="rappel-titre">
-      <h3 id="rappel-titre">Ne rate pas le Duel de demain</h3>
+      <h3 id="rappel-titre">Ne rate pas le duel de demain</h3>
       {rappel.etat !== 'actif' && (
-        <p>Chaque jour à 7 h, le Rappel du matin t’annonce le nouveau Duel par une notification. Rien d’autre, et tu l’arrêtes quand tu veux.</p>
+        <p>Chaque jour à 7 h, le rappel du matin t'annonce le nouveau duel par une notification. Rien d'autre, et tu l'arrêtes quand tu veux.</p>
       )}
       <div role="status" className="rappel__message">
         <Message rappel={rappel} aide={aide} />
@@ -221,21 +221,21 @@ export function ReglageRappel({ service, mesurer = mesurerPourDeVrai }: PropsBra
     case 'chargement':
       return null
     case 'indisponible':
-      return <p>Le Rappel est indisponible pour le moment (le serveur ne répond pas). Réessaie plus tard.</p>
+      return <p>Le rappel est indisponible pour le moment (le serveur ne répond pas). Réessaie plus tard.</p>
     case 'sans-push':
-      return <p>Ce navigateur ne sait pas recevoir de notifications : pas de Rappel sur cet appareil.</p>
+      return <p>Ce navigateur ne sait pas recevoir de notifications : pas de rappel sur cet appareil.</p>
     case 'installer-d-abord':
       return (
         <p>
-          Sur iPhone et iPad, installe d’abord Duel Carbone sur ton écran d’accueil (voir « Installer le jeu »), puis
-          ouvre-le depuis là pour activer le Rappel.
+          Sur iPhone et iPad, installe d'abord Duel Carbone sur ton écran d'accueil (voir « Installer le jeu »), puis
+          ouvre-le depuis là pour activer le rappel.
         </p>
       )
     default:
       return (
         <div className="rappel-reglage">
           <div role="status" className="rappel__message">
-            {rappel.etat === 'actif' ? <p>✓ Le Rappel du matin est activé sur cet appareil.</p> : <Message rappel={rappel} aide={aideIci()} />}
+            {rappel.etat === 'actif' ? <p>✓ Le rappel du matin est activé sur cet appareil.</p> : <Message rappel={rappel} aide={aideIci()} />}
           </div>
           <Boutons rappel={rappel} />
         </div>

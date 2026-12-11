@@ -275,6 +275,23 @@
 }
 
 /* L'Entraînement et la Survie côte à côte, au même rang (avant le Duel du jour). */
+/* La Séance à plusieurs, sous la Survie : le bouton et sa description, centrés. */
+.accueil__seance {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.accueil__seance .bouton {
+  justify-self: center;
+  text-decoration: none;
+}
+
+.accueil__seance p {
+  margin: 0;
+}
+
 .accueil__boutons {
   display: flex;
   flex-wrap: wrap;

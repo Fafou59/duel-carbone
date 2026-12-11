@@ -12,7 +12,7 @@ describe('Catalogue des Conseils', () => {
     expect(new Set(CONSEILS.map((c) => c.id)).size).toBe(28)
   })
 
-  it('n’a que des Gestes déclencheurs du catalogue', () => {
+  it("n'a que des Gestes déclencheurs du catalogue", () => {
     const catalogue = new Set(GESTES.map((g) => g.id))
     const inconnus = CONSEILS.flatMap((c) => c.declencheurs.filter((id) => !catalogue.has(id)).map((id) => `${c.id} : ${id}`))
     expect(inconnus).toEqual([])
@@ -24,14 +24,14 @@ describe('Catalogue des Conseils', () => {
     expect(sansDeclencheur).toEqual([])
   })
 
-  it('renvoie vers une page de l’ADEME : une action Nos Gestes Climat ou une page d’Impact CO2', () => {
+  it("renvoie vers une page de l'ADEME : une action Nos Gestes Climat ou une page d'Impact CO2", () => {
     for (const c of CONSEILS) {
       expect(c.lien.url, c.id).toMatch(/^https:\/\/(nosgestesclimat\.fr\/actions\/|impactco2\.fr\/)/)
       expect(c.lien.titre, c.id).not.toBe('')
     }
   })
 
-  it('ne renvoie vers la FAQ d’Impact CO2 que faute d’action Nos Gestes Climat proche (issue 126)', () => {
+  it("ne renvoie vers la FAQ d'Impact CO2 que faute d'action Nos Gestes Climat proche (issue 126)", () => {
     // La FAQ n'a pas de lien direct vers chaque question : une action de Nos Gestes Climat est toujours préférée.
     const versLaFaq = CONSEILS.filter((c) => c.lien.url.startsWith('https://impactco2.fr/doc/')).map((c) => c.id)
     expect(versLaFaq).toEqual(['boisson-soja', 'teletravail'])
@@ -45,7 +45,7 @@ describe('Catalogue des Conseils', () => {
     }
   })
 
-  it('n’écrit aucun chiffre ADEME en dur : hors repères, seuls restent les hypothèses du texte', () => {
+  it("n'écrit aucun chiffre ADEME en dur : hors repères, seuls restent les hypothèses du texte", () => {
     // Les nombres admis hors repères : quantités, distances, fréquences et durées choisies pour le Conseil.
     const HYPOTHESES = new Set(['1', '2', '3', '4', '10', '30', '40', '100', '150', '220', '400', '1,5', '2050'])
     for (const c of CONSEILS) {

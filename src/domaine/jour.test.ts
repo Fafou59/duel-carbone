@@ -20,7 +20,7 @@ describe('Le jour du Duel : minuit, heure de Paris, quel que soit le fuseau du j
     expect(jourDeParis(new Date('2026-07-01T22:00:00Z'))).toBe('2026-07-02')
   })
 
-  it('compte les jours, y compris d’un mois et d’une année à l’autre', () => {
+  it("compte les jours, y compris d'un mois et d'une année à l'autre", () => {
     expect(decalerJour('2026-12-31', 1)).toBe('2027-01-01')
     expect(decalerJour('2027-03-01', -1)).toBe('2027-02-28')
     expect(joursEntre('2026-11-12', '2027-11-12')).toBe(365)
@@ -32,14 +32,14 @@ describe('Le jour du Duel : minuit, heure de Paris, quel que soit le fuseau du j
     expect(numeroDuJour('2026-11-14')).toBe(1)
   })
 
-  it('ne descend jamais sous le n° 1 : les jours de test d’avant le lancement s’affichent aussi « n° 1 »', () => {
+  it("ne descend jamais sous le n° 1 : les jours de test d'avant le lancement s'affichent aussi « n° 1 »", () => {
     expect(numeroDuJour(decalerJour(PREMIER_JOUR, -1))).toBe(1)
     expect(numeroDuJour(decalerJour(PREMIER_JOUR, -3))).toBe(1)
     expect(numeroDuJour(decalerJour(PREMIER_JOUR, 11))).toBe(12)
   })
 })
 
-describe('Le compte à rebours jusqu’au prochain Duel du jour (minuit à Paris)', () => {
+describe("Le compte à rebours jusqu'au prochain Duel du jour (minuit à Paris)", () => {
   it('compte les secondes restantes avant minuit, heure de Paris', () => {
     // 22 h 00 min 00 s à Paris en hiver (UTC + 1) : il reste 2 heures.
     expect(secondesAvantMinuitAParis(new Date('2026-11-20T21:00:00Z'))).toBe(7200)
@@ -47,7 +47,7 @@ describe('Le compte à rebours jusqu’au prochain Duel du jour (minuit à Paris
     expect(secondesAvantMinuitAParis(new Date('2026-07-01T21:59:30Z'))).toBe(30)
   })
 
-  it('s’affiche en heures, minutes et secondes', () => {
+  it("s'affiche en heures, minutes et secondes", () => {
     expect(formaterDuree(7200)).toBe('2 h 00 min 00 s')
     expect(formaterDuree(3 * 3600 + 5 * 60 + 9)).toBe('3 h 05 min 09 s')
   })

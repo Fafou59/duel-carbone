@@ -49,11 +49,11 @@ type Message = { sorte: 'info' | 'probleme'; texte: string } | null
 type Vue = 'reglages' | 'confirmation' | 'autre-compte'
 
 const PLUS_CONNECTE =
-  'Cet appareil n’était plus connecté à ton compte. Ta progression est restée ici : reconnecte-toi pour la ranger dans ton compte.'
+  "Cet appareil n'était plus connecté à ton compte. Ta progression est restée ici : reconnecte-toi pour la ranger dans ton compte."
 
-const JOKER_OFFERT = '🃏 Un Joker t’est offert : il protégera ta Série si tu manques un jour.'
-const JOKERS_AU_MAXIMUM = `Tu as déjà ${REGLES.serie.jokersMaximum} Jokers, le maximum.`
-const SANS_REPONSE_RIEN_CHANGE = 'Le serveur ne répond pas. Rien n’a changé : réessaie dans un moment.'
+const JOKER_OFFERT = "🃏 Un joker t'est offert : il protégera ta série si tu manques un jour."
+const JOKERS_AU_MAXIMUM = `Tu as déjà ${REGLES.serie.jokersMaximum} jokers, le maximum.`
+const SANS_REPONSE_RIEN_CHANGE = "Le serveur ne répond pas. Rien n'a changé : réessaie dans un moment."
 
 const SANS_REPONSE = 'Le serveur ne répond pas. Réessaie dans un moment ; tu peux continuer à jouer sans compte.'
 
@@ -139,10 +139,10 @@ export function EcranCompte({
   const connecter = async (nouveau: EtatDuCompte, cree: boolean) => {
     mesurer(cree ? 'compte/cree' : 'compte/connecte')
     changerDEtat(nouveau, { sorte: 'info', texte: 'Un instant, ta progression arrive…' })
-    const accueil = cree ? 'C’est fait : ton compte est créé.' : 'Te revoilà : cet appareil est connecté.'
+    const accueil = cree ? "C'est fait : ton compte est créé." : 'Te revoilà : cet appareil est connecté.'
     const resultat = await synchronisation.synchroniser()
     if (resultat === null) {
-      setMessage({ sorte: 'info', texte: `${accueil} Ta progression n’a pas encore pu y être rangée : le jeu réessaiera à ta prochaine partie.` })
+      setMessage({ sorte: 'info', texte: `${accueil} Ta progression n'a pas encore pu y être rangée : le jeu réessaiera à ta prochaine partie.` })
     } else if (recevoir(resultat, nouveau)) {
       const joker = resultat.joker === 'gagne' ? ` ${JOKER_OFFERT}` : resultat.joker === 'maximum' ? ` ${JOKERS_AU_MAXIMUM}` : ''
       setMessage({ sorte: 'info', texte: `${accueil} Ta progression y est à jour.${joker}` })
@@ -161,8 +161,8 @@ export function EcranCompte({
       {etat === null && (
         <p className="compte__chapo" role="status">
           {relie
-            ? 'Le serveur ne répond pas : tu es peut-être hors ligne. Rien n’est perdu : cet appareil garde ta progression, et ton compte se mettra à jour à ton retour en ligne. Tu peux continuer à jouer.'
-            : 'Le compte n’est pas disponible pour le moment. Tu peux continuer à jouer sans compte : ta progression reste sur cet appareil.'}
+            ? "Le serveur ne répond pas : tu es peut-être hors ligne. Rien n'est perdu : cet appareil garde ta progression, et ton compte se mettra à jour à ton retour en ligne. Tu peux continuer à jouer."
+            : "Le compte n'est pas disponible pour le moment. Tu peux continuer à jouer sans compte : ta progression reste sur cet appareil."}
         </p>
       )}
       {etat && !etat.connecte && (
@@ -189,7 +189,7 @@ export function EcranCompte({
             if (resultat === 'fait') {
               mesurer('compte/deconnecte')
               onOubliee?.()
-              deconnecte(etat.cleDeSite, { sorte: 'info', texte: 'C’est fait : cet appareil est déconnecté, et ta progression t’attend dans ton compte.' })
+              deconnecte(etat.cleDeSite, { sorte: 'info', texte: "C'est fait : cet appareil est déconnecté, et ta progression t'attend dans ton compte." })
             } else if (resultat === null) {
               setMessage({
                 sorte: 'probleme',
@@ -207,13 +207,13 @@ export function EcranCompte({
           onRemplacee={(resultat) => {
             if (recevoir(resultat, etat)) {
               setVue('reglages')
-              setMessage({ sorte: 'info', texte: `C’est fait : cet appareil a maintenant ta progression.${resultat.joker === 'gagne' ? ` ${JOKER_OFFERT}` : ''}` })
+              setMessage({ sorte: 'info', texte: `C'est fait : cet appareil a maintenant ta progression.${resultat.joker === 'gagne' ? ` ${JOKER_OFFERT}` : ''}` })
               requestAnimationFrame(() => titre.current?.focus())
             } else if (resultat === null) setMessage({ sorte: 'probleme', texte: SANS_REPONSE_RIEN_CHANGE })
           }}
           onAnnule={(fait) =>
             fait
-              ? deconnecte(etat.cleDeSite, { sorte: 'info', texte: 'C’est annulé : cet appareil n’est pas connecté, et garde la progression qui s’y trouvait.' })
+              ? deconnecte(etat.cleDeSite, { sorte: 'info', texte: "C'est annulé : cet appareil n'est pas connecté, et garde la progression qui s'y trouvait." })
               : setMessage({ sorte: 'probleme', texte: SANS_REPONSE_RIEN_CHANGE })
           }
         />
@@ -281,7 +281,7 @@ function Connexion({
     if (enCours) return false
     const propre = normaliserAdresse(adresse)
     if (!estUneAdresse(propre)) {
-      setMessage({ sorte: 'probleme', texte: 'Cette adresse e-mail semble incomplète. Vérifie-la (par exemple : prenom@exemple.fr).' })
+      setMessage({ sorte: 'probleme', texte: 'Cette adresse mail semble incomplète. Vérifie-la (par exemple : prenom@exemple.fr).' })
       return false
     }
     void envoyer(propre, jeton, widget)
@@ -308,9 +308,9 @@ function Connexion({
     }
     else if (typeof reponse === 'object' && reponse) {
       // Sur un aperçu seulement : de quoi comprendre un réglage de travers.
-      setMessage({ sorte: 'probleme', texte: `L’e-mail n’est pas parti. Raison : ${reponse.envoiRefuse}.` })
+      setMessage({ sorte: 'probleme', texte: `Le mail n'est pas parti. Raison : ${reponse.envoiRefuse}.` })
     }
-    else if (reponse === 'verification') setMessage({ sorte: 'probleme', texte: 'La vérification anti-robots n’a pas abouti. Réessaie.' })
+    else if (reponse === 'verification') setMessage({ sorte: 'probleme', texte: "La vérification anti-robots n'a pas abouti. Réessaie." })
     else setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
   }
 
@@ -319,7 +319,7 @@ function Connexion({
     if (enCours) return
     const propre = lireCode(code)
     if (!propre) {
-      setMessage({ sorte: 'probleme', texte: `Le code a ${COMPTE.chiffresDuCode} chiffres. Recopie-le depuis l’e-mail.` })
+      setMessage({ sorte: 'probleme', texte: `Le code a ${COMPTE.chiffresDuCode} chiffres. Recopie-le depuis le mail.` })
       return
     }
     setEnCours(true)
@@ -327,7 +327,7 @@ function Connexion({
     const reponse = await serveur.seConnecter(adresse, propre)
     setEnCours(false)
     if (reponse === 'refuse') {
-      setMessage({ sorte: 'probleme', texte: 'Ce code n’est pas le bon, ou il a expiré. Vérifie-le, ou demande-en un nouveau.' })
+      setMessage({ sorte: 'probleme', texte: "Ce code n'est pas le bon, ou il a expiré. Vérifie-le, ou demande-en un nouveau." })
     } else if (reponse === null) setMessage({ sorte: 'probleme', texte: SANS_REPONSE })
     else onConnecte({ connecte: true, adresse: reponse.adresse, cleDeSite }, reponse.nouveau)
   }
@@ -335,8 +335,8 @@ function Connexion({
   return (
     <>
       <p className="compte__chapo">
-        Avec un compte, ta Série et ton Carnet te suivent sur tous tes appareils, même si ce navigateur oublie tout.
-        C’est facultatif : le jeu se joue entièrement sans.
+        Avec un compte, ta série et ton carnet te suivent sur tous tes appareils, même si ce navigateur oublie tout.
+        C'est facultatif : le jeu se joue entièrement sans.
       </p>
 
       {etape === 'adresse' ? (
@@ -352,9 +352,9 @@ function Connexion({
       ) : (
         <form className="compte__carte" onSubmit={verifier} noValidate>
           <p role="status">
-            Si l’adresse <b>{adresse}</b> est juste, un code vient d’y partir. Il est valable {COMPTE.minutesDuCode} minutes.
+            Si l'adresse <b>{adresse}</b> est juste, un code vient d'y partir. Il est valable {COMPTE.minutesDuCode} minutes.
           </p>
-          <label htmlFor={`${id}-code`}>Le code reçu par e-mail</label>
+          <label htmlFor={`${id}-code`}>Le code reçu par mail</label>
           <div className="compte__ligne">
             <input
               id={`${id}-code`}
@@ -384,7 +384,7 @@ function Connexion({
               setEtape('adresse')
             }}
           >
-            Changer d’adresse ou redemander un code
+            Changer d'adresse ou redemander un code
           </button>
         </form>
       )}
@@ -449,8 +449,8 @@ function FormulaireDeLAdresse({
 
   return (
     <form className="compte__carte" onSubmit={soumettre} noValidate>
-      <p>Pas de mot de passe : on t’envoie un code à {COMPTE.chiffresDuCode} chiffres par e-mail. Créer son compte ou s’y reconnecter, c’est le même geste.</p>
-      <label htmlFor={`${id}-adresse`}>Ton adresse e-mail</label>
+      <p>Pas de mot de passe : on t'envoie un code à {COMPTE.chiffresDuCode} chiffres par mail. Créer son compte ou s'y reconnecter, c'est le même geste.</p>
+      <label htmlFor={`${id}-adresse`}>Ton adresse mail</label>
       <div className="compte__ligne">
         <input
           id={`${id}-adresse`}
@@ -473,22 +473,22 @@ function FormulaireDeLAdresse({
         {!jeton && !enCours && !indisponible && (
           <p className="compte__aide">
             {caseACocher
-              ? 'Coche la case ci-dessus : le bouton s’activera juste après.'
-              : 'Vérification anti-robots en cours : le bouton s’activera dès qu’elle sera finie.'}
+              ? "Coche la case ci-dessus : le bouton s'activera juste après."
+              : "Vérification anti-robots en cours : le bouton s'activera dès qu'elle sera finie."}
           </p>
         )}
       </div>
       {indisponible && (
         <p className="compte__aide">
-          La vérification anti-robots ne s’est pas chargée (pas de réseau, ou un bloqueur ?). Sans elle, impossible
-          d’envoyer un code ; le jeu, lui, marche sans.
+          La vérification anti-robots ne s'est pas chargée (pas de réseau, ou un bloqueur ?). Sans elle, impossible
+          d'envoyer un code ; le jeu, lui, marche sans.
         </p>
       )}
       <p id={`${id}-info`} className="compte__aide">
-        Ton adresse sert seulement à t’envoyer tes codes et à retrouver ta progression : ni lettre d’information, ni
+        Ton adresse sert seulement à t'envoyer tes codes et à retrouver ta progression : ni lettre d'information, ni
         publicité. Tout est expliqué dans les <a href={ADRESSES.mentionsLegales}>Mentions légales</a>.
       </p>
-      <p className="compte__aide">Tu as moins de 15 ans ? Parles-en d’abord à un parent.</p>
+      <p className="compte__aide">Tu as moins de 15 ans ? Parles-en d'abord à un parent.</p>
     </form>
   )
 }
@@ -513,8 +513,8 @@ function Reglages({
     const autres = await serveur.deconnecterLesAutres()
     setEnCours(false)
     if (autres === null) onMessage({ sorte: 'probleme', texte: SANS_REPONSE })
-    else if (autres === 0) onMessage({ sorte: 'info', texte: 'Aucun autre appareil n’était connecté à ton compte.' })
-    else onMessage({ sorte: 'info', texte: `C’est fait : ${autres === 1 ? '1 autre appareil déconnecté' : `${autres} autres appareils déconnectés`}.` })
+    else if (autres === 0) onMessage({ sorte: 'info', texte: "Aucun autre appareil n'était connecté à ton compte." })
+    else onMessage({ sorte: 'info', texte: `C'est fait : ${autres === 1 ? '1 autre appareil déconnecté' : `${autres} autres appareils déconnectés`}.` })
   }
 
   return (
@@ -523,8 +523,8 @@ function Reglages({
         Cet appareil est connecté au compte <b>{adresse}</b>.
       </p>
       <p className="compte__aide">
-        Ta progression te suit sur tous tes appareils connectés : elle se met à jour à l’ouverture du jeu et à la fin de
-        chaque partie. Une partie en cours, elle, se finit sur l’appareil où tu l’as commencée.
+        Ta progression te suit sur tous tes appareils connectés : elle se met à jour à l'ouverture du jeu et à la fin de
+        chaque partie. Une partie en cours, elle, se finit sur l'appareil où tu l'as commencée.
       </p>
       <div className="compte__actions">
         <button
@@ -618,14 +618,14 @@ function AutreCompte({
     setEnCours(false)
   }
   return (
-    <Question titre="Cet appareil garde la progression d’un autre compte">
+    <Question titre="Cet appareil garde la progression d'un autre compte">
       <p>
-        Cet appareil est connecté au compte <b>{adresse}</b>, mais la progression qu’il garde appartient à un autre
+        Cet appareil est connecté au compte <b>{adresse}</b>, mais la progression qu'il garde appartient à un autre
         compte. Le jeu ne les mélange jamais.
       </p>
       <p>
-        Si tu la remplaces, elle est effacée de cet appareil. Elle reste dans l’autre compte, sauf ce qui a été joué
-        ici depuis que l’appareil n’y est plus connecté.
+        Si tu la remplaces, elle est effacée de cet appareil. Elle reste dans l'autre compte, sauf ce qui a été joué
+        ici depuis que l'appareil n'y est plus connecté.
       </p>
       <div className="compte__actions">
         <button type="button" className="bouton" aria-disabled={enCours} onClick={() => void faire(async () => onRemplacee(await synchronisation.remplacer()))}>

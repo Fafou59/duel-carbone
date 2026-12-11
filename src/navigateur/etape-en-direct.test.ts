@@ -12,7 +12,7 @@ describe('une étape vue en direct', () => {
     }
   }
 
-  it('est celle qui change sous les yeux de l’écran, jamais la première reçue', () => {
+  it("est celle qui change sous les yeux de l'écran, jamais la première reçue", () => {
     const suivi = suivre()
     suivi.etat('connecte')
     suivi.etape('revelation-2')
@@ -24,7 +24,7 @@ describe('une étape vue en direct', () => {
     expect(suivi.enDirect()).toBe('classement-2')
   })
 
-  it('ne l’est plus après une reconnexion, même si l’étape a changé entre-temps', () => {
+  it("ne l'est plus après une reconnexion, même si l'étape a changé entre-temps", () => {
     const suivi = suivre()
     suivi.etat('connecte')
     suivi.etape('duel-0')
@@ -43,7 +43,7 @@ describe('une animation', () => {
   const jouer = (cle: string | null, duree: number) =>
     renderHook((p: { cle: string | null; duree: number }) => useAnimation(p.cle, p.duree), { initialProps: { cle, duree } })
 
-  it('s’arrête toute seule au bout de sa durée', () => {
+  it("s'arrête toute seule au bout de sa durée", () => {
     const { result } = jouer('revelation-0', 2500)
     expect(result.current.enCours).toBe(true)
     act(() => vi.advanceTimersByTime(2499))
@@ -52,7 +52,7 @@ describe('une animation', () => {
     expect(result.current.enCours).toBe(false)
   })
 
-  it('s’arrête dès qu’on le demande, et l’étape suivante a la sienne', () => {
+  it("s'arrête dès qu'on le demande, et l'étape suivante a la sienne", () => {
     const { result, rerender } = jouer('revelation-0', 2500)
     act(() => result.current.finir())
     expect(result.current.enCours).toBe(false)

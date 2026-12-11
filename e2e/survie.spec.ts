@@ -57,18 +57,18 @@ for (const theme of ['light', 'dark'] as const) {
 
     // Palier 1, Duels 1 à 5 : tous gagnés. Le premier écran passe à axe-core, question puis réponse.
     await expect(page.locator('.partie__position')).toHaveText(/^Palier 1,/)
-    await verifierAccessibilite(page, 'Survie : Duel (question)')
+    await verifierAccessibilite(page, 'Survie : duel (question)')
     for (let n = 1; n <= 5; n++) {
       await jouerUnDuelDeSurvie(page, true)
-      if (n === 1) await verifierAccessibilite(page, 'Survie : Duel (réponse)')
+      if (n === 1) await verifierAccessibilite(page, 'Survie : duel (réponse)')
       await page.keyboard.press('Enter')
     }
 
     // Le 6e Duel est le Boss : son annonce s'ouvre, le focus sur « Affronter le Boss », Entrée la ferme.
     const annonce = page.getByRole('dialog', { name: /Boss/ })
     await expect(annonce).toBeVisible()
-    await expect(focus(page)).toHaveText('Affronter le Boss')
-    await verifierAccessibilite(page, 'Survie : annonce du Boss')
+    await expect(focus(page)).toHaveText('Affronter le boss')
+    await verifierAccessibilite(page, 'Survie : annonce du boss')
     await page.keyboard.press('Enter')
     await expect(annonce).toBeHidden()
     // Le jeu rend le focus à « Palier 1 » : tant qu'il est dans l'annonce, les touches 1 et 2 lui reviennent.
@@ -80,7 +80,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByRole('heading', { level: 2, name: 'Palier 2' })).toBeVisible()
     await tabulerJusqua(page, /^Attendre$/)
     await page.keyboard.press('Enter')
-    await verifierAccessibilite(page, 'Survie : passage de Palier')
+    await verifierAccessibilite(page, 'Survie : passage de palier')
     // « Attendre » disparaît : le focus passe à « C'est parti → ».
     await expect(focus(page)).toHaveText("C'est parti →")
     await page.keyboard.press('Enter')
@@ -116,14 +116,14 @@ for (const theme of ['light', 'dark'] as const) {
     // Le Duel qui l'a eu se rouvre en détail.
     await tabulerJusqua(page, /Duel 7/)
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('dialog', { name: /Détail du Duel 7/ })).toBeVisible()
-    await verifierAccessibilite(page, 'Survie : détail du Duel qui l’a eu')
+    await expect(page.getByRole('dialog', { name: /Détail du duel 7/ })).toBeVisible()
+    await verifierAccessibilite(page, "Survie : détail du duel qui l'a eu")
     await page.keyboard.press('Escape')
 
     // Retour à l'accueil par le logo : le record s'affiche à côté du bouton de la Survie.
     await page.getByRole('link', { name: 'Duel Carbone' }).press('Enter')
     await expect(page.getByRole('button', { name: /^Jouer le Duel du jour/ })).toBeEnabled()
-    await expect(page.getByText("Ton record de Survie : 6 Duels d'affilée", { exact: true })).toBeVisible()
+    await expect(page.getByText("Ton record de Survie : 6 duels d'affilée", { exact: true })).toBeVisible()
     await verifierAccessibilite(page, 'accueil, avec le record de Survie')
   })
 }

@@ -47,7 +47,7 @@ export function AnnonceBoss({ duel, index, palier, onFermer }: Props) {
               {t.titre}
             </p>
             <p className="survie__annonce-texte">{t.accroche}</p>
-            <p className="survie__annonce-enjeu">Réussis ce Duel pour passer au Palier {palier + 1}.</p>
+            <p className="survie__annonce-enjeu">Réussis ce duel pour passer au palier {palier + 1}.</p>
           </>
         ) : (
           <>
@@ -55,12 +55,12 @@ export function AnnonceBoss({ duel, index, palier, onFermer }: Props) {
               {duel.a.titre} <small>ou</small> {duel.b.titre}
             </p>
             <p className="survie__annonce-enjeu">
-              Plus difficile que tous les Duels jusqu'ici. Réussis-le pour passer au Palier {palier + 1}.
+              Plus difficile que tous les duels jusqu'ici. Réussis-le pour passer au palier {palier + 1}.
             </p>
           </>
         )}
         <button ref={bouton} type="button" className="bouton bouton--survie survie__annonce-bouton" onClick={() => boite.current?.close()}>
-          Affronter le Boss
+          Affronter le boss
         </button>
       </div>
     </dialog>

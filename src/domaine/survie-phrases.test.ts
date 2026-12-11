@@ -9,15 +9,15 @@ describe('Les textes de la Survie', () => {
   })
 
   it('dit où le joueur est tombé : avant le premier Boss, sur la route du Boss, ou face au Boss', () => {
-    expect(messageDeFinDeSurvie(0)).toBe('Tombé avant le premier Boss, au Duel 1. La prochaine sera la bonne !')
-    expect(messageDeFinDeSurvie(5)).toBe('Le Boss du Palier 1 a eu raison de toi.')
-    expect(messageDeFinDeSurvie(9)).toBe('Tombé au Duel 4 du Palier 2, sur la route du Boss.')
-    expect(messageDeFinDeSurvie(17)).toBe('Le Boss du Palier 3 a eu raison de toi.')
+    expect(messageDeFinDeSurvie(0)).toBe('Tombé avant le premier boss, au duel 1. La prochaine sera la bonne !')
+    expect(messageDeFinDeSurvie(5)).toBe('Le boss du palier 1 a eu raison de toi.')
+    expect(messageDeFinDeSurvie(9)).toBe('Tombé au duel 4 du palier 2, sur la route du boss.')
+    expect(messageDeFinDeSurvie(17)).toBe('Le boss du palier 3 a eu raison de toi.')
   })
 
   it('écrit le record avec son Palier, au singulier comme au pluriel', () => {
-    expect(texteDuRecord(17)).toBe("17 Duels d'affilée")
-    expect(texteDuRecord(1)).toBe("1 Duel d'affilée")
-    expect(enDuels(0)).toBe('0 Duel')
+    expect(texteDuRecord(17)).toBe("17 duels d'affilée")
+    expect(texteDuRecord(1)).toBe("1 duel d'affilée")
+    expect(enDuels(0)).toBe('0 duel')
   })
 })

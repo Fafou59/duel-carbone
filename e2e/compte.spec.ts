@@ -8,7 +8,7 @@ import { focus, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outi
  *
  * Le site est servi par Vite, sans le Worker : un faux serveur (page.route) joue le rôle de /api/compte, et un faux
  * Turnstile remplace le script de Cloudflare (le même que la clé de site d'essai, qui donne toujours un jeton). Le
- * vrai serveur se teste à part (serveur/compte.test.ts), et sur l'aperçu de la branche avec un vrai e-mail.
+ * vrai serveur se teste à part (serveur/compte.test.ts), et sur l'aperçu de la branche avec un vrai mail.
  */
 
 /** Un faux Turnstile : la même interface que celui de Cloudflare, qui donne aussitôt un jeton factice. */
@@ -76,7 +76,7 @@ async function fauxServeur(
   return suivi
 }
 
-test('Compte fermé (la production pour l’instant) : aucune entrée sur l’accueil, et Turnstile jamais chargé', async ({ page }) => {
+test("Compte fermé (la production pour l'instant) : aucune entrée sur l'accueil, et Turnstile jamais chargé", async ({ page }) => {
   await fauxServeur(page, { ouvert: false })
   const scripts: string[] = []
   page.on('request', (r) => scripts.push(r.url()))
@@ -88,7 +88,7 @@ test('Compte fermé (la production pour l’instant) : aucune entrée sur l’ac
 })
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`se connecter au clavier : l’adresse, puis le Code (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
+  test(`se connecter au clavier : l'adresse, puis le Code (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })
     const serveur = await fauxServeur(page)
     const turnstile: string[] = []
@@ -105,35 +105,35 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByText('Vérification réussie')).toBeVisible()
     expect(turnstile).toHaveLength(1)
     await expect(page.getByRole('link', { name: 'Mentions légales' }).first()).toBeVisible()
-    await expect(page.getByText('Tu as moins de 15 ans ? Parles-en d’abord à un parent.')).toBeVisible()
-    await verifierAccessibilite(page, 'Retrouver ma progression : l’adresse')
+    await expect(page.getByText("Tu as moins de 15 ans ? Parles-en d'abord à un parent.")).toBeVisible()
+    await verifierAccessibilite(page, "Retrouver ma progression : l'adresse")
 
     await page.keyboard.press('Tab') // du titre au champ de l'adresse
     await expect(focus(page)).toHaveAttribute('type', 'email')
     await page.keyboard.type('Joueur@Exemple.fr')
     await page.keyboard.press('Enter')
-    const champDuCode = page.getByLabel('Le code reçu par e-mail')
+    const champDuCode = page.getByLabel('Le code reçu par mail')
     await expect(champDuCode).toBeFocused()
-    await expect(page.getByText(/un code vient d’y partir/)).toContainText('joueur@exemple.fr')
+    await expect(page.getByText(/un code vient d'y partir/)).toContainText('joueur@exemple.fr')
     expect(serveur.demandes).toEqual([{ adresse: 'joueur@exemple.fr', jeton: 'XXXX.DUMMY.TOKEN.XXXX' }])
     await verifierAccessibilite(page, 'Retrouver ma progression : le Code')
 
     // Un Code faux, puis le bon.
     await page.keyboard.type('000000')
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('alert')).toContainText('Ce code n’est pas le bon, ou il a expiré.')
+    await expect(page.getByRole('alert')).toContainText("Ce code n'est pas le bon, ou il a expiré.")
     await champDuCode.fill('')
     await champDuCode.focus()
     await page.keyboard.type('123 456')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeFocused()
-    await expect(page.getByText(/C’est fait : ton compte est créé\. Ta progression y est à jour\. 🃏 Un Joker t’est offert/)).toBeVisible()
+    await expect(page.getByText(/C'est fait : ton compte est créé\. Ta progression y est à jour\. 🃏 Un joker t'est offert/)).toBeVisible()
     await expect(page.getByText(/Bientôt/)).toHaveCount(0)
     await verifierAccessibilite(page, 'Mon compte')
 
     await tabulerJusqua(page, /^Déconnecter mes autres appareils$/)
     await page.keyboard.press('Enter')
-    await expect(page.getByText('C’est fait : 1 autre appareil déconnecté.')).toBeVisible()
+    await expect(page.getByText("C'est fait : 1 autre appareil déconnecté.")).toBeVisible()
     await tabulerJusqua(page, /^← Retour au jeu$/)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('link', { name: 'Mon compte' })).toBeVisible()
@@ -153,10 +153,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(focus(page)).toHaveText('Me déconnecter')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Retrouver ma progression' })).toBeFocused()
-    await expect(page.getByText(/cet appareil est déconnecté, et ta progression t’attend dans ton compte/)).toBeVisible()
+    await expect(page.getByText(/cet appareil est déconnecté, et ta progression t'attend dans ton compte/)).toBeVisible()
   })
 
-  test(`la Progression d’un autre Compte : le jeu demande, au clavier (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
+  test(`la Progression d'un autre Compte : le jeu demande, au clavier (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })
     // Cet appareil garde la Progression d'un autre Compte, dont la Connexion s'est fermée sans déconnexion ici.
     await page.addInitScript((repere) => {
@@ -168,21 +168,21 @@ for (const theme of ['light', 'dark'] as const) {
     const compte = compteNeuf()
     await fauxServeur(page, { compte, dejaConnecte: true })
     await page.goto('/#compte')
-    await expect(page.getByRole('heading', { name: 'Cet appareil garde la progression d’un autre compte' })).toBeFocused()
-    await verifierAccessibilite(page, 'Mon compte : la progression d’un autre compte')
+    await expect(page.getByRole('heading', { name: "Cet appareil garde la progression d'un autre compte" })).toBeFocused()
+    await verifierAccessibilite(page, "Mon compte : la progression d'un autre compte")
     await page.keyboard.press('Tab')
     await expect(focus(page)).toHaveText('La remplacer par la mienne')
     await page.keyboard.press('Enter')
-    await expect(page.getByText(/C’est fait : cet appareil a maintenant ta progression\./)).toBeVisible()
+    await expect(page.getByText(/C'est fait : cet appareil a maintenant ta progression\./)).toBeVisible()
     expect(compte.progression?.recordEntrainement).toBeNull()
     await tabulerJusqua(page, /^← Retour au jeu$/)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('link', { name: 'Mon compte' })).toBeVisible()
-    await expect(page.getByText(/Ton record à l’entraînement/)).toHaveCount(0)
+    await expect(page.getByText(/Ton record à l'entraînement/)).toHaveCount(0)
   })
 }
 
-test('le Duel du jour terminé sur le téléphone s’affiche sur l’ordinateur, sans se rejouer ni se recompter', async ({ browser }) => {
+test("le Duel du jour terminé sur le téléphone s'affiche sur l'ordinateur, sans se rejouer ni se recompter", async ({ browser }) => {
   const compte = compteNeuf()
   const envoisAuRang: string[] = []
   /** Un appareil : sa mémoire à lui, le même Compte. */
@@ -216,14 +216,14 @@ test('le Duel du jour terminé sur le téléphone s’affiche sur l’ordinateur
   await ordinateur.keyboard.press('Enter')
   await expect(ordinateur.getByText('Tu as déjà terminé ce Duel du jour sur un autre appareil. Voici ton résultat.')).toBeFocused()
   await expect(ordinateur.getByRole('img', { name: `${score} bonnes réponses sur 10` })).toBeVisible()
-  await verifierAccessibilite(ordinateur, 'L’accueil : Duel du jour terminé ailleurs')
-  await tabulerJusqua(ordinateur, /^Revoir mon Récapitulatif$/)
+  await verifierAccessibilite(ordinateur, "L'accueil : Duel du jour terminé ailleurs")
+  await tabulerJusqua(ordinateur, /^Revoir mon récapitulatif$/)
   await ordinateur.keyboard.press('Enter')
   await expect(ordinateur.getByRole('heading', { name: /^Duel Carbone du jour n° / })).toBeVisible()
   expect(envoisAuRang).toEqual(['téléphone'])
 })
 
-test('dernier dépôt impossible : la déconnexion n’oublie rien, et le dit', async ({ page }) => {
+test("dernier dépôt impossible : la déconnexion n'oublie rien, et le dit", async ({ page }) => {
   let panne = false
   await fauxServeur(page, { dejaConnecte: true, enPanne: () => panne })
   await page.goto('/#compte')
@@ -236,7 +236,7 @@ test('dernier dépôt impossible : la déconnexion n’oublie rien, et le dit', 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}').repereDuCompte)).toBe('a'.repeat(32))
 })
 
-test('page rouverte sans réseau : « Mon compte » reste, rien n’est perdu, et tout revient avec le réseau', async ({ page }) => {
+test("page rouverte sans réseau : « Mon compte » reste, rien n'est perdu, et tout revient avec le réseau", async ({ page }) => {
   let panne = false
   await fauxServeur(page, { dejaConnecte: true, enPanne: () => panne })
   await page.goto('/#compte')
@@ -244,14 +244,14 @@ test('page rouverte sans réseau : « Mon compte » reste, rien n’est perdu, e
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}').repereDuCompte)).toBe('a'.repeat(32))
   panne = true
   await page.reload()
-  await expect(page.getByText(/Rien n’est perdu : cet appareil garde ta progression/)).toBeVisible()
+  await expect(page.getByText(/Rien n'est perdu : cet appareil garde ta progression/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeVisible()
   await verifierAccessibilite(page, 'Mon compte : hors ligne')
   await tabulerJusqua(page, /Retour au jeu/)
   await page.keyboard.press('Enter')
   await tabulerJusqua(page, /^Mon compte$/)
   await page.keyboard.press('Enter')
-  await expect(page.getByText(/Rien n’est perdu/)).toBeVisible()
+  await expect(page.getByText(/Rien n'est perdu/)).toBeVisible()
   panne = false
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await expect(page.getByRole('button', { name: 'Me déconnecter' })).toBeVisible()
@@ -262,7 +262,7 @@ test.describe('zoom à 200 %', () => {
   test('le formulaire tient sans défiler sur le côté', async ({ page }) => {
     await fauxServeur(page)
     await page.goto('/#compte')
-    await expect(page.getByLabel('Ton adresse e-mail')).toBeVisible()
+    await expect(page.getByLabel('Ton adresse mail')).toBeVisible()
     const largeur = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(largeur).toBeLessThanOrEqual(320)
     await verifierAccessibilite(page, 'Retrouver ma progression, à 320 px')

@@ -34,7 +34,7 @@ const thematique = (a: string, b: string, champs: Partial<DuelThematique> = {}):
   ...champs,
 })
 
-describe('Position d’un Duel thématique dans la Partie', () => {
+describe("Position d'un Duel thématique dans la Partie", () => {
   it('va au Duel dont la tranche contient son Rapport : sa Difficulté vient de son Rapport', () => {
     REGLES.tranchesParDuel.forEach(({ min, max }, i) => {
       expect(positionDuDuelThematique(min), `Duel ${i + 1}`).toBe(i)
@@ -42,7 +42,7 @@ describe('Position d’un Duel thématique dans la Partie', () => {
     })
   })
 
-  it('ouvre la Partie (Duel 1) quand son Rapport dépasse le plafond, comme l’eau du robinet (×2 430)', () => {
+  it("ouvre la Partie (Duel 1) quand son Rapport dépasse le plafond, comme l'eau du robinet (×2 430)", () => {
     expect(positionDuDuelThematique(2430)).toBe(0)
   })
 })
@@ -79,16 +79,16 @@ describe('Garantie : jamais plus de quelques Parties de suite sans Duel thémati
   const sans = ['x|y', 'y|z']
   const avec = ['a|b', 'y|z']
 
-  it('force un Duel thématique quand les dernières Parties n’en avaient aucun', () => {
+  it("force un Duel thématique quand les dernières Parties n'en avaient aucun", () => {
     expect(doitForcerUnDuelThematique(Array(n).fill(sans), THEMATIQUES)).toBe(true)
   })
 
-  it('laisse faire le hasard si l’une d’elles en avait un', () => {
+  it("laisse faire le hasard si l'une d'elles en avait un", () => {
     const parties = [...Array(n - 1).fill(sans), avec]
     expect(doitForcerUnDuelThematique(parties, THEMATIQUES)).toBe(false)
   })
 
-  it('laisse faire le hasard pour un nouveau joueur, qui n’a pas encore joué assez de Parties', () => {
+  it("laisse faire le hasard pour un nouveau joueur, qui n'a pas encore joué assez de Parties", () => {
     expect(doitForcerUnDuelThematique([], THEMATIQUES)).toBe(false)
     expect(doitForcerUnDuelThematique(Array(n - 1).fill(sans), THEMATIQUES)).toBe(false)
   })
@@ -109,7 +109,7 @@ describe('Garantie : jamais plus de quelques Parties de suite sans Duel thémati
   })
 })
 
-describe('Partie du jour : chaque Duel thématique passe une fois avant qu’un autre ne revienne', () => {
+describe("Partie du jour : chaque Duel thématique passe une fois avant qu'un autre ne revienne", () => {
   const [A, B, C] = [thematique('a', 'b'), thematique('c', 'd'), thematique('e', 'f')]
   const TOUS = [A, B, C]
   const jour = (t?: DuelThematique) => (t ? ['x|y', cleDePaire(t.a, t.b)] : ['x|y', 'y|z'])
@@ -137,7 +137,7 @@ describe('Partie du jour : chaque Duel thématique passe une fois avant qu’un 
   })
 })
 
-describe('Les chiffres des textes : calculés quand c’est possible, surveillés sinon', () => {
+describe("Les chiffres des textes : calculés quand c'est possible, surveillés sinon", () => {
   const gestes = [geste('a', 10), geste('b', 4), geste('c', 2)]
 
   it('remplace {a}, {b} et {rapport} par les valeurs du moment, comme sur les cartes', () => {
@@ -150,7 +150,7 @@ describe('Les chiffres des textes : calculés quand c’est possible, surveillé
     expect(() => validerDuelsThematiques([thematique('a', 'b', { cites: ['licorne'] })], gestes)).toThrow(/licorne/)
   })
 
-  it('change d’empreinte quand une valeur ADEME change, pour l’un des deux Gestes ou un Geste cité', () => {
+  it("change d'empreinte quand une valeur ADEME change, pour l'un des deux Gestes ou un Geste cité", () => {
     const t = thematique('a', 'b', { cites: ['c'] })
     const reference = empreinteDesChiffres(t, gestes)
     expect(empreinteDesChiffres(t, [geste('a', 11), geste('b', 4), geste('c', 2)])).not.toBe(reference)

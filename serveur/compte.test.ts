@@ -134,7 +134,7 @@ describe('les outils du Code', () => {
     for (let i = 0; i < 50; i++) expect(tirerUnCode()).toMatch(/^\d{6}$/)
   })
 
-  it('compare deux empreintes sans s’arrêter à la première différence', async () => {
+  it("compare deux empreintes sans s'arrêter à la première différence", async () => {
     const a = await empreinte('sel123456')
     expect(egalesATempsConstant(a, await empreinte('sel123456'))).toBe(true)
     expect(egalesATempsConstant(a, await empreinte('sel123457'))).toBe(false)
@@ -142,8 +142,8 @@ describe('les outils du Code', () => {
   })
 })
 
-describe('l’interrupteur COMPTE_OUVERT', () => {
-  it('éteint (la production pour l’instant) : toutes les adresses du Compte répondent 404', async () => {
+describe("l'interrupteur COMPTE_OUVERT", () => {
+  it("éteint (la production pour l'instant) : toutes les adresses du Compte répondent 404", async () => {
     const m = monde({ COMPTE_OUVERT: undefined })
     expect((await m.appeler('')).status).toBe(404)
     expect((await m.demander('joueur@exemple.fr')).status).toBe(404)
@@ -158,7 +158,7 @@ describe('l’interrupteur COMPTE_OUVERT', () => {
     expect(await traiterLeCompte(new Request('https://duelcarbone.fr/api/comptes'), m.env)).toBeNull()
   })
 
-  it('allumé : l’état dit « non connecté » et donne la clé de site de Turnstile', async () => {
+  it("allumé : l'état dit « non connecté » et donne la clé de site de Turnstile", async () => {
     const m = monde()
     const reponse = await m.appeler('')
     expect(reponse.status).toBe(200)
@@ -174,13 +174,13 @@ describe('l’interrupteur COMPTE_OUVERT', () => {
 })
 
 describe('demander un Code', () => {
-  it('exige du JSON (un formulaire d’un autre site ne peut pas demander de Code)', async () => {
+  it("exige du JSON (un formulaire d'un autre site ne peut pas demander de Code)", async () => {
     const m = monde()
     const requete = new Request('https://duelcarbone.fr/api/compte/code', { method: 'POST', body: 'adresse=a@b.fr' })
     expect((await traiterLeCompte(requete, m.env, undefined, MIDI, m.transport))!.status).toBe(415)
   })
 
-  it('envoie par Scaleway un e-mail en texte seul, sans HTML, avec la phrase contre l’escroquerie', async () => {
+  it("envoie par Scaleway un e-mail en texte seul, sans HTML, avec la phrase contre l'escroquerie", async () => {
     const m = monde()
     const reponse = await m.demander('  Joueur@Exemple.FR ')
     expect(reponse.status).toBe(200)
@@ -199,7 +199,7 @@ describe('demander un Code', () => {
     expect(ligne.expire_le).toBe(MIDI.getTime() + 10 * MINUTE)
   })
 
-  it('répond toujours la même chose, que l’adresse ait un Compte ou non, sans même le regarder', async () => {
+  it("répond toujours la même chose, que l'adresse ait un Compte ou non, sans même le regarder", async () => {
     const m = monde()
     await m.seConnecter('ancien@exemple.fr')
     const pourUnCompte = await m.demander('ancien@exemple.fr')
@@ -209,7 +209,7 @@ describe('demander un Code', () => {
     expect([...pourUnCompte.headers]).toEqual([...sansCompte.headers])
   })
 
-  it('présente sa clé à Scaleway, et si l’envoi est refusé, ne note que la raison (ni l’adresse, ni le Code)', async () => {
+  it("présente sa clé à Scaleway, et si l'envoi est refusé, ne note que la raison (ni l'adresse, ni le Code)", async () => {
     const journal = vi.spyOn(console, 'error').mockImplementation(() => {})
     const requetes: Request[] = []
     const refuser = async (requete: Request) => {
@@ -226,7 +226,7 @@ describe('demander un Code', () => {
     journal.mockRestore()
   })
 
-  it('répond avant d’envoyer l’e-mail : la réponse n’attend pas Scaleway (ctx.waitUntil)', async () => {
+  it("répond avant d'envoyer l'e-mail : la réponse n'attend pas Scaleway (ctx.waitUntil)", async () => {
     const m = monde()
     const liberer = m.mettreScalewayEnAttente()
     const reponse = await m.demander('joueur@exemple.fr', { attendre: false })
@@ -246,7 +246,7 @@ describe('demander un Code', () => {
     expect(m.compteur('*')).toBe(0)
   })
 
-  it('refuse un jeton Turnstile résolu sur un autre site (contrôle du nom d’hôte)', async () => {
+  it("refuse un jeton Turnstile résolu sur un autre site (contrôle du nom d'hôte)", async () => {
     const m = monde()
     m.turnstileRepondPour('site-copieur.example')
     expect((await m.demander('joueur@exemple.fr')).status).toBe(403)
@@ -264,14 +264,14 @@ describe('demander un Code', () => {
     expect(await (await production.demander('joueur@exemple.fr', { jeton: 'jeton-de-robot' })).json()).toEqual({ erreur: 'vérification refusée' })
   })
 
-  it('accepte « example.com » avec la clé secrète d’essai de Cloudflare (en local et dans les tests)', async () => {
+  it("accepte « example.com » avec la clé secrète d'essai de Cloudflare (en local et dans les tests)", async () => {
     const m = monde({ TURNSTILE_CLE_SECRETE: '1x0000000000000000000000000000000AA' })
     m.turnstileRepondPour('example.com')
     expect((await m.demander('joueur@exemple.fr')).status).toBe(200)
     expect(m.emails).toHaveLength(1)
   })
 
-  it('refuse une adresse qui n’en est pas une', async () => {
+  it("refuse une adresse qui n'en est pas une", async () => {
     const m = monde()
     for (const adresse of ['', 'joueur', 'joueur@exemple', '@exemple.fr', 42, `${'a'.repeat(250)}@exemple.fr`]) {
       expect((await m.appeler('/code', { corps: { adresse, jeton: BON_JETON } })).status).toBe(400)
@@ -294,7 +294,7 @@ describe('demander un Code', () => {
     expect(m.emails).toHaveLength(7)
   })
 
-  it('plafond de 250 envois par jour pour tout le jeu, sans prendre de Code à l’adresse refusée', async () => {
+  it("plafond de 250 envois par jour pour tout le jeu, sans prendre de Code à l'adresse refusée", async () => {
     const m = monde()
     m.base.sqlite.prepare("INSERT INTO envois_de_codes (jour, cle, envois) VALUES ('2026-12-08', '*', 249)").run()
     expect((await m.demander('a@exemple.fr')).status).toBe(200)
@@ -317,17 +317,17 @@ describe('demander un Code', () => {
     await m.demander('b@exemple.fr') // 200
     await m.demander('c@exemple.fr') // 201
     expect(m.alertes).toHaveLength(1)
-    expect(m.alertes[0]).toMatchObject({ to: 'fabien@exemple.fr', subject: 'Duel Carbone : 200 codes de connexion envoyés aujourd’hui' })
+    expect(m.alertes[0]).toMatchObject({ to: 'fabien@exemple.fr', subject: "Duel Carbone : 200 codes de connexion envoyés aujourd'hui" })
     m.base.sqlite.prepare("UPDATE envois_de_codes SET envois = 249 WHERE cle = '*'").run()
     await m.demander('d@exemple.fr') // 250
     await m.demander('e@exemple.fr') // refusé : plafond
     expect(m.alertes.map((a) => a.subject)).toEqual([
-      'Duel Carbone : 200 codes de connexion envoyés aujourd’hui',
-      'Duel Carbone : 250 codes de connexion envoyés aujourd’hui',
+      "Duel Carbone : 200 codes de connexion envoyés aujourd'hui",
+      "Duel Carbone : 250 codes de connexion envoyés aujourd'hui",
     ])
   })
 
-  it('si l’envoi échoue : un aperçu dit pourquoi à une adresse d’essai, la production ne dit rien', async () => {
+  it("si l'envoi échoue : un aperçu dit pourquoi à une adresse d'essai, la production ne dit rien", async () => {
     const journal = vi.spyOn(console, 'error').mockImplementation(() => {})
     const avecPanne = (reglages: Partial<EnvironnementDuCompte>) => {
       const m = monde(reglages)
@@ -346,7 +346,7 @@ describe('demander un Code', () => {
     journal.mockRestore()
   })
 
-  it('sur les aperçus, n’écrit qu’aux adresses d’essai, et le dit aux autres (sans citer la liste)', async () => {
+  it("sur les aperçus, n'écrit qu'aux adresses d'essai, et le dit aux autres (sans citer la liste)", async () => {
     const m = monde({ COMPTE_ENVOIS: 'essai', COMPTE_ADRESSES_ESSAI: 'essai1@exemple.fr, Essai2@Exemple.fr' })
     const horsListe = await m.demander('inconnu@exemple.fr')
     const dansLaListe = await m.demander('essai2@exemple.fr')
@@ -354,14 +354,14 @@ describe('demander un Code', () => {
     expect(horsListe.status).toBe(502)
     expect(await horsListe.json()).toEqual({
       erreur: 'envoi refusé',
-      raison: 'adresse absente de la liste d’essai de cet aperçu (adresses dans la liste : 2)',
+      raison: "adresse absente de la liste d'essai de cet aperçu (adresses dans la liste : 2)",
     })
     expect(m.emails.map((e) => e.adresse)).toEqual(['essai2@exemple.fr'])
   })
 })
 
 describe('se connecter avec le Code', () => {
-  it('un Code juste crée le Compte et ouvre une Connexion, avec un cookie __Host-, HttpOnly, Secure, SameSite, d’un an', async () => {
+  it("un Code juste crée le Compte et ouvre une Connexion, avec un cookie __Host-, HttpOnly, Secure, SameSite, d'un an", async () => {
     const m = monde()
     await m.demander('joueur@exemple.fr')
     const reponse = await m.essayer('joueur@exemple.fr', m.emails[0].code)
@@ -395,14 +395,14 @@ describe('se connecter avec le Code', () => {
     expect(m.base.sqlite.prepare('SELECT numero FROM comptes').all()).toHaveLength(1)
   })
 
-  it('un Code ne sert qu’une fois', async () => {
+  it("un Code ne sert qu'une fois", async () => {
     const m = monde()
     await m.demander('joueur@exemple.fr')
     expect((await m.essayer('joueur@exemple.fr', m.emails[0].code)).status).toBe(200)
     expect((await m.essayer('joueur@exemple.fr', m.emails[0].code)).status).toBe(401)
   })
 
-  it('un seul Code actif : un nouveau Code annule l’ancien', async () => {
+  it("un seul Code actif : un nouveau Code annule l'ancien", async () => {
     const m = monde()
     await m.demander('joueur@exemple.fr')
     await m.demander('joueur@exemple.fr')
@@ -452,7 +452,7 @@ describe('se connecter avec le Code', () => {
 })
 
 describe('rester connecté, se déconnecter', () => {
-  it('un an glissant : chaque visite repousse l’échéance d’un an', async () => {
+  it("un an glissant : chaque visite repousse l'échéance d'un an", async () => {
     const m = monde()
     const jeton = await m.seConnecter('joueur@exemple.fr')
     // 364 jours plus tard : toujours connecté, et le cookie est reposé pour un an de plus.
@@ -467,7 +467,7 @@ describe('rester connecté, se déconnecter', () => {
     expect(tropTard.headers.get('Set-Cookie')).toContain('Max-Age=0')
   })
 
-  it('la visite note aussi la dernière Connexion du Compte (pour l’effacement après 2 ans, au lot 4)', async () => {
+  it("la visite note aussi la dernière Connexion du Compte (pour l'effacement après 2 ans, au lot 4)", async () => {
     const m = monde()
     const jeton = await m.seConnecter('joueur@exemple.fr')
     await m.appeler('', { cookie: jeton, maintenant: plus(MIDI, 30 * JOUR) })
@@ -563,7 +563,7 @@ describe('déposer et reprendre sa Progression', () => {
     vi.restoreAllMocks()
   })
 
-  it('n’écrit rien dans les tables du Rang du jour ni du Taux d’erreur', async () => {
+  it("n'écrit rien dans les tables du Rang du jour ni du Taux d'erreur", async () => {
     const m = monde()
     const jeton = await m.seConnecter('joueur@exemple.fr')
     const partiesDuJour = [{ jour: '2026-12-08', score: 8, compteAuRang: false }]
@@ -584,7 +584,7 @@ describe('les journaux du Worker', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('ne contiennent jamais d’adresse e-mail, de Code ni de jeton', async () => {
+  it("ne contiennent jamais d'adresse e-mail, de Code ni de jeton", async () => {
     const m = monde()
     const jeton = await m.seConnecter('secret.joueur@exemple.fr')
     await m.essayer('secret.joueur@exemple.fr', '000000')
@@ -601,7 +601,7 @@ describe('les journaux du Worker', () => {
     for (const { code } of m.emails) expect(tout).not.toContain(code)
   })
 
-  it('disent pourquoi Turnstile refuse (codes d’erreur, nom du site), sans le jeton', async () => {
+  it("disent pourquoi Turnstile refuse (codes d'erreur, nom du site), sans le jeton", async () => {
     const m = monde()
     await m.demander('joueur@exemple.fr', { jeton: 'jeton-de-robot-tres-reconnaissable' })
     m.turnstileRepondPour('site-copieur.example')

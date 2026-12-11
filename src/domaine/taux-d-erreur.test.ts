@@ -14,15 +14,15 @@ const geste = (id: string) => {
   return trouve
 }
 
-describe('le Taux d’erreur', () => {
-  it('ne s’affiche qu’à partir du nombre minimum de réponses', () => {
+describe("le Taux d'erreur", () => {
+  it("ne s'affiche qu'à partir du nombre minimum de réponses", () => {
     const minimum = REGLES.tauxDErreur.reponsesMinimum
     expect(tauxDErreur(undefined)).toBeNull()
     expect(tauxDErreur({ reponses: minimum - 1, fausses: 1 })).toBeNull()
     expect(tauxDErreur({ reponses: minimum, fausses: 1 })).toBe(Math.round((1 / minimum) * 100))
   })
 
-  it('n’affiche 0 % ou 100 % que si c’est vrai', () => {
+  it("n'affiche 0 % ou 100 % que si c'est vrai", () => {
     expect(tauxDErreur({ reponses: 1000, fausses: 0 })).toBe(0)
     expect(tauxDErreur({ reponses: 1000, fausses: 1 })).toBe(1)
     expect(tauxDErreur({ reponses: 1000, fausses: 999 })).toBe(99)
@@ -40,8 +40,8 @@ describe('le Taux d’erreur', () => {
   })
 })
 
-describe('la paire d’un Duel', () => {
-  it('a la même clé quel que soit l’ordre des deux Gestes', () => {
+describe("la paire d'un Duel", () => {
+  it("a la même clé quel que soit l'ordre des deux Gestes", () => {
     const [premier, second] = [geste(GESTES_CALCULES[0].id), geste(GESTES_CALCULES[1].id)]
     expect(cleDuDuel({ a: premier, b: second })).toBe(cleDuDuel({ a: second, b: premier }))
   })
@@ -61,7 +61,7 @@ describe('les comptes renvoyés par le serveur', () => {
   })
 })
 
-describe('les réponses d’une Partie, telles que le serveur les compte', () => {
+describe("les réponses d'une Partie, telles que le serveur les compte", () => {
   const duels: Duel[] = Array.from({ length: 10 }, (_, i) => ({ a: GESTES_CALCULES[2 * i], b: GESTES_CALCULES[2 * i + 1] }))
 
   it('donnent la clé de chaque paire et si la réponse était fausse', () => {
@@ -72,7 +72,7 @@ describe('les réponses d’une Partie, telles que le serveur les compte', () =>
     expect(reponses?.[0].cle).toBe(cleDuDuel(duels[0]))
   })
 
-  it('sont refusées si un choix n’est aucun des deux Gestes du Duel', () => {
+  it("sont refusées si un choix n'est aucun des deux Gestes du Duel", () => {
     const choix = duels.map((d) => plusEmetteur(d).id)
     choix[4] = 'geste-inconnu'
     expect(reponsesDeLaPartie(duels, choix)).toBeNull()
@@ -100,7 +100,7 @@ describe('les Parties libres, telles que le serveur les vérifie (issue 122, ét
   })
 })
 
-describe('les réponses d’une Survie, telles que le serveur les vérifie (issue 169)', () => {
+describe("les réponses d'une Survie, telles que le serveur les vérifie (issue 169)", () => {
   it('accepte chaque envoi des Survies que le jeu peut tirer, par 10 puis le reste', () => {
     for (let graine = 1; graine <= 40; graine++) {
       const hasard = hasardReproductible(graine)

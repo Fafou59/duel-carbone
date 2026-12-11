@@ -17,7 +17,7 @@ describe('Hasard reproductible', () => {
     }
   })
 
-  it('mélange sans perdre ni dupliquer d’élément, et sans modifier l’original', () => {
+  it("mélange sans perdre ni dupliquer d'élément, et sans modifier l'original", () => {
     const original = [1, 2, 3, 4, 5, 6]
     const melange = melanger(original, hasardReproductible(1))
     expect([...melange].sort()).toEqual(original)

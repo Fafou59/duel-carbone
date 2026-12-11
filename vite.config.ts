@@ -18,7 +18,7 @@ export default defineConfig({
         id: '/',
         name: 'Duel Carbone',
         short_name: 'Duel Carbone',
-        description: 'Lequel émet le plus ? Un jeu pour deviner quel geste du quotidien émet le plus de CO2e. Chiffres de l’ADEME.',
+        description: "Lequel émet le plus ? Un jeu pour deviner quel geste du quotidien émet le plus de CO2e. Chiffres de l'ADEME.",
         lang: 'fr',
         start_url: '/',
         scope: '/',

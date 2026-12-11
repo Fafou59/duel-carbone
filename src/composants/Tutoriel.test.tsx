@@ -10,24 +10,24 @@ const ouvrir = () => {
 }
 
 describe('« Comment ça marche ? » : le diaporama en 5 étapes', () => {
-  it('commence par deux gestes qui s’affrontent, un jean et un Paris–Marseille en TGV', () => {
+  it("commence par deux gestes qui s'affrontent, un jean et un Paris–Marseille en TGV", () => {
     const { fenetre } = ouvrir()
-    expect(within(fenetre).getByRole('heading', { name: '1. Deux gestes s’affrontent' })).toBeInTheDocument()
+    expect(within(fenetre).getByRole('heading', { name: "1. Deux gestes s'affrontent" })).toBeInTheDocument()
     expect(within(fenetre).getByText(/la précision sous chaque geste/)).toBeInTheDocument()
     expect(within(fenetre).getByRole('button', { name: /jean/i })).toBeInTheDocument()
   })
 
-  it('passe d’étape en étape, et revient en arrière', () => {
+  it("passe d'étape en étape, et revient en arrière", () => {
     const { fenetre } = ouvrir()
     fireEvent.click(within(fenetre).getByRole('button', { name: 'Suivant →' }))
     expect(within(fenetre).getByRole('heading', { name: '2. La réponse tombe' })).toBeInTheDocument()
     fireEvent.click(within(fenetre).getByRole('button', { name: 'Suivant →' }))
-    expect(within(fenetre).getByRole('heading', { name: '3. D’où viennent les émissions' })).toBeInTheDocument()
+    expect(within(fenetre).getByRole('heading', { name: "3. D'où viennent les émissions" })).toBeInTheDocument()
     fireEvent.click(within(fenetre).getByRole('button', { name: '← Précédent' }))
     expect(within(fenetre).getByRole('heading', { name: '2. La réponse tombe' })).toBeInTheDocument()
   })
 
-  it('dit à un lecteur d’écran à quelle étape on en est (les points ne sont qu’un dessin)', () => {
+  it("dit à un lecteur d'écran à quelle étape on en est (les points ne sont qu'un dessin)", () => {
     const { fenetre } = ouvrir()
     expect(within(fenetre).getByText('Étape 1 sur 5')).toBeInTheDocument()
     fireEvent.click(within(fenetre).getByRole('button', { name: 'Suivant →' }))

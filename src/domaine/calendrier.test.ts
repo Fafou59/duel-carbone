@@ -20,7 +20,7 @@ const cal = prolongerCalendrier(null, AUJOURDHUI, { ...sources, horizon: 20 })
 const cles = (jour: string[]) => jour.map((d) => cleDePaire(...(d.split('>') as [string, string])))
 
 describe('Le calendrier des Parties du jour', () => {
-  it('prépare une Partie de 10 Duels pour aujourd’hui et chacun des jours à venir', () => {
+  it("prépare une Partie de 10 Duels pour aujourd'hui et chacun des jours à venir", () => {
     expect(cal.debut).toBe(AUJOURDHUI)
     expect(cal.jours).toHaveLength(21)
     for (const jour of cal.jours) expect(jour).toHaveLength(10)
@@ -49,7 +49,7 @@ describe('Le calendrier des Parties du jour', () => {
     }
   })
 
-  it('donne les paires des Duels du jour des derniers jours, aujourd’hui compris, pour que la Partie libre les écarte', () => {
+  it("donne les paires des Duels du jour des derniers jours, aujourd'hui compris, pour que la Partie libre les écarte", () => {
     const dans12Jours = decalerJour(AUJOURDHUI, 12)
     expect(pairesDesDerniersJours(cal, dans12Jours)).toEqual(cal.jours.slice(3, 13).flatMap(cles))
     // Au début du calendrier, seulement les jours qu'il contient ; avant son début, aucun.
@@ -57,7 +57,7 @@ describe('Le calendrier des Parties du jour', () => {
     expect(pairesDesDerniersJours(cal, decalerJour(AUJOURDHUI, -1))).toEqual([])
   })
 
-  it('retrouve la Partie d’un jour, avec les textes de ses Duels thématiques', () => {
+  it("retrouve la Partie d'un jour, avec les textes de ses Duels thématiques", () => {
     const duels = partieDuJour(cal, AUJOURDHUI, GESTES_CALCULES, DUELS_THEMATIQUES)
     expect(duels.map((d) => `${d.a.id}>${d.b.id}`)).toEqual(cal.jours[0])
     const thematiques = cal.jours.flatMap((_, i) =>
@@ -107,7 +107,7 @@ describe('Les Duels thématiques de la Partie du jour', () => {
     }
   })
 
-  it('fait passer chaque Duel thématique une fois avant qu’un autre ne revienne', () => {
+  it("fait passer chaque Duel thématique une fois avant qu'un autre ne revienne", () => {
     const n = DUELS_THEMATIQUES.length
     expect(passages.length).toBeGreaterThan(2 * n)
     for (let debut = 0; debut + n <= passages.length; debut += n) {
@@ -115,7 +115,7 @@ describe('Les Duels thématiques de la Partie du jour', () => {
     }
   })
 
-  it('dans un ordre tiré au hasard, différent d’un cycle à l’autre', () => {
+  it("dans un ordre tiré au hasard, différent d'un cycle à l'autre", () => {
     const n = DUELS_THEMATIQUES.length
     expect(passages.slice(n, 2 * n)).not.toEqual(passages.slice(0, n))
   })

@@ -12,7 +12,7 @@ export function DuelDeTest({ duel }: { duel: Duel }) {
       onChoisir={setChoix}
       suite={
         <button type="button" onClick={() => setChoix(null)}>
-          Rejouer ce Duel
+          Rejouer ce duel
         </button>
       }
     />

@@ -36,7 +36,7 @@ export function LienDeSeance({ code }: { code: string }) {
         {resultat === 'copie' && <span className="visuellement-cache">Lien copié</span>}
         {resultat === 'echec' && (
           <p className="an-lien__echec">
-            La copie n’a pas fonctionné. Le lien : <strong>{adresse}</strong>
+            La copie n'a pas fonctionné. Le lien : <strong>{adresse}</strong>
           </p>
         )}
       </div>
