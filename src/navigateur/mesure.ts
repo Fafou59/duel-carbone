@@ -49,6 +49,7 @@ export type Evenement =
   | 'conseil/lien'
   | `seance/${'creee' | 'rejointe'}`
   | `seance/terminee/${number}`
+  | `compte/${'formulaire' | 'code-demande' | 'cree' | 'connecte' | 'deconnecte' | 'plafond'}`
   | 'survie/lancee'
   | `survie/terminee/${ScoreDeSurvieMesure}`
 
