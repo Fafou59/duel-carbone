@@ -15,6 +15,19 @@ describe('Page En savoir plus', () => {
     expect(screen.getByText(/On apprend en se trompant/)).toBeInTheDocument()
   })
 
+  it('présente le compte facultatif : ce qu’il garde, le code par mail, les droits, et renvoie aux Mentions légales', () => {
+    render(<EcranEnSavoirPlus />)
+    const partie = screen.getByRole('region', { name: 'Le compte, pour retrouver ta progression' })
+    expect(partie).toHaveTextContent(/Le compte, facultatif, la garde pour toi et te la rend partout/)
+    expect(partie).toHaveTextContent(/Pas de mot de passe : tu donnes ton adresse mail, tu reçois un code/)
+    expect(partie).toHaveTextContent(/Un joker t'est offert à la création du compte/)
+    expect(within(partie).getByRole('link', { name: 'Mentions légales et vie privée' })).toHaveAttribute('href', '#mentions-legales')
+    expect(within(partie).getByRole('link', { name: 'Retrouver ma progression' })).toHaveAttribute('href', '#compte')
+    // Sur iPhone, le jeu installé ne partage pas la mémoire de Safari.
+    expect(screen.getByText(/le jeu installé ne voit pas la mémoire de Safari/)).toBeInTheDocument()
+    expect(screen.queryByText(/ni compte ni cookie/)).not.toBeInTheDocument()
+  })
+
   it("présente l'ADEME et ses missions, au-delà de la mesure de l'empreinte", () => {
     render(<EcranEnSavoirPlus />)
     const ademe = screen.getByText(/établissement public/)
@@ -229,6 +242,7 @@ describe('Page En savoir plus', () => {
       "Les objets : la durée d'utilisation retenue par l'ADEME",
       "Les réglages : ceux de l'ADEME, par défaut",
       'Le rappel du matin',
+      'Le compte, pour retrouver ta progression',
       'Jouer hors ligne : installer le jeu',
       "L'empreinte de ce jeu",
       'Suivre le projet',

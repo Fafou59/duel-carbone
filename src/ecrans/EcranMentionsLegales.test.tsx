@@ -10,6 +10,7 @@ describe('Page Mentions légales et vie privée', () => {
       'Ta vie privée',
       'Pendant une séance du mode animation',
       'Si tu demandes le rappel du matin',
+      'Si tu crées un compte',
       'Qui est responsable, et sur quelle base',
       'Tes droits, et la CNIL',
       'Éditeur et hébergeur',
@@ -37,7 +38,7 @@ describe('Page Mentions légales et vie privée', () => {
   it('dit ce que le Rappel du matin garde, chez qui il passe, combien de temps, et sur quelle base (ADR 0008)', () => {
     render(<EcranMentionsLegales />)
     const partie = screen.getByRole('region', { name: 'Si tu demandes le rappel du matin' })
-    expect(partie).toHaveTextContent(/C'est la seule donnée personnelle que le jeu confie à son serveur dans la durée, et seulement si tu la demandes/)
+    expect(partie).toHaveTextContent(/Le jeu confie alors à son serveur une donnée personnelle, et seulement si tu la demandes/)
     expect(partie).toHaveTextContent(/le jour où tu as ouvert le jeu pour la dernière fois \(le jour seulement, pas l'heure\)/)
     expect(partie).toHaveTextContent(/ni ton score, ni ta série, ni si tu as joué ce jour-là, ni ton adresse IP/)
     expect(partie).toHaveTextContent(/Apple \(Safari, sur iPhone, iPad et Mac\), Google .*, Mozilla \(Firefox\) ou Microsoft/)
@@ -46,7 +47,46 @@ describe('Page Mentions légales et vie privée', () => {
     expect(partie).toHaveTextContent(/au plus tard 90 jours après ta dernière ouverture du jeu/)
     expect(partie).toHaveTextContent(/ton accord \(article 6\.1\.a du RGPD\)/)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/la proposition du rappel du matin et sa réponse/)
-    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu ou au rappel du matin/)
+    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu, au rappel du matin ou à créer un compte/)
+  })
+
+  it('dit ce que le compte garde, qui envoie ses mails, combien de temps, et sur quelle base (ADR 0009)', () => {
+    render(<EcranMentionsLegales />)
+    const partie = screen.getByRole('region', { name: 'Si tu crées un compte' })
+    expect(partie).toHaveTextContent(/Le compte est facultatif : tout le jeu se joue sans lui\. Il sert à une seule chose/)
+    // Tout ce que garde la Progression (src/domaine/progression.ts), record de Survie compris.
+    expect(partie).toHaveTextContent(
+      /les gestes que tu as découverts, les jours où tu as terminé le Duel du jour, ton score et s'il a été compté dans le rang du jour .* ta meilleure série, tes records d'entraînement et de Survie, tes jokers et les jours qu'ils ont protégés/,
+    )
+    // Les réponses du dernier Duel du jour, à part, effacées par le ménage du matin (serveur/compte.ts).
+    expect(partie).toHaveTextContent(/les 10 duels et tes 10 réponses de ton dernier Duel du jour, .* ils sont effacés le lendemain matin/)
+    expect(partie).toHaveTextContent(/Ni mot de passe, ni nom, ni adresse IP/)
+    expect(partie).toHaveTextContent(/jamais reliées aux totaux du rang du jour ni de la part des réponses/)
+    // Les chiffres du code sont lus dans src/domaine/compte.ts, comme le serveur.
+    expect(partie).toHaveTextContent(/un code valable 10 minutes/)
+    expect(partie).toHaveTextContent(/\(5 au plus\)/)
+    expect(partie).toHaveTextContent(/le code part à la nouvelle, et un avis à l'ancienne/)
+    // Vérifié le 11/12/2026 dans la page de confidentialité de Scaleway (voir EcranMentionsLegales.tsx).
+    expect(partie).toHaveTextContent(/envoyés par Scaleway, une société française, depuis la France et pour notre compte/)
+    expect(partie).toHaveTextContent(/aucune image cachée pour savoir si tu l'as ouvert/)
+    expect(partie).toHaveTextContent(/Supprimer ton compte n'efface pas cet historique/)
+    expect(within(partie).getByRole('link', { name: 'ses explications, en anglais' })).toHaveAttribute(
+      'href',
+      'https://www.cloudflare.com/turnstile-privacy-policy/',
+    )
+    expect(partie).toHaveTextContent(/Il dure un an après ta dernière visite/)
+    expect(partie).toHaveTextContent(/un repère tiré au hasard, qui ne dit rien de toi/)
+    expect(partie).toHaveTextContent(/Te déconnecter efface ta progression de cet appareil : elle t'attend dans ton compte/)
+    expect(partie).toHaveTextContent(/contrat entre toi et l'éditeur du jeu est la base légale de ces données \(article 6\.1\.b du RGPD\)/)
+    expect(partie).toHaveTextContent(/tu peux télécharger ta progression \(un fichier lisible\), changer d'adresse, et supprimer ton compte à tout moment/)
+    expect(partie).toHaveTextContent(/Sans visite pendant 2 ans, le compte est supprimé, après un mail envoyé un mois avant/)
+    // Le compte est nommé dans la base légale et dans les droits.
+    expect(screen.getByRole('region', { name: 'Qui est responsable, et sur quelle base' })).toHaveTextContent(
+      /ton compte si tu en as créé un, sur le contrat qui nous lie/,
+    )
+    expect(screen.getByRole('region', { name: 'Tes droits, et la CNIL' })).toHaveTextContent(
+      /et de ton compte si tu en as créé un, que tu peux supprimer toi-même/,
+    )
   })
 
   it("compte les Séances dans la mesure d'audience, et les nomme dans la base légale", () => {
@@ -129,14 +169,14 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("dit ce que la Survie garde sur l'appareil", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(
+    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton record/)).toHaveTextContent(
       /ta Survie en cours \(pour la reprendre au même duel\), ton record de Survie et les boss thématiques déjà croisés/,
     )
   })
 
   it("dit ce que l'invitation à installer garde et compte", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Sans cookie\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu/)
+    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu/)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur,/)
   })
 

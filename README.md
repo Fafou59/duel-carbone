@@ -6,7 +6,7 @@
 
 Steak ou avocat ? Livraison à domicile ou voiture jusqu'au magasin ? À chaque Duel, tu choisis le geste qui émet le plus de CO2e. La réponse révèle les chiffres, le Rapport entre les deux gestes et d'où viennent les émissions sur le cycle de vie. Une Partie compte 10 Duels de difficulté croissante, avec un score à partager à la fin.
 
-> 🌐 **Jouer : https://duelcarbone.fr** · gratuit, sans compte, sans cookie, jouable hors ligne et installable sur téléphone.
+> 🌐 **Jouer : https://duelcarbone.fr** · gratuit, sans publicité ni pistage, avec un compte facultatif pour retrouver sa progression partout, jouable hors ligne et installable sur téléphone.
 
 | L'accueil | Un Duel | La réponse | La fin de Partie |
 |:---:|:---:|:---:|:---:|

@@ -36,5 +36,11 @@ export const CNIL_PLAINTE = 'https://www.cnil.fr/fr/adresser-une-plainte'
 /** GoatCounter, l'outil de mesure d'audience sans cookie du jeu. */
 export const GOATCOUNTER = 'https://www.goatcounter.com'
 
+/**
+ * Ce que Turnstile, la vérification anti-robots de Cloudflare, fait des informations qu'il reçoit (en anglais).
+ * Vérifiée le 11/12/2026.
+ */
+export const TURNSTILE_VIE_PRIVEE = 'https://www.cloudflare.com/turnstile-privacy-policy/'
+
 /** Fluent Emoji, le jeu d'icônes de Microsoft (licence MIT) d'où viennent les icônes des Gestes. */
 export const FLUENT_EMOJI = 'https://github.com/microsoft/fluentui-emoji'

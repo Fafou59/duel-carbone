@@ -98,7 +98,7 @@ const PARTIES: PartieDeLecture[] = [
           trompant, sans leçon de morale.
         </p>
         <p>
-          C'est un jeu gratuit, sans publicité et sans cookie : un projet indépendant, pour que chacun
+          C'est un jeu gratuit, sans publicité ni pistage : un projet indépendant, pour que chacun
           sache où portent ses efforts.
         </p>
       </>
@@ -375,6 +375,28 @@ const PARTIES: PartieDeLecture[] = [
     ),
   },
   {
+    id: 'compte',
+    titre: 'Le compte, pour retrouver ta progression',
+    contenu: (
+      <>
+        <p>
+          Sans compte, le jeu garde ta progression dans ton navigateur : ta série, tes jokers, tes records, ton carnet
+          de gestes. Elle disparaît si tu vides ce navigateur, et ne te suit pas sur un autre appareil. Le compte,
+          facultatif, la garde pour toi et te la rend partout : sur ton téléphone, ton ordinateur ou le jeu installé.
+        </p>
+        <p>
+          Pas de mot de passe : tu donnes ton adresse mail, tu reçois un code, et c'est tout. Un joker t'est offert à
+          la création du compte. Dans « Mon compte », tu peux télécharger ta progression, changer d'adresse ou
+          supprimer ton compte à tout moment. Ce que garde le serveur, et combien de temps, est dans les{' '}
+          <a href={ADRESSES.mentionsLegales}>Mentions légales et vie privée</a>.
+        </p>
+        <p>
+          <a href={ADRESSES.compte}>Retrouver ma progression</a>
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'installer',
     titre: 'Jouer hors ligne : installer le jeu',
     contenu: (
@@ -383,7 +405,8 @@ const PARTIES: PartieDeLecture[] = [
           Pour ne manquer aucun Duel du jour, installe Duel Carbone sur l'écran d'accueil de ton téléphone : il
           s'ouvre en un geste, en plein écran, comme une appli. Il fonctionne aussi hors ligne : une fois le jeu
           ouvert, plus besoin de réseau pour jouer (dans le métro, en avion…). Rien à télécharger depuis un magasin
-          d'applications, et toujours ni compte ni cookie.
+          d'applications. Sur iPhone et iPad, le jeu installé ne voit pas la mémoire de Safari : si tu as une
+          progression à garder, connecte-toi d'abord à ton compte.
         </p>
         <GuideInstallation />
       </>
