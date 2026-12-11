@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Co2e } from '../composants/Co2e.tsx'
 import { RangDuJour } from '../composants/RangDuJour.tsx'
 import { CompteARebours } from '../composants/CompteARebours.tsx'
@@ -58,6 +58,8 @@ export type PropsAccueil = {
   onPartager?: (texte: string) => Promise<ResultatPartage>
   /** Le Compte facultatif, si le serveur l'a dit ouvert (sinon null : pas d'entrée « Retrouver ma progression »). */
   compte?: EtatDuCompte | null
+  /** Le Duel du jour était en cours ici, mais le joueur l'a terminé sur un autre appareil : on lui dit pourquoi il s'est arrêté. */
+  termineAilleurs?: boolean
 }
 
 // Espace insécable entre le nombre et l'unité : « 2 t » ne se coupe jamais en fin de ligne.
@@ -125,6 +127,20 @@ function EntreeDuCompte({ compte }: { compte?: EtatDuCompte | null }) {
   return (
     <p className="accueil__compte">
       <a href={ADRESSES.compte}>{compte.connecte ? 'Mon compte' : 'Retrouver ma progression'}</a>
+    </p>
+  )
+}
+
+/**
+ * Le Duel du jour vient de s'arrêter en pleine Partie : il est déjà terminé sur un autre appareil. Le focus y va, pour
+ * que le clavier et le lecteur d'écran, dont l'écran vient de disparaître, repartent de l'explication.
+ */
+function DejaTermineAilleurs() {
+  const annonce = useRef<HTMLParagraphElement>(null)
+  useEffect(() => annonce.current?.focus(), [])
+  return (
+    <p ref={annonce} tabIndex={-1} className="accueil__protection">
+      Tu as déjà terminé ce Duel du jour sur un autre appareil. Voici ton résultat.
     </p>
   )
 }
@@ -198,6 +214,7 @@ function TableauDeBord(props: PropsAccueil) {
 
       {situation === 'aujourdhui' && resultat ? (
         <>
+          {props.termineAilleurs && <DejaTermineAilleurs />}
           <section className="accueil__carte accueil__carte--jour">
             <p className="accueil__etiquette">Ton Duel du jour</p>
             <div className="accueil__score">
@@ -205,16 +222,19 @@ function TableauDeBord(props: PropsAccueil) {
                 {resultat.score}
                 <span>/{NOMBRE_DE_DUELS}</span>
               </p>
-              <Grille {...resultat} />
+              {resultat.bonnes.length > 0 && <Grille {...resultat} />}
             </div>
             <RangDuJour rang={rang} />
             <div className="accueil__actions">
               <button type="button" className="bouton" onClick={defier}>
                 Défier mes proches
               </button>
-              <button type="button" className="bouton bouton--secondaire" onClick={onRevoir}>
-                Revoir mon Récapitulatif
-              </button>
+              {/* Sans les réponses (Duel du jour terminé ailleurs, réponses non reçues), il n'y a rien à revoir. */}
+              {resultat.bonnes.length > 0 && (
+                <button type="button" className="bouton bouton--secondaire" onClick={onRevoir}>
+                  Revoir mon Récapitulatif
+                </button>
+              )}
             </div>
             {/* role="status" : un lecteur d'écran annonce la confirmation de copie dès qu'elle apparaît. */}
             <div role="status" className="accueil__partage">

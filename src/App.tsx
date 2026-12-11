@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CONSEILS } from './donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from './donnees/duels-thematiques.ts'
 import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
@@ -28,6 +28,7 @@ import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import { appliquerNouvelleVersion, useNouvelleVersion } from './navigateur/mise-a-jour.ts'
 import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
 import { serveurDuCompte, type EtatDuCompte, type ServeurDuCompte } from './navigateur/compte.ts'
+import { creerSynchronisation } from './navigateur/synchronisation.ts'
 
 import { IMPACT_CO2_DOC } from './liens.ts'
 import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
@@ -76,13 +77,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Le Compte : null tant que le serveur n'a pas dit qu'il est ouvert (et pour toujours s'il est fermé, ou hors
   // ligne). L'accueil n'affiche « Retrouver ma progression » qu'une fois la réponse arrivée : jamais de fenêtre.
   const [compte, setCompte] = useState<EtatDuCompte | null>(null)
-  useEffect(() => {
-    let actif = true
-    void serveurCompte.etat().then((etat) => actif && setCompte(etat))
-    return () => {
-      actif = false
-    }
-  }, [serveurCompte])
+  const [synchronisation] = useState(() => creerSynchronisation(serveurCompte, memoire))
   // Les derniers Effectifs reçus du serveur du Rang du jour, et le jour auquel ils se rapportent.
   // `score` : présent quand ils répondent à l'envoi du score (le joueur y est donc compté, même sans mémoire locale).
   const [effectifs, setEffectifs] = useState<{ jour: string; effectifs: Effectifs; score?: number } | null>(null)
@@ -106,8 +101,10 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const [recordSurvie, setRecordSurvie] = useState(() => memoire.recordSurvie())
   // Le calendrier des Parties du jour, chargé à part (null tant qu'il arrive).
   const [calendrier, setCalendrier] = useState<Calendrier | null>(null)
-  // Relu après chaque Partie du jour terminée.
+  // Relu après chaque Partie du jour terminée, et quand la Progression du Compte arrive.
   const [, setActualisation] = useState(0)
+  // Le Duel du jour était en cours ici, et la synchronisation a montré qu'il est terminé ailleurs : l'accueil le dit.
+  const [termineAilleurs, setTermineAilleurs] = useState(false)
   // La page demandée par l'adresse : le jeu, En savoir plus (#en-savoir-plus) ou Mentions légales (#mentions-legales).
   const page = usePage()
   // Une page à lire, par-dessus le jeu (qui reste en place, caché).
@@ -138,6 +135,61 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       clearTimeout(aMinuit)
     }
   }, [jourCourant])
+
+  // --- La synchronisation de la Progression (joueur connecté à son Compte, ADR 0009) ---
+  // Au lancement du jeu, au retour sur l'onglet, au lancement du Duel du jour et à la fin de chaque Partie. Toujours en
+  // arrière-plan : le jeu n'attend jamais la réponse, et un échange raté repart la fois suivante.
+
+  // Ce qui est affiché au moment où une réponse arrive (elle peut arriver bien après le départ de l'échange).
+  const affiche = useRef({ compte, partie, finie: partieTerminee === numero })
+  useEffect(() => {
+    affiche.current = { compte, partie, finie: partieTerminee === numero }
+  })
+
+  /** La Progression de l'appareil vient de changer sans que le joueur ait joué : on relit tout ce qui en dépend. */
+  const relireLaProgression = useCallback(() => {
+    setRecord(memoire.meilleurScore())
+    setRecordSurvie(memoire.recordSurvie())
+    setActualisation((n) => n + 1)
+    // Le Duel du jour en cours ici vient d'être trouvé terminé sur un autre appareil : il ne se rejoue pas.
+    const { partie: enCours, finie } = affiche.current
+    if (enCours?.mode === 'jour' && !finie && memoire.partieDuJour(enCours.jour)?.score != null) {
+      setPartie(null)
+      setTermineAilleurs(true)
+      window.scrollTo(0, 0)
+    }
+  }, [memoire])
+
+  const synchroniser = useCallback(
+    async (etat: EtatDuCompte | null = affiche.current.compte) => {
+      // Sans nouvelle du serveur (hors ligne au lancement), un appareil déjà relié à un Compte essaie quand même.
+      if (!(etat ? etat.connecte : memoire.repereDuCompte() !== null)) return
+      const resultat = await synchronisation.synchroniser()
+      // Déconnecté depuis un autre appareil : l'accueil propose de nouveau « Retrouver ma progression ».
+      if (resultat === 'deconnecte') setCompte((c) => c && { connecte: false, cleDeSite: c.cleDeSite })
+      else if (resultat !== null && resultat !== 'autre-compte') relireLaProgression()
+    },
+    [memoire, synchronisation, relireLaProgression],
+  )
+
+  useEffect(() => {
+    let actif = true
+    void serveurCompte.etat().then((etat) => {
+      if (!actif) return
+      setCompte(etat)
+      void synchroniser(etat)
+    })
+    // De retour sur l'onglet (ou dans le jeu installé, qui reste ouvert des jours) : le joueur a pu jouer ailleurs.
+    const auRetour = () => {
+      if (document.visibilityState === 'visible') void synchroniser()
+    }
+    document.addEventListener('visibilitychange', auRetour)
+    return () => {
+      actif = false
+      document.removeEventListener('visibilitychange', auRetour)
+    }
+  }, [serveurCompte, synchroniser])
+
   const aujourdhui = jourFourni ?? jourCourant
   const numeroDuJourAffiche = numeroDuJour(aujourdhui)
   const duJour = memoire.partieDuJour(aujourdhui)
@@ -263,6 +315,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
 
   /** Au lancement d'une Partie (sauf si on en rejoue une depuis l'écran de fin) : l'entrée de l'historique. */
   const entrerDansLaPartie = () => {
+    setTermineAilleurs(false)
     if (!surLEntreeDePartie()) window.history.pushState({ [ENTREE_DE_PARTIE]: true }, '')
     surLaPartieAvant.current = true
   }
@@ -316,7 +369,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // La Partie du jour : la même pour tout le monde, reprise là où le joueur l'a laissée.
   const lancerPartieDuJour = () => {
     const duels = duelsDuJour()
-    if (!duels) return
+    // Terminé sur un autre appareil, mais sans ses réponses (cas rare) : rien à revoir, et surtout rien à rejouer.
+    if (!duels || (duJour?.score != null && duJour.reponses.length < duels.length)) return
     memoire.commencerPartieDuJour(aujourdhui, duels.map((duel) => `${duel.a.id}>${duel.b.id}`))
     entrerDansLaPartie()
     setPartie({
@@ -328,6 +382,9 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       jokersUtilises: serie.joursProteges.length,
     })
     setNumero((n) => n + 1)
+    // L'a-t-il déjà terminé sur un autre appareil, depuis que cet accueil est affiché ? La Partie commence sans
+    // attendre ; si oui, elle s'arrête et l'accueil montre le résultat (relireLaProgression).
+    if (duJour?.score == null) void synchroniser()
   }
 
   /**
@@ -403,6 +460,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     if (bonne) return
     memoire.terminerSurvie(score)
     setRecordSurvie(memoire.recordSurvie())
+    void synchroniser()
     mesurer(`survie/terminee/${scoreDeSurvieMesure(score)}`)
   }
 
@@ -457,6 +515,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const terminerPartieLibre = (score: number) => {
     memoire.enregistrerScore(score)
     setRecord(memoire.meilleurScore())
+    void synchroniser()
   }
 
   return (
@@ -497,7 +556,18 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
         {page === 'seance' && <EcranChoixSeance />}
         {page === 'compte' && (
           <Suspense fallback={null}>
-            <EcranCompte serveur={serveurCompte} onEtat={setCompte} />
+            <EcranCompte
+              serveur={serveurCompte}
+              synchronisation={synchronisation}
+              onEtat={setCompte}
+              onProgression={relireLaProgression}
+              onOubliee={() => {
+                // L'écran de fin encore affiché derrière cette page est celui du joueur qui vient de partir.
+                if (affiche.current.finie) setPartie(null)
+                setEffectifs(null)
+                relireLaProgression()
+              }}
+            />
           </Suspense>
         )}
         {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}
@@ -521,6 +591,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               onTutoriel={() => setTutoriel(true)}
               compte={compte}
               survie={survie}
+              termineAilleurs={termineAilleurs && situation === 'aujourdhui'}
             />
           )}
           {partie?.mode === 'libre' && (
@@ -577,11 +648,15 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 // La série vient d'avancer : on demande au navigateur de ne pas effacer la mémoire du jeu (#160).
                 // Jamais au lancement (Firefox ouvre une fenêtre) ; le jeu ne change pas, quelle que soit la réponse.
                 if (premiereFin) void demanderMemoireDurable()
-                if (!premiereFin || partie.jour !== aujourdhui) return
+                if (!premiereFin) return
+                if (partie.jour !== aujourdhui) return void synchroniser()
                 const numeroDeLaPartie = numero
                 serveur.envoyer(numeroDuJour(partie.jour), choix).then((recus) => {
-                  if (!recus) return
+                  if (!recus) return void synchroniser()
                   memoire.noterScoreCompte(partie.jour)
+                  // Seulement maintenant : la Progression part avec « compté au Rang du jour », que les autres
+                  // appareils doivent savoir (pour ne pas comparer le joueur à lui-même).
+                  void synchroniser()
                   setEffectifs({ jour: partie.jour, effectifs: recus.effectifs, score })
                   // Les Taux d'erreur à jour, réponses du joueur comprises : le Récapitulatif les affiche.
                   const paires = recus.paires

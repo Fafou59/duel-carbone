@@ -14,8 +14,15 @@
   font-size: 26px;
 }
 
-.compte h2:focus {
+.compte h2:focus,
+.compte h3:focus {
   outline: none;
+}
+
+/* Le titre d'une question (« Te déconnecter ? »), dans sa carte. */
+.compte h3 {
+  margin: 0;
+  font-size: 20px;
 }
 
 .compte p {

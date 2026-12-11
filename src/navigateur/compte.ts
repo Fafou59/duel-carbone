@@ -1,14 +1,19 @@
 /**
- * Le Compte facultatif, côté navigateur (serveur/compte.ts, ADR 0009, issue 163, lot 2).
+ * Le Compte facultatif, côté navigateur (serveur/compte.ts, ADR 0009, issue 163) : les échanges avec le serveur.
+ * Quand et pourquoi déposer la Progression est l'affaire de synchronisation.ts.
  *
- * Le jeu ne dépend jamais du serveur : hors ligne, serveur lent ou en panne, Compte fermé (production, tant que les
- * lots 3 et 4 ne sont pas faits), ces fonctions rendent null au bout de quelques secondes, sans erreur. L'accueil
+ * Le jeu ne dépend jamais du serveur : hors ligne, serveur lent ou en panne, Compte fermé (production, tant que le
+ * lot 4 n'est pas fait), ces fonctions rendent null au bout de quelques secondes, sans erreur. L'accueil
  * n'affiche alors pas « Retrouver ma progression », et on joue comme avant.
  *
  * Le navigateur ne voit jamais le jeton de Connexion : il est dans un cookie HttpOnly, que le JavaScript ne peut pas
  * lire. C'est le serveur qui dit si cet appareil est connecté (GET /api/compte), et le navigateur joint le cookie de
  * lui-même à chaque échange avec le même site.
  */
+import { lireProgression, type Progression } from '../domaine/progression.ts'
+import type { JokerDuPalier } from '../domaine/serie.ts'
+import type { ProgressionDuCompte } from './memoire.ts'
+
 /** Les adresses du Compte sur le serveur (serveur/compte.ts). */
 export const ADRESSE_DU_COMPTE = '/api/compte'
 
@@ -27,11 +32,20 @@ export type ReponseALaDemande = 'envoye' | 'plafond' | 'verification' | { envoiR
 /** La réponse à un Code : connecté (Compte créé ou retrouvé), ou Code refusé (faux, expiré ou épuisé). */
 export type ReponseAuCode = { nouveau: boolean; adresse: string } | 'refuse'
 
+/**
+ * La réponse à un dépôt de Progression : celle du Compte, réunie à celle déposée (et le Joker offert, la première
+ * fois) ; ou « deconnecte » : cet appareil n'est plus connecté ; ou « autre-compte » : la Progression de l'appareil
+ * appartient à un autre Compte, rien n'a été mélangé.
+ */
+export type ReponseAuDepot = (ProgressionDuCompte & { joker: JokerDuPalier }) | 'deconnecte' | 'autre-compte'
+
 export type ServeurDuCompte = {
   /** Le Compte est-il ouvert, cet appareil est-il connecté ? null : Compte fermé ou serveur injoignable. */
   etat: () => Promise<EtatDuCompte | null>
   demanderUnCode: (adresse: string, jeton: string) => Promise<ReponseALaDemande | null>
   seConnecter: (adresse: string, code: string) => Promise<ReponseAuCode | null>
+  /** Dépose la Progression de l'appareil et reprend celle du Compte. null : échange raté, il repartira plus tard. */
+  deposer: (progression: Progression, repere: string | null) => Promise<ReponseAuDepot | null>
   /** Efface la Connexion de cet appareil (sur le serveur, et le cookie). Vrai si c'est fait. */
   seDeconnecter: () => Promise<boolean>
   /** « Déconnecter mes autres appareils » : le nombre d'appareils déconnectés, ou null. */
@@ -42,7 +56,7 @@ type Reponse = { statut: number; corps: Record<string, unknown> } | null
 
 /** Le serveur du Compte. `faireFetch` et `delai` sont remplaçables dans les tests. */
 export function serveurDuCompte(faireFetch: typeof fetch = (...args) => fetch(...args), delai = DELAI_MS): ServeurDuCompte {
-  const appeler = async (chemin: string, corps?: Record<string, string>): Promise<Reponse> => {
+  const appeler = async (chemin: string, corps?: Record<string, unknown>): Promise<Reponse> => {
     try {
       const reponse = await faireFetch(`${ADRESSE_DU_COMPTE}${chemin}`, {
         method: corps ? 'POST' : 'GET',
@@ -86,6 +100,20 @@ export function serveurDuCompte(faireFetch: typeof fetch = (...args) => fetch(..
         return { nouveau: r.corps.nouveau === true, adresse: r.corps.adresse }
       }
       return null
+    },
+    deposer: async (progression, repere) => {
+      const r = await appeler('/progression', { progression, repere })
+      if (r?.statut === 401) return 'deconnecte'
+      if (r?.statut === 409) return 'autre-compte'
+      if (r?.statut !== 200) return null
+      const { repere: repereRecu, progression: recue, joker } = r.corps
+      if (typeof repereRecu !== 'string' || typeof recue !== 'object' || recue === null) return null
+      return {
+        repere: repereRecu,
+        // Relue comme le reste : une réponse abîmée ne doit pas abîmer la mémoire.
+        progression: lireProgression(recue),
+        joker: joker === 'gagne' || joker === 'maximum' ? joker : null,
+      }
     },
     seDeconnecter: async () => (await appeler('/deconnexion', {}))?.statut === 200,
     deconnecterLesAutres: async () => {
