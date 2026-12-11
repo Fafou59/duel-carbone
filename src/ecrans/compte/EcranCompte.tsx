@@ -25,6 +25,8 @@ type Props = {
   serveur?: ServeurDuCompte
   /** Dépose et reprend la Progression (navigateur/synchronisation.ts). */
   synchronisation: Synchronisation
+  /** La Progression de cet appareil a déjà rejoint un Compte (gardé en mémoire : on le sait même hors ligne). */
+  relie?: boolean
   /** La vérification anti-robots (remplaçable dans les tests) : par défaut, Turnstile. */
   verification?: Verification
   /** Prévient le jeu quand l'appareil se connecte ou se déconnecte (l'entrée de l'accueil change de texte). */
@@ -58,6 +60,7 @@ const SANS_REPONSE = 'Le serveur ne répond pas. Réessaie dans un moment ; tu p
 export function EcranCompte({
   serveur: serveurFourni,
   synchronisation,
+  relie = false,
   verification = verificationTurnstile,
   onEtat,
   onProgression,
@@ -67,6 +70,8 @@ export function EcranCompte({
   const [serveur] = useState(() => serveurFourni ?? serveurDuCompte())
   // undefined : on attend le serveur ; null : Compte indisponible (fermé, hors ligne).
   const [etat, setEtat] = useState<EtatDuCompte | null | undefined>(undefined)
+  // Augmente pour redemander au serveur où en est cet appareil, quand il n'avait pas répondu.
+  const [demande, setDemande] = useState(0)
   const [vue, setVue] = useState<Vue>('reglages')
   const [message, setMessage] = useState<Message>(null)
   const titre = useRef<HTMLHeadingElement>(null)
@@ -110,7 +115,22 @@ export function EcranCompte({
     return () => {
       actif = false
     }
-  }, [serveur, synchronisation, mesurer])
+  }, [serveur, synchronisation, mesurer, demande])
+
+  // Page ouverte hors ligne : dès que le réseau ou le joueur revient, on redemande, sans qu'il ait à rouvrir la page.
+  const sansServeur = etat === null
+  useEffect(() => {
+    if (!sansServeur) return
+    const redemander = () => {
+      if (document.visibilityState === 'visible') setDemande((n) => n + 1)
+    }
+    window.addEventListener('online', redemander)
+    document.addEventListener('visibilitychange', redemander)
+    return () => {
+      window.removeEventListener('online', redemander)
+      document.removeEventListener('visibilitychange', redemander)
+    }
+  }, [sansServeur])
 
   // À l'ouverture de la page, le lecteur d'écran (et le clavier) partent de son titre.
   useEffect(() => titre.current?.focus(), [])
@@ -134,13 +154,15 @@ export function EcranCompte({
   return (
     <article className="compte" aria-labelledby={`${id}-titre`}>
       <h2 id={`${id}-titre`} ref={titre} tabIndex={-1}>
-        {etat?.connecte ? 'Mon compte' : 'Retrouver ma progression'}
+        {/* Tant que le serveur n'a pas répondu, un appareil relié à un Compte est chez lui : pas de « Retrouver… ». */}
+        {(etat ? etat.connecte : relie) ? 'Mon compte' : 'Retrouver ma progression'}
       </h2>
       {etat === undefined && <p className="compte__chapo">Un instant…</p>}
       {etat === null && (
         <p className="compte__chapo" role="status">
-          Le compte n’est pas disponible pour le moment. Tu peux continuer à jouer sans compte : ta progression reste sur
-          cet appareil.
+          {relie
+            ? 'Le serveur ne répond pas : tu es peut-être hors ligne. Rien n’est perdu : cet appareil garde ta progression, et ton compte se mettra à jour à ton retour en ligne. Tu peux continuer à jouer.'
+            : 'Le compte n’est pas disponible pour le moment. Tu peux continuer à jouer sans compte : ta progression reste sur cet appareil.'}
         </p>
       )}
       {etat && !etat.connecte && (

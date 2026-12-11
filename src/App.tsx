@@ -137,8 +137,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   }, [jourCourant])
 
   // --- La synchronisation de la Progression (joueur connecté à son Compte, ADR 0009) ---
-  // Au lancement du jeu, au retour sur l'onglet, au lancement du Duel du jour et à la fin de chaque Partie. Toujours en
-  // arrière-plan : le jeu n'attend jamais la réponse, et un échange raté repart la fois suivante.
+  // Au lancement du jeu, au retour sur l'onglet ou du réseau, au lancement du Duel du jour et à la fin de chaque Partie.
+  // Toujours en arrière-plan : le jeu n'attend jamais la réponse, et un échange raté repart la fois suivante.
 
   // Ce qui est affiché au moment où une réponse arrive (elle peut arriver bien après le départ de l'échange).
   const affiche = useRef({ compte, partie, finie: partieTerminee === numero })
@@ -174,21 +174,29 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
 
   useEffect(() => {
     let actif = true
-    void serveurCompte.etat().then((etat) => {
-      if (!actif) return
-      setCompte(etat)
-      void synchroniser(etat)
-    })
+    const demanderLEtat = () =>
+      serveurCompte.etat().then((etat) => {
+        if (!actif) return
+        if (etat) setCompte(etat)
+        void synchroniser(etat)
+      })
+    void demanderLEtat()
     // De retour sur l'onglet (ou dans le jeu installé, qui reste ouvert des jours) : le joueur a pu jouer ailleurs.
     const auRetour = () => {
-      if (document.visibilityState === 'visible') void synchroniser()
+      if (document.visibilityState !== 'visible') return
+      // Lancé hors ligne, le jeu ne sait pas encore si cet appareil est toujours connecté : il le redemande d'abord.
+      if (affiche.current.compte === null && memoire.repereDuCompte() !== null) void demanderLEtat()
+      else void synchroniser()
     }
     document.addEventListener('visibilitychange', auRetour)
+    // Le réseau revient (fin du mode avion, sortie du métro) : ce qui a été joué entre-temps part tout de suite.
+    window.addEventListener('online', auRetour)
     return () => {
       actif = false
       document.removeEventListener('visibilitychange', auRetour)
+      window.removeEventListener('online', auRetour)
     }
-  }, [serveurCompte, synchroniser])
+  }, [serveurCompte, memoire, synchroniser])
 
   const aujourdhui = jourFourni ?? jourCourant
   const numeroDuJourAffiche = numeroDuJour(aujourdhui)
@@ -559,6 +567,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
             <EcranCompte
               serveur={serveurCompte}
               synchronisation={synchronisation}
+              relie={memoire.repereDuCompte() !== null}
               onEtat={setCompte}
               onProgression={relireLaProgression}
               onOubliee={() => {
@@ -590,6 +599,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               onRevoir={lancerPartieDuJour}
               onTutoriel={() => setTutoriel(true)}
               compte={compte}
+              relieAUnCompte={memoire.repereDuCompte() !== null}
               survie={survie}
               termineAilleurs={termineAilleurs && situation === 'aujourdhui'}
             />

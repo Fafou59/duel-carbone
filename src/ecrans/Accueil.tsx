@@ -58,6 +58,8 @@ export type PropsAccueil = {
   onPartager?: (texte: string) => Promise<ResultatPartage>
   /** Le Compte facultatif, si le serveur l'a dit ouvert (sinon null : pas d'entrée « Retrouver ma progression »). */
   compte?: EtatDuCompte | null
+  /** La Progression de cet appareil a déjà rejoint un Compte : l'entrée reste là, même quand le serveur ne répond pas. */
+  relieAUnCompte?: boolean
   /** Le Duel du jour était en cours ici, mais le joueur l'a terminé sur un autre appareil : on lui dit pourquoi il s'est arrêté. */
   termineAilleurs?: boolean
 }
@@ -120,13 +122,15 @@ function Grille({ score, bonnes }: { score: number; bonnes: boolean[] }) {
 
 /**
  * L'entrée permanente et discrète du Compte facultatif (ADR 0009), en bas de l'accueil : un lien, jamais une fenêtre.
- * Absente si le Compte est fermé ou si le serveur ne répond pas.
+ * Absente si le Compte est fermé ou si le serveur ne répond pas… sauf sur un appareil relié à un Compte : hors ligne,
+ * voir disparaître « Mon compte » ferait croire qu'on a été déconnecté.
  */
-function EntreeDuCompte({ compte }: { compte?: EtatDuCompte | null }) {
-  if (!compte || (!compte.connecte && !compte.cleDeSite)) return null
+function EntreeDuCompte({ compte, relie = false }: { compte?: EtatDuCompte | null; relie?: boolean }) {
+  const monCompte = compte ? compte.connecte : relie
+  if (!monCompte && !compte?.cleDeSite) return null
   return (
     <p className="accueil__compte">
-      <a href={ADRESSES.compte}>{compte.connecte ? 'Mon compte' : 'Retrouver ma progression'}</a>
+      <a href={ADRESSES.compte}>{monCompte ? 'Mon compte' : 'Retrouver ma progression'}</a>
     </p>
   )
 }
@@ -179,7 +183,7 @@ function AccueilNouveau(props: PropsAccueil) {
         <Record record={record} />
         {survie && <RecordSurvie survie={survie} />}
       </section>
-      <EntreeDuCompte compte={props.compte} />
+      <EntreeDuCompte compte={props.compte} relie={props.relieAUnCompte} />
     </div>
   )
 }
@@ -364,7 +368,7 @@ function TableauDeBord(props: PropsAccueil) {
       <section className="accueil__presentation">
         <Presentation />
       </section>
-      <EntreeDuCompte compte={props.compte} />
+      <EntreeDuCompte compte={props.compte} relie={props.relieAUnCompte} />
     </div>
   )
 }

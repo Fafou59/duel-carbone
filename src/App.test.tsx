@@ -1051,6 +1051,33 @@ describe('Application : la Progression du Compte (lot 3 de l’issue 163)', () =
     expect(memoire.partieDuJour(JOUR)?.score).not.toBeNull()
   })
 
+  it('lancé hors ligne sur un appareil relié : « Mon compte » reste, et le retour du réseau fait repartir l’échange', async () => {
+    const memoire = creerMemoire(stockage())
+    memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
+    let enLigne = false
+    const compte = { ...fauxCompte(() => (enLigne ? duCompte({ recordEntrainement: 9 }) : null)), etat: vi.fn(async () => (enLigne ? CONNECTE : null)) }
+    render(<App memoire={memoire} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+    await act(async () => {})
+    expect(screen.getByRole('link', { name: 'Mon compte' })).toBeInTheDocument()
+    enLigne = true
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(await screen.findByText('Ton record à l’entraînement : 9/10')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mon compte' })).toBeInTheDocument()
+  })
+
+  it('lancé hors ligne, alors qu’un autre appareil l’a déconnecté : au retour du réseau, l’accueil le montre', async () => {
+    const memoire = creerMemoire(stockage())
+    memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
+    let etat: EtatDuCompte | null = null
+    const compte = { ...fauxCompte(() => null), etat: vi.fn(async () => etat) }
+    render(<App memoire={memoire} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+    await act(async () => {})
+    etat = { connecte: false, cleDeSite: 'cle' }
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(await screen.findByRole('link', { name: 'Retrouver ma progression' })).toBeInTheDocument()
+    expect(memoire.repereDuCompte()).toBe(REPERE)
+  })
+
   it('déconnecté depuis un autre appareil : l’accueil propose de nouveau de se connecter, la Progression reste', async () => {
     const memoire = creerMemoire(stockage())
     memoire.enregistrerScore(7)

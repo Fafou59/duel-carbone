@@ -41,6 +41,7 @@ async function fauxServeur(
     const chemin = new URL(requete.url()).pathname
     if (!ouvert) return route.fulfill({ status: 404, json: { erreur: 'adresse inconnue' } })
     if (chemin === '/api/compte') {
+      if (enPanne()) return route.abort()
       return route.fulfill({ json: connecte ? { connecte, adresse: 'joueur@exemple.fr', cleDeSite: '1x00000000000000000000AA' } : { connecte, cleDeSite: '1x00000000000000000000AA' } })
     }
     const corps = requete.postDataJSON() as Record<string, unknown>
@@ -233,6 +234,27 @@ test('dernier dépôt impossible : la déconnexion n’oublie rien, et le dit', 
   await expect(page.getByRole('alert')).toContainText('Pour ne rien perdre, cet appareil reste connecté et garde ta progression.')
   await verifierAccessibilite(page, 'Mon compte : déconnexion impossible')
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}').repereDuCompte)).toBe('a'.repeat(32))
+})
+
+test('page rouverte sans réseau : « Mon compte » reste, rien n’est perdu, et tout revient avec le réseau', async ({ page }) => {
+  let panne = false
+  await fauxServeur(page, { dejaConnecte: true, enPanne: () => panne })
+  await page.goto('/#compte')
+  await expect(page.getByRole('button', { name: 'Me déconnecter' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}').repereDuCompte)).toBe('a'.repeat(32))
+  panne = true
+  await page.reload()
+  await expect(page.getByText(/Rien n’est perdu : cet appareil garde ta progression/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeVisible()
+  await verifierAccessibilite(page, 'Mon compte : hors ligne')
+  await tabulerJusqua(page, /Retour au jeu/)
+  await page.keyboard.press('Enter')
+  await tabulerJusqua(page, /^Mon compte$/)
+  await page.keyboard.press('Enter')
+  await expect(page.getByText(/Rien n’est perdu/)).toBeVisible()
+  panne = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(page.getByRole('button', { name: 'Me déconnecter' })).toBeVisible()
 })
 
 test.describe('zoom à 200 %', () => {

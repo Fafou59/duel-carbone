@@ -44,12 +44,14 @@ async function afficher(
   verification = fausseVerification().verification,
   mesurer = vi.fn(),
   synchronisation = fausseSynchronisation(),
+  relie = false,
 ) {
   const [onEtat, onProgression, onOubliee] = [vi.fn(), vi.fn(), vi.fn()]
   render(
     <EcranCompte
       serveur={serveur}
       synchronisation={synchronisation}
+      relie={relie}
       verification={verification}
       onEtat={onEtat}
       onProgression={onProgression}
@@ -206,6 +208,28 @@ describe('« Retrouver ma progression »', () => {
     await afficher(fauxServeur({}, null))
     expect(await screen.findByText(/Le compte n’est pas disponible pour le moment/)).toBeInTheDocument()
     expect(screen.queryByLabelText('Ton adresse e-mail')).not.toBeInTheDocument()
+  })
+
+  it('hors ligne, sur un appareil relié à un Compte : « Mon compte », rien n’est perdu, et tout revient avec le réseau', async () => {
+    let etat: EtatDuCompte | null = null
+    const serveur = fauxServeur({ etat: vi.fn(async () => etat) })
+    const { synchronisation } = await afficher(serveur, undefined, undefined, undefined, true)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Mon compte')
+    expect(screen.getByText(/Rien n’est perdu : cet appareil garde ta progression/)).toBeInTheDocument()
+    expect(screen.queryByText(/sans compte/)).not.toBeInTheDocument()
+    // Toujours pas de réseau : rien ne change. Puis il revient.
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(screen.getByText(/Rien n’est perdu/)).toBeInTheDocument()
+    etat = CONNECTE
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(await screen.findByRole('button', { name: 'Me déconnecter' })).toBeInTheDocument()
+    expect(synchronisation.synchroniser).toHaveBeenCalledTimes(1)
+  })
+
+  it('relié, mais déconnecté depuis un autre appareil : le formulaire, sous « Retrouver ma progression »', async () => {
+    await afficher(undefined, undefined, undefined, undefined, true)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Retrouver ma progression')
+    expect(screen.getByLabelText('Ton adresse e-mail')).toBeInTheDocument()
   })
 
   it('connecté : se déconnecter, ou déconnecter les autres appareils', async () => {
