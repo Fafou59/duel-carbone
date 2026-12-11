@@ -15,7 +15,6 @@ const REGLES: { motif: RegExp; regle: string }[] = [
   { motif: /’/u, regle: "une seule apostrophe, la droite (')" },
   { motif: /(?<![\p{L}-])e-mails?(?![\p{L}])/iu, regle: '« mail », pas « e-mail »' },
   { motif: /centres? de données/iu, regle: '« data-centers », pas « centres de données »' },
-  { motif: /sans compte(?![\p{L}])/iu, regle: 'plus de « sans compte » : le Compte arrive' },
 ]
 
 const SOURCES = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}', '!./test/**'], {

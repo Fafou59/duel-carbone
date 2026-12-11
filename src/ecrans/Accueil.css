@@ -267,6 +267,13 @@
   }
 }
 
+/* ─── L'entrée du Compte facultatif (ADR 0009) : discrète, tout en bas ─────────────────── */
+.accueil__compte {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
 /* L'Entraînement et la Survie côte à côte, au même rang (avant le Duel du jour). */
 /* La Séance à plusieurs, sous la Survie : le bouton et sa description, centrés. */
 .accueil__seance {

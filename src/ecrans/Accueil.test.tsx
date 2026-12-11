@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { REPERES_CLIMAT } from '../donnees/index.ts'
 import { formaterEmpreinte } from '../domaine/format.ts'
@@ -137,6 +137,31 @@ describe('Accueil : les Jokers de la Série', () => {
   it('ne le redit pas une fois le Duel du jour joué', () => {
     afficher({ situation: 'aujourdhui', resultat, serie: 11, jokers: 0, joursProteges: 0 })
     expect(screen.queryByText(/a protégé|ont protégé/)).not.toBeInTheDocument()
+  })
+})
+
+describe("Accueil : l'entrée du Compte facultatif (ADR 0009)", () => {
+  it("n'apparaît pas tant que le serveur n'a pas dit le Compte ouvert (fermé en production, ou hors ligne)", () => {
+    afficher({ compte: null })
+    expect(screen.queryByRole('link', { name: 'Retrouver ma progression' })).not.toBeInTheDocument()
+  })
+
+  it('ni quand aucun Code ne peut être demandé (pas de clé de Turnstile)', () => {
+    afficher({ compte: { connecte: false, cleDeSite: null } })
+    expect(screen.queryByRole('link', { name: 'Retrouver ma progression' })).not.toBeInTheDocument()
+  })
+
+  it('un simple lien vers #compte, pour le nouveau joueur comme pour celui qui revient', () => {
+    afficher({ compte: { connecte: false, cleDeSite: 'cle' } })
+    expect(screen.getByRole('link', { name: 'Retrouver ma progression' })).toHaveAttribute('href', '#compte')
+    cleanup()
+    afficher({ situation: 'hier', serie: 3, compte: { connecte: false, cleDeSite: 'cle' } })
+    expect(screen.getByRole('link', { name: 'Retrouver ma progression' })).toHaveAttribute('href', '#compte')
+  })
+
+  it("« Mon compte » une fois l'appareil connecté", () => {
+    afficher({ compte: { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' } })
+    expect(screen.getByRole('link', { name: 'Mon compte' })).toHaveAttribute('href', '#compte')
   })
 })
 

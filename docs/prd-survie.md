@@ -73,8 +73,25 @@ Inspirée de « Higher or Lower », sans en garder la chaîne (le Geste qui rest
 ## 5. Écrans
 
 - **Accueil** : tant que le Duel du jour n'est pas joué, il prime ; la Survie est alors au même rang que l'Entraînement. Une fois le Duel du jour terminé, la Survie est mise en avant sur l'accueil et sur l'écran de fin du Duel du jour.
-- **Pendant la Survie** : le Palier, les Duels gagnés d'affilée, le record à battre ; l'annonce du Boss et le passage de Palier (à trancher par le prototype).
-- **Fin de Survie** : les mêmes priorités d'affichage que la fin d'une Partie : score (les Duels d'affilée, sans le Palier atteint depuis le 09/12, pour alléger), record, le Duel raté, le Récapitulatif (replié au-delà de 10 Duels, « Voir les 17 Duels »), le Conseil, le partage.
+- **La couleur de la Survie** : l'or (le Boss, le bouton qui lance une Survie). Elle la distingue du reste du jeu et servira à la mettre en avant, par exemple après le Duel du jour.
+- **Pendant la Survie** : l'en-tête d'une Partie, adapté : « Palier 3 », l'étiquette de Difficulté du Duel (ou « 👑 Boss », avec ★ si c'est un Duel thématique), « 🔥 17 d'affilée · record 12 ». Dessous, le sentier du seul Palier en cours : 5 pastilles aux couleurs de leur Difficulté, reliées par un trait, puis la case dorée du Boss ; ✓ sur les Duels gagnés. Le sentier ne s'étend pas jusqu'au record : un drapeau 🏁 marque seulement le Duel qui le battrait s'il tombe dans ce Palier, puis « 🏆 Record battu ! (+2) ».
+- **Annonce du Boss** : plein écran, sombre et doré, avant le 6e Duel du Palier (le bouton ou Échap la ferment) : « Palier 3 · Duel 6 », 👑 **BOSS**, les deux Gestes face à face, puis l'enjeu en or.
+  - Duel thématique : ★ son titre, son accroche, puis « Réussis ce Duel pour passer au Palier 4. »
+  - Duel tiré au hasard : les noms des deux Gestes, puis « Plus difficile que tous les Duels jusqu'ici. Réussis-le pour passer au Palier 4. »
+  - Bouton « Affronter le Boss ».
+- **Passage de Palier** : après un Boss battu, un court écran : « 👑 Boss battu ! », « Palier 4 » en grand et une phrase propre au Palier, tirée au hasard. Il passe seul au Duel suivant au bout de 3,2 s (une barre de temps, sauf si les animations sont réduites) ; « C'est parti → » pour aller plus vite, « Attendre » pour rester. Le ton suit la courbe : on taquine le joueur, on devient de plus en plus sérieux, puis on le félicite une fois le Palier 5 bouclé (il a « gagné »).
+  - Palier 2 : « Ce n'était que l'échauffement. On joue pour de vrai ? » · « Le premier Boss ? Une mise en bouche ! » · « Trop facile ? Profites-en, ça ne va pas durer. » · « Bravo, tu as fini le tutoriel. » · « Prêt à enlever les petites roues ? »
+  - Palier 3 : « Ça commence à chauffer. Tu tiendras encore longtemps ? » · « La température monte. Garde la tête froide. » · « Jusqu'ici c'était évident, ça va se corser… » · « Tu transpires un peu, non ? » · « Tu penses pouvoir passer ce nouveau Palier ? »
+  - Palier 4 : « Toujours là ? Plus pour très longtemps… » · « Encore toi ? Ici, les Duels ne te feront plus de cadeaux. » · « Ce tombeau sera votre tombeau. »
+  - Palier 5 : « Ça devient sérieux. Tu n'es pas là pour rigoler. » · « Dernier Palier, fini de jouer. » · « Fini de rire. Chaque Duel se joue sur un fil. »
+  - Palier 6 et suivants (le Palier 5 qui se répète ; le numéro continue de monter) : « Respect : on a affaire à une pointure. » · « Tu as dompté le mode Survie. Chaque Duel de plus est un exploit. » · « Chapeau bas. Jusqu'où iras-tu ? »
+- **Fin de Survie** : les mêmes priorités d'affichage que la fin d'une Partie.
+  - « Survie terminée », le score (« 17 Duels d'affilée », sans le Palier atteint depuis le 09/12, pour alléger), un message (« Le Boss du Palier 3 a eu raison de toi. », « Tombé au Duel 4 du Palier 2, sur la route du Boss. », ou avant le premier Boss « La prochaine sera la bonne ! »), puis le record (« Ton record : 12 Duels d'affilée » ou « 🏆 Nouveau record ! »).
+  - « Le Duel qui t'a eu » : sa case rouge du Récapitulatif (« Duel 18 · Boss »), qui rouvre son explication.
+  - « Rejouer une Survie », « Défier mes proches » (partage, section 4), puis le Conseil, choisi d'après les Gestes du Duel raté.
+  - Le Récapitulatif, réduit aux 10 derniers Duels au-delà de 10 (ceux qui mènent à l'erreur), avec « Voir les 17 Duels ».
+
+Écrans tranchés sur prototype (ticket « L'annonce du Boss et le passage de Palier ») ; le prototype jouable reste sur la branche `prototype/survie-ecrans`.
 
 ## 6. Mesure
 
