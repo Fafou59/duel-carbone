@@ -668,7 +668,7 @@ export const GESTES: Geste[] = [
     sousTitre: '10 mails',
     equivalent: 'email',
     quantite: 10,
-    justification: "Une dizaine d'e-mails, l'envoi d'une matinée de travail.",
+    justification: "Une dizaine de mails, l'envoi d'une matinée de travail.",
     nature: 'usage',
   },
   {
@@ -1234,7 +1234,7 @@ export const GESTES: Geste[] = [
     equivalent: 'rechercheweb',
     quantite: 10,
     justification:
-      "Autant de recherches que d'e-mails dans le Geste d'en face (10), pour comparer à nombre égal. Réservé à ce Duel thématique (issue 93).",
+      "Autant de recherches que de mails dans le Geste d'en face (10), pour comparer à nombre égal. Réservé à ce Duel thématique (issue 93).",
     nature: 'usage',
     seulementEnDuelThematique: true,
   },
