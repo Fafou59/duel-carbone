@@ -11,7 +11,7 @@ import type { ComptesDesPaires } from '../src/domaine/taux-d-erreur.ts'
 
 /** Une requête SQL préparée, à laquelle on attache des valeurs (bind) avant de l'exécuter. */
 export type RequeteD1 = {
-  bind: (...valeurs: (string | number)[]) => RequeteD1
+  bind: (...valeurs: (string | number | null)[]) => RequeteD1
   all: <T>() => Promise<{ results: T[] }>
 }
 

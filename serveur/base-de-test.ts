@@ -14,7 +14,7 @@ export function baseDeTest(): BaseD1 & { sqlite: DatabaseSync } {
   for (const fichier of readdirSync(dossier).filter((f) => f.endsWith('.sql')).sort()) {
     sqlite.exec(readFileSync(new URL(fichier, dossier), 'utf8'))
   }
-  const requete = (sql: string, valeurs: (string | number)[] = []): RequeteD1 => ({
+  const requete = (sql: string, valeurs: (string | number | null)[] = []): RequeteD1 => ({
     bind: (...v) => requete(sql, v),
     all: async <T,>() => ({ results: sqlite.prepare(sql).all(...valeurs) as T[] }),
   })
