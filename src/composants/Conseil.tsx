@@ -23,7 +23,7 @@ export function Conseil({ conseil, onLien = () => mesurer('conseil/lien') }: { c
         <a href={conseil.lien.url} target="_blank" rel="noopener noreferrer" onClick={onLien}>
           En savoir plus sur {site}
         </a>
-        <span className="conseil__page"> : « {conseil.lien.titre} » (ADEME)</span>
+        <span className="conseil__page"> : {conseil.lien.titre} (ADEME)</span>
       </p>
     </aside>
   )
