@@ -1,7 +1,7 @@
 /**
  * La Progression (ADR 0009 ; vocabulaire dans CONTEXT.md) : ce qu'un joueur a accompli et appris, et que le Compte
- * gardera pour le retrouver sur tous ses appareils. Pour l'instant (lot 1 de l'issue 163), elle ne vit que dans la
- * mémoire du navigateur (navigateur/memoire.ts), mais elle a déjà la forme qui voyagera.
+ * garde pour le retrouver sur tous ses appareils. Elle vit dans la mémoire du navigateur (navigateur/memoire.ts) et,
+ * pour un joueur connecté, dans la base du serveur (serveur/progression.ts) : la même forme des deux côtés.
  *
  * Elle est faite de **faits**, pas de totaux : « j'ai terminé le Duel du jour du 3 décembre, 8/10 », plutôt que
  * « Série de 5 ». Deux appareils qui ont joué chacun de leur côté pendant qu'ils ne se parlaient pas peuvent alors
@@ -9,7 +9,7 @@
  * de jours joués, réunies, donnent la vraie Série. La Série et la meilleure Série se recalculent (serie.ts).
  *
  * Les règles de fusion sont ici, en fonctions pures (ni navigateur ni stockage), pour que le serveur du Compte
- * (lot 3) applique exactement les mêmes. Chacune est de l'une de trois sortes :
+ * applique exactement les mêmes. Chacune est de l'une de trois sortes :
  * - ce qui ne fait que grandir se **réunit** (le Carnet, les Parties du jour terminées, les jours protégés) ;
  * - un record se garde **au plus haut** (le record d'Entraînement, celui de Survie, la meilleure Série d'avant, les
  *   Jokers) ;
@@ -18,11 +18,21 @@
  * le même résultat. Un envoi coupé par le réseau peut donc repartir tel quel la fois suivante, sans rien compter
  * deux fois (progression.test.ts le vérifie, règle par règle).
  *
+ * Les Jokers sont le seul compromis : ils se dépensent, alors que « garder le plus haut » ne sait que monter. Un Joker
+ * dépensé sur un appareil peut donc revenir après une synchronisation. C'est accepté (ADR 0009) : l'éviter
+ * demanderait un journal de chaque Joker, pour un enjeu bien mince.
+ *
  * Ce qui désigne un appareil ou un moment, et non le joueur, n'en fait pas partie et reste sur l'appareil : la Partie
  * du jour en cours de jeu, les paires et Conseils récents, le Rappel du matin, le jeton de Séance.
  */
 import { REGLES } from './regles.ts'
-import { meilleureSerieDes, type FaitsDeSerie } from './serie.ts'
+import { meilleureSerieDes, type FaitsDeSerie, type JokerDuPalier } from './serie.ts'
+
+/**
+ * Les réponses d'une Partie du jour terminée : ses 10 Duels tels que joués (codes « idA>idB ») et les 10 Gestes
+ * choisis. De quoi montrer la grille et le Récapitulatif sur un autre appareil.
+ */
+export type ReponsesDuJour = { duels: readonly string[]; choix: readonly string[] }
 
 /** Une Partie du jour terminée : le fait d'où se recalcule la Série. */
 export type PartieDuJourTerminee = {
@@ -38,6 +48,12 @@ export type PartieDuJourTerminee = {
    * les Effectifs. (« compté au Rang », et pas « compte » tout court : le mot désigne désormais le Compte.)
    */
   compteAuRang: boolean
+  /**
+   * Les réponses, seulement pour la dernière Partie du jour (la fusion retire celles des jours d'avant), et seulement
+   * en voyage entre un appareil et le Compte : l'appareil les range avec sa Partie du jour (memoire.ts), et le serveur
+   * les efface le lendemain matin.
+   */
+  reponses?: ReponsesDuJour
 }
 
 export type Progression = {
@@ -81,11 +97,20 @@ export const PROGRESSION_VIDE: Progression = {
  * parlent) : on n'en garde qu'une, la même quel que soit l'ordre. Celle que le Rang du jour a comptée l'emporte, pour
  * que le score affiché soit celui des Effectifs ; à égalité, le meilleur score ; et un score connu vaut mieux qu'un
  * score perdu (null). C'est « garder le plus haut » sur ces trois critères, pris dans cet ordre.
+ * Les réponses suivent leur Partie : la grille affichée est toujours celle du score affiché. Si tout le reste est égal,
+ * des réponses connues valent mieux que rien ; entre deux jeux de réponses, l'ordre alphabétique tranche (peu importe
+ * lequel, pourvu que tous les appareils gardent le même).
  */
 export function laPartieRetenue(a: PartieDuJourTerminee, b: PartieDuJourTerminee): PartieDuJourTerminee {
   if (a.compteAuRang !== b.compteAuRang) return a.compteAuRang ? a : b
-  return (b.score ?? -1) > (a.score ?? -1) ? b : a
+  if (a.score !== b.score) return (b.score ?? -1) > (a.score ?? -1) ? b : a
+  return enTexte(b.reponses) > enTexte(a.reponses) ? b : a
 }
+
+const enTexte = (reponses?: ReponsesDuJour): string => (reponses ? [...reponses.duels, ...reponses.choix].join() : '')
+
+/** Une Partie du jour sans ses réponses. */
+export const sansReponses = ({ jour, score, compteAuRang }: PartieDuJourTerminee): PartieDuJourTerminee => ({ jour, score, compteAuRang })
 
 /** Une liste sans doublon, dans l'ordre alphabétique (pour les jours AAAA-MM-JJ, c'est l'ordre du calendrier). */
 const reunir = (...listes: readonly (readonly string[])[]): string[] => [...new Set(listes.flat())].sort()
@@ -93,9 +118,10 @@ const reunir = (...listes: readonly (readonly string[])[]): string[] => [...new 
 const auPlusHaut = (a: number | null, b: number | null): number | null => (a === null ? b : b === null ? a : Math.max(a, b))
 
 /**
- * La fusion de deux Progressions, l'une et l'autre complètes (celle de l'appareil et celle du Compte, au lot 3) :
+ * La fusion de deux Progressions, l'une et l'autre complètes (celle de l'appareil et celle du Compte) :
  * - le Carnet : l'union des Gestes découverts ;
- * - les Parties du jour terminées : l'union des jours ; pour un jour joué des deux côtés, `laPartieRetenue` ;
+ * - les Parties du jour terminées : l'union des jours ; pour un jour joué des deux côtés, `laPartieRetenue` ; seule la
+ *   dernière garde ses réponses ;
  * - les jours protégés : l'union, sauf les jours joués d'un côté ou de l'autre (un jour joué l'emporte sur le même
  *   jour protégé : le joueur a bel et bien joué ce jour-là) ;
  * - les Jokers, les records d'Entraînement et de Survie, et la meilleure Série d'avant : le plus haut.
@@ -107,7 +133,9 @@ export function fusionnerProgressions(a: Progression, b: Progression): Progressi
     const deja = parJour.get(partie.jour)
     parJour.set(partie.jour, deja ? laPartieRetenue(deja, partie) : partie)
   }
-  const partiesDuJour = [...parJour.values()].sort((x, y) => (x.jour < y.jour ? -1 : x.jour > y.jour ? 1 : 0))
+  const partiesDuJour = [...parJour.values()]
+    .sort((x, y) => (x.jour < y.jour ? -1 : x.jour > y.jour ? 1 : 0))
+    .map((partie, i, toutes) => (partie.reponses && i < toutes.length - 1 ? sansReponses(partie) : partie))
   return {
     partiesDuJour,
     joursProteges: reunir(a.joursProteges, b.joursProteges).filter((jour) => !parJour.has(jour)),
@@ -117,6 +145,16 @@ export function fusionnerProgressions(a: Progression, b: Progression): Progressi
     recordSurvie: auPlusHaut(a.recordSurvie, b.recordSurvie),
     carnet: reunir(a.carnet, b.carnet),
   }
+}
+
+/**
+ * Le Joker offert à la création du Compte, ajouté par le serveur juste après la toute première fusion (ADR 0009). Comme
+ * les Jokers fusionnent au plus haut, en poser un sur un Compte vide n'apporterait rien à un joueur qui en a déjà un.
+ * À un palier de 7 jours comme ici, un joueur qui a déjà le maximum ne gagne rien.
+ */
+export function offrirLeJoker(progression: Progression): { progression: Progression; joker: Exclude<JokerDuPalier, null> } {
+  if (progression.jokers >= REGLES.serie.jokersMaximum) return { progression, joker: 'maximum' }
+  return { progression: { ...progression, jokers: progression.jokers + 1 }, joker: 'gagne' }
 }
 
 /** Les faits dont se recalcule la Série (serie.ts). */
@@ -167,7 +205,7 @@ export function carnetDeDepart(sources: {
 }
 
 /**
- * Une Progression relue (dans le stockage du navigateur, et plus tard reçue par le serveur) : on ne fait jamais
+ * Une Progression relue (dans le stockage du navigateur, ou reçue par le serveur) : on ne fait jamais
  * confiance à ce qu'on relit. Ce qui n'a pas la bonne forme est écarté, les nombres sont ramenés à ce qui est
  * possible, et le tout est rangé. Une Progression illisible devient la Progression vide.
  */
@@ -177,11 +215,15 @@ export function lireProgression(brut: unknown): Progression {
   const parties = Array.isArray(brut.partiesDuJour) ? brut.partiesDuJour.filter(estUnObjet) : []
   return fusionnerProgressions(PROGRESSION_VIDE, {
     // Un jour joué dont le score est illisible reste un jour joué : perdre le score vaut mieux que casser la Série.
-    partiesDuJour: parties.filter((p) => estUnJour(p.jour)).map((p) => ({
-      jour: p.jour as string,
-      score: entier(p.score, 0, nombreDeDuels),
-      compteAuRang: p.compteAuRang === true,
-    })),
+    partiesDuJour: parties.filter((p) => estUnJour(p.jour)).map((p) => {
+      const reponses = lireReponses(p.reponses)
+      return {
+        jour: p.jour as string,
+        score: entier(p.score, 0, nombreDeDuels),
+        compteAuRang: p.compteAuRang === true,
+        ...(reponses && { reponses }),
+      }
+    }),
     joursProteges: Array.isArray(brut.joursProteges) ? brut.joursProteges.filter(estUnJour) : [],
     jokers: entier(brut.jokers, 0, serie.jokersMaximum) ?? 0,
     meilleureSerieDAvant: entier(brut.meilleureSerieDAvant, 0, Number.MAX_SAFE_INTEGER) ?? 0,
@@ -190,6 +232,21 @@ export function lireProgression(brut: unknown): Progression {
     recordSurvie: entier(brut.recordSurvie, 0, Number.MAX_SAFE_INTEGER),
     carnet: Array.isArray(brut.carnet) ? brut.carnet.filter(estUnIdentifiant) : [],
   })
+}
+
+/**
+ * Les réponses d'une Partie du jour, ou null si elles ne sont pas complètes et cohérentes : 10 Duels « idA>idB », et
+ * pour chacun l'un de ses deux Gestes. Une grille à trous serait pire que pas de grille.
+ */
+export function lireReponses(brut: unknown): ReponsesDuJour | null {
+  if (!estUnObjet(brut) || !Array.isArray(brut.duels) || !Array.isArray(brut.choix)) return null
+  const { duels, choix } = brut as { duels: unknown[]; choix: unknown[] }
+  if (duels.length !== REGLES.nombreDeDuels || choix.length !== REGLES.nombreDeDuels) return null
+  const coherentes = duels.every((code, i) => {
+    const gestes = typeof code === 'string' ? code.split('>') : []
+    return gestes.length === 2 && gestes.every(estUnIdentifiant) && gestes.includes(choix[i] as string)
+  })
+  return coherentes ? { duels: duels as string[], choix: choix as string[] } : null
 }
 
 const estUnObjet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)

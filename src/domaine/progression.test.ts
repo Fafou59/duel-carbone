@@ -7,6 +7,7 @@ import {
   fusionnerProgressions,
   gestesDesDuels,
   lireProgression,
+  offrirLeJoker,
   meilleureSerie,
   PROGRESSION_VIDE,
   type PartieDuJourTerminee,
@@ -49,7 +50,13 @@ const TABLETTE: Progression = {
   recordSurvie: 22,
   carnet: ['avion-paris-nice', 'pates'],
 }
-const APPAREILS = [TELEPHONE, ORDINATEUR, TABLETTE, PROGRESSION_VIDE]
+/** Deux jeux de réponses complets pour 10 mêmes Duels, et deux appareils qui ont fini la Partie du 3 décembre. */
+const DUELS = Array.from({ length: 10 }, (_, i) => `a${i}>b${i}`)
+const REPONSES_A = { duels: DUELS, choix: DUELS.map((_, i) => `a${i}`) }
+const REPONSES_B = { duels: DUELS, choix: DUELS.map((_, i) => `b${i}`) }
+const MONTRE: Progression = { ...PROGRESSION_VIDE, partiesDuJour: [{ ...partie('2026-12-03', 9), reponses: REPONSES_A }] }
+const CONSOLE: Progression = { ...PROGRESSION_VIDE, partiesDuJour: [{ ...partie('2026-12-03', 9), reponses: REPONSES_B }] }
+const APPAREILS = [TELEPHONE, ORDINATEUR, TABLETTE, MONTRE, CONSOLE, PROGRESSION_VIDE]
 
 describe("La fusion de deux Progressions : ce qu'elle garde", () => {
   const fusion = fusionnerProgressions(TELEPHONE, ORDINATEUR)
@@ -133,6 +140,13 @@ describe('La fusion de deux Progressions : ses propriétés (on peut la répéte
     expect(dabord(a, b, c)).toEqual(dabord(b, c, a))
   })
 
+  it('le regroupement ne compte pas non plus avec des réponses, des scores égaux et des jours différents', () => {
+    for (const a of APPAREILS)
+      for (const b of APPAREILS)
+        for (const c of APPAREILS)
+          expect(fusionnerProgressions(fusionnerProgressions(a, b), c)).toEqual(fusionnerProgressions(a, fusionnerProgressions(b, c)))
+  })
+
   it('fusionner avec une Progression vide (un appareil neuf) ne change rien', () => {
     for (const a of APPAREILS) {
       expect(fusionnerProgressions(a, PROGRESSION_VIDE)).toEqual(a)
@@ -146,6 +160,42 @@ describe('La fusion de deux Progressions : ses propriétés (on peut la répéte
       expect(fusion.carnet).toEqual(expect.arrayContaining([...a.carnet]))
       expect(fusion.partiesDuJour.map((p) => p.jour)).toEqual(expect.arrayContaining(a.partiesDuJour.map((p) => p.jour)))
     }
+  })
+})
+
+describe('Les réponses de la dernière Partie du jour', () => {
+  it('suivent leur Partie : la grille est celle du score retenu', () => {
+    const comptee = { ...PROGRESSION_VIDE, partiesDuJour: [{ ...partie('2026-12-03', 4, true), reponses: REPONSES_B }] }
+    expect(fusionnerProgressions(MONTRE, comptee).partiesDuJour).toEqual(comptee.partiesDuJour)
+    // À égalité, des réponses connues valent mieux que rien (l'ordinateur a aussi fait 9 ce jour-là).
+    expect(fusionnerProgressions(ORDINATEUR, MONTRE).partiesDuJour.at(-1)).toEqual(MONTRE.partiesDuJour[0])
+  })
+
+  it("disparaissent dès qu'une Partie plus récente est terminée : seul le score reste", () => {
+    const lendemain = { ...PROGRESSION_VIDE, partiesDuJour: [partie('2026-12-04', 2)] }
+    expect(fusionnerProgressions(MONTRE, lendemain).partiesDuJour).toEqual([partie('2026-12-03', 9), partie('2026-12-04', 2)])
+  })
+
+  it('ne se relisent que complètes et cohérentes ; sinon la Partie reste, sans elles', () => {
+    const relue = (reponses: unknown) => lireProgression({ partiesDuJour: [{ ...partie('2026-12-03', 9), reponses }] }).partiesDuJour[0]
+    expect(relue(REPONSES_A)).toEqual(MONTRE.partiesDuJour[0])
+    const abimees = [null, 'rien', {}, { duels: DUELS }, { duels: DUELS, choix: ['a0'] }, { duels: DUELS, choix: DUELS.map(() => 'intrus') }, { duels: DUELS.map(() => 'a'), choix: DUELS.map(() => 'a') }]
+    for (const reponses of abimees) expect(relue(reponses)).toEqual(partie('2026-12-03', 9))
+  })
+
+  it('acceptent tous les Gestes du catalogue (leurs identifiants passent la relecture)', () => {
+    for (const { id } of GESTES_CALCULES) {
+      const reponses = { duels: DUELS.map(() => `${id}>pates`), choix: DUELS.map(() => id) }
+      expect(lireProgression({ partiesDuJour: [{ ...partie('2026-12-03', 9), reponses }] }).partiesDuJour[0].reponses, id).toEqual(reponses)
+    }
+  })
+})
+
+describe('Le Joker offert à la création du Compte', () => {
+  it("s'ajoute à ceux du joueur, sans dépasser le maximum", () => {
+    expect(offrirLeJoker(TELEPHONE)).toEqual({ progression: { ...TELEPHONE, jokers: 2 }, joker: 'gagne' })
+    const plein = { ...TELEPHONE, jokers: REGLES.serie.jokersMaximum }
+    expect(offrirLeJoker(plein)).toEqual({ progression: plein, joker: 'maximum' })
   })
 })
 

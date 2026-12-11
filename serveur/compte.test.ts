@@ -510,6 +510,69 @@ describe('rester connecté, se déconnecter', () => {
   })
 })
 
+describe('déposer et reprendre sa Progression', () => {
+  const vide = { partiesDuJour: [], joursProteges: [], jokers: 0, meilleureSerieDAvant: 0, recordEntrainement: null, recordSurvie: null, carnet: [] }
+
+  it('connecté : rend la Progression réunie, le repère du Compte et le Joker offert', async () => {
+    const m = monde()
+    const jeton = await m.seConnecter('joueur@exemple.fr')
+    const reponse = await m.appeler('/progression', { corps: { progression: { ...vide, carnet: ['pates'] }, repere: null }, cookie: jeton })
+    expect(reponse.status).toBe(200)
+    const corps = await lire(reponse)
+    expect(corps).toEqual({ repere: expect.stringMatching(/^[0-9a-f]{32}$/), joker: 'gagne', progression: { ...vide, carnet: ['pates'], jokers: 1 } })
+    // Un autre appareil du même Compte la retrouve ; un autre Compte, non.
+    const ordinateur = await m.seConnecter('joueur@exemple.fr')
+    expect(await lire(await m.appeler('/progression', { corps: { progression: vide, repere: null }, cookie: ordinateur }))).toEqual({ ...corps, joker: null })
+    const voisin = await m.seConnecter('voisin@exemple.fr')
+    const chezLeVoisin = await m.appeler('/progression', { corps: { progression: vide, repere: corps.repere }, cookie: voisin })
+    expect(chezLeVoisin.status).toBe(409)
+    expect(await chezLeVoisin.text()).not.toContain('pates')
+  })
+
+  it('refuse sans Connexion, et efface le cookie qui ne vaut plus rien', async () => {
+    const m = monde()
+    const corps = { progression: vide, repere: null }
+    expect((await m.appeler('/progression', { corps })).status).toBe(401)
+    const perime = await m.appeler('/progression', { corps, cookie: 'x'.repeat(43) })
+    expect(perime.status).toBe(401)
+    expect(perime.headers.get('Set-Cookie')).toContain('Max-Age=0')
+    expect(m.base.sqlite.prepare('SELECT * FROM progressions').all()).toEqual([])
+  })
+
+  it('refuse un envoi trop long, sans Progression, ou avec un repère illisible', async () => {
+    const m = monde()
+    const jeton = await m.seConnecter('joueur@exemple.fr')
+    const statut = async (corps: unknown) => (await m.appeler('/progression', { corps, cookie: jeton })).status
+    expect(await statut({ progression: { ...vide, carnet: ['x'.repeat(256_000)] }, repere: null })).toBe(400)
+    expect(await statut({ repere: null })).toBe(400)
+    expect(await statut({ progression: 'tout', repere: null })).toBe(400)
+    expect(await statut({ progression: vide })).toBe(400)
+    expect(await statut({ progression: vide, repere: "' OR 1=1" })).toBe(400)
+    expect(m.base.sqlite.prepare('SELECT * FROM progressions').all()).toEqual([])
+    // Dix ans de Duels du jour, sans en manquer un, tiennent dans la limite.
+    const dixAns = Array.from({ length: 3650 }, () => ({ jour: '2026-12-08', score: 10, compteAuRang: false }))
+    expect(await statut({ progression: { ...vide, partiesDuJour: dixAns }, repere: null })).toBe(200)
+  })
+
+  it('base en panne : 503, le jeu réessaiera', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const m = monde()
+    const jeton = await m.seConnecter('joueur@exemple.fr')
+    m.base.sqlite.exec('DROP TABLE progressions')
+    expect((await m.appeler('/progression', { corps: { progression: vide, repere: null }, cookie: jeton })).status).toBe(503)
+    vi.restoreAllMocks()
+  })
+
+  it("n'écrit rien dans les tables du Rang du jour ni du Taux d'erreur", async () => {
+    const m = monde()
+    const jeton = await m.seConnecter('joueur@exemple.fr')
+    const partiesDuJour = [{ jour: '2026-12-08', score: 8, compteAuRang: false }]
+    await m.appeler('/progression', { corps: { progression: { ...vide, partiesDuJour }, repere: null }, cookie: jeton })
+    expect(m.base.sqlite.prepare('SELECT * FROM effectifs').all()).toEqual([])
+    expect(m.base.sqlite.prepare('SELECT * FROM reponses').all()).toEqual([])
+  })
+})
+
 describe('les journaux du Worker', () => {
   let journaux: string[]
   beforeEach(() => {
@@ -525,11 +588,13 @@ describe('les journaux du Worker', () => {
     const m = monde()
     const jeton = await m.seConnecter('secret.joueur@exemple.fr')
     await m.essayer('secret.joueur@exemple.fr', '000000')
+    await m.appeler('/progression', { corps: { progression: { carnet: ['geste-secret'] }, repere: null }, cookie: jeton })
     await m.appeler('/autres-appareils', { corps: {}, cookie: jeton })
     await m.appeler('/deconnexion', { corps: {}, cookie: jeton })
     for (let i = 0; i < 6; i++) await m.demander('secret.joueur@exemple.fr')
     expect(journaux.length).toBeGreaterThan(0)
     const tout = journaux.join('\n')
+    expect(tout).not.toContain('geste-secret')
     expect(tout).not.toContain('secret.joueur')
     expect(tout).not.toContain('@')
     expect(tout).not.toContain(jeton)
@@ -550,6 +615,19 @@ describe('les journaux du Worker', () => {
 })
 
 describe('le ménage du matin', () => {
+  it('efface les réponses aux Duels du jour passés, pas le reste de la Progression', async () => {
+    const m = monde()
+    const jeton = await m.seConnecter('joueur@exemple.fr')
+    const reponses = { duels: Array.from({ length: 10 }, (_, i) => `a${i}>b${i}`), choix: Array.from({ length: 10 }, (_, i) => `a${i}`) }
+    const partiesDuJour = [{ jour: '2026-12-08', score: 8, compteAuRang: true, reponses }]
+    await m.appeler('/progression', { corps: { progression: { partiesDuJour }, repere: null }, cookie: jeton })
+    const gardees = () => m.base.sqlite.prepare('SELECT jour_des_reponses, reponses, faits FROM progressions').get()
+    await nettoyerLesComptes(m.env, MIDI)
+    expect(gardees()).toMatchObject({ jour_des_reponses: '2026-12-08', reponses: JSON.stringify(reponses) })
+    await nettoyerLesComptes(m.env, plus(MIDI, JOUR))
+    expect(gardees()).toEqual({ jour_des_reponses: null, reponses: null, faits: expect.stringContaining('"score":8') })
+  })
+
   it('efface les Codes expirés, les compteurs des jours passés et les Connexions oubliées depuis un an', async () => {
     const m = monde()
     await m.seConnecter('ancien@exemple.fr')

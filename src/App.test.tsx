@@ -9,6 +9,8 @@ import { contenant } from './test/texte.ts'
 import { codesDuCalendrier, pairesDesDerniersJours } from './domaine/calendrier.ts'
 import { genererPartie } from './domaine/generateur.ts'
 import type { ComptesDesPaires } from './domaine/taux-d-erreur.ts'
+import type { EtatDuCompte, ReponseAuDepot, ServeurDuCompte } from './navigateur/compte.ts'
+import { PROGRESSION_VIDE, type Progression } from './domaine/progression.ts'
 import { creerMemoire, type Stockage } from './navigateur/memoire.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import type { ReponseDeFin } from './navigateur/rang-du-jour.ts'
@@ -333,6 +335,10 @@ describe('Application : le Duel Carbone du jour', () => {
     const s = stockage()
     const memoire = creerMemoire(s)
     memoire.terminerPartieDuJour('2026-11-19', 7)
+    // Avec ses réponses, comme une vraie Partie : sans elles, il n'y aurait ni grille ni Récapitulatif à revoir.
+    const duels = [...codesDuCalendrier(await chargerCalendrier(), JOUR)!]
+    memoire.commencerPartieDuJour(JOUR, duels)
+    for (const code of duels) memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0])
     memoire.terminerPartieDuJour(JOUR, 8)
     const jourMeme = render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
     expect(await boutonDuJour()).toHaveTextContent('Revoir mon récapitulatif')
@@ -913,5 +919,165 @@ describe('Application : la Survie', () => {
     render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
     expect(await screen.findByRole('button', { name: 'Lancer une Survie' })).toHaveClass('bouton--survie')
     expect(screen.getByRole('button', { name: 'entraîne-toi' })).toBeInTheDocument()
+  })
+})
+
+describe("Application : la Progression du Compte (lot 3 de l'issue 163)", () => {
+  const JOUR = '2026-11-20'
+  const REPERE = 'f'.repeat(32)
+  const CONNECTE: EtatDuCompte = { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' }
+  const rang = () => ({
+    envoyer: vi.fn(async (): Promise<ReponseDeFin | null> => ({ effectifs: Array<number>(11).fill(1), paires: null })),
+    lire: vi.fn(async () => null),
+    lireTaux: vi.fn(async () => null),
+    envoyerReponses: vi.fn(async () => null),
+  })
+  /** Un faux serveur du Compte, qui rend la Progression donnée (celle du Compte) à chaque dépôt. */
+  const fauxCompte = (rendre: () => ReponseAuDepot | null, etat: EtatDuCompte | null = CONNECTE) =>
+    ({
+      etat: vi.fn(async () => etat),
+      deposer: vi.fn(async (_progression: Progression, _repere: string | null) => rendre()),
+      demanderUnCode: vi.fn(),
+      seConnecter: vi.fn(),
+      seDeconnecter: vi.fn(async () => true),
+      deconnecterLesAutres: vi.fn(),
+    }) satisfies ServeurDuCompte
+  const duCompte = (progression: Partial<Progression> = {}): ReponseAuDepot => ({ repere: REPERE, joker: null, progression: { ...PROGRESSION_VIDE, ...progression } })
+  /** Le Duel du jour, terminé sur le téléphone : la première carte choisie à chaque Duel. */
+  const termineAuTelephone = async () => {
+    const duels = [...codesDuCalendrier(await chargerCalendrier(), JOUR)!]
+    return duCompte({ partiesDuJour: [{ jour: JOUR, score: 6, compteAuRang: true, reponses: { duels, choix: duels.map((code) => code.split('>')[0]) } }] })
+  }
+  const jouerUnePartie = () => {
+    for (let i = 0; i < 10; i++) {
+      const auDuel = screen.queryByRole('button', { name: 'Au Duel !' })
+      if (auDuel) fireEvent.click(auDuel)
+      fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
+      fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
+    }
+  }
+  const lancerLeDuelDuJour = async () => {
+    const bouton = await screen.findByRole('button', { name: /(Jouer|Reprendre) le Duel du jour/ })
+    await waitFor(() => expect(bouton).toBeEnabled())
+    fireEvent.click(bouton)
+  }
+
+  it("au lancement : le Duel du jour terminé ailleurs s'affiche (score, grille, Récapitulatif), sans se rejouer ni se recompter", async () => {
+    const rendu = await termineAuTelephone()
+    const serveur = rang()
+    render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} compte={fauxCompte(() => rendu)} />)
+    expect(await screen.findByText('Ton Duel du jour')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Jouer le Duel du jour/ })).not.toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: '6 bonnes réponses sur 10' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Revoir mon récapitulatif' }))
+    expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(serveur.envoyer).not.toHaveBeenCalled()
+  })
+
+  it("en pleine Partie : le Duel du jour terminé ailleurs s'arrête ici, et l'accueil explique pourquoi", async () => {
+    const rendu = await termineAuTelephone()
+    let reponse: ReponseAuDepot = duCompte()
+    const serveur = rang()
+    render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} compte={fauxCompte(() => reponse)} />)
+    await act(async () => {})
+    reponse = rendu // le téléphone termine pendant que cet accueil est affiché
+    await lancerLeDuelDuJour()
+    expect(await screen.findByText('Tu as déjà terminé ce Duel du jour sur un autre appareil. Voici ton résultat.')).toHaveFocus()
+    expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument()
+    expect(serveur.envoyer).not.toHaveBeenCalled()
+  })
+
+  it("sans les réponses, le score seul s'affiche, et rien ne permet de rejouer", async () => {
+    const rendu = duCompte({ partiesDuJour: [{ jour: JOUR, score: 6, compteAuRang: true }] })
+    render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={fauxCompte(() => rendu)} />)
+    expect(await screen.findByText('Ton Duel du jour')).toBeInTheDocument()
+    await act(async () => void (await chargerCalendrier()))
+    expect(screen.queryByRole('button', { name: 'Revoir mon récapitulatif' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /le Duel du jour/ })).not.toBeInTheDocument()
+  })
+
+  it('à la fin du Duel du jour : déposé après la réponse du Rang du jour, avec « compté »', async () => {
+    const compte = fauxCompte(() => duCompte())
+    render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+    await lancerLeDuelDuJour()
+    jouerUnePartie()
+    await waitFor(() => expect(compte.deposer.mock.calls.at(-1)![0].partiesDuJour).toHaveLength(1))
+    const [depose] = compte.deposer.mock.calls.at(-1)![0].partiesDuJour
+    expect(depose).toMatchObject({ jour: JOUR, compteAuRang: true })
+    expect(depose.reponses?.choix).toHaveLength(10)
+  })
+
+  it("à la fin d'un Entraînement, et au retour sur l'onglet", async () => {
+    const compte = fauxCompte(() => duCompte({ recordEntrainement: 10 }))
+    render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+    // Le record du Compte s'affiche sans recharger la page.
+    expect(await screen.findByText("Ton record à l'entraînement : 10/10")).toBeInTheDocument()
+    expect(compte.deposer).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
+    jouerUnePartie()
+    await waitFor(() => expect(compte.deposer).toHaveBeenCalledTimes(2))
+    expect(compte.deposer.mock.calls[1][1]).toBe(REPERE)
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')))
+    expect(compte.deposer).toHaveBeenCalledTimes(3)
+  })
+
+  it('sans Compte, ou Compte fermé : rien ne part jamais', async () => {
+    for (const etat of [null, { connecte: false, cleDeSite: 'cle' } as const]) {
+      const compte = fauxCompte(() => duCompte(), etat)
+      const { unmount } = render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+      fireEvent.click(await screen.findByRole('button', { name: "S'entraîner" }))
+      jouerUnePartie()
+      await act(async () => {})
+      expect(compte.deposer).not.toHaveBeenCalled()
+      unmount()
+    }
+  })
+
+  it("serveur en panne au lancement : on joue comme d'habitude, et un appareil déjà relié réessaie à la fin", async () => {
+    const memoire = creerMemoire(stockage())
+    memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
+    const compte = fauxCompte(() => null, null)
+    render(<App memoire={memoire} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+    await lancerLeDuelDuJour()
+    const avant = compte.deposer.mock.calls.length
+    jouerUnePartie()
+    expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    await waitFor(() => expect(compte.deposer.mock.calls.length).toBeGreaterThan(avant))
+    expect(memoire.partieDuJour(JOUR)?.score).not.toBeNull()
+  })
+
+  it("lancé hors ligne sur un appareil relié : « Mon compte » reste, et le retour du réseau fait repartir l'échange", async () => {
+    const memoire = creerMemoire(stockage())
+    memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
+    let enLigne = false
+    const compte = { ...fauxCompte(() => (enLigne ? duCompte({ recordEntrainement: 9 }) : null)), etat: vi.fn(async () => (enLigne ? CONNECTE : null)) }
+    render(<App memoire={memoire} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+    await act(async () => {})
+    expect(screen.getByRole('link', { name: 'Mon compte' })).toBeInTheDocument()
+    enLigne = true
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(await screen.findByText("Ton record à l'entraînement : 9/10")).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mon compte' })).toBeInTheDocument()
+  })
+
+  it("lancé hors ligne, alors qu'un autre appareil l'a déconnecté : au retour du réseau, l'accueil le montre", async () => {
+    const memoire = creerMemoire(stockage())
+    memoire.reunirAvecLeCompte({ repere: REPERE, progression: PROGRESSION_VIDE })
+    let etat: EtatDuCompte | null = null
+    const compte = { ...fauxCompte(() => null), etat: vi.fn(async () => etat) }
+    render(<App memoire={memoire} aujourdhui={JOUR} serveur={rang()} compte={compte} />)
+    await act(async () => {})
+    etat = { connecte: false, cleDeSite: 'cle' }
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(await screen.findByRole('link', { name: 'Retrouver ma progression' })).toBeInTheDocument()
+    expect(memoire.repereDuCompte()).toBe(REPERE)
+  })
+
+  it("déconnecté depuis un autre appareil : l'accueil propose de nouveau de se connecter, la Progression reste", async () => {
+    const memoire = creerMemoire(stockage())
+    memoire.enregistrerScore(7)
+    render(<App memoire={memoire} aujourdhui={JOUR} serveur={rang()} compte={fauxCompte(() => 'deconnecte')} />)
+    expect(await screen.findByRole('link', { name: 'Retrouver ma progression' })).toBeInTheDocument()
+    expect(memoire.meilleurScore()).toBe(7)
   })
 })

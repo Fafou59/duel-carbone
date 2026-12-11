@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { EtatDuCompte, ServeurDuCompte } from '../../navigateur/compte.ts'
 import type { Verification } from '../../navigateur/turnstile.ts'
+import type { Synchronisation } from '../../navigateur/synchronisation.ts'
 import { EcranCompte } from './EcranCompte.tsx'
 
 /** Un faux serveur du Compte : non connecté, avec une clé de site, et qui accepte tout par défaut. */
@@ -10,11 +11,22 @@ function fauxServeur(reglages: Partial<ServeurDuCompte> = {}, etat: EtatDuCompte
     etat: vi.fn(async () => etat),
     demanderUnCode: vi.fn(async () => 'envoye' as const),
     seConnecter: vi.fn(async (adresse: string) => ({ nouveau: true, adresse })),
+    deposer: vi.fn(async () => null),
     seDeconnecter: vi.fn(async () => true),
     deconnecterLesAutres: vi.fn(async () => 2),
     ...reglages,
   }
 }
+
+/** Une fausse synchronisation, où tout réussit par défaut (la vraie se teste dans serveur/progression.test.ts). */
+const fausseSynchronisation = (reglages: Partial<Synchronisation> = {}): Synchronisation => ({
+  synchroniser: vi.fn(async () => ({ joker: null })),
+  remplacer: vi.fn(async () => ({ joker: null })),
+  seDeconnecter: vi.fn(async () => 'fait' as const),
+  ...reglages,
+})
+
+const CONNECTE: EtatDuCompte = { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' }
 
 /** Une fausse vérification anti-robots : un jeton tout de suite, et de quoi voir qu'on en redemande un. */
 function fausseVerification() {
@@ -27,14 +39,31 @@ function fausseVerification() {
   return { verification, recommencer, retirer }
 }
 
-async function afficher(serveur = fauxServeur(), verification = fausseVerification().verification, mesurer = vi.fn()) {
-  const onEtat = vi.fn()
-  render(<EcranCompte serveur={serveur} verification={verification} onEtat={onEtat} mesurer={mesurer} />)
+async function afficher(
+  serveur = fauxServeur(),
+  verification = fausseVerification().verification,
+  mesurer = vi.fn(),
+  synchronisation = fausseSynchronisation(),
+  relie = false,
+) {
+  const [onEtat, onProgression, onOubliee] = [vi.fn(), vi.fn(), vi.fn()]
+  render(
+    <EcranCompte
+      serveur={serveur}
+      synchronisation={synchronisation}
+      relie={relie}
+      verification={verification}
+      onEtat={onEtat}
+      onProgression={onProgression}
+      onOubliee={onOubliee}
+      mesurer={mesurer}
+    />,
+  )
   await screen.findByRole('heading', { level: 2 })
   // Le serveur a répondu, puis Turnstile s'est affiché : on laisse passer ces deux étapes.
   await act(async () => {})
   await act(async () => {})
-  return { onEtat }
+  return { onEtat, onProgression, onOubliee, synchronisation }
 }
 
 /** Tape un texte dans le champ, puis envoie son formulaire (comme la touche Entrée). */
@@ -72,7 +101,7 @@ describe('« Retrouver ma progression »', () => {
     await taper(champ, '123 456')
     expect(serveur.seConnecter).toHaveBeenCalledWith('joueur@exemple.fr', '123456')
     expect(await screen.findByRole('heading', { name: 'Mon compte' })).toBeInTheDocument()
-    expect(screen.getByText("C'est fait : ton compte est créé.")).toBeInTheDocument()
+    expect(await screen.findByText("C'est fait : ton compte est créé. Ta progression y est à jour.")).toBeInTheDocument()
     expect(onEtat).toHaveBeenCalledWith({ connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' })
   })
 
@@ -181,15 +210,119 @@ describe('« Retrouver ma progression »', () => {
     expect(screen.queryByLabelText('Ton adresse mail')).not.toBeInTheDocument()
   })
 
+  it("hors ligne, sur un appareil relié à un Compte : « Mon compte », rien n'est perdu, et tout revient avec le réseau", async () => {
+    let etat: EtatDuCompte | null = null
+    const serveur = fauxServeur({ etat: vi.fn(async () => etat) })
+    const { synchronisation } = await afficher(serveur, undefined, undefined, undefined, true)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Mon compte')
+    expect(screen.getByText(/Rien n'est perdu : cet appareil garde ta progression/)).toBeInTheDocument()
+    expect(screen.queryByText(/sans compte/)).not.toBeInTheDocument()
+    // Toujours pas de réseau : rien ne change. Puis il revient.
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(screen.getByText(/Rien n'est perdu/)).toBeInTheDocument()
+    etat = CONNECTE
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(await screen.findByRole('button', { name: 'Me déconnecter' })).toBeInTheDocument()
+    expect(synchronisation.synchroniser).toHaveBeenCalledTimes(1)
+  })
+
+  it('relié, mais déconnecté depuis un autre appareil : le formulaire, sous « Retrouver ma progression »', async () => {
+    await afficher(undefined, undefined, undefined, undefined, true)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Retrouver ma progression')
+    expect(screen.getByLabelText('Ton adresse mail')).toBeInTheDocument()
+  })
+
   it('connecté : se déconnecter, ou déconnecter les autres appareils', async () => {
-    const serveur = fauxServeur({}, { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' })
-    const { onEtat } = await afficher(serveur)
+    const serveur = fauxServeur({}, CONNECTE)
+    const { onEtat, onOubliee, synchronisation } = await afficher(serveur)
     expect(await screen.findByText(/Cet appareil est connecté au compte/)).toHaveTextContent('joueur@exemple.fr')
     await cliquer(screen.getByRole('button', { name: 'Déconnecter mes autres appareils' }))
     expect(await screen.findByText("C'est fait : 2 autres appareils déconnectés.")).toBeInTheDocument()
+    // La confirmation d'abord : rien ne part tant qu'on n'a pas confirmé.
+    await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
+    expect(screen.getByRole('heading', { name: 'Te déconnecter ?' })).toHaveFocus()
+    expect(
+      screen.getByText('Ta progression reste en sécurité dans ton compte. Reconnecte-toi pour la retrouver, ici ou sur un autre appareil.'),
+    ).toBeInTheDocument()
+    await cliquer(screen.getByRole('button', { name: 'Annuler' }))
+    expect(synchronisation.seDeconnecter).not.toHaveBeenCalled()
+    await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
     await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
     expect(await screen.findByRole('heading', { name: 'Retrouver ma progression' })).toBeInTheDocument()
+    expect(screen.getByText(/cet appareil est déconnecté, et ta progression t'attend dans ton compte/)).toBeInTheDocument()
+    expect(onOubliee).toHaveBeenCalledOnce()
     expect(onEtat).toHaveBeenLastCalledWith({ connecte: false, cleDeSite: 'cle' })
+  })
+})
+
+describe('La Progression et le Compte', () => {
+  /** Se connecte avec le bon Code. */
+  const seConnecter = async () => {
+    await taper(screen.getByLabelText('Ton adresse mail'), 'joueur@exemple.fr')
+    await taper(await screen.findByLabelText('Le code reçu par mail'), '123456')
+  }
+
+  it('à la Connexion, elle rejoint le Compte, et le Joker offert est annoncé', async () => {
+    const { onProgression } = await afficher(undefined, undefined, undefined, fausseSynchronisation({ synchroniser: vi.fn(async () => ({ joker: 'gagne' as const })) }))
+    await seConnecter()
+    expect(await screen.findByText(/Un joker t'est offert/)).toHaveTextContent("C'est fait : ton compte est créé. Ta progression y est à jour.")
+    expect(onProgression).toHaveBeenCalled()
+  })
+
+  it("avec déjà 3 Jokers, le dit plutôt que d'annoncer un cadeau qui n'arrive pas", async () => {
+    await afficher(undefined, undefined, undefined, fausseSynchronisation({ synchroniser: vi.fn(async () => ({ joker: 'maximum' as const })) }))
+    await seConnecter()
+    expect(await screen.findByText(/Tu as déjà 3 jokers, le maximum/)).toBeInTheDocument()
+    expect(screen.queryByText(/offert/)).not.toBeInTheDocument()
+  })
+
+  it("si l'échange rate, le dit sans alarmer : le jeu réessaiera", async () => {
+    const { onProgression } = await afficher(undefined, undefined, undefined, fausseSynchronisation({ synchroniser: vi.fn(async () => null) }))
+    await seConnecter()
+    expect(await screen.findByText(/le jeu réessaiera à ta prochaine partie/)).toBeInTheDocument()
+    expect(onProgression).not.toHaveBeenCalled()
+  })
+
+  it("celle d'un autre Compte : demande avant de la remplacer", async () => {
+    const synchronisation = fausseSynchronisation({ synchroniser: vi.fn(async () => 'autre-compte' as const) })
+    const { onProgression } = await afficher(undefined, undefined, undefined, synchronisation)
+    await seConnecter()
+    expect(await screen.findByRole('heading', { name: "Cet appareil garde la progression d'un autre compte" })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Me déconnecter' })).not.toBeInTheDocument()
+    expect(synchronisation.remplacer).not.toHaveBeenCalled()
+    await cliquer(screen.getByRole('button', { name: 'La remplacer par la mienne' }))
+    expect(synchronisation.remplacer).toHaveBeenCalledOnce()
+    expect(screen.getByText("C'est fait : cet appareil a maintenant ta progression.")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Me déconnecter' })).toBeInTheDocument()
+    expect(onProgression).toHaveBeenCalled()
+  })
+
+  it("celle d'un autre Compte : « Annuler » referme la Connexion sans rien oublier", async () => {
+    const synchronisation = fausseSynchronisation({ synchroniser: vi.fn(async () => 'autre-compte' as const) })
+    const serveur = fauxServeur({}, CONNECTE)
+    const { onOubliee } = await afficher(serveur, undefined, undefined, synchronisation)
+    await cliquer(await screen.findByRole('button', { name: 'Annuler' }))
+    expect(serveur.seDeconnecter).toHaveBeenCalledOnce()
+    expect(onOubliee).not.toHaveBeenCalled()
+    expect(await screen.findByText(/C'est annulé/)).toHaveTextContent("garde la progression qui s'y trouvait")
+  })
+
+  it("déconnexion impossible (le dernier dépôt a raté) : l'appareil reste connecté, et le dit", async () => {
+    const { onOubliee } = await afficher(fauxServeur({}, CONNECTE), undefined, undefined, fausseSynchronisation({ seDeconnecter: vi.fn(async () => null) }))
+    await cliquer(await screen.findByRole('button', { name: 'Me déconnecter' }))
+    await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Pour ne rien perdre, cet appareil reste connecté et garde ta progression.')
+    expect(onOubliee).not.toHaveBeenCalled()
+  })
+
+  it('déjà déconnecté depuis un autre appareil : propose de se reconnecter, la Progression reste', async () => {
+    const { onEtat, onOubliee } = await afficher(fauxServeur({}, CONNECTE), undefined, undefined, fausseSynchronisation({ seDeconnecter: vi.fn(async () => 'deconnecte' as const) }))
+    await cliquer(await screen.findByRole('button', { name: 'Me déconnecter' }))
+    await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
+    expect(await screen.findByText(/Ta progression est restée ici/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Ton adresse mail')).toBeInTheDocument()
+    expect(onEtat).toHaveBeenLastCalledWith({ connecte: false, cleDeSite: 'cle' })
+    expect(onOubliee).not.toHaveBeenCalled()
   })
 })
 
@@ -224,9 +357,11 @@ describe("La mesure d'audience du Compte", () => {
 
   it("compte la Déconnexion, mais pas l'ouverture de la page d'un appareil déjà connecté", async () => {
     const mesurer = vi.fn()
-    await afficher(fauxServeur({}, { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' }), undefined, mesurer)
+    await afficher(fauxServeur({}, CONNECTE), undefined, mesurer)
     expect(mesurer).not.toHaveBeenCalled()
     await cliquer(await screen.findByRole('button', { name: 'Me déconnecter' }))
+    expect(mesurer).not.toHaveBeenCalled()
+    await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
     expect(mesurer.mock.calls).toEqual([['compte/deconnecte']])
   })
 

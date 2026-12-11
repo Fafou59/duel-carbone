@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { PROGRESSION_VIDE } from '../domaine/progression.ts'
 import { serveurDuCompte } from './compte.ts'
 
 /** Une fausse fonction fetch qui rend `statut` et `corps` (en JSON), et note les requêtes. */
@@ -51,6 +52,25 @@ describe('le serveur du Compte, côté navigateur', () => {
       adresse: 'a@b.fr',
     })
     expect(await serveurDuCompte(fauxFetch(401, { erreur: 'code refusé' })).seConnecter('a@b.fr', '123456')).toBe('refuse')
+  })
+
+  it('dépose la Progression et relit celle du Compte ; un échange raté rend null', async () => {
+    const repere = 'f'.repeat(32)
+    const faire = fauxFetch(200, { repere, joker: 'gagne', progression: { ...PROGRESSION_VIDE, jokers: 1, carnet: ['pates', 12], intrus: true } })
+    expect(await serveurDuCompte(faire).deposer(PROGRESSION_VIDE, null)).toEqual({
+      repere,
+      joker: 'gagne',
+      progression: { ...PROGRESSION_VIDE, jokers: 1, carnet: ['pates'] },
+    })
+    expect(faire).toHaveBeenCalledWith('/api/compte/progression', expect.objectContaining({ body: JSON.stringify({ progression: PROGRESSION_VIDE, repere: null }) }))
+    const rendu = (statut: number, corps: unknown) => serveurDuCompte(fauxFetch(statut, corps)).deposer(PROGRESSION_VIDE, repere)
+    expect(await rendu(401, { erreur: 'non connecté' })).toBe('deconnecte')
+    expect(await rendu(409, { erreur: 'autre Compte' })).toBe('autre-compte')
+    expect(await rendu(503, { erreur: 'compte indisponible' })).toBeNull()
+    expect(await rendu(404, { erreur: 'adresse inconnue' })).toBeNull()
+    expect(await rendu(200, {})).toBeNull()
+    expect(await rendu(200, { repere, progression: null })).toBeNull()
+    expect(await serveurDuCompte(vi.fn(async () => Promise.reject(new TypeError('Failed to fetch')))).deposer(PROGRESSION_VIDE, null)).toBeNull()
   })
 
   it('se déconnecte, ici ou sur les autres appareils', async () => {

@@ -1,13 +1,14 @@
 /**
  * La mémoire du jeu, sur l'appareil du joueur (localStorage). Elle range à part deux sortes de choses :
  * - **la Progression** (domaine/progression.ts) : les Parties du jour terminées et leur score, les jours protégés par
- *   un Joker et les Jokers en réserve, la meilleure Série d'avant, le record d'Entraînement et le Carnet. C'est ce que
- *   le Compte facultatif (ADR 0009) gardera pour la retrouver sur tous les appareils du joueur ;
+ *   un Joker et les Jokers en réserve, la meilleure Série d'avant, les records et le Carnet. C'est ce que le Compte
+ *   facultatif (ADR 0009) garde pour la retrouver sur tous les appareils du joueur (synchronisation.ts) ;
  * - **ce qui ne quitte pas l'appareil** : la Partie du jour en cours (pour la reprendre ou revoir son résultat), la
  *   Survie en cours (pour la reprendre au même Duel), les paires des dernières Parties libres, les derniers Conseils
  *   vus et le tour des Boss thématiques (pour ne pas les redonner trop tôt).
- * Pas de cookie, aucune donnée personnelle. Seuls les choix de la Partie du jour partent, une fois, au serveur du Rang
- * du jour (rang-du-jour.ts), qui n'en garde que le score.
+ * Aucune donnée personnelle ici : pas même l'adresse du Compte, seulement un repère tiré au hasard. Sans Compte, seuls
+ * les choix de la Partie du jour partent, une fois, au serveur du Rang du jour (rang-du-jour.ts), qui n'en garde que le
+ * score.
  *
  * Le stockage peut manquer (navigation privée stricte), refuser d'écrire (mémoire pleine)
  * ou contenir n'importe quoi (version ancienne, modification à la main) :
@@ -20,9 +21,12 @@ import {
   decouvrir,
   estUnJour,
   faitsDeSerie,
+  fusionnerProgressions,
   lireProgression,
+  lireReponses,
   meilleureSerie,
   PROGRESSION_VIDE,
+  sansReponses,
   type Progression,
 } from '../domaine/progression.ts'
 import { jokersDeLancement, joursDeSuite, serieDu, terminerLeJour, type JokerDuPalier } from '../domaine/serie.ts'
@@ -64,10 +68,18 @@ export type SurvieEnCours = { duels: string[]; reponses: string[] }
  * - version 4 (lot 1 du Compte, issue 163) : la Progression rangée à part, avec le score de chaque Partie du jour
  *   terminée et le Carnet des Gestes découverts. La Survie (issue 169) s'y est ajoutée sans changer de version : la
  *   Survie en cours, le tour des Boss et, dans la Progression, le record de Survie, absents d'une mémoire plus ancienne.
+ *   Le repère du Compte (lot 3) de même.
  */
 type Contenu = {
   version: 4
   progression: Progression
+  /**
+   * Le repère du Compte auquel appartient cette Progression (un texte au hasard donné par le serveur), ou null si elle
+   * n'a encore rejoint aucun Compte. Il reste quand la Connexion se ferme sans que le joueur se déconnecte ici
+   * (déconnecté depuis un autre appareil, un an sans visite) : si quelqu'un d'autre se connecte ensuite, le jeu voit
+   * que cette Progression n'est pas la sienne, et ne mélange rien (ADR 0009).
+   */
+  repereDuCompte: string | null
   duJour: DuJour | null
   partiesRecentes: string[][]
   /** Les identifiants des Conseils vus dans les dernières Parties (du plus ancien au plus récent). */
@@ -87,6 +99,7 @@ type Contenu = {
 const VIDE: Contenu = {
   version: 4,
   progression: PROGRESSION_VIDE,
+  repereDuCompte: null,
   duJour: null,
   partiesRecentes: [],
   conseilsRecents: [],
@@ -118,6 +131,9 @@ export type FinDuJour = {
   /** Le premier Joker gagné : l'écran de fin explique à quoi il sert. */
   expliquer: boolean
 }
+
+/** La Progression rendue par le Compte, et le repère de ce Compte. */
+export type ProgressionDuCompte = { progression: Progression; repere: string }
 
 export type Memoire = {
   /** Le record de la Partie libre (l'Entraînement). */
@@ -168,8 +184,23 @@ export type Memoire = {
   amorcerLeCarnet: (duelsDuCalendrier: (jour: string) => readonly string[] | null) => void
   /** Les identifiants des Gestes découverts, dans l'ordre alphabétique. */
   carnet: () => readonly string[]
-  /** La Progression telle quelle : ce que le Compte gardera (lot 3). */
+  /** La Progression à déposer sur le Compte : avec les réponses de la dernière Partie du jour, si elle est terminée. */
   progression: () => Progression
+  /** Le repère du Compte auquel appartient la Progression de cet appareil (null : aucun). */
+  repereDuCompte: () => string | null
+  /**
+   * La Progression du Compte vient d'arriver : elle est réunie à celle de l'appareil telle qu'elle est maintenant (le
+   * joueur a pu continuer à jouer pendant l'échange). Une Partie du jour terminée ailleurs remplace celle qui était en
+   * cours ici : son résultat s'affiche, elle ne se rejoue pas.
+   */
+  reunirAvecLeCompte: (recue: ProgressionDuCompte) => void
+  /** Comme `reunirAvecLeCompte`, mais la Progression de l'appareil (celle d'un autre Compte) est d'abord oubliée. */
+  remplacerParLeCompte: (recue: ProgressionDuCompte) => void
+  /**
+   * À la déconnexion : l'appareil oublie la Progression (et le résultat du Duel du jour, qui en fait partie). Restent
+   * une Partie du jour ou une Survie en cours, et ce qui évite les répétitions (paires, Conseils, Boss récents).
+   */
+  oublierLaProgression: () => void
   /** La Survie en cours sur cet appareil (null : aucune). */
   survieEnCours: () => SurvieEnCours | null
   /** Une nouvelle Survie commence, avec son premier Duel (elle remplace une Survie qui serait restée en cours). */
@@ -315,7 +346,11 @@ export function creerMemoire(
       ecrire({ ...contenu, progression: decouvrir(contenu.progression, ids), carnetDeDepartFait: true })
     },
     carnet: () => lire().progression.carnet,
-    progression: () => lire().progression,
+    progression: () => progressionADeposer(lire()),
+    repereDuCompte: () => lire().repereDuCompte,
+    reunirAvecLeCompte: (recue) => ecrire(reunir(lire(), recue)),
+    remplacerParLeCompte: (recue) => ecrire(reunir(sansProgression(lire()), recue)),
+    oublierLaProgression: () => ecrire(sansProgression(lire())),
     survieEnCours: () => lire().survie,
     commencerSurvie: (premierDuel) => {
       const contenu = lire()
@@ -348,6 +383,54 @@ export function creerMemoire(
   }
 }
 
+/**
+ * La Progression telle qu'elle part vers le Compte. Les réponses de la Partie du jour ne sont rangées qu'à un endroit,
+ * dans `duJour` ; on les joint ici à leur Partie, si elle est terminée.
+ */
+function progressionADeposer({ progression, duJour }: Contenu): Progression {
+  const reponses = duJour && lireReponses({ duels: duJour.duels, choix: duJour.reponses })
+  if (!reponses) return progression
+  return { ...progression, partiesDuJour: progression.partiesDuJour.map((p) => (p.jour === duJour.jour ? { ...p, reponses } : p)) }
+}
+
+/** La mémoire une fois la Progression du Compte réunie à celle de l'appareil. */
+function reunir(contenu: Contenu, { progression: recue, repere }: ProgressionDuCompte): Contenu {
+  const fusion = fusionnerProgressions(progressionADeposer(contenu), recue)
+  return {
+    ...contenu,
+    // Les réponses vont dans `duJour` : jamais deux vérités.
+    progression: { ...fusion, partiesDuJour: fusion.partiesDuJour.map(sansReponses) },
+    repereDuCompte: repere,
+    duJour: duJourApres(contenu, fusion),
+  }
+}
+
+/**
+ * La Partie du jour retenue, après la fusion. Si la dernière Partie du jour terminée est au moins aussi récente, c'est
+ * elle : avec ses réponses si elles sont connues ; sinon sans (seul son score s'affichera), sauf si c'est celle qui a
+ * été jouée ici.
+ */
+function duJourApres({ duJour, progression: avant }: Contenu, fusion: Progression): DuJour | null {
+  const derniere = fusion.partiesDuJour.at(-1)
+  if (!derniere || (duJour && duJour.jour > derniere.jour)) return duJour
+  const { jour, reponses, score } = derniere
+  const ici = duJour?.jour === jour ? duJour : null
+  if (!reponses && ici && avant.partiesDuJour.some((p) => p.jour === jour && p.score === score)) return ici
+  return {
+    jour,
+    ...(reponses && { duels: [...reponses.duels] }),
+    reponses: reponses ? [...reponses.choix] : [],
+    ...(ici?.conseil && { conseil: ici.conseil }),
+  }
+}
+
+/** La mémoire sans la Progression, ni le résultat du Duel du jour s'il est terminé. */
+function sansProgression(contenu: Contenu): Contenu {
+  const { duJour, progression } = contenu
+  const termine = duJour !== null && progression.partiesDuJour.some((p) => p.jour === duJour.jour)
+  return { ...contenu, progression: PROGRESSION_VIDE, repereDuCompte: null, duJour: termine ? null : duJour }
+}
+
 const estUnObjet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const nombre = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 const textes = (x: unknown): x is string[] => Array.isArray(x) && x.every((t) => typeof t === 'string')
@@ -377,6 +460,7 @@ function valider(brut: unknown, quelJour: () => string): Contenu {
   return {
     version: 4,
     progression: versionActuelle ? lireProgression(brut.progression) : progressionDAvant(brut, quelJour()),
+    repereDuCompte: typeof brut.repereDuCompte === 'string' ? brut.repereDuCompte : null,
     duJour,
     partiesRecentes: partiesValides ? (partiesRecentes as string[][]) : [],
     conseilsRecents: textes(conseilsRecents) ? conseilsRecents.slice(-CONSEILS_RECENTS) : [],

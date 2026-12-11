@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { REGLES } from '../domaine/regles.ts'
 import { CONSEILS_RECENTS } from '../domaine/conseils.ts'
+import { PROGRESSION_VIDE, type Progression } from '../domaine/progression.ts'
 import { CLE_MEMOIRE, creerMemoire, PARTIES_MEMORISEES, type Stockage } from './memoire.ts'
 
 /** Un faux stockage, en mémoire vive : on peut l'inspecter, le pré-remplir ou le faire tomber en panne. */
@@ -120,6 +121,8 @@ describe('Mémoire locale : robustesse', () => {
         recordSurvie: 0,
         carnet: ['avocat', 'steak-boeuf'],
       },
+      // Sans Compte : rien. Avec, un texte tiré au hasard par le serveur, jamais l'adresse e-mail.
+      repereDuCompte: null,
       duJour: { jour: '2026-11-20', reponses: ['steak-boeuf'] },
       partiesRecentes: [['a|b']],
       conseilsRecents: [],
@@ -676,5 +679,85 @@ describe('Mémoire locale : la Survie', () => {
     memoire.commencerSurvie('a>b')
     memoire.terminerSurvie(3)
     expect(memoire.recordSurvie()).toBeNull()
+  })
+})
+
+describe("Mémoire locale : la Progression du Compte (lot 3 de l'issue 163)", () => {
+  const JOUR = '2026-12-08'
+  const HIER = '2026-12-07'
+  const DUELS = Array.from({ length: 10 }, (_, i) => `a${i}>b${i}`)
+  const CHOIX = DUELS.map((_, i) => `a${i}`)
+  const REPERE = 'f'.repeat(32)
+  /** La Progression d'un Compte, avec ce qu'on veut préciser. */
+  const duCompte = (progression: Partial<Progression>) => ({ repere: REPERE, progression: { ...PROGRESSION_VIDE, ...progression } })
+  const terminee = { jour: JOUR, score: 8, compteAuRang: true }
+
+  it('joint les réponses à la Partie du jour terminée, jamais à celle en cours', () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerPartieDuJour(JOUR, DUELS)
+    for (const id of CHOIX) memoire.enregistrerReponseDuJour(JOUR, id)
+    expect(memoire.progression().partiesDuJour).toEqual([])
+    memoire.terminerPartieDuJour(JOUR, 8)
+    expect(memoire.progression().partiesDuJour).toEqual([{ jour: JOUR, score: 8, compteAuRang: false, reponses: { duels: DUELS, choix: CHOIX } }])
+  })
+
+  it('range les réponses reçues à un seul endroit, et retient le repère du Compte après un rechargement', () => {
+    const s = stockage()
+    creerMemoire(s).reunirAvecLeCompte(duCompte({ partiesDuJour: [{ ...terminee, reponses: { duels: DUELS, choix: CHOIX } }] }))
+    const memoire = creerMemoire(s)
+    expect(memoire.repereDuCompte()).toBe(REPERE)
+    expect(memoire.partieDuJour(JOUR)).toEqual({ duels: DUELS, reponses: CHOIX, score: 8, compteAuRang: true })
+    expect(JSON.parse(s.donnees.get(CLE_MEMOIRE)!).progression.partiesDuJour).toEqual([terminee])
+  })
+
+  it("sans les réponses, une Partie terminée ailleurs ne laisse pas celles d'une Partie commencée ici", () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerPartieDuJour(JOUR, DUELS)
+    memoire.enregistrerReponseDuJour(JOUR, 'a0')
+    memoire.reunirAvecLeCompte(duCompte({ partiesDuJour: [terminee] }))
+    expect(memoire.partieDuJour(JOUR)).toEqual({ reponses: [], score: 8, compteAuRang: true })
+  })
+
+  it("une Partie d'hier terminée ailleurs ne touche pas à celle d'aujourd'hui, en cours ici", () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerPartieDuJour(JOUR, DUELS)
+    memoire.enregistrerReponseDuJour(JOUR, 'a0')
+    memoire.reunirAvecLeCompte(duCompte({ partiesDuJour: [{ ...terminee, jour: HIER }] }))
+    expect(memoire.partieDuJour(JOUR)).toEqual({ duels: DUELS, reponses: ['a0'], score: null })
+    expect(memoire.serie(JOUR).actuelle).toBe(1)
+  })
+
+  it('garde le Conseil déjà montré quand la même Partie revient du Compte', () => {
+    const memoire = creerMemoire(stockage())
+    memoire.commencerPartieDuJour(JOUR, DUELS)
+    for (const id of CHOIX) memoire.enregistrerReponseDuJour(JOUR, id)
+    memoire.terminerPartieDuJour(JOUR, 8)
+    memoire.noterConseil('velo', JOUR)
+    memoire.reunirAvecLeCompte({ repere: REPERE, progression: memoire.progression() })
+    expect(memoire.partieDuJour(JOUR)).toMatchObject({ conseil: 'velo', reponses: CHOIX })
+  })
+
+  it("oublie la Progression, mais garde ce qui est propre à l'appareil", () => {
+    const memoire = creerMemoire(stockage())
+    memoire.reunirAvecLeCompte(duCompte({ partiesDuJour: [{ ...terminee, jour: HIER }], jokers: 2, recordEntrainement: 9, carnet: ['pates'] }))
+    memoire.commencerPartieDuJour(JOUR, DUELS)
+    memoire.enregistrerReponseDuJour(JOUR, 'a0')
+    memoire.commencerSurvie('a>b')
+    memoire.enregistrerPartie(['a|b'])
+    memoire.noterConseil('velo')
+    memoire.oublierLaProgression()
+    expect(memoire.progression()).toEqual(PROGRESSION_VIDE)
+    expect(memoire.repereDuCompte()).toBeNull()
+    expect(memoire.partieDuJour(JOUR)).toEqual({ duels: DUELS, reponses: ['a0'], score: null })
+    expect(memoire.survieEnCours()).toEqual({ duels: ['a>b'], reponses: [] })
+    expect(memoire.partiesRecentes()).toEqual([['a|b']])
+    expect(memoire.conseilsRecents()).toEqual(['velo'])
+  })
+
+  it('continue sans mémoire si le stockage est en panne', () => {
+    const memoire = creerMemoire(enPanne)
+    memoire.reunirAvecLeCompte(duCompte({ jokers: 1 }))
+    memoire.oublierLaProgression()
+    expect(memoire.progression()).toEqual(PROGRESSION_VIDE)
   })
 })

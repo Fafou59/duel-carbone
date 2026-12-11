@@ -1,17 +1,19 @@
 /**
- * Le Compte facultatif, côté serveur (ADR 0009, issue 163, lot 2) : demander un Code de connexion, se connecter,
- * rester connecté un an glissant, se déconnecter. La Progression ne se synchronise pas encore (lot 3).
+ * Le Compte facultatif, côté serveur (ADR 0009, issue 163) : demander un Code de connexion, se connecter, rester
+ * connecté un an glissant, déposer et reprendre sa Progression (le détail est dans progression.ts), se déconnecter.
  *
  * Les adresses, appelées par le jeu (src/navigateur/compte.ts) :
  * - GET  /api/compte                  : le Compte est-il ouvert, cet appareil est-il connecté ? (et la clé de site
  *                                       de Turnstile). Une visite connectée repousse l'échéance d'un an ;
  * - POST /api/compte/code             : { adresse, jeton } : demande un Code (jeton : la preuve de Turnstile) ;
  * - POST /api/compte/connexion        : { adresse, code } : un Code juste ouvre une Connexion (et crée le Compte) ;
+ * - POST /api/compte/progression      : { progression, repere } : dépose la Progression de l'appareil et rend celle du
+ *                                       Compte, réunies ;
  * - POST /api/compte/deconnexion      : efface la Connexion de cet appareil ;
  * - POST /api/compte/autres-appareils : « Déconnecter mes autres appareils ».
  *
- * L'interrupteur : sans COMPTE_OUVERT=oui (wrangler.jsonc, sur les aperçus seulement tant que les lots 3 et 4 ne
- * sont pas faits), toutes ces adresses répondent 404, et le jeu n'affiche pas l'entrée « Retrouver ma progression ».
+ * L'interrupteur : sans COMPTE_OUVERT=oui (wrangler.jsonc, sur les aperçus seulement tant que le lot 4 n'est
+ * pas fait), toutes ces adresses répondent 404, et le jeu n'affiche pas l'entrée « Retrouver ma progression ».
  *
  * Les choix de sécurité, expliqués dans le cours apprentissage/comptes (leçons 1, 2 et 5) :
  * - le Code et le jeton de Connexion sont tirés au vrai hasard (crypto.getRandomValues), et la base n'en garde que
@@ -27,6 +29,7 @@
 import { COMPTE, estUneAdresse, lireCode, normaliserAdresse, OBJET_DE_L_EMAIL, texteDeLEmail } from '../src/domaine/compte.ts'
 import { decalerJour, jourDeParis } from '../src/domaine/jour.ts'
 import type { BaseD1 } from './base.ts'
+import { deposer, EFFACER_LES_REPONSES_PASSEES, TAILLE_MAX_DU_DEPOT } from './progression.ts'
 
 /** Le strict nécessaire du binding « send_email » de Cloudflare (envoi structuré), remplacé dans les tests. */
 export type EnvoiDEmail = {
@@ -314,9 +317,11 @@ async function alerterSiBesoin(env: EnvironnementDuCompte, base: BaseD1, jour: s
 
 // --- Les adresses ---
 
-async function lireJson(requete: Request): Promise<Record<string, unknown> | null> {
+async function lireJson(requete: Request, tailleMax = TAILLE_MAX): Promise<Record<string, unknown> | null> {
+  // La taille annoncée d'abord : inutile de lire un envoi démesuré. Puis la vraie, car l'annonce peut manquer ou mentir.
+  if (Number(requete.headers.get('Content-Length') ?? 0) > tailleMax * 4) return null
   const texte = await requete.text()
-  if (texte.length > TAILLE_MAX) return null
+  if (texte.length > tailleMax) return null
   try {
     const brut: unknown = JSON.parse(texte)
     return typeof brut === 'object' && brut !== null ? (brut as Record<string, unknown>) : null
@@ -452,6 +457,19 @@ async function seConnecter(requete: Request, base: BaseD1, maintenant: Date): Pr
   return json(200, { connecte: true, nouveau: creation.results.length > 0, adresse }, poserLeCookie(jeton))
 }
 
+/** POST /api/compte/progression : dépose la Progression de cet appareil, rend celle du Compte, réunies. */
+async function synchroniser(requete: Request, base: BaseD1, jour: string): Promise<Response> {
+  const connexion = await connexionDe(requete, base, jour)
+  if (!connexion) return erreur(401, 'non connecté', jetonDuCookie(requete) ? EFFACER_LE_COOKIE : undefined)
+  const corps = await lireJson(requete, TAILLE_MAX_DU_DEPOT)
+  if (!corps || typeof corps.progression !== 'object' || corps.progression === null) return erreur(400, 'Progression illisible ou trop longue')
+  const { progression, repere } = corps
+  if (repere !== null && (typeof repere !== 'string' || !/^[0-9a-f]{32}$/.test(repere))) return erreur(400, 'repère illisible')
+  const depot = await deposer(base, connexion.compte, { progression, repere }, jour)
+  if (depot === 'autre-compte') return erreur(409, 'cette Progression appartient à un autre Compte')
+  return depot ? json(200, depot) : erreur(503, 'compte indisponible')
+}
+
 /**
  * Répond aux adresses /api/compte… ; rend null pour toute autre adresse (elle est pour api.ts, rappel.ts ou
  * seance-api.ts). `maintenant` et `transport` sont remplaçables dans les tests.
@@ -472,6 +490,7 @@ export async function traiterLeCompte(
     `GET ${ADRESSE_DU_COMPTE}`,
     `POST ${ADRESSE_DU_COMPTE}/code`,
     `POST ${ADRESSE_DU_COMPTE}/connexion`,
+    `POST ${ADRESSE_DU_COMPTE}/progression`,
     `POST ${ADRESSE_DU_COMPTE}/deconnexion`,
     `POST ${ADRESSE_DU_COMPTE}/autres-appareils`,
   ]
@@ -505,6 +524,7 @@ export async function traiterLeCompte(
 
     if (route === `POST ${ADRESSE_DU_COMPTE}/code`) return await demanderUnCode(requete, env, base, ctx, maintenant, transport)
     if (route === `POST ${ADRESSE_DU_COMPTE}/connexion`) return await seConnecter(requete, base, maintenant)
+    if (route === `POST ${ADRESSE_DU_COMPTE}/progression`) return await synchroniser(requete, base, jour)
 
     if (route === `POST ${ADRESSE_DU_COMPTE}/deconnexion`) {
       // Rayer le numéro dans le registre du vestiaire : un ticket volé ne vaudra plus rien.
@@ -528,8 +548,8 @@ export async function traiterLeCompte(
 
 /**
  * Le ménage du matin (lancé par la tâche planifiée, serveur/index.ts) : les Codes expirés, les compteurs et alertes
- * des jours passés (ils contiennent des adresses e-mail : on ne les garde pas plus d'un jour), et les Connexions
- * sans visite depuis un an.
+ * des jours passés (ils contiennent des adresses e-mail : on ne les garde pas plus d'un jour), les réponses aux Duels
+ * du jour passés (la Progression n'en garde que le score), et les Connexions sans visite depuis un an.
  */
 export async function nettoyerLesComptes(env: EnvironnementDuCompte, maintenant = new Date()): Promise<void> {
   const { BASE: base } = env
@@ -539,6 +559,7 @@ export async function nettoyerLesComptes(env: EnvironnementDuCompte, maintenant 
     base.prepare('DELETE FROM codes_de_connexion WHERE expire_le < ?').bind(maintenant.getTime()),
     base.prepare('DELETE FROM envois_de_codes WHERE jour < ?').bind(jour),
     base.prepare('DELETE FROM alertes_d_envois WHERE jour < ?').bind(jour),
+    base.prepare(EFFACER_LES_REPONSES_PASSEES).bind(jour),
     base.prepare('DELETE FROM connexions WHERE derniere_visite < ?').bind(decalerJour(jour, -COMPTE.joursDeConnexion)),
   ])
 }

@@ -153,7 +153,7 @@ Ce qui relie une adresse e-mail à la Progression d'un joueur, pour la retrouver
 _À éviter_ : profil, inscription, identifiant, login
 
 **Progression** :
-Ce que garde un Compte : les Parties du jour terminées et leurs scores, les jours protégés par un Joker et les Jokers restants (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, le record de Survie, et le Carnet.
+Ce que garde un Compte : les Parties du jour terminées et leurs scores, les jours protégés par un Joker et les Jokers restants (d'où se calculent la Série et la meilleure Série), le record d'Entraînement, le record de Survie, et le Carnet. S'y ajoutent les réponses du dernier Duel du jour, effacées le lendemain matin.
 _À éviter_ : sauvegarde, statistiques, données
 
 **Carnet** :
