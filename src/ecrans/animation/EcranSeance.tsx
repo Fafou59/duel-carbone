@@ -5,8 +5,9 @@
  *
  * L'écran ne décide de rien : il affiche la vue que lui envoie le serveur (VueAnimateur, src/domaine/seance-messages.ts)
  * et lui transmet les commandes de l'Animateur (avancer, retirer un pseudo). Son seul choix à lui : le Conseil de fin,
- * tiré avec la mémoire de cet appareil (ADR 0007). Toutes les commandes marchent au clavier : Espace pour le bouton
- * principal, Tab pour le reste.
+ * tiré avec la mémoire de cet appareil (ADR 0007). Une étape vue changer en direct joue son animation (animations.ts) ;
+ * un appui pendant ce temps l'amène à sa fin, sans changer d'étape. Toutes les commandes marchent au clavier : Espace
+ * pour le bouton principal, Tab pour le reste.
  */
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Conseil } from '../../composants/Conseil.tsx'
@@ -18,11 +19,11 @@ import { choisirConseilDeSeance, conseilAffiche, valeursDe } from '../../domaine
 import { difficulteAttendue } from '../../domaine/difficulte.ts'
 import { moinsEmetteur, plusEmetteur, rapport } from '../../domaine/duel.ts'
 import { tableauComparatif } from '../../domaine/explication.ts'
-import { formaterEmpreinte, formaterMultiple, formaterRapport, queDevant } from '../../domaine/format.ts'
+import { formaterEmpreinte, formaterMultiple, queDevant } from '../../domaine/format.ts'
 import type { GesteCalcule } from '../../domaine/geste.ts'
 import type { DuelDePartie } from '../../domaine/partie.ts'
 import { enPourcent, pourcent } from '../../domaine/rang-du-jour.ts'
-import { duelsRatesDeLaSalle, type Etape, type LigneDeClassement, type PartDeLaSalle } from '../../domaine/seance.ts'
+import { duelsRatesDeLaSalle, type Etape, type PartDeLaSalle } from '../../domaine/seance.ts'
 import type { MessageDuServeur, VueAnimateur } from '../../domaine/seance-messages.ts'
 import { CONSEILS } from '../../donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
@@ -31,12 +32,18 @@ import { CHEMIN_REJOINDRE } from '../../domaine/adresse-courte.ts'
 import { ADRESSES, adresseDeRejoindre } from '../../navigateur/adresse.ts'
 import type { Memoire } from '../../navigateur/memoire.ts'
 import { garderLEcranAllume } from '../../navigateur/ecran-allume.ts'
+import { useAnimation, useEtapeEnDirect } from '../../navigateur/etape-en-direct.ts'
 import type { Evenement } from '../../navigateur/mesure.ts'
+import { mouvementReduit } from '../../navigateur/mouvement.ts'
 import { estTactile } from '../../navigateur/partager.ts'
 import type { ConnexionDeSeance, EtatDeConnexion, ServeurDesSeances } from '../../navigateur/seance.ts'
 import { PETIT_ECRAN, PORTRAIT, TELEPHONE_DEBOUT, useMedia } from '../../navigateur/taille-ecran.ts'
+import { allumage, dureeDeLAnimation, useConfettis } from './animations.ts'
+import { CarteThematique } from './CarteThematique.tsx'
+import { ClassementFinal, Top10 } from './Classements.tsx'
 import { LienDeSeance } from './LienDeSeance.tsx'
 import { QrCode } from './QrCode.tsx'
+import { RapportRevele } from './RapportRevele.tsx'
 import '../EcranPartie.css'
 
 const VALEURS = valeursDe(INSTANTANE)
@@ -45,6 +52,8 @@ const VALEURS = valeursDe(INSTANTANE)
  * Un appui arrivé moins de 0,8 s après un changement d'étape est ignoré. Un double-clic, un rebond de touche ou un
  * appui au moment où la révélation part toute seule enverraient sinon un second ordre, que le serveur prendrait pour
  * « passer à l'étape suivante » : un classement ou un Duel sautés (constaté par Fabien le 28/11).
+ * Le même délai court à la fin d'une animation : un appui qui voulait l'abréger et arrive juste après elle, ou le
+ * second clic d'un double-clic qui vient de l'abréger, ne fait pas avancer.
  */
 export const DELAI_ENTRE_DEUX_APPUIS_MS = 800
 /** Quand tout le monde a répondu, la révélation part toute seule après ce délai : le temps de voir « 24/24 ». */
@@ -52,7 +61,6 @@ export const DELAI_DE_REVELATION_MS = 1500
 
 /** Une étape en texte (« duel-3 »), pour savoir quand elle change. */
 const cleDEtape = (etape: Etape) => `${etape.phase}-${'index' in etape ? etape.index : ''}`
-const MEDAILLES = { or: '🥇', argent: '🥈', bronze: '🥉' } as const
 
 type Props = {
   code: string
@@ -108,10 +116,13 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
   const petit = useMedia(PETIT_ECRAN)
   const portrait = useMedia(PORTRAIT)
   const telephoneDebout = useMedia(TELEPHONE_DEBOUT)
-  const racine = `an${petit ? ' an--petit' : ''}${petit && portrait ? ' an--portrait' : ''}`
+  const { enDirect, surEtat: noterEtat, surEtape: noterEtape } = useEtapeEnDirect()
   // Les messages du serveur (useEffectEvent : la connexion, ouverte une fois, lit toujours les derniers rappels).
   const surMessage = useEffectEvent((message: MessageDuServeur) => {
-    if (message.type === 'etat' && message.vue.role === 'animateur') setVue(message.vue)
+    if (message.type === 'etat' && message.vue.role === 'animateur') {
+      setVue(message.vue)
+      noterEtape(cleDEtape(message.vue.etape))
+    }
     if (message.type === 'refus' && (message.raison === 'jeton' || message.raison === 'inconnue')) onPerdue()
   })
 
@@ -121,11 +132,14 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
       code,
       bonjour: { type: 'bonjour', role: 'animateur', jeton },
       surMessage: (message) => surMessage(message),
-      surEtat: setConnexion,
+      surEtat: (etat) => {
+        noterEtat(etat)
+        setConnexion(etat)
+      },
     })
     envoyer.current = ouverte.envoyer
     return () => ouverte.fermer()
-  }, [code, jeton, serveur])
+  }, [code, jeton, serveur, noterEtat])
 
   // L'écran reste allumé de l'attente à l'écran de fin, tant que la Séance est ouverte.
   const ouverte = !vue?.fermee
@@ -148,13 +162,22 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
     if (conseilMontre) memoire.noterConseil(conseilMontre)
   }, [conseilMontre, memoire])
 
-  // Le moment où l'étape affichée a changé, et l'étape depuis laquelle un ordre d'avancer est déjà parti.
+  // L'animation de l'étape, si cet écran l'a vue arriver en direct. Rien si l'appareil demande de réduire les animations.
   const etapeAffichee = vue ? cleDEtape(vue.etape) : ''
+  const animation = useAnimation(
+    enDirect !== null && enDirect === etapeAffichee ? enDirect : null,
+    vue && duels && !vue.fermee && !mouvementReduit() ? dureeDeLAnimation(vue, duels) : 0,
+  )
+  const anime = animation.enCours
+  const racine = `an${petit ? ' an--petit' : ''}${petit && portrait ? ' an--portrait' : ''}${anime ? ' an--anime' : ''}`
+
+  // Le moment où l'écran a changé (une étape, ou la fin de son animation), et l'étape depuis laquelle un ordre
+  // d'avancer est déjà parti.
   const changeeLe = useRef(0)
   const dejaDemandee = useRef<string | null>(null)
   useEffect(() => {
     changeeLe.current = Date.now()
-  }, [etapeAffichee])
+  }, [etapeAffichee, anime])
 
   /** Demande au serveur de passer à l'étape suivante, une seule fois par étape. */
   const avancer = (etat: VueAnimateur, listeDeDuels: DuelDePartie[]) => {
@@ -174,13 +197,20 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
   const actionPrincipale = () => {
     if (!vue || !duels) return
     if (Date.now() - changeeLe.current < DELAI_ENTRE_DEUX_APPUIS_MS) return
+    if (anime) return animation.finir()
     if (vue.fermee || vue.etape.phase === 'fin') return onNouvelle()
     if (connexion !== 'connecte') return
     avancer(vue, duels)
   }
 
+  // Un clic sur la carte du Duel thématique : elle se range, et jamais rien de plus.
+  const finirLAnimation = () => {
+    if (anime) actionPrincipale()
+  }
+
   // Tout le monde a répondu au Duel : la révélation part toute seule (décidé par Fabien le 28/11), après le temps
-  // de voir la jauge pleine. L'Animateur peut toujours révéler plus tôt.
+  // de voir la jauge pleine. L'Animateur peut toujours révéler plus tôt. La carte d'un Duel thématique, elle, reste
+  // jusqu'au bout, même si toute la salle a déjà répondu.
   const indexDuDuel = vue?.etape.phase === 'duel' ? vue.etape.index : null
   const toutLeMondeARepondu =
     indexDuDuel !== null && !vue?.fermee && (vue?.participants.length ?? 0) > 0 && (vue?.repondus.length ?? 0) >= (vue?.participants.length ?? 0)
@@ -188,10 +218,10 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
     if (vue?.etape.phase === 'duel' && duels) avancer(vue, duels)
   })
   useEffect(() => {
-    if (!toutLeMondeARepondu || connexion !== 'connecte') return
+    if (!toutLeMondeARepondu || anime || connexion !== 'connecte') return
     const minuteur = window.setTimeout(() => revelerSeul(), DELAI_DE_REVELATION_MS)
     return () => window.clearTimeout(minuteur)
-  }, [toutLeMondeARepondu, connexion, indexDuDuel])
+  }, [toutLeMondeARepondu, anime, connexion, indexDuDuel])
   const boutonPrincipal = useRef<HTMLButtonElement>(null)
   const retirer = (numero: number) => envoyer.current({ type: 'retirer', numero })
 
@@ -282,7 +312,7 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
   }
 
   const pseudoDe = (numero: number) => vue.participants.find((p) => p.numero === numero)?.pseudo ?? null
-  const commun = { vue, duels, code, bouton, retirer, pseudoDe, petit }
+  const commun = { vue, duels, code, bouton, retirer, pseudoDe, petit, anime, enDirect: enDirect === etapeAffichee }
   const rendreLaMain = () => boutonPrincipal.current?.focus({ preventScroll: true })
 
   return (
@@ -303,7 +333,7 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
       ) : vue.etape.phase === 'fin' ? (
         <Final {...commun} />
       ) : (
-        <Plateau {...commun} etape={vue.etape} rendreLaMain={rendreLaMain} />
+        <Plateau {...commun} etape={vue.etape} finirLAnimation={finirLAnimation} rendreLaMain={rendreLaMain} />
       )}
     </div>
   )
@@ -318,6 +348,10 @@ type PropsCommunes = {
   pseudoDe: (numero: number) => string | null
   /** Un téléphone (ou une petite fenêtre), et non un écran projeté. */
   petit: boolean
+  /** L'animation de l'étape est en train de jouer. */
+  anime: boolean
+  /** Cet écran a vu l'étape arriver (pas après un rechargement de la page). */
+  enDirect: boolean
 }
 
 // --- Les morceaux ---
@@ -416,15 +450,6 @@ function Inviter({ vue, code, retirer }: Pick<PropsCommunes, 'vue' | 'code' | 'r
   )
 }
 
-function Medaille({ ligne }: { ligne: LigneDeClassement }) {
-  if (!ligne.medaille) return null
-  return (
-    <span className="an-medaille" role="img" aria-label={`médaille ${ligne.medaille === 'bronze' ? 'de ' : "d'"}${ligne.medaille}`}>
-      {MEDAILLES[ligne.medaille]}
-    </span>
-  )
-}
-
 /** Un Geste sur une ligne : icône, titre et sous-titre bien lisibles, Empreinte à droite une fois révélée. */
 function LigneGeste({ geste, revele, children }: { geste: GesteCalcule; revele: boolean; children?: ReactNode }) {
   return (
@@ -448,42 +473,6 @@ function OntRepondu({ vue }: { vue: VueAnimateur }) {
     <>
       <strong>{vue.repondus.length}</strong> / {vue.participants.length} ont répondu
     </>
-  )
-}
-
-/** Monter ou descendre depuis le Duel précédent. */
-function Mouvement({ evolution }: { evolution: number | null }) {
-  if (!evolution) return null
-  return evolution > 0 ? (
-    <span className="an-monte" role="img" aria-label="monte">
-      ▲
-    </span>
-  ) : (
-    <span className="an-descend" role="img" aria-label="descend">
-      ▼
-    </span>
-  )
-}
-
-/** Les 10 premiers du Classement, avec une barre de score : pleine pour qui a tout trouvé jusqu'ici. */
-function Top10({ lignes, duelsJoues }: { lignes: LigneDeClassement[]; duelsJoues: number }) {
-  const top = lignes.slice(0, 10)
-  return (
-    <ol className={`an-top${top.length > 5 ? ' an-top--long' : ''}`} aria-label="Classement">
-      {top.map((l) => (
-        <li key={l.numero}>
-          <span className="an-rang">{l.rang}</span>
-          <span className="an-top__nom">{l.pseudo}</span>
-          <span className="an-top__barre" aria-hidden="true">
-            <i style={{ width: `${(l.bonnes / duelsJoues) * 100}%` }} />
-          </span>
-          <span className="an-score">{l.bonnes}</span>
-          <span className="an-top__mouvement">
-            <Mouvement evolution={l.evolution} />
-          </span>
-        </li>
-      ))}
-    </ol>
   )
 }
 
@@ -559,12 +548,29 @@ function Attente({ vue, code, bouton, retirer, petit, onAbandon }: PropsCommunes
 
 type PropsDuPlateau = PropsCommunes & {
   etape: Etape & { index: number }
+  /** Un clic sur la carte du Duel thématique : la ranger. */
+  finirLAnimation: () => void
   /** Donne le focus au bouton principal (à la fermeture du détail des émissions). */
   rendreLaMain: () => void
 }
 
-function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, rendreLaMain }: PropsDuPlateau) {
+function Plateau({
+  vue,
+  duels,
+  code,
+  bouton,
+  retirer,
+  pseudoDe,
+  petit,
+  anime,
+  etape,
+  enDirect,
+  finirLAnimation,
+  rendreLaMain,
+}: PropsDuPlateau) {
   const fenetre = useRef<HTMLDialogElement>(null)
+  const bandeau = useRef<HTMLParagraphElement>(null)
+  const gagnant = useRef<HTMLDivElement>(null)
   const n = etape.index
   const duel = duels[n]
   const thematique = duel.thematique
@@ -574,13 +580,25 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
   const total = vue.participants.length
   const enClassement = etape.phase === 'classement'
 
+  // À la révélation, des confettis si au moins la moitié des réponses de la salle sont bonnes.
+  const reponsesAuDuel = vue.salle[n]?.reponses ?? 0
+  const allumageMs = allumage(reponsesAuDuel > 0)
+  useConfettis(gagnant, {
+    lancer: anime && revele && reponsesAuDuel > 0 && vue.salle[n].bonnes / reponsesAuDuel >= 0.5,
+    delai: allumageMs,
+    sorte: 'salle',
+    cle: cleDEtape(etape),
+  })
+
   const position = (
     <p className="partie__position">
       Duel {n + 1}/{duels.length}
     </p>
   )
   const etiquette = (
-    <span className={`difficulte difficulte--${thematique ? 'thematique' : difficulte}`}>
+    <span
+      className={`difficulte difficulte--${thematique ? 'thematique' : difficulte}${thematique && enDirect && etape.phase === 'duel' ? ' difficulte--entree' : ''}`}
+    >
       {thematique ? (
         <>
           <span aria-hidden="true">★ </span>thématique
@@ -685,7 +703,7 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
     plateau = (
       <>
         {!petit && titre}
-        {vue.classement && <Top10 lignes={vue.classement} duelsJoues={n + 1} />}
+        {vue.classement && <Top10 lignes={vue.classement} duelsJoues={n + 1} anime={anime} />}
         {/* Sur un téléphone, le classement prend toute la largeur ; les réponses de la salle viennent dessous. De même
             quand il n'y a plus de classement (des pseudos retirés à cette étape, moins de 2 Participants). */}
         {(petit || !vue.classement) && (
@@ -701,7 +719,7 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
     const ligne = (g: GesteCalcule) => {
       const reponses = salle?.parGeste[g.id] ?? { nombre: 0, pourcentage: 0 }
       return (
-        <div className={`an-ligne${revele && g === plus ? ' an-ligne--gagnant' : ''}`}>
+        <div ref={g === plus ? gagnant : undefined} className={`an-ligne${revele && g === plus ? ' an-ligne--gagnant' : ''}`}>
           <LigneGeste geste={g} revele={revele}>
             {/* La part de la salle, seulement si quelqu'un a répondu (pas en discussion collective). */}
             {revele && salle && salle.reponses > 0 && (
@@ -721,7 +739,7 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
     plateau = (
       <>
         {thematique && !revele && (
-          <p className="an-annonce">
+          <p ref={bandeau} className={`an-annonce${anime ? ' an-annonce--attend' : ''}`}>
             <strong>★ {thematique.titre}</strong> {thematique.accroche}
           </p>
         )}
@@ -730,12 +748,9 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
         <div className={`an-lignes${revele && thematique ? ' an-lignes--resserrees' : ''}`}>
           {ligne(duel.a)}
           <div className="an-entre">
-            {revele ? (
-              <span className="an-rapport">
-                <b>{formaterRapport(rapport(duel))}</b>
-                <small>fois plus</small>
-              </span>
-            ) : (
+            {revele && <RapportRevele key={n} valeur={rapport(duel)} defile={anime} delai={allumageMs} />}
+            {/* Le « VS » reste le temps que les barres montent, puis laisse la place au rapport. */}
+            {(!revele || anime) && (
               <span className="an-vs" aria-hidden="true">
                 VS
               </span>
@@ -749,6 +764,7 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
             <p>{thematique.texte}</p>
           </div>
         )}
+        {thematique && !revele && <CarteThematique key={n} duel={duel} ouverte={anime} bandeau={bandeau} onRanger={finirLAnimation} />}
       </>
     )
     if (revele) {
@@ -783,7 +799,7 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
   }
 
   return (
-    <div className="an-scene">
+    <div className="an-scene" style={{ '--allumage': `${allumageMs}ms` } as CSSProperties}>
       <main className="an-plateau">
         {haut}
         {plateau}
@@ -799,31 +815,19 @@ function Plateau({ vue, duels, code, bouton, retirer, pseudoDe, petit, etape, re
 
 // --- Classement final ---
 
-function Final({ vue, duels, bouton }: PropsCommunes) {
+function Final({ vue, duels, bouton, anime, enDirect }: PropsCommunes) {
   const rates = duelsRatesDeLaSalle(vue.salle)
   const conseil = CONSEILS.find((c) => c.id === vue.conseil)
   const reponses = vue.salle.reduce((total, s) => total + s.reponses, 0)
   const bonnes = vue.salle.reduce((total, s) => total + s.bonnes, 0)
   return (
-    <main className="an-final">
+    <main className={`an-final${anime ? ' an-final--podium' : enDirect ? ' an-final--suite' : ''}`}>
       <div className="an-final__tete">
         <Logo lien />
         <h1>{vue.classement ? 'Classement final' : reponses > 0 ? 'Les résultats de la salle' : 'Les 10 duels sont joués !'}</h1>
       </div>
       {vue.classement ? (
-        <ol className="an-final__classement">
-          {vue.classement.slice(0, 10).map((l) => (
-            <li key={l.numero}>
-              <span className="an-rang">{l.rang}</span>
-              <span className="an-final__nom">
-                {l.pseudo} <Medaille ligne={l} />
-              </span>
-              <span className="an-score">
-                {l.bonnes}/{l.joues}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <ClassementFinal lignes={vue.classement} devoile={anime} />
       ) : (
         reponses > 0 && (
           <p className="an-final__salle">
@@ -831,55 +835,60 @@ function Final({ vue, duels, bouton }: PropsCommunes) {
           </p>
         )
       )}
-      <div className="an-final__bas">
-        {/* En discussion collective (aucune réponse), ni tableau des Duels ratés, ni « bravo ». */}
-        {reponses === 0 ? null : rates.length > 0 ? (
-          <section className="an-final__rates">
-            <h2>Les duels qui ont le plus trompé la salle</h2>
-            <table className="an-rates">
-              <thead>
-                <tr>
-                  <th scope="col">Duel</th>
-                  <th scope="col">Qui émet le plus</th>
-                  <th scope="col">Réponses fausses</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rates.map(({ duel: i, fausses }) => {
-                  const d = duels[i]
-                  const plus = plusEmetteur(d)
-                  const moins = moinsEmetteur(d)
-                  return (
-                    <tr key={i}>
-                      <td className="an-rates__numero">{i + 1}</td>
-                      <td className="an-rates__equivalence">
-                        <span aria-hidden="true">
-                          1 <Icone id={plus.id} /> = {formaterMultiple(rapport(d))} <Icone id={moins.id} />
-                        </span>
-                        <span className="visuellement-cache">
-                          {plus.titre} émet {formaterMultiple(rapport(d))} fois plus {queDevant(moins.titre)}
-                        </span>
-                      </td>
-                      <td className="an-rates__part">{pourcent(fausses)}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </section>
-        ) : (
-          <section className="an-final__rates">
-            <h2>Aucun duel n'a trompé la salle : bravo !</h2>
-          </section>
-        )}
-        {conseil && <Conseil conseil={conseilAffiche(conseil, VALEURS)} />}
-      </div>
+      {/* Le podium d’abord, seul ; le reste ensuite. */}
+      {!anime && (
+        <div className="an-final__bas">
+          {/* En discussion collective (aucune réponse), ni tableau des Duels ratés, ni « bravo ». */}
+          {reponses === 0 ? null : rates.length > 0 ? (
+            <section className="an-final__rates">
+              <h2>Les duels qui ont le plus trompé la salle</h2>
+              <table className="an-rates">
+                <thead>
+                  <tr>
+                    <th scope="col">Duel</th>
+                    <th scope="col">Qui émet le plus</th>
+                    <th scope="col">Réponses fausses</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rates.map(({ duel: i, fausses }) => {
+                    const d = duels[i]
+                    const plus = plusEmetteur(d)
+                    const moins = moinsEmetteur(d)
+                    return (
+                      <tr key={i}>
+                        <td className="an-rates__numero">{i + 1}</td>
+                        <td className="an-rates__equivalence">
+                          <span aria-hidden="true">
+                            1 <Icone id={plus.id} /> = {formaterMultiple(rapport(d))} <Icone id={moins.id} />
+                          </span>
+                          <span className="visuellement-cache">
+                            {plus.titre} émet {formaterMultiple(rapport(d))} fois plus {queDevant(moins.titre)}
+                          </span>
+                        </td>
+                        <td className="an-rates__part">{pourcent(fausses)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </section>
+          ) : (
+            <section className="an-final__rates">
+              <h2>Aucun duel n'a trompé la salle : bravo !</h2>
+            </section>
+          )}
+          {conseil && <Conseil conseil={conseilAffiche(conseil, VALEURS)} />}
+        </div>
+      )}
       {/* L'invitation à revenir : les téléphones l'affichent aussi, avec le lien. */}
       <div className="an-final__pied">
-        <p className="an-final__invitation">
-          <span aria-hidden="true">📱 </span>
-          <strong>Le Duel du jour</strong> t'attend sur ton téléphone, un nouveau chaque jour sur <strong>duelcarbone.fr</strong>
-        </p>
+        {!anime && (
+          <p className="an-final__invitation">
+            <span aria-hidden="true">📱 </span>
+            <strong>Le Duel du jour</strong> t'attend sur ton téléphone, un nouveau chaque jour sur <strong>duelcarbone.fr</strong>
+          </p>
+        )}
         <div className="an-pied">{bouton}</div>
       </div>
     </main>

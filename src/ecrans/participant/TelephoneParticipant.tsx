@@ -7,29 +7,39 @@
  * seuls choix à lui : le jeton tiré en rejoignant la Séance, et la petite phrase du classement intermédiaire
  * (domaine/seance-phrases.ts).
  *
+ * La réponse et le podium se découvrent d'abord sur l'écran commun : le téléphone garde le suspense le temps de leur
+ * animation (issue 179), sauf s'il vient de se reconnecter.
+ *
  * Le code, le jeton et le pseudo sont gardés dans la mémoire du navigateur (memoire-seance.ts) : si le téléphone se
  * met en veille ou recharge la page, il retrouve la Séance où elle en est.
  */
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Frise } from '../../composants/Vitrine.tsx'
 import { duelsDepuisCodes } from '../../domaine/calendrier.ts'
-import { normaliserCode } from '../../domaine/seance.ts'
+import { estBonChoix } from '../../domaine/duel.ts'
+import { normaliserCode, type Etape } from '../../domaine/seance.ts'
 import type { MessageDuServeur, VueParticipant } from '../../domaine/seance-messages.ts'
 import { categorieDePlace, phraseDePlace } from '../../domaine/seance-phrases.ts'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
 import { GESTES_CALCULES } from '../../donnees/index.ts'
 import { codeDeLAdresse } from '../../navigateur/adresse.ts'
+import { useAnimation, useEtapeEnDirect } from '../../navigateur/etape-en-direct.ts'
 import { mesurer as mesurerReel, type Evenement } from '../../navigateur/mesure.ts'
 import { creerMemoireDeSeance, tirerUnJeton, type MemoireDeSeance, type SeanceRejointe } from '../../navigateur/memoire-seance.ts'
 import { serveurDesSeances, type ConnexionDeSeance, type EtatDeConnexion, type ServeurDesSeances } from '../../navigateur/seance.ts'
 import { TITRE_SEANCE_PARTICIPANT } from '../../referencement.ts'
 import { DuelDeSeance } from './DuelDeSeance.tsx'
 import { Rejoindre } from './Rejoindre.tsx'
-import { ClassementIntermediaire, FinDeSeance } from './Resultats.tsx'
+import { ClassementIntermediaire, FinDeSeance, PodiumEnCours } from './Resultats.tsx'
 import '../EcranPartie.css'
 import '../EcranFin.css'
 import '../../composants/CommeToi.css'
 import './TelephoneParticipant.css'
+
+/** « Et la réponse est… » : le temps que le bon Geste s'allume sur l'écran commun. */
+export const SUSPENSE_REVELATION_MS = 1500
+/** « Le podium se dévoile ! » : le temps qu'il se dévoile sur l'écran commun. */
+export const SUSPENSE_PODIUM_MS = 4000
 
 type Props = {
   /** Remplaçables dans les tests : la mémoire de la Séance, le serveur, le jeton et la mesure. */
@@ -38,6 +48,9 @@ type Props = {
   tirerJeton?: () => string
   mesurer?: (evenement: Evenement) => void
 }
+
+/** Une étape en texte (« duel-3 »), pour savoir quand elle change. */
+const cleDe = (etape: Etape) => `${etape.phase}-${'index' in etape ? etape.index : ''}`
 
 /** Ce que le formulaire doit remontrer quand on y revient (Séance terminée, pseudo refusé, retrait…). */
 type Retour = { message: string | null; code: string; pseudo: string }
@@ -80,6 +93,7 @@ export function TelephoneParticipant({
   // Chaque « Réessayer » rouvre une connexion neuve.
   const [tentative, setTentative] = useState(0)
   const envoyer = useRef<ConnexionDeSeance['envoyer']>(() => false)
+  const { enDirect, surEtat: noterEtat, surEtape: noterEtape } = useEtapeEnDirect()
   // La réponse en cours d'envoi (le serveur ne l'a pas encore confirmée), et l'échec d'un envoi.
   const [envoi, setEnvoi] = useState<{ duel: number; idChoisi: string } | null>(null)
   const [erreurEnvoi, setErreurEnvoi] = useState<string | null>(null)
@@ -106,6 +120,7 @@ export function TelephoneParticipant({
   const surMessage = useEffectEvent((message: MessageDuServeur) => {
     if (message.type === 'etat' && message.vue.role === 'participant') {
       setVue(message.vue)
+      noterEtape(cleDe(message.vue.etape))
       if (aCompter.current) {
         aCompter.current = false
         mesurer('seance/rejointe')
@@ -133,14 +148,17 @@ export function TelephoneParticipant({
       code,
       bonjour: { type: 'bonjour', role: 'participant', jeton, pseudo },
       surMessage: (message) => surMessage(message),
-      surEtat: setConnexion,
+      surEtat: (etat) => {
+        noterEtat(etat)
+        setConnexion(etat)
+      },
     })
     envoyer.current = ouverte.envoyer
     return () => {
       envoyer.current = () => false
       ouverte.fermer()
     }
-  }, [code, jeton, pseudo, serveur, tentative])
+  }, [code, jeton, pseudo, serveur, tentative, noterEtat])
 
   // Les 10 Duels, rebâtis à partir de leurs codes avec le catalogue du jeu.
   const codes = vue?.duels.join(',') ?? ''
@@ -154,7 +172,15 @@ export function TelephoneParticipant({
   }, [codes])
 
   const etape = vue?.etape ?? null
-  const indexEnCours = etape && 'index' in etape ? etape.index : null
+
+  // Le suspense, pour ne pas devancer l'écran commun : seulement si ce téléphone a vu l'étape arriver. Il garde sa durée
+  // même quand l'appareil demande de réduire les animations : rien n'y bouge, et l'écran commun, lui, joue la sienne.
+  const vueEnDirect = etape !== null && enDirect === cleDe(etape)
+  const avecPodium = etape?.phase === 'fin' && vue?.moi.place != null
+  const { enCours: suspense } = useAnimation(
+    vueEnDirect ? enDirect : null,
+    etape?.phase === 'revelation' ? SUSPENSE_REVELATION_MS : avecPodium ? SUSPENSE_PODIUM_MS : 0,
+  )
 
   // La réponse en attente de confirmation : seulement pendant son Duel, tant que le serveur ne l'a pas reçue.
   const enAttente =
@@ -186,7 +212,8 @@ export function TelephoneParticipant({
   const retenirTitre = (element: HTMLElement | null) => {
     titre.current = element
   }
-  const cleDEtape = !seance ? 'rejoindre' : etape ? `${etape.phase}-${indexEnCours ?? ''}` : 'connexion'
+  // À la fin, l'écran change une seconde fois quand le podium est dévoilé : le focus va alors au nouveau titre.
+  const cleDEcran = !seance ? 'rejoindre' : etape ? `${cleDe(etape)}${avecPodium && suspense ? '-suspense' : ''}` : 'connexion'
   const premierAffichage = useRef(true)
   useEffect(() => {
     if (premierAffichage.current) {
@@ -195,7 +222,7 @@ export function TelephoneParticipant({
     }
     window.scrollTo({ top: 0 })
     titre.current?.focus()
-  }, [cleDEtape])
+  }, [cleDEcran])
 
   const rejoindre = ({ code: choisi, pseudo: donne }: { code: string; pseudo: string | null }) => {
     const nouvelle: SeanceRejointe = { code: choisi, jeton: tirerJeton(), pseudo: donne }
@@ -262,18 +289,22 @@ export function TelephoneParticipant({
     )
   } else if (vue.etape.phase === 'duel' || vue.etape.phase === 'revelation') {
     const index = vue.etape.index
-    const revele = vue.etape.phase === 'revelation'
+    const revele = vue.etape.phase === 'revelation' && !suspense
     const confirme = vue.moi.choix[index]
+    // Le serveur a déjà compté ce Duel dans le score : pendant le suspense, il donnerait la réponse.
+    const pointCache = suspense && confirme !== null && estBonChoix(duels[index], confirme) ? 1 : 0
     contenu = (
       <DuelDeSeance
         key={index}
         duels={duels}
         index={index}
         revele={revele}
+        suspense={suspense}
+        enDirect={vueEnDirect}
         choix={confirme ?? (envoi?.duel === index ? envoi.idChoisi : null)}
         confirme={confirme !== null}
         arriveApres={vue.moi.premierDuel > index}
-        score={vue.moi.score.bonnes}
+        score={vue.moi.score.bonnes - pointCache}
         repondus={vue.repondus}
         participants={vue.participants}
         salle={revele ? (vue.salle[index] ?? null) : null}
@@ -286,7 +317,9 @@ export function TelephoneParticipant({
     const index = vue.etape.index
     // La phrase de ce classement-là, selon la place : une par classement, jamais deux fois la même.
     const phrase = vue.moi.place ? phraseDePlace(categorieDePlace({ ...vue.moi.place, participants: vue.participants }), index) : null
-    contenu = <ClassementIntermediaire vue={vue} index={index} phrase={phrase} refTitre={retenirTitre} />
+    contenu = <ClassementIntermediaire vue={vue} index={index} phrase={phrase} anime={vueEnDirect} refTitre={retenirTitre} />
+  } else if (suspense) {
+    contenu = <PodiumEnCours refTitre={retenirTitre} />
   } else {
     contenu = <FinDeSeance vue={vue} duels={duels} refTitre={retenirTitre} mesurer={mesurer} />
   }

@@ -27,12 +27,27 @@ async function analyser(page: Page, ecran: string, deja: Ecrans) {
 const boutonPrincipal = (animateur: Page) => animateur.locator('button.an-bouton')
 
 /**
+ * L'animation de l'étape est finie (issue 179) : un appui pendant qu'elle joue l'amènerait seulement à sa fin, et
+ * axe-core mesurerait des contrastes à moitié apparus. Le délai couvre la plus longue (4 s), sur une machine chargée.
+ */
+const animationFinie = (animateur: Page) =>
+  expect(animateur.locator('.an--anime, .an-carte')).toHaveCount(0, { timeout: 15_000 })
+
+/**
+ * Les animations jouent aux trois premiers Duels et à la fin ; entre les deux, l'écran de l'Animateur demande de les
+ * réduire : attendre la fin de vingt animations identiques doublerait la durée du parcours.
+ */
+const animer = (animateur: Page, oui: boolean) => animateur.emulateMedia({ reducedMotion: oui ? 'no-preference' : 'reduce' })
+const DERNIER_DUEL_ANIME = 3
+
+/**
  * L'Animateur appuie sur Espace (le focus est sur la page, pas sur un autre bouton), puis l'écran passe à `suite`.
  * Comme un vrai Animateur, il laisse passer un instant après le changement d'étape : un appui trop rapproché est
  * ignoré (EcranSeance.tsx, DELAI_ENTRE_DEUX_APPUIS_MS).
  */
 async function espace(animateur: Page, suite: RegExp) {
   await expect(boutonPrincipal(animateur)).toBeEnabled()
+  await animationFinie(animateur)
   await animateur.waitForTimeout(1000)
   await animateur.keyboard.press('Space')
   await expect(boutonPrincipal(animateur)).toHaveText(suite)
@@ -165,10 +180,12 @@ for (const theme of ['light', 'dark'] as const) {
 
     for (let n = 1; n <= 10; n++) {
       // L'Animateur lance le Duel : il s'affiche en même temps sur l'écran projeté et sur les téléphones.
+      await animer(animateur, n <= DERNIER_DUEL_ANIME || n === 10)
       await espace(animateur, /Révéler la réponse/)
       await expect(animateur.getByText(`Duel ${n}/10`, { exact: true })).toBeVisible()
       await repondre(camille, n, '1')
       if (n === 1) {
+        await animationFinie(animateur)
         await analyser(animateur, 'Animateur : duel', deja)
         await analyser(camille, 'téléphone : réponse envoyée', deja)
       }
@@ -185,13 +202,17 @@ for (const theme of ['light', 'dark'] as const) {
       await repondre(leo, n, '2')
       await expect(animateur.getByText(/2\s*\/\s*2 ont répondu/)).toBeVisible()
 
-      // Tout le monde a répondu : la révélation part toute seule, partout à la fois.
-      await expect(boutonPrincipal(animateur)).toHaveText(n < 10 ? /^Voir le classement\b(?! final)/ : /Voir le classement final/)
+      // Tout le monde a répondu : la révélation part toute seule, partout à la fois (après la carte d'un Duel thématique).
+      await expect(boutonPrincipal(animateur)).toHaveText(n < 10 ? /^Voir le classement\b(?! final)/ : /Voir le classement final/, {
+        timeout: 15_000,
+      })
+      if (n === 1) await expect(camille.getByText('Et la réponse est…')).toBeVisible()
       for (const telephone of [camille, leo]) {
         await expect(telephone.getByRole('region', { name: 'Explication' })).toBeVisible()
         await expect(telephone.getByText(/de la salle comme toi/)).toBeVisible()
       }
       if (n === 1) {
+        await animationFinie(animateur)
         await analyser(animateur, 'Animateur : révélation', deja)
         await parcourirLeDetail(animateur, deja)
         await analyser(camille, 'téléphone : révélation', deja)
@@ -201,6 +222,7 @@ for (const theme of ['light', 'dark'] as const) {
       // Le classement intermédiaire : la place de chacun sur son téléphone. Au Duel 2, l'Animateur double-clique :
       // une seule étape passe (constaté le 28/11 : un double-clic sautait le classement).
       if (n === 2) {
+        await animationFinie(animateur)
         await animateur.waitForTimeout(1000)
         await boutonPrincipal(animateur).dblclick()
         await expect(boutonPrincipal(animateur)).toHaveText(/Duel 3/)
@@ -213,6 +235,7 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(telephone.locator('#telephone-classement-titre')).toBeVisible()
       }
       if (n === 1) {
+        await animationFinie(animateur)
         await analyser(animateur, 'Animateur : classement intermédiaire', deja)
         await analyser(leo, 'téléphone : classement intermédiaire', deja)
       }
@@ -221,9 +244,23 @@ for (const theme of ['light', 'dark'] as const) {
     // La fin : le classement final projeté, et sur chaque téléphone le score, la place, le Conseil et le Récapitulatif.
     await espace(animateur, /Rejouer une nouvelle séance/)
     await expect(animateur.getByRole('heading', { level: 1, name: 'Classement final' })).toBeVisible()
+    for (const telephone of [camille, leo]) {
+      await expect(telephone.getByRole('heading', { name: "Regarde l'écran : le podium se dévoile !" })).toBeVisible()
+    }
+    // Le podium se dévoile d'abord seul. Un appui l'amène à sa fin, sans relancer une nouvelle Séance.
+    await expect(animateur.getByRole('table')).toHaveCount(0)
+    await animateur.waitForTimeout(1000)
+    await animateur.keyboard.press('Space')
+    await expect(animateur.getByRole('table')).toBeVisible()
+    await expect(animateur.getByRole('heading', { level: 1, name: 'Classement final' })).toBeVisible()
+    // Page rechargée : l'état final, sans rejouer le podium.
+    await animateur.reload()
+    await expect(animateur.getByRole('heading', { level: 1, name: 'Classement final' })).toBeVisible()
+    await expect(animateur.getByRole('table')).toBeVisible()
+    expect(await animateur.locator('.an--anime').count()).toBe(0)
     await analyser(animateur, 'Animateur : classement final', deja)
     for (const telephone of [camille, leo]) {
-      await expect(telephone.getByRole('heading', { name: 'Séance terminée !' })).toBeVisible()
+      await expect(telephone.getByRole('heading', { name: 'Séance terminée !' })).toBeVisible({ timeout: 15_000 })
       await expect(telephone.getByRole('link', { name: 'Jouer le Duel du jour' })).toHaveAttribute('href', '/?ref=seance')
       await expect(telephone.getByRole('list', { name: 'Récapitulatif' }).getByRole('button')).toHaveCount(10)
     }
@@ -237,11 +274,12 @@ for (const theme of ['light', 'dark'] as const) {
  * Une discussion collective : aucun téléphone, l'Animateur projette les 10 Duels et la salle en débat à voix haute
  * (décidé le 28/11). Ni jauge, ni part de la salle, ni classement : la fin montre « Les 10 Duels sont joués ! » et le
  * Conseil. axe-core sur l'écran de fin, en mode clair et en mode sombre.
+ * L'ordinateur demande de réduire les animations : tout s'affiche fixe, et chaque appui fait avancer (issue 179).
  */
 test("une discussion collective, sans aucun téléphone, jusqu'à la fin", async ({ browser }) => {
   test.setTimeout(120_000)
   for (const theme of ['light', 'dark'] as const) {
-    const ordinateur = await nouveauContexte(browser, theme, 1280, 720)
+    const ordinateur = await nouveauContexte(browser, theme, 1280, 720, { reducedMotion: 'reduce' })
     const animateur = await ordinateur.newPage()
     await animateur.goto('/#animer')
     await expect(animateur.getByRole('heading', { level: 1, name: 'Animer une séance' })).toBeVisible()
@@ -253,6 +291,7 @@ test("une discussion collective, sans aucun téléphone, jusqu'à la fin", async
     await expect(animateur.getByText(/ont répondu/)).toHaveCount(0)
     for (let n = 1; n <= 10; n++) {
       await expect(animateur.getByText(`Duel ${n}/10`, { exact: true })).toBeVisible()
+      expect(await animateur.locator('.an--anime, .an-carte').count()).toBe(0)
       await espace(animateur, n < 10 ? new RegExp(`Duel ${n + 1}`) : /Voir les résultats/)
       await expect(animateur.getByText(/de la salle/)).toHaveCount(0)
       if (n < 10) await espace(animateur, /Révéler la réponse/)
@@ -309,15 +348,29 @@ for (const theme of ['light', 'dark'] as const) {
 
     /** L'Animateur touche le bouton principal, en laissant passer un instant après le changement d'étape. */
     const toucher = async (suite: string) => {
+      await animationFinie(animateur)
       await animateur.waitForTimeout(1000)
       await boutonPrincipal(animateur).tap()
       await expect(boutonPrincipal(animateur)).toHaveText(suite)
     }
+    let cartesVues = 0
 
     for (let n = 1; n <= 10; n++) {
+      // La carte d'un Duel thématique peut venir à n'importe quel Duel : elle joue toujours.
+      await animer(animateur, true)
       await toucher('Révéler la réponse')
       await expect(animateur.getByText(`Duel ${n}/10`, { exact: true })).toBeVisible()
       await verifierLaMiseEnPage(animateur, { sansDefiler: true })
+      // Un Duel thématique : sa carte tient tout entière à l'écran, et un toucher n'importe où la range.
+      const carte = animateur.locator('.an-carte__contenu')
+      if ((await animateur.locator('.an-annonce').count()) > 0) {
+        await expect(carte).toBeInViewport({ ratio: 1 })
+        cartesVues += 1
+        await animateur.waitForTimeout(1000)
+        await animateur.touchscreen.tap(20, 180)
+        await expect(carte).toHaveCount(0)
+        await expect(boutonPrincipal(animateur)).toHaveText('Révéler la réponse')
+      }
 
       if (n === 1) {
         await analyser(animateur, 'Animateur au téléphone : duel', deja)
@@ -336,10 +389,12 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(animateur.getByText(/0\s*\/\s*2 ont répondu/)).toBeVisible()
       }
 
+      await animer(animateur, n <= DERNIER_DUEL_ANIME || n === 10)
       await repondre(camille, n, '1')
       await repondre(leo, n, '2')
       // La révélation part toute seule. Seule l'explication d'un Duel thématique peut demander de défiler.
-      await expect(boutonPrincipal(animateur)).toHaveText(n < 10 ? 'Voir le classement' : 'Voir le classement final')
+      await expect(boutonPrincipal(animateur)).toHaveText(n < 10 ? 'Voir le classement' : 'Voir le classement final', { timeout: 15_000 })
+      await animationFinie(animateur)
       const explication = await animateur.locator('.an-explication-duel').count()
       await verifierLaMiseEnPage(animateur, { sansDefiler: explication === 0 })
       if (n === 1) {
@@ -357,6 +412,7 @@ for (const theme of ['light', 'dark'] as const) {
       await toucher(`Duel ${n + 1}`)
       if (n === 1) {
         await expect(animateur.getByRole('heading', { name: 'Le classement après 1 duel' })).toBeVisible()
+        await animationFinie(animateur)
         for (const pseudo of ['Camille', 'Léo']) {
           await expect(animateur.getByRole('list', { name: 'Classement' }).getByText(pseudo)).toBeInViewport({ ratio: 1 })
         }
@@ -365,8 +421,12 @@ for (const theme of ['light', 'dark'] as const) {
       }
     }
 
+    // Chaque Séance a au moins un Duel thématique.
+    expect(cartesVues).toBeGreaterThan(0)
     await toucher('Rejouer une nouvelle séance')
     await expect(animateur.getByRole('heading', { level: 1, name: 'Classement final' })).toBeVisible()
+    await verifierLaMiseEnPage(animateur, { sansDefiler: false })
+    await animationFinie(animateur)
     await verifierLaMiseEnPage(animateur, { sansDefiler: false })
     await analyser(animateur, 'Animateur au téléphone : classement final', deja)
     await Promise.all([telephoneDeLAnimateur, ...contextes].map((contexte) => contexte.close()))

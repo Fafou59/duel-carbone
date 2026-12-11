@@ -29,12 +29,24 @@ function enPlaces(evolution: number): string {
   return `${n} place${pluriel} ${evolution > 0 ? 'gagnée' : 'perdue'}${pluriel}`
 }
 
-/** Le score : « 6/8 », sur les seuls Duels joués (un Participant arrivé en cours en a joué moins de 10). */
-function Score({ vue }: { vue: VueParticipant }) {
+/**
+ * Le score : « 6/8 », sur les seuls Duels joués (un Participant arrivé en cours en a joué moins de 10). `ancien` : le
+ * score d'avant le dernier Duel, qui laisse sa place au nouveau s'il a monté (TelephoneParticipant.css).
+ */
+function Score({ vue, ancien = null }: { vue: VueParticipant; ancien?: number | null }) {
   const { bonnes, joues } = vue.moi.score
   return (
     <p className="fin__score">
-      {bonnes}
+      {ancien !== null && ancien < bonnes ? (
+        <span className="telephone__score">
+          <span className="telephone__score-ancien" aria-hidden="true">
+            {ancien}
+          </span>
+          <span className="telephone__score-nouveau">{bonnes}</span>
+        </span>
+      ) : (
+        bonnes
+      )}
       <span>/{joues}</span>
       <span className="visuellement-cache"> bonnes réponses</span>
     </p>
@@ -70,26 +82,46 @@ export function ClassementIntermediaire({
   vue,
   index,
   phrase,
+  anime,
   refTitre,
 }: {
   vue: VueParticipant
   index: number
   phrase: string | null
+  /** Ce téléphone a vu le classement arriver : son score et ▲▼ s'animent, rien d'autre. */
+  anime: boolean
   refTitre: Ref<HTMLHeadingElement>
 }) {
   const { place } = vue.moi
   return (
-    <section className="telephone__resultats telephone__resultats--classement" aria-labelledby="telephone-classement-titre">
+    <section
+      className={`telephone__resultats telephone__resultats--classement${anime ? ' telephone__resultats--anime' : ''}`}
+      aria-labelledby="telephone-classement-titre"
+    >
       <h2 id="telephone-classement-titre" ref={refTitre} tabIndex={-1}>
         Classement après le duel {index + 1}
       </h2>
-      <Score vue={vue} />
+      <Score vue={vue} ancien={anime ? (place?.bonnesAvant ?? null) : null} />
       {place && <Place place={place} participants={vue.participants} fin={false} />}
       {phrase && <p className="fin__message">{phrase}</p>}
       <p className="telephone__regarde">
         <span aria-hidden="true">👀 </span>
         {`Regarde l'écran : le duel ${index + 2} arrive.`}
       </p>
+    </section>
+  )
+}
+
+/** Le temps que le podium se dévoile sur l'écran commun : le téléphone n'en dit rien, pour ne pas le devancer. */
+export function PodiumEnCours({ refTitre }: { refTitre: Ref<HTMLHeadingElement> }) {
+  return (
+    <section className="telephone__centre telephone__centre--podium">
+      <p className="telephone__tambour" aria-hidden="true">
+        🥁
+      </p>
+      <h2 ref={refTitre} tabIndex={-1} className="telephone__grand">
+        Regarde l'écran : le podium se dévoile !
+      </h2>
     </section>
   )
 }

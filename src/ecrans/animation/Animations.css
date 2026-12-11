@@ -1,0 +1,226 @@
+/*
+ * Les animations de l'écran commun (issue 179). Elles ne jouent que sous la classe an--anime, posée par EcranSeance.tsx
+ * quand l'étape vient de changer sous les yeux de la salle, et retirée à la fin : sans elle, tout est à sa place finale.
+ * Cette classe n'apparaît jamais si l'appareil demande de réduire les animations. Les durées : animations.ts.
+ */
+
+/* --- Duel thématique : la carte ★ au centre, puis rangée dans le bandeau --- */
+.an-carte {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(0 0 0 / 50%);
+  cursor: pointer;
+  animation: an-voile 0.3s both;
+}
+/* Le voile s'efface pendant que la carte rejoint le bandeau ; il ne retient plus les clics. */
+.an-carte--se-range {
+  background: transparent;
+  transition: background 0.4s;
+  pointer-events: none;
+}
+.an-carte__contenu {
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+  box-sizing: border-box;
+  max-width: min(90vw, 30em);
+  padding: 1.1em 1.8em 1.3em;
+  border-top: 8px solid var(--thematique);
+  border-radius: 22px;
+  background: var(--carte);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 40%);
+  /* Lisible du fond de la salle. */
+  font-size: max(1em, min(2vw, 3.5vh));
+  line-height: 1.3;
+  text-align: center;
+  animation: an-carte-retourne 0.65s 0.2s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.an-carte__contenu p {
+  margin: 0;
+}
+.an-carte__titre {
+  color: var(--thematique-texte);
+  font-size: 1.1em;
+  font-weight: 900;
+}
+.an-carte__duo {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 4em;
+  line-height: 1;
+}
+.an-carte__duo small {
+  color: var(--discret);
+  font-size: 0.3em;
+  font-weight: 700;
+}
+.an-carte__nom {
+  font-size: 1.5em;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.an-annonce {
+  transition: opacity 0.35s 0.1s;
+}
+/* Le bandeau garde sa place sous la carte : les Gestes ne bougent pas quand elle se range. */
+.an-annonce--attend {
+  opacity: 0;
+}
+@keyframes an-voile {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes an-carte-retourne {
+  from {
+    transform: perspective(900px) rotateY(90deg) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* --- Révélation : les barres montent, puis le bon Geste s'allume (--allumage) et le rapport défile --- */
+.an--anime .an-reponses__barre i {
+  transform-origin: left;
+  animation: an-barre 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.an--anime .an-reponses__chiffres {
+  animation: an-voile 0.4s 0.5s both;
+}
+/* Jusque-là, rien ne trahit le bon Geste : ni son contour, ni la couleur de sa barre, ni les Empreintes. */
+.an--anime .an-ligne--gagnant {
+  animation: an-allume 0.5s var(--allumage) ease-out backwards;
+}
+.an--anime .an-ligne--gagnant .an-reponses__barre i {
+  animation:
+    an-barre 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both,
+    an-barre-neutre 0.3s var(--allumage) backwards;
+}
+.an--anime .an-geste__empreinte {
+  animation: an-voile 0.4s var(--allumage) both;
+}
+.an--anime .an-rapport {
+  font-variant-numeric: tabular-nums;
+  animation: an-surgit 0.4s var(--allumage) cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.an--anime .an-rapport + .an-vs {
+  animation: an-voile 0.2s var(--allumage) reverse both;
+}
+.an--anime .an-explication-duel {
+  animation: an-voile 0.5s calc(var(--allumage) + 0.8s) both;
+}
+@keyframes an-barre {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes an-barre-neutre {
+  from {
+    background: var(--discret);
+  }
+}
+@keyframes an-allume {
+  from {
+    border-color: var(--ligne);
+    box-shadow: 0 0 0 2px transparent;
+  }
+
+  40% {
+    border-color: var(--bon);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--bon) 45%, transparent);
+  }
+}
+/* `scale` plutôt que `transform`, qui sert déjà à centrer la pastille. */
+@keyframes an-surgit {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/* --- Classement intermédiaire : les scores montent, puis les lignes glissent (animations.ts) --- */
+.an--anime .an-top__barre i {
+  transition: width 0.6s ease-out;
+}
+.an--anime .an-score--monte {
+  color: var(--marque);
+  animation: an-rebond 0.5s ease-out;
+}
+/* Les lignes se croisent sans se mélanger : leur ordre de superposition est dans Classements.tsx. */
+.an--anime .an-top li {
+  position: relative;
+  background: var(--fond);
+}
+.an--anime .an-top__mouvement > span {
+  display: inline-block;
+  animation: an-surgit 0.4s 0.4s both;
+}
+@keyframes an-rebond {
+  35% {
+    scale: 1.6;
+  }
+}
+
+/* --- Classement final : le podium seul, en grand, dévoilé du rang 3 au rang 1 --- */
+.an-final__classement--podium {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  gap: 2vh;
+  font-size: max(1.6em, min(4vw, 7vh));
+}
+/* Des ex aequo en nombre : deux colonnes, en plus petit, pour que tous tiennent à l'écran. */
+.an-final__classement--serre {
+  display: grid;
+  flex: none;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  margin-block: auto;
+  font-size: max(1.2em, min(2.4vw, 5vh));
+}
+.an-final__classement--podium li {
+  border-bottom-color: transparent;
+}
+/* C'est le contenu de la ligne qui surgit, pas la ligne : sa place reste mesurable pour le glissement qui suit. */
+.an-final__classement--podium li > * {
+  animation: an-surgit 0.5s var(--moment) cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+/* Le bouton est déjà à sa place, à droite, avant que l'invitation n'arrive à sa gauche. */
+.an-final--podium .an-pied {
+  margin-left: auto;
+}
+/* Une fois le podium dévoilé, le reste apparaît en douceur. */
+@media (prefers-reduced-motion: no-preference) {
+  .an-final--suite :is(.an-final__bas, .an-final__invitation) {
+    animation: an-voile 0.5s both;
+  }
+}
+
+/* --- Sur un téléphone --- */
+.an--petit .an-carte__contenu {
+  gap: 0.35em;
+  padding: 0.7em 1.4em 0.9em;
+  font-size: 16px;
+}
+.an--petit .an-carte__duo {
+  font-size: 3em;
+}
+.an--petit .an-final__classement--podium {
+  font-size: clamp(22px, 8vh, 32px);
+}
+/* Un pseudo long passe à la ligne : coupé, il emporterait sa médaille. */
+.an--petit .an-final__classement--podium .an-final__nom {
+  overflow: visible;
+  white-space: normal;
+}
+.an--petit .an-final__classement--serre {
+  font-size: clamp(16px, 5vh, 20px);
+}
+.an--portrait .an-final__classement--podium {
+  font-size: 20px;
+}

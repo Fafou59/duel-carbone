@@ -236,6 +236,8 @@ export type LigneDeClassement = {
   numero: number
   pseudo: string | null
   bonnes: number
+  /** Ses bonnes réponses avant le dernier Duel révélé : d'où part l'animation du classement (classementAvant). */
+  bonnesAvant: number
   joues: number
   /** Le rang : les ex aequo le partagent, et le suivant compte tous ceux qui le précèdent (1, 2, 2, 4…). */
   rang: number
@@ -247,10 +249,9 @@ export type LigneDeClassement = {
   evolution: number | null
 }
 
-/** Les lignes du Classement après `reveles` Duels, sans l'évolution. */
-function lignesApres(etat: EtatSeance, reveles: number): Omit<LigneDeClassement, 'evolution'>[] {
-  const presents = etat.participants.filter((p) => p.premierDuel <= reveles)
-  const scores = presents.map((p) => ({ numero: p.numero, pseudo: p.pseudo, ...scoreDuParticipant(etat, p, reveles) }))
+/** Des scores rangés, avec leur rang et sa médaille. */
+function ranger<S extends { numero: number; pseudo: string | null; bonnes: number }>(aRanger: S[]) {
+  const scores = [...aRanger]
   // Les meilleurs d'abord ; entre ex aequo, par pseudo (puis par ordre d'arrivée), pour un affichage stable.
   scores.sort((x, y) => y.bonnes - x.bonnes || (x.pseudo ?? '').localeCompare(y.pseudo ?? '', 'fr') || x.numero - y.numero)
   return scores.map((s) => {
@@ -261,17 +262,30 @@ function lignesApres(etat: EtatSeance, reveles: number): Omit<LigneDeClassement,
   })
 }
 
+/** Les lignes du Classement après `reveles` Duels, sans ce qui vient du Duel d'avant. */
+function lignesApres(etat: EtatSeance, reveles: number): Omit<LigneDeClassement, 'evolution' | 'bonnesAvant'>[] {
+  const presents = etat.participants.filter((p) => p.premierDuel <= reveles)
+  return ranger(presents.map((p) => ({ numero: p.numero, pseudo: p.pseudo, ...scoreDuParticipant(etat, p, reveles) })))
+}
+
 /**
  * Le Classement de toute la salle après `reveles` Duels (par défaut, tous ceux déjà révélés). La vitesse ne compte
  * pas. Un Participant arrivé en cours y figure avec les seuls Duels qu'il a joués.
  */
 export function classementDeLaSeance(etat: EtatSeance, reveles = duelsReveles(etat)): LigneDeClassement[] {
-  const avant = reveles >= 2 ? new Map(lignesApres(etat, reveles - 1).map((l) => [l.numero, l.rang])) : new Map<number, number>()
+  const avant = new Map(reveles >= 2 ? lignesApres(etat, reveles - 1).map((l) => [l.numero, l]) : [])
   return lignesApres(etat, reveles).map((ligne) => {
-    const rangAvant = avant.get(ligne.numero)
-    return { ...ligne, evolution: rangAvant === undefined ? null : rangAvant - ligne.rang }
+    const ancienne = avant.get(ligne.numero)
+    return { ...ligne, bonnesAvant: ancienne?.bonnes ?? 0, evolution: ancienne ? ancienne.rang - ligne.rang : null }
   })
 }
+
+/**
+ * Le même Classement, tel qu'il était avant le dernier Duel révélé : l'écran commun l'affiche d'abord, puis fait glisser
+ * chaque ligne à sa nouvelle place. Se calcule à partir des lignes reçues, sans rien demander de plus au serveur.
+ */
+export const classementAvant = (lignes: LigneDeClassement[]): LigneDeClassement[] =>
+  ranger(lignes.map((l) => ({ ...l, bonnes: l.bonnesAvant })))
 
 // --- La salle ---
 

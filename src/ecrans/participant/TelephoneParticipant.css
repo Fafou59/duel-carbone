@@ -266,3 +266,100 @@ html:has(.telephone__bandeau) {
   color: var(--discret);
   font-size: 13px;
 }
+
+/* --- Suspense et animations (issue 179) --- */
+.telephone__suspense {
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* Au milieu de l'écran, comme le classement intermédiaire. */
+.telephone__centre--podium {
+  min-height: calc(100dvh - 140px);
+  align-content: center;
+}
+
+.telephone__tambour {
+  font-size: 72px;
+  line-height: 1.2;
+}
+
+/* L'ancien score et le nouveau partagent la même place : l'un sort par le haut, l'autre arrive par le bas. */
+.telephone__resultats .fin__score .telephone__score {
+  display: inline-grid;
+  overflow: hidden;
+  color: inherit;
+  font-size: inherit;
+}
+
+.telephone__resultats .fin__score .telephone__score > span {
+  grid-area: 1 / 1;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* Sans animation, l'ancien score n'a rien à faire là. */
+.telephone__score-ancien {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .telephone__annonce--glisse {
+    animation: telephone-glisse 0.5s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .telephone__score-ancien {
+    animation: telephone-sort 0.4s 0.5s ease-in both;
+  }
+
+  .telephone__score-nouveau {
+    animation: telephone-entre 0.5s 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .telephone__resultats--anime :is(.telephone__monte, .telephone__descend) {
+    display: inline-block;
+    animation: telephone-apparait 0.45s 1.3s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  }
+
+  .telephone__tambour,
+  .telephone__suspense {
+    animation: telephone-bat 0.75s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes telephone-glisse {
+  from {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}
+
+@keyframes telephone-sort {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: hidden;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes telephone-entre {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes telephone-apparait {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+
+@keyframes telephone-bat {
+  to {
+    scale: 1.08;
+  }
+}
