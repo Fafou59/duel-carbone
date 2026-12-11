@@ -1,8 +1,8 @@
 /**
- * Le Mode animation, côté Animateur (adresse #animer) : la page d'explication et la création d'une Séance, puis
- * l'écran projeté (EcranSeance). Chargé à part du reste du jeu (main.tsx) : un joueur seul ne le télécharge jamais.
+ * Le Mode animation, côté Animateur (adresse #animer) : l'écran de création d'une Séance, puis l'écran projeté
+ * (EcranSeance). Chargé à part du reste du jeu (main.tsx) : un joueur seul ne le télécharge jamais.
  *
- * L'ordinateur de l'Animateur tire les 10 Duels lui-même, comme une Partie libre mais toujours avec un Duel thématique,
+ * L'appareil de l'Animateur tire les 10 Duels lui-même, comme une Partie libre mais toujours avec un Duel thématique,
  * en écartant ses paires récentes (ADR 0007) ; le serveur ne fait que les vérifier. Le code et le jeton de la Séance
  * sont gardés dans la mémoire du navigateur : en rouvrant la page, l'Animateur reprend la Séance où elle en était.
  */
@@ -19,8 +19,11 @@ import { mesurer as mesurerReel, type Evenement } from '../../navigateur/mesure.
 import { creerMemoireDeSeance, type MemoireDeSeance } from '../../navigateur/memoire-seance.ts'
 import { serveurDesSeances, type ServeurDesSeances } from '../../navigateur/seance.ts'
 import { TITRE_MODE_ANIMATION } from '../../referencement.ts'
+import { CommentCaMarche } from './CommentCaMarche.tsx'
 import { EcranSeance } from './EcranSeance.tsx'
 import './ModeAnimation.css'
+import './PetitEcran.css'
+import './Animations.css'
 
 type Props = {
   /** Remplaçables dans les tests : la mémoire du jeu, celle de la Séance, le serveur, le hasard du tirage et la mesure. */
@@ -34,10 +37,10 @@ type Props = {
 type Etat =
   /** On regarde si une Séance retenue existe encore. */
   | { ecran: 'verification' }
-  | { ecran: 'explication'; enCreation: boolean; erreur: string | null }
-  | { ecran: 'seance'; code: string; jeton: string; avecClassement: boolean }
+  | { ecran: 'creation'; enCreation: boolean; erreur: string | null }
+  | { ecran: 'seance'; code: string; jeton: string }
 
-const { participantsPourUnClassement, participantsMax, dureeMaxEnHeures, effacementEnHeures } = REGLES.seance
+const { effacementEnHeures } = REGLES.seance
 
 export function ModeAnimation({
   memoire: memoireFournie,
@@ -49,8 +52,7 @@ export function ModeAnimation({
   const [memoire] = useState(() => memoireFournie ?? creerMemoire())
   const [memoireSeance] = useState(() => memoireSeanceFournie ?? creerMemoireDeSeance())
   const [serveur] = useState(() => serveurFourni ?? serveurDesSeances())
-  const [etat, setEtat] = useState<Etat>(() => (memoireSeance.animee() ? { ecran: 'verification' } : { ecran: 'explication', enCreation: false, erreur: null }))
-  const [avecClassement, setAvecClassement] = useState(true)
+  const [etat, setEtat] = useState<Etat>(() => (memoireSeance.animee() ? { ecran: 'verification' } : { ecran: 'creation', enCreation: false, erreur: null }))
 
   useEffect(() => {
     document.title = TITRE_MODE_ANIMATION
@@ -67,10 +69,10 @@ export function ModeAnimation({
       if (!actif) return
       if (informations === 'inconnue') {
         memoireSeance.oublierAnimee()
-        setEtat({ ecran: 'explication', enCreation: false, erreur: null })
+        setEtat({ ecran: 'creation', enCreation: false, erreur: null })
       } else {
         // Serveur injoignable (null) : on tente quand même, la connexion se rétablira d'elle-même.
-        setEtat({ ecran: 'seance', code: retenue.code, jeton: retenue.jeton, avecClassement: informations?.avecClassement ?? true })
+        setEtat({ ecran: 'seance', code: retenue.code, jeton: retenue.jeton })
       }
     })
     return () => {
@@ -78,8 +80,8 @@ export function ModeAnimation({
     }
   }, [etat.ecran, memoireSeance, serveur])
 
-  const creer = async (classement: boolean) => {
-    setEtat({ ecran: 'explication', enCreation: true, erreur: null })
+  const creer = async () => {
+    setEtat({ ecran: 'creation', enCreation: true, erreur: null })
     // Les 10 Duels, tirés ici comme une Partie libre, toujours avec un Duel thématique, loin des paires récentes.
     const duels = genererPartie({
       gestes: GESTES_CALCULES,
@@ -89,10 +91,10 @@ export function ModeAnimation({
       coefficients: CALIBRAGE.coefficients,
       hasard,
     })
-    const creee = await serveur.creer({ classement, duels: duels.map((d) => `${d.a.id}>${d.b.id}`) })
+    const creee = await serveur.creer({ duels: duels.map((d) => `${d.a.id}>${d.b.id}`) })
     if (!creee) {
       setEtat({
-        ecran: 'explication',
+        ecran: 'creation',
         enCreation: false,
         erreur: 'La Séance n’a pas pu être créée. Vérifie la connexion à Internet, puis réessaie.',
       })
@@ -103,13 +105,13 @@ export function ModeAnimation({
     // Ces paires comptent désormais parmi les récentes : la prochaine Séance (ou Partie libre) en propose d'autres.
     memoire.enregistrerPartie(duels.map((d) => cleDePaire(d.a.id, d.b.id)))
     memoireSeance.retenirAnimee({ code: creee.code, jeton: creee.jetonAnimateur })
-    setEtat({ ecran: 'seance', code: creee.code, jeton: creee.jetonAnimateur, avecClassement: classement })
+    setEtat({ ecran: 'seance', code: creee.code, jeton: creee.jetonAnimateur })
     window.scrollTo(0, 0)
   }
 
-  const revenirALExplication = () => {
+  const revenirALaCreation = () => {
     memoireSeance.oublierAnimee()
-    setEtat({ ecran: 'explication', enCreation: false, erreur: null })
+    setEtat({ ecran: 'creation', enCreation: false, erreur: null })
   }
 
   if (etat.ecran === 'verification') {
@@ -132,88 +134,40 @@ export function ModeAnimation({
         serveur={serveur}
         memoire={memoire}
         mesurer={mesurer}
-        onNouvelle={() => void creer(etat.avecClassement)}
-        onAbandon={revenirALExplication}
-        onPerdue={revenirALExplication}
+        onNouvelle={() => void creer()}
+        onAbandon={revenirALaCreation}
+        onPerdue={revenirALaCreation}
       />
     )
   }
 
   return (
     <div className="an">
-      <main className="an-explication">
+      <main className="an-creation">
         <p className="an-logo">
           <a href={ADRESSES.jeu}>
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="36" height="36" />
             Duel Carbone
           </a>
         </p>
-        <h1>Animer une Séance</h1>
-        <p className="an-explication__intro">
-          Fais jouer toute une salle en direct : tu projettes les Duels, chacun répond sur son téléphone, puis tu révèles la
-          réponse à tout le monde. Idéal pour un atelier, une Fresque du Climat ou une réunion d’équipe. Gratuit, sans compte.
-        </p>
-
-        <h2>Comment ça se passe</h2>
-        <ol>
-          <li>Tu crées la Séance et tu projettes cette page.</li>
-          <li>
-            Les Participants scannent le QR code (ou tapent le code) avec leur téléphone : jusqu’à {participantsMax} personnes.
-            Sans téléphone, lance quand même les Duels : la salle en débat à voix haute.
-          </li>
-          <li>
-            Tu lances chaque Duel, sans chrono. La réponse se révèle dès que tout le monde a répondu, ou plus tôt si tu
-            le décides : la salle découvre alors ce qu’elle a répondu.
-          </li>
-          <li>Après 10 Duels : les résultats, les Duels qui ont le plus trompé la salle et un conseil pour agir.</li>
-        </ol>
-        <p>
-          Tout se commande au clavier : <kbd>Espace</kbd> pour passer à l’étape suivante.
-        </p>
-
-        <h2>Ce qui est gardé, et ce qui est effacé</h2>
-        <p>
-          Personne ne crée de compte. Le serveur ne garde que le temps de la Séance les pseudos et les réponses, dans
-          l’Union européenne : la Séance se ferme {dureeMaxEnHeures} heures après sa création, et tout est effacé au bout de{' '}
-          {effacementEnHeures} heures. Seuls restent des totaux sans nom : les réponses s’ajoutent au pourcentage de réponses
-          fausses de chaque Duel.
-        </p>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            void creer(avecClassement)
-          }}
-        >
-          <fieldset className="an-choix">
-            <legend>Un classement ?</legend>
-            <label>
-              <input type="radio" name="classement" checked={avecClassement} onChange={() => setAvecClassement(true)} />
-              <span>
-                Avec un classement
-                <small>
-                  Chacun choisit un pseudo ; à partir de {participantsPourUnClassement} Participants, le classement s’affiche
-                  entre les Duels, avec des médailles à la fin.
-                </small>
-              </span>
-            </label>
-            <label>
-              <input type="radio" name="classement" checked={!avecClassement} onChange={() => setAvecClassement(false)} />
-              <span>
-                Sans classement
-                <small>Personne ne donne de pseudo ; on ne montre que les réponses de la salle.</small>
-              </span>
-            </label>
-          </fieldset>
+        <div className="an-creation__centre">
+          <h1>Animer une Séance</h1>
+          <p className="an-creation__intro">Projette les Duels, chacun répond sur son téléphone.</p>
           {etat.erreur && (
             <p className="an-erreur" role="alert">
               {etat.erreur}
             </p>
           )}
-          <button type="submit" className="bouton" disabled={etat.enCreation}>
-            {etat.enCreation ? 'Création de la Séance…' : 'Créer la Séance'}
-          </button>
-        </form>
+          <div className="an-creation__boutons">
+            <button type="button" className="bouton" disabled={etat.enCreation} onClick={() => void creer()}>
+              {etat.enCreation ? 'Création de la Séance…' : 'Créer la Séance'}
+            </button>
+            <CommentCaMarche />
+          </div>
+          <p className="an-creation__vie-privee">
+            Pseudos et réponses effacés sous {effacementEnHeures} h. <a href={ADRESSES.mentionsLegales}>Mentions légales</a>
+          </p>
+        </div>
       </main>
     </div>
   )

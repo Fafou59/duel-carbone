@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { chargerMesure, compterLaVisite, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
+import { chargerMesure, compterLaVisite, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, scoreDeSurvieMesure, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
 
 const PRODUCTION = 'duelcarbone.fr'
 /** L'ancienne adresse publique chez Cloudflare, et la base des aperçus des branches. */
@@ -65,6 +65,18 @@ describe('La série en cours, telle qu’envoyée', () => {
 
   it('compte au moins le Duel du jour qu’on lance', () => {
     expect(serieMesuree(0)).toBe('1')
+  })
+})
+
+describe('Le score d’une Survie envoyé à sa fin', () => {
+  it.each([
+    [0, '0'],
+    [7, '7'],
+    [49, '49'],
+    [50, '50+'],
+    [120, '50+'],
+  ])('%i Duel(s) d’affilée → %s', (score, valeur) => {
+    expect(scoreDeSurvieMesure(score)).toBe(valeur)
   })
 })
 

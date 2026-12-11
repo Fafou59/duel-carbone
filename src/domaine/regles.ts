@@ -6,10 +6,14 @@
  * Pensez à mettre le PRD à jour en même temps, en notant pourquoi la règle a changé,
  * puis à relancer npm run calibrer : les Coefficients d'équilibrage dépendent des règles (un test le rappelle).
  */
+import type { Difficulte } from './difficulte.ts'
 import type { Nature } from './geste.ts'
 
 /** Un intervalle de Rapport : min inclus, max exclu. */
 export type Tranche = { min: number; max: number }
+
+/** Un Palier de la Survie : les tranches de ses Duels et de son Boss (numéros 1 à 10), les Difficultés d'un Boss thématique. */
+export type PalierDeSurvie = { duels: number[]; boss: number; bossThematique: Difficulte[] }
 
 export const REGLES = {
   /** Nombre de Duels dans une Partie. */
@@ -90,7 +94,7 @@ export const REGLES = {
     participantsPourUnClassement: 2,
     /** Au-delà, la salle est pleine : personne d'autre ne peut rejoindre la Séance. */
     participantsMax: 100,
-    /** Un pseudo tient en 20 caractères au plus (il n'existe que si l'Animateur a choisi un Classement). */
+    /** Un pseudo tient en 20 caractères au plus. */
     longueurMaxDuPseudo: 20,
     /** La Séance se ferme 3 h après sa création : plus personne ne rejoint, plus rien n'avance. */
     dureeMaxEnHeures: 3,
@@ -110,6 +114,32 @@ export const REGLES = {
   serie: {
     palierDuJoker: 7,
     jokersMaximum: 3,
+  },
+
+  /**
+   * La Survie (PRD docs/prd-survie.md, section 4) : des Duels de plus en plus serrés jusqu'à la première erreur,
+   * en Paliers de 5 Duels clos par un Boss. Hors de l'empreinte du tirage (equilibrage.ts) : les Coefficients
+   * d'équilibrage sont calculés sur les Parties, et retoucher la Survie ne doit pas retirer les Parties du jour.
+   */
+  survie: {
+    /**
+     * La courbe, en dents de scie, calibrée le 05/12/2026 sur les Taux d'erreur de production. Pour chaque Palier :
+     * la tranche de ses 5 Duels et celle d'un Boss tiré au hasard (en numéros de Duel d'une Partie, 1 à 10, voir
+     * tranchesParDuel), puis les Difficultés admises pour un Boss thématique. Le dernier Palier se répète.
+     * Pour la recaler, comparer la mesure survie/terminee/<score> aux jalons du PRD (npm run simuler:survie).
+     */
+    paliers: [
+      { duels: [1, 1, 2, 2, 3], boss: 4, bossThematique: ['moyen', 'difficile'] },
+      { duels: [2, 3, 3, 4, 4], boss: 5, bossThematique: ['moyen', 'difficile'] },
+      { duels: [4, 5, 5, 6, 6], boss: 7, bossThematique: ['difficile', 'ultime'] },
+      { duels: [6, 7, 7, 8, 8], boss: 9, bossThematique: ['difficile', 'ultime'] },
+      { duels: [7, 8, 8, 9, 9], boss: 10, bossThematique: ['difficile', 'ultime'] },
+    ] satisfies PalierDeSurvie[],
+    /**
+     * Chance qu'un Boss soit un Duel thématique, tirée à chaque Boss, sans garantie : les Duels thématiques
+     * restent exceptionnels. Ils n'apparaissent jamais ailleurs dans la Survie.
+     */
+    probabiliteBossThematique: 0.4,
   },
 
   /**

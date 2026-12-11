@@ -131,10 +131,10 @@ export function choisirConseil({
 }
 
 /**
- * Le Conseil de fin d'une Séance (Mode animation, PRD section 5), choisi par l'ordinateur de l'Animateur : le premier
+ * Le Conseil de fin d'une Séance (Mode animation, PRD section 5), choisi par l'appareil de l'Animateur : le premier
  * Conseil lié au Duel le plus raté par la salle, sinon au suivant, et ainsi de suite ; sinon, comme en fin de
  * Partie. `gestesDesDuels` : les deux Gestes de chaque Duel, du plus raté au moins raté. Jamais l'un des Conseils
- * récents de cet ordinateur, sauf s'il n'en reste aucun autre (un groupe qui enchaîne les Séances voit autre chose).
+ * récents de cet appareil, sauf s'il n'en reste aucun autre (un groupe qui enchaîne les Séances voit autre chose).
  */
 export function choisirConseilDeSeance({
   conseils,

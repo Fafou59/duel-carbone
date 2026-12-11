@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ADRESSE_DU_JEU, texteDePartage, texteDePartageDuJour } from './partage.ts'
+import { ADRESSE_DU_JEU, texteDePartage, texteDePartageDeSurvie, texteDePartageDuJour } from './partage.ts'
 
 const BONNES = [true, true, true, true, false, true, true, false, true, true]
 
@@ -29,5 +29,18 @@ describe('Texte de partage du Duel du jour', () => {
     expect(texteDePartageDuJour({ numero: 1, score: 7, bonnes: [] })).toBe(
       ["C'est l'heure du Duel Carbone ! ⚔️", 'Duel Carbone du jour n° 1 : 7/10', ADRESSE_DU_JEU].join('\n'),
     )
+  })
+})
+
+describe('Texte de partage d’une Survie', () => {
+  it('donne les duels d’affilée, sans le Palier, le défi et le lien marqué ?ref=survie', () => {
+    expect(texteDePartageDeSurvie(17)).toBe(
+      ["J'ai survécu 17 duels d'affilée 👑", 'Sauras-tu faire mieux ?', 'https://duelcarbone.fr/?ref=survie'].join('\n'),
+    )
+  })
+
+  it('accorde « duel » au singulier', () => {
+    expect(texteDePartageDeSurvie(1)).toContain("J'ai survécu 1 duel d'affilée 👑")
+    expect(texteDePartageDeSurvie(0)).toContain("J'ai survécu 0 duel d'affilée 👑")
   })
 })

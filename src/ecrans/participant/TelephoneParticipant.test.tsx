@@ -12,7 +12,7 @@ import { PHRASES_DE_PLACE } from '../../domaine/seance-phrases.ts'
 import { creerMemoireDeSeance, type MemoireDeSeance } from '../../navigateur/memoire-seance.ts'
 import type { Stockage } from '../../navigateur/memoire.ts'
 import type { EtatDeConnexion, InformationsDeSeance, ServeurDesSeances } from '../../navigateur/seance.ts'
-import { TelephoneParticipant } from './TelephoneParticipant.tsx'
+import { SUSPENSE_PODIUM_MS, SUSPENSE_REVELATION_MS, TelephoneParticipant } from './TelephoneParticipant.tsx'
 
 const CODE = 'K7RM4P'
 const JETON = 'jeton-de-camille-0123456789abcdefghijkl'
@@ -34,8 +34,7 @@ function arrivee(etat: EtatSeance, pseudo: string): EtatSeance {
   return resultat.etat
 }
 const avancer = (etat: EtatSeance, conseil: string | null = null) => avancerSeance(etat, etat.etape, conseil)
-const enAttente = (classement = true) =>
-  ['Camille', 'Léo', 'Inès'].reduce(arrivee, creerSeance({ classement, duels: DUELS }))
+const enAttente = () => ['Camille', 'Léo', 'Inès'].reduce(arrivee, creerSeance({ duels: DUELS }))
 const vueDe = (etat: EtatSeance, numero = 1): VueParticipant => preparerLesVues(etat, { code: CODE, fermee: false }).participant(numero)!
 
 // --- Un faux serveur : le test pousse les vues, et lit ce que le téléphone envoie ---
@@ -129,7 +128,7 @@ afterEach(() => {
 })
 
 describe('rejoindre la Séance', () => {
-  it('remplit le code du QR code, demande un pseudo quand la Séance a un Classement, puis se présente au serveur', async () => {
+  it('remplit le code du QR code, demande un pseudo, puis se présente au serveur', async () => {
     const { connexions, memoire } = afficher()
     expect(screen.getByRole('heading', { name: 'Rejoindre la Séance' })).toBeInTheDocument()
     expect(screen.getByLabelText('Code de la Séance')).toHaveValue(CODE)
@@ -186,7 +185,7 @@ describe('rejoindre la Séance', () => {
     expect(screen.getByText(/Choisis un pseudo, de 20 caractères au plus/)).toBeInTheDocument()
   })
 
-  it('ne demande pas de pseudo sans Classement', async () => {
+  it('ne demande pas de pseudo dans une Séance « sans classement » créée avant l’issue 179', async () => {
     const { connexions } = afficher({ faux: serveurDeTest({ avecClassement: false, ouverte: true }) })
     await waitFor(() => expect(screen.getByRole('button', { name: 'Rejoindre' })).toBeEnabled())
     expect(screen.queryByLabelText(/pseudo/)).not.toBeInTheDocument()
@@ -311,25 +310,25 @@ describe('la révélation', () => {
 })
 
 describe('le classement intermédiaire', () => {
-  it('montre le score, la place par palier avec ▲▼ et la phrase de ce classement, selon la place', () => {
+  it('montre le score, le rang avec ▲▼ et la phrase de ce classement, selon la place', () => {
     const memoire = creerMemoireDeSeance(stockageDeTest())
     memoire.retenirRejointe({ code: CODE, jeton: JETON, pseudo: 'Léo' })
     const srv = afficher({ memoire })
-    // Duel 1 : Camille et Inès trouvent, Léo (2) se trompe : 2e palier et dernier (à 3, pas de phrases de podium).
+    // Duel 1 : Camille et Inès trouvent, Léo (2) se trompe : deux Participants devant lui, il est 3e et dernier.
     let etat = avancer(repondre(repondre(repondre(avancer(enAttente()), 1, 0, bon(0)), 2, 0, faux(0)), 3, 0, bon(0)))
     etat = avancer(etat)
     srv.pousser(vueDe(etat, 2))
     expect(screen.getByRole('heading', { name: 'Classement après le Duel 1' })).toBeInTheDocument()
-    expect(screen.getByText('2e sur 3')).toBeInTheDocument()
+    expect(screen.getByText('3e sur 3')).toBeInTheDocument()
     expect(screen.getByText(/le Duel 2 arrive/)).toBeInTheDocument()
     expect(screen.getByText(PHRASES_DE_PLACE.dernier[0])).toBeInTheDocument()
 
-    // Duel 2 : Léo seul trouve ; tous à 1 bonne réponse, en tête ex aequo, Léo remonte d'une place.
+    // Duel 2 : Léo seul trouve ; tous à 1 bonne réponse, en tête ex aequo, Léo remonte de deux places.
     etat = avancer(repondre(avancer(etat), 2, 1, bon(1)))
     etat = avancer(etat)
     srv.pousser(vueDe(etat, 2))
     expect(screen.getByText(/1er ex aequo sur 3/)).toBeInTheDocument()
-    expect(screen.getByText('1 place gagnée')).toBeInTheDocument()
+    expect(screen.getByText('2 places gagnées')).toBeInTheDocument()
     expect(screen.getByText(PHRASES_DE_PLACE['en-tete-a-egalite'][1])).toBeInTheDocument()
   })
 
@@ -380,9 +379,9 @@ describe('la fin de la Séance', () => {
     expect(screen.getByRole('dialog', { name: 'Détail du Duel 1' })).toBeInTheDocument()
   })
 
-  it('seul dans la Séance, ne montre ni place ni médaille, même avec un Classement choisi', () => {
+  it('seul dans la Séance, ne montre ni place ni médaille, même avec un bon score', () => {
     const srv = dejaDansLaSeance()
-    let etat = arrivee(creerSeance({ classement: true, duels: DUELS }), 'Camille')
+    let etat = arrivee(creerSeance({ duels: DUELS }), 'Camille')
     while (etat.etape.phase !== 'fin') {
       if (etat.etape.phase === 'duel') etat = repondre(etat, 1, etat.etape.index, bon(etat.etape.index))
       // Jamais de classement intermédiaire à un seul Participant.
@@ -405,6 +404,98 @@ describe('la fin de la Séance', () => {
     expect(cases[1]).not.toHaveTextContent(/de la salle comme toi/)
     fireEvent.click(cases[1])
     expect(screen.getByText('✗ Pas de réponse à ce Duel.')).toBeInTheDocument()
+  })
+})
+
+describe('sans devancer l’écran commun (issue 179)', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+  const passer = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+  const enDuel = () => avancer(enAttente())
+  const bienRepondu = () => repondre(repondre(enDuel(), 1, 0, bon(0)), 2, 0, faux(0))
+
+  it('garde le suspense à la révélation, sans rien trahir : ni carte, ni verdict, ni score', () => {
+    const srv = dejaDansLaSeance()
+    srv.pousser(vueDe(bienRepondu()))
+    srv.pousser(vueDe(avancer(bienRepondu())))
+    expect(screen.getByText('Et la réponse est…')).toBeInTheDocument()
+    expect(screen.getByText('Score : 0')).toBeInTheDocument()
+    expect(screen.queryByText(/Bonne réponse/)).not.toBeInTheDocument()
+    expect(document.querySelector('.carte--plus-emetteur')).toBeNull()
+    passer(SUSPENSE_REVELATION_MS - 1)
+    expect(screen.queryByText(/Bonne réponse/)).not.toBeInTheDocument()
+    passer(1)
+    expect(screen.getByText('✓ Bonne réponse !')).toBeInTheDocument()
+    expect(screen.getByText('Score : 1')).toBeInTheDocument()
+    expect(screen.queryByText('Et la réponse est…')).not.toBeInTheDocument()
+  })
+
+  it('pendant le suspense, il est trop tard pour répondre', () => {
+    const srv = dejaDansLaSeance()
+    srv.pousser(vueDe(enDuel()))
+    srv.pousser(vueDe(avancer(enDuel())))
+    expect(carte(new RegExp(DUELS[0].a.titre))).toBeDisabled()
+    fireEvent.keyDown(window, { key: '1' })
+    expect(srv.envoyes).toEqual([])
+    passer(SUSPENSE_REVELATION_MS)
+    expect(screen.getByText(/Pas de réponse à temps/)).toBeInTheDocument()
+  })
+
+  it('montre le résultat tout de suite à un téléphone qui se reconnecte après coup', () => {
+    const srv = dejaDansLaSeance()
+    srv.pousser(vueDe(bienRepondu()))
+    srv.etat('reconnexion')
+    srv.pousser(vueDe(avancer(bienRepondu())))
+    expect(screen.getByText('✓ Bonne réponse !')).toBeInTheDocument()
+    expect(screen.queryByText('Et la réponse est…')).not.toBeInTheDocument()
+  })
+
+  it('au classement, anime seulement le score et ▲▼ ; le score lu reste le bon', () => {
+    const srv = dejaDansLaSeance()
+    srv.pousser(vueDe(avancer(bienRepondu())))
+    srv.pousser(vueDe(avancer(avancer(bienRepondu()))))
+    const score = document.querySelector('.fin__score')
+    expect(score?.querySelector('.telephone__score-ancien')).toHaveTextContent('0')
+    expect(score?.querySelector('.telephone__score-ancien')).toHaveAttribute('aria-hidden', 'true')
+    expect(score?.querySelector('.telephone__score-nouveau')).toHaveTextContent('1')
+    expect(screen.getByText(/1er sur 3/)).toBeInTheDocument()
+  })
+
+  it('à la fin, laisse le podium se dévoiler sur l’écran avant de montrer la place', () => {
+    const srv = dejaDansLaSeance()
+    let etat = enDuel()
+    while (!(etat.etape.phase === 'revelation' && etat.etape.index === 9)) etat = avancer(etat)
+    srv.pousser(vueDe(etat))
+    srv.pousser(vueDe(avancer(etat, CONSEILS[0].id)))
+    const attente = screen.getByRole('heading', { name: 'Regarde l’écran : le podium se dévoile !' })
+    expect(attente).toHaveFocus()
+    expect(screen.queryByText(/sur 3/)).not.toBeInTheDocument()
+    passer(SUSPENSE_PODIUM_MS)
+    expect(screen.getByRole('heading', { name: 'Séance terminée !' })).toHaveFocus()
+    expect(screen.getByText(/1er ex aequo sur 3/)).toBeInTheDocument()
+  })
+
+  it('seul dans la Séance, pas de podium à attendre', () => {
+    const srv = dejaDansLaSeance()
+    let etat = arrivee(creerSeance({ duels: DUELS }), 'Camille')
+    while (!(etat.etape.phase === 'revelation' && etat.etape.index === 9)) etat = avancer(etat)
+    srv.pousser(vueDe(etat))
+    srv.pousser(vueDe(avancer(etat, CONSEILS[0].id)))
+    expect(screen.getByRole('heading', { name: 'Séance terminée !' })).toBeInTheDocument()
+  })
+
+  it('annonce un Duel thématique sans retarder la réponse', () => {
+    const index = DUELS.findIndex((d) => d.thematique)
+    let etat = enAttente()
+    while (!(etat.etape.phase === 'duel' && etat.etape.index === index)) etat = avancer(etat)
+    const srv = dejaDansLaSeance()
+    srv.pousser(vueDe(enAttente()))
+    srv.pousser(vueDe(etat))
+    expect(document.querySelector('.telephone__annonce--glisse')).toHaveTextContent(DUELS[index].thematique!.titre)
+    expect(document.querySelector('.difficulte--entree')).not.toBeNull()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(carte(new RegExp(DUELS[index].a.titre)))
+    expect(srv.envoyes).toEqual([{ type: 'repondre', duel: index, idChoisi: DUELS[index].a.id }])
   })
 })
 

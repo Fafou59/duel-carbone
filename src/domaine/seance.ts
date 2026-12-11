@@ -6,9 +6,9 @@
  *
  *   attente ──▶ duel 1 ──▶ révélation 1 ──▶ classement 1 ──▶ duel 2 ── … ──▶ révélation 10 ──▶ fin
  *
- * Le classement intermédiaire n'existe que si l'Animateur a choisi un Classement, et jamais après le Duel 10 (pour
- * garder la surprise du classement final). Chaque Participant répond une fois par Duel, sans changer d'avis, et
- * les réponses se ferment à la révélation : qui n'a pas répondu ne marque pas de point.
+ * Le classement intermédiaire n'existe qu'à partir de 2 Participants, et jamais après le Duel 10 (pour garder la
+ * surprise du classement final). Chaque Participant répond une fois par Duel, sans changer d'avis, et les réponses se
+ * ferment à la révélation : qui n'a pas répondu ne marque pas de point.
  *
  * Fonctions pures, comme partie.ts : le Durable Object de la Séance (serveur/seance.ts) s'en sert pour faire
  * avancer la Séance et calculer ce que voit chaque écran ; les écrans de l'Animateur et du Participant (lots 2 et
@@ -63,7 +63,7 @@ export const memeEtape = (x: Etape, y: Etape): boolean =>
 export type ParticipantDeSeance = {
   /** Numéro d'arrivée (1, 2, 3…), jamais réutilisé : c'est lui, et jamais le jeton, que voient les écrans. */
   numero: number
-  /** null sans Classement : on ne demande pas de pseudo. */
+  /** Toujours donné, sauf dans une ancienne Séance « sans classement » (voir EtatSeance) : null. */
   pseudo: string | null
   /** Le premier Duel auquel il a pu répondre : 0 s'il était là au lancement (arrivée en cours). */
   premierDuel: number
@@ -72,7 +72,11 @@ export type ParticipantDeSeance = {
 export type ReponseDeSeance = { numero: number; duel: number; idChoisi: string }
 
 export type EtatSeance = {
-  /** L'Animateur a-t-il choisi un Classement à la création ? */
+  /**
+   * Vrai pour toute nouvelle Séance : le Classement est systématique (issue 179). Faux seulement pour une Séance créée
+   * « sans classement » avant ce changement, que le serveur relit dans sa base : elle se termine comme elle a commencé,
+   * sans pseudo ni classement. Une Séance vit 24 h au plus : passé ce délai, plus aucune n'est dans ce cas.
+   */
   classement: boolean
   duels: DuelDePartie[]
   etape: Etape
@@ -82,15 +86,15 @@ export type EtatSeance = {
   dernierNumero: number
   /** Dans l'ordre où elles sont arrivées : l'écran projeté montre les pseudos dans cet ordre. */
   reponses: ReponseDeSeance[]
-  /** Le Conseil de fin, choisi par l'ordinateur de l'Animateur au passage à la fin (son identifiant). */
+  /** Le Conseil de fin, choisi par l'appareil de l'Animateur au passage à la fin (son identifiant). */
   conseil: string | null
 }
 
-export function creerSeance({ classement, duels }: { classement: boolean; duels: DuelDePartie[] }): EtatSeance {
+export function creerSeance({ duels }: { duels: DuelDePartie[] }): EtatSeance {
   if (duels.length !== NOMBRE_DE_DUELS) {
     throw new Error(`Une Séance compte ${NOMBRE_DE_DUELS} Duels (reçu : ${duels.length}).`)
   }
-  return { classement, duels, etape: { phase: 'attente' }, participants: [], dernierNumero: 0, reponses: [], conseil: null }
+  return { classement: true, duels, etape: { phase: 'attente' }, participants: [], dernierNumero: 0, reponses: [], conseil: null }
 }
 
 /** L'étape qui suit, ou null après la fin. C'est le bouton principal de l'Animateur. */
@@ -112,8 +116,8 @@ export function etapeSuivante(etat: EtatSeance): Etape | null {
 }
 
 /**
- * Le Classement est-il en jeu ? Il faut que l'Animateur l'ait choisi, et au moins 2 Participants : à 0 ou 1, ni
- * classement intermédiaire, ni classement final, ni médaille (une discussion collective, ou un Participant seul).
+ * Le Classement est-il en jeu ? Il faut au moins 2 Participants : à 0 ou 1, ni classement intermédiaire, ni classement
+ * final, ni médaille (une discussion collective, ou un Participant seul).
  * Recalculé à chaque étape : il apparaît si un deuxième Participant arrive en cours de Séance.
  */
 export const classementEnJeu = (etat: EtatSeance): boolean =>
@@ -232,29 +236,36 @@ export type LigneDeClassement = {
   numero: number
   pseudo: string | null
   bonnes: number
+  /** Ses bonnes réponses avant le dernier Duel révélé : d'où part l'animation du classement (classementAvant). */
+  bonnesAvant: number
   joues: number
-  /** Le rang par palier de score : les ex aequo partagent le rang, le suivant est le palier suivant (1, 1, 2…). */
+  /** Le rang : les ex aequo le partagent, et le suivant compte tous ceux qui le précèdent (1, 2, 2, 4…). */
   rang: number
   /** Au moins un autre Participant a le même rang. */
   exAequo: boolean
-  /** Or pour le 1er palier, argent pour le 2e, bronze pour le 3e. */
+  /** La médaille du rang : or au 1er, argent au 2e, bronze au 3e (deux premiers ex aequo : or, or, bronze). */
   medaille: Medaille | null
   /** Places gagnées (positif, ▲) ou perdues (négatif, ▼) depuis le Duel précédent ; null s'il n'y était pas. */
   evolution: number | null
 }
 
-/** Les lignes du Classement après `reveles` Duels, sans l'évolution. */
-function lignesApres(etat: EtatSeance, reveles: number): Omit<LigneDeClassement, 'evolution'>[] {
-  const presents = etat.participants.filter((p) => p.premierDuel <= reveles)
-  const scores = presents.map((p) => ({ numero: p.numero, pseudo: p.pseudo, ...scoreDuParticipant(etat, p, reveles) }))
+/** Des scores rangés, avec leur rang et sa médaille. */
+function ranger<S extends { numero: number; pseudo: string | null; bonnes: number }>(aRanger: S[]) {
+  const scores = [...aRanger]
   // Les meilleurs d'abord ; entre ex aequo, par pseudo (puis par ordre d'arrivée), pour un affichage stable.
   scores.sort((x, y) => y.bonnes - x.bonnes || (x.pseudo ?? '').localeCompare(y.pseudo ?? '', 'fr') || x.numero - y.numero)
-  const paliers = [...new Set(scores.map((s) => s.bonnes))]
-  const parPalier = new Map(paliers.map((bonnes) => [bonnes, scores.filter((s) => s.bonnes === bonnes).length]))
   return scores.map((s) => {
-    const palier = paliers.indexOf(s.bonnes)
-    return { ...s, rang: palier + 1, exAequo: (parPalier.get(s.bonnes) ?? 0) > 1, medaille: MEDAILLES[palier] ?? null }
+    // Le rang dit combien de Participants sont devant, comme au sport : après deux premiers, on est 3e (issue 179).
+    const devant = scores.filter((autre) => autre.bonnes > s.bonnes).length
+    const aEgalite = scores.filter((autre) => autre.bonnes === s.bonnes).length
+    return { ...s, rang: devant + 1, exAequo: aEgalite > 1, medaille: MEDAILLES[devant] ?? null }
   })
+}
+
+/** Les lignes du Classement après `reveles` Duels, sans ce qui vient du Duel d'avant. */
+function lignesApres(etat: EtatSeance, reveles: number): Omit<LigneDeClassement, 'evolution' | 'bonnesAvant'>[] {
+  const presents = etat.participants.filter((p) => p.premierDuel <= reveles)
+  return ranger(presents.map((p) => ({ numero: p.numero, pseudo: p.pseudo, ...scoreDuParticipant(etat, p, reveles) })))
 }
 
 /**
@@ -262,12 +273,19 @@ function lignesApres(etat: EtatSeance, reveles: number): Omit<LigneDeClassement,
  * pas. Un Participant arrivé en cours y figure avec les seuls Duels qu'il a joués.
  */
 export function classementDeLaSeance(etat: EtatSeance, reveles = duelsReveles(etat)): LigneDeClassement[] {
-  const avant = reveles >= 2 ? new Map(lignesApres(etat, reveles - 1).map((l) => [l.numero, l.rang])) : new Map<number, number>()
+  const avant = new Map(reveles >= 2 ? lignesApres(etat, reveles - 1).map((l) => [l.numero, l]) : [])
   return lignesApres(etat, reveles).map((ligne) => {
-    const rangAvant = avant.get(ligne.numero)
-    return { ...ligne, evolution: rangAvant === undefined ? null : rangAvant - ligne.rang }
+    const ancienne = avant.get(ligne.numero)
+    return { ...ligne, bonnesAvant: ancienne?.bonnes ?? 0, evolution: ancienne ? ancienne.rang - ligne.rang : null }
   })
 }
+
+/**
+ * Le même Classement, tel qu'il était avant le dernier Duel révélé : l'écran commun l'affiche d'abord, puis fait glisser
+ * chaque ligne à sa nouvelle place. Se calcule à partir des lignes reçues, sans rien demander de plus au serveur.
+ */
+export const classementAvant = (lignes: LigneDeClassement[]): LigneDeClassement[] =>
+  ranger(lignes.map((l) => ({ ...l, bonnes: l.bonnesAvant })))
 
 // --- La salle ---
 

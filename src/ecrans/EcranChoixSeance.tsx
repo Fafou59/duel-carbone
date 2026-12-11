@@ -62,8 +62,8 @@ export function EcranChoixSeance() {
           <span aria-hidden="true">🖥️ </span>J’anime
         </h3>
         <p>
-          Pour un atelier, une Fresque du Climat ou une réunion d’équipe : crée une Séance sur ton ordinateur et
-          projette-la. Gratuit, sans compte.
+          Pour un atelier, une Fresque du Climat ou une réunion d’équipe : crée une Séance depuis ton
+          ordinateur ou ton téléphone et projette-la. Gratuit, sans compte.
         </p>
         <a className="bouton bouton--secondaire" href={ADRESSES.animer}>
           Créer une Séance

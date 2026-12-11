@@ -17,8 +17,8 @@ Inspirée de « Higher or Lower », sans en garder la chaîne (le Geste qui rest
 - J'ai fini mon Duel du jour et j'ai envie de continuer : l'écran de fin et l'accueil me proposent la Survie.
 - Je joue tant que je ne me trompe pas ; je sais à quel Palier j'en suis et quel record je dois battre.
 - Tous les 6 Duels, un Boss m'attend : je sens que c'est le moment à ne pas rater.
-- Quand je me trompe, je vois mon score, mon Palier, mon record, le Duel raté, tous mes Duels et un Conseil.
-- Je partage « 17 Duels d'affilée, Palier 3 » pour défier un ami.
+- Quand je me trompe, je vois mon score, mon record, le Duel raté, tous mes Duels et un Conseil.
+- Je partage « J'ai survécu 17 duels d'affilée 👑 » pour défier un ami.
 - Si je ferme l'onglet, je reprends ma Survie au même Duel : recharger ne permet pas d'échapper à un Duel difficile.
 
 ## 4. Règles
@@ -30,13 +30,13 @@ Inspirée de « Higher or Lower », sans en garder la chaîne (le Geste qui rest
 | Courbe | une tranche de Rapport par Duel, en dents de scie : chaque Palier repart une ou deux tranches sous son Boss (tableau ci-dessous). Les tranches sont celles des Duels 1 à 10 d'une Partie (`REGLES.tranchesParDuel`) |
 | Boss | **4 fois sur 10 un Duel thématique**, tiré au hasard à chaque Boss, sans garantie : les Duels thématiques restent exceptionnels. Sinon, un Duel tiré au hasard dans la tranche du Boss (une au-dessus du haut du Palier). Le Boss thématique est de Difficulté moyenne ou difficile aux Paliers 1 et 2, difficile ou ultime à partir du Palier 3, choisi d'après son Rapport ; chacun passe à son tour dans son groupe avant de revenir (tour gardé dans le navigateur). Exclus de fait : les 5 Duels thématiques faciles et « Robinet contre bouteille » (×2 430) |
 | Duels thématiques | seulement en Boss, jamais ailleurs dans la Survie. Les Gestes réservés n'apparaissent donc qu'avec leur Duel thématique |
-| Tirage des autres Duels | indépendants les uns des autres, comme dans l'Entraînement (Geste d'abord, Coefficient d'équilibrage, plancher, plafond, Combinaisons interdites, Parcours). En plus : **aucun Geste deux fois** dans une même Survie (tient jusqu'au 55e Duel environ ; au-delà, la règle se relâche) et **jamais les mêmes Natures** que le Duel précédent |
+| Tirage des autres Duels | indépendants les uns des autres, comme dans l'Entraînement (Geste d'abord, Coefficient d'équilibrage, plancher, plafond, Combinaisons interdites, Parcours). Comme dans une Partie, **jamais deux fois la même paire** dans une même Survie ; s'il ne reste plus de paire dans la tranche, la plus proche. Un même Geste peut revenir, et deux Duels de suite peuvent opposer les mêmes Natures : les règles « aucun Geste deux fois » et « jamais les mêmes Natures que le Duel précédent », pensées pour une chaîne où un Geste reste en jeu, ont été abandonnées à la construction (08/12/2026) |
 | Reprise | une Survie interrompue reprend au même Duel, sur le même appareil |
-| Record | Duels gagnés d'affilée et Palier atteint, gardés dans le navigateur ; dans la Progression du Compte, le meilleur des deux appareils |
+| Record | Duels gagnés d'affilée, gardés dans le navigateur (le Palier n'est pas affiché, pour alléger, 09/12) ; dans la Progression du Compte, le meilleur des deux appareils |
 | Carnet | chaque Geste dont l'Empreinte est révélée devient un Geste découvert |
 | Taux d'erreur | les réponses comptent, comme celles de l'Entraînement ; envoyées au fil de la Survie (tous les 10 Duels, puis à la fin) pour qu'une longue Survie abandonnée ne perde pas tout. Aucune donnée nouvelle n'est envoyée |
 | Conseil | un en fin de Survie, de préférence lié au Duel raté (règle des Parties) |
-| Partage | texte seul : « 17 Duels d'affilée, Palier 3 », lien `?ref=survie`. Ni grille ni image pour l'instant |
+| Partage | texte seul : « J'ai survécu 17 duels d'affilée 👑 », « Sauras-tu faire mieux ? », lien `?ref=survie` (sans le Palier, 09/12). Ni grille ni image pour l'instant |
 | Classement | aucun : seulement le record personnel |
 
 ### La courbe
@@ -68,7 +68,7 @@ Inspirée de « Higher or Lower », sans en garder la chaîne (le Geste qui rest
 | Survie médiane | 7 Duels |
 | 1 Survie sur 10 dépasse | 15 Duels |
 
-**Le recalage** : `survie/terminee/<score>` donne directement la part des Survies qui dépassent chaque Duel. Quelques semaines après la mise en production, on la compare à ces jalons et l'on retouche les tranches de `REGLES.survie` (les joueurs de Survie, déjà habitués au jeu, réussiront sans doute mieux que la moyenne).
+**Le recalage** : `survie/terminee/<score>` donne directement la part des Survies qui dépassent chaque Duel. Quelques semaines après la mise en production, on la compare à ces jalons et l'on retouche les tranches de `REGLES.survie` (les joueurs de Survie, déjà habitués au jeu, réussiront sans doute mieux que la moyenne). `npm run simuler:survie` rejoue la courbe de `REGLES.survie` sur le vrai catalogue et la compare à ces jalons (à la construction, le 08/12 : 75 % au premier Boss, 58 % le battent, 21 % au Palier 3, 1 sur 30 au Palier 4, 1 sur 360 au Palier 5, médiane de 7 Duels) ; un test vérifie qu'elle s'en écarte peu.
 
 ## 5. Écrans
 
@@ -86,7 +86,7 @@ Inspirée de « Higher or Lower », sans en garder la chaîne (le Geste qui rest
   - Palier 5 : « Ça devient sérieux. Tu n'es pas là pour rigoler. » · « Dernier Palier, fini de jouer. » · « Fini de rire. Chaque Duel se joue sur un fil. »
   - Palier 6 et suivants (le Palier 5 qui se répète ; le numéro continue de monter) : « Respect : on a affaire à une pointure. » · « Tu as dompté le mode Survie. Chaque Duel de plus est un exploit. » · « Chapeau bas. Jusqu'où iras-tu ? »
 - **Fin de Survie** : les mêmes priorités d'affichage que la fin d'une Partie.
-  - « Survie terminée », le score (« 17 Duels d'affilée »), « 👑 Palier 3 atteint », un message (« Le Boss du Palier 3 a eu raison de toi. », « Tombé au Duel 4 du Palier 2, sur la route du Boss. », ou avant le premier Boss « La prochaine sera la bonne ! »), puis le record (« Ton record : 12 Duels d'affilée, Palier 2 » ou « 🏆 Nouveau record ! »).
+  - « Survie terminée », le score (« 17 Duels d'affilée », sans le Palier atteint depuis le 09/12, pour alléger), un message (« Le Boss du Palier 3 a eu raison de toi. », « Tombé au Duel 4 du Palier 2, sur la route du Boss. », ou avant le premier Boss « La prochaine sera la bonne ! »), puis le record (« Ton record : 12 Duels d'affilée » ou « 🏆 Nouveau record ! »).
   - « Le Duel qui t'a eu » : sa case rouge du Récapitulatif (« Duel 18 · Boss »), qui rouvre son explication.
   - « Rejouer une Survie », « Défier mes proches » (partage, section 4), puis le Conseil, choisi d'après les Gestes du Duel raté.
   - Le Récapitulatif, réduit aux 10 derniers Duels au-delà de 10 (ceux qui mènent à l'erreur), avec « Voir les 17 Duels ».

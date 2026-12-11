@@ -28,6 +28,7 @@ const TELEPHONE: Progression = {
   jokers: 1,
   meilleureSerieDAvant: 12,
   recordEntrainement: 6,
+  recordSurvie: 14,
   carnet: ['avion-paris-nice', 'steak-boeuf'],
 }
 const ORDINATEUR: Progression = {
@@ -36,6 +37,7 @@ const ORDINATEUR: Progression = {
   jokers: 2,
   meilleureSerieDAvant: 4,
   recordEntrainement: 9,
+  recordSurvie: null,
   carnet: ['steak-boeuf', 'tgv-100km'],
 }
 const TABLETTE: Progression = {
@@ -44,6 +46,7 @@ const TABLETTE: Progression = {
   jokers: 0,
   meilleureSerieDAvant: 20,
   recordEntrainement: null,
+  recordSurvie: 22,
   carnet: ['avion-paris-nice', 'pates'],
 }
 const APPAREILS = [TELEPHONE, ORDINATEUR, TABLETTE, PROGRESSION_VIDE]
@@ -89,6 +92,12 @@ describe('La fusion de deux Progressions : ce qu’elle garde', () => {
     expect(fusion.recordEntrainement).toBe(9)
     expect(fusion.meilleureSerieDAvant).toBe(12)
     expect(fusionnerProgressions(TELEPHONE, TABLETTE).recordEntrainement).toBe(6)
+  })
+
+  it('garde le meilleur record de Survie (le meilleur des deux appareils)', () => {
+    expect(fusion.recordSurvie).toBe(14)
+    expect(fusionnerProgressions(TELEPHONE, TABLETTE).recordSurvie).toBe(22)
+    expect(fusionnerProgressions(ORDINATEUR, PROGRESSION_VIDE).recordSurvie).toBeNull()
   })
 
   it('recalcule la vraie Série à partir des jours réunis : deux Séries qui se touchent n’en font qu’une', () => {
@@ -232,6 +241,7 @@ describe('Une Progression relue (stockage du navigateur, ou plus tard le serveur
       jokers: 12,
       meilleureSerieDAvant: -3,
       recordEntrainement: 7.6,
+      recordSurvie: 'beaucoup',
       carnet: ['steak-boeuf', 'Steak Bœuf', '', 42, 'steak-boeuf', '<script>'],
     })
     expect(relue).toEqual({
@@ -241,6 +251,7 @@ describe('Une Progression relue (stockage du navigateur, ou plus tard le serveur
       jokers: REGLES.serie.jokersMaximum,
       meilleureSerieDAvant: 0,
       recordEntrainement: 7,
+      recordSurvie: null,
       carnet: ['steak-boeuf'],
     })
   })
