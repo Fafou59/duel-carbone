@@ -112,7 +112,7 @@ describe('« Retrouver ma progression »', () => {
     await taper(champ, '123 456')
     expect(serveur.seConnecter).toHaveBeenCalledWith('joueur@exemple.fr', '123456')
     expect(await screen.findByRole('heading', { name: 'Mon compte' })).toBeInTheDocument()
-    expect(await screen.findByText("C'est fait : ton compte est créé. Ta progression y est à jour.")).toBeInTheDocument()
+    expect(await screen.findByText("Ton compte est créé. Ta progression y est à jour.")).toBeInTheDocument()
     expect(onEtat).toHaveBeenCalledWith({ connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' })
   })
 
@@ -248,7 +248,7 @@ describe('« Retrouver ma progression »', () => {
     const { onEtat, onOubliee, synchronisation } = await afficher(serveur)
     expect(await screen.findByText(/Cet appareil est connecté au compte/)).toHaveTextContent('joueur@exemple.fr')
     await cliquer(screen.getByRole('button', { name: 'Déconnecter mes autres appareils' }))
-    expect(await screen.findByText("C'est fait : 2 autres appareils déconnectés.")).toBeInTheDocument()
+    expect(await screen.findByText("2 autres appareils déconnectés.")).toBeInTheDocument()
     // La confirmation d'abord : rien ne part tant qu'on n'a pas confirmé.
     await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
     expect(screen.getByRole('heading', { name: 'Te déconnecter ?' })).toHaveFocus()
@@ -260,7 +260,7 @@ describe('« Retrouver ma progression »', () => {
     await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
     await cliquer(screen.getByRole('button', { name: 'Me déconnecter' }))
     expect(await screen.findByRole('heading', { name: 'Retrouver ma progression' })).toBeInTheDocument()
-    expect(screen.getByText(/cet appareil est déconnecté, et ta progression t'attend dans ton compte/)).toBeInTheDocument()
+    expect(screen.getByText(/Cet appareil est déconnecté, et ta progression t'attend dans ton compte/)).toBeInTheDocument()
     expect(onOubliee).toHaveBeenCalledOnce()
     expect(onEtat).toHaveBeenLastCalledWith({ connecte: false, cleDeSite: 'cle' })
   })
@@ -276,7 +276,7 @@ describe('La Progression et le Compte', () => {
   it('à la Connexion, elle rejoint le Compte, et le Joker offert est annoncé', async () => {
     const { onProgression } = await afficher(undefined, undefined, undefined, fausseSynchronisation({ synchroniser: vi.fn(async () => ({ joker: 'gagne' as const })) }))
     await seConnecter()
-    expect(await screen.findByText(/Un joker t'est offert/)).toHaveTextContent("C'est fait : ton compte est créé. Ta progression y est à jour.")
+    expect(await screen.findByText(/Un joker t'est offert/)).toHaveTextContent("Ton compte est créé. Ta progression y est à jour.")
     expect(onProgression).toHaveBeenCalled()
   })
 
@@ -303,7 +303,7 @@ describe('La Progression et le Compte', () => {
     expect(synchronisation.remplacer).not.toHaveBeenCalled()
     await cliquer(screen.getByRole('button', { name: 'La remplacer par la mienne' }))
     expect(synchronisation.remplacer).toHaveBeenCalledOnce()
-    expect(screen.getByText("C'est fait : cet appareil a maintenant ta progression.")).toBeInTheDocument()
+    expect(screen.getByText("Cet appareil a maintenant ta progression.")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Me déconnecter' })).toBeInTheDocument()
     expect(onProgression).toHaveBeenCalled()
   })
@@ -394,7 +394,7 @@ describe('Les droits, dans « Mon compte »', () => {
     expect(synchronisation.supprimer).not.toHaveBeenCalled()
     await cliquer(screen.getByRole('button', { name: 'Supprimer mon compte' }))
     expect(synchronisation.supprimer).toHaveBeenCalledOnce()
-    expect(screen.getByText(/C'est fait : ton compte est supprimé/)).toHaveTextContent('Cet appareil garde ta progression')
+    expect(screen.getByText(/Ton compte est supprimé/)).toHaveTextContent('Cet appareil garde ta progression')
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Retrouver ma progression')
     expect(onEtat).toHaveBeenLastCalledWith({ connecte: false, cleDeSite: 'cle' })
     expect(onOubliee).not.toHaveBeenCalled()
@@ -439,7 +439,7 @@ describe('Les droits, dans « Mon compte »', () => {
     })
     expect(serveur.deposer).not.toHaveBeenCalled()
     expect(mesurer).toHaveBeenCalledWith('compte/telecharge')
-    expect(screen.getByText(/ta progression est dans le fichier téléchargé/)).toBeInTheDocument()
+    expect(screen.getByText(/Ta progression est dans le fichier téléchargé/)).toBeInTheDocument()
   })
 
   it("changer d'adresse : un Code à la nouvelle adresse, puis elle remplace l'ancienne", async () => {
@@ -455,7 +455,7 @@ describe('Les droits, dans « Mon compte »', () => {
     expect(mesurer).not.toHaveBeenCalledWith('compte/code-demande')
     await taper(screen.getByLabelText('Le code reçu par mail'), '123 456')
     expect(serveur.changerDAdresse).toHaveBeenCalledWith('nouvelle@exemple.fr', '123456')
-    expect(screen.getByText(/C'est fait : ton compte est relié à nouvelle@exemple.fr/)).toHaveTextContent('Ton ancienne adresse a reçu un mail')
+    expect(screen.getByText(/Ton compte est relié à nouvelle@exemple.fr/)).toHaveTextContent('Ton ancienne adresse a reçu un mail')
     expect(screen.getByText(/Cet appareil est connecté au compte/)).toHaveTextContent('nouvelle@exemple.fr')
     expect(onEtat).toHaveBeenLastCalledWith({ ...CONNECTE, adresse: 'nouvelle@exemple.fr' })
     expect(mesurer).toHaveBeenCalledWith('compte/adresse-changee')
@@ -487,7 +487,7 @@ describe('Les droits, dans « Mon compte »', () => {
     await cliquer(await screen.findByRole('button', { name: "L'ajouter à mon compte" }))
     expect(synchronisation.ajouter).toHaveBeenCalledOnce()
     expect(synchronisation.remplacer).not.toHaveBeenCalled()
-    expect(screen.getByText(/cette progression a rejoint ton compte/)).toHaveTextContent('Un joker t\'est offert')
+    expect(screen.getByText(/Cette progression a rejoint ton compte/)).toHaveTextContent('Un joker t\'est offert')
     expect(onProgression).toHaveBeenCalled()
   })
 
