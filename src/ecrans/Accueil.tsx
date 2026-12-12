@@ -10,7 +10,6 @@ import { NOMBRE_DE_DUELS } from '../domaine/partie.ts'
 import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
 import { texteDuRecord } from '../domaine/survie-phrases.ts'
 import { ADRESSES } from '../navigateur/adresse.ts'
-import type { EtatDuCompte } from '../navigateur/compte.ts'
 import type { PropositionDeSurvie } from './EcranFin.tsx'
 import { partager, type ResultatPartage } from '../navigateur/partager.ts'
 import './Accueil.css'
@@ -56,10 +55,6 @@ export type PropsAccueil = {
   survie?: PropositionDeSurvie
   /** Comment partager (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
   onPartager?: (texte: string) => Promise<ResultatPartage>
-  /** Le Compte facultatif, si le serveur l'a dit ouvert (sinon null : pas d'entrée « Retrouver ma progression »). */
-  compte?: EtatDuCompte | null
-  /** La Progression de cet appareil a déjà rejoint un Compte : l'entrée reste là, même quand le serveur ne répond pas. */
-  relieAUnCompte?: boolean
   /** Le Duel du jour était en cours ici, mais le joueur l'a terminé sur un autre appareil : on lui dit pourquoi il s'est arrêté. */
   termineAilleurs?: boolean
 }
@@ -136,21 +131,6 @@ function Grille({ score, bonnes }: { score: number; bonnes: boolean[] }) {
 }
 
 /**
- * L'entrée permanente et discrète du Compte facultatif (ADR 0009), en bas de l'accueil : un lien, jamais une fenêtre.
- * Absente si le Compte est fermé ou si le serveur ne répond pas… sauf sur un appareil relié à un Compte : hors ligne,
- * voir disparaître « Mon compte » ferait croire qu'on a été déconnecté.
- */
-function EntreeDuCompte({ compte, relie = false }: { compte?: EtatDuCompte | null; relie?: boolean }) {
-  const monCompte = compte ? compte.connecte : relie
-  if (!monCompte && !compte?.cleDeSite) return null
-  return (
-    <p className="accueil__compte">
-      <a href={ADRESSES.compte}>{monCompte ? 'Mon compte' : 'Retrouver ma progression'}</a>
-    </p>
-  )
-}
-
-/**
  * Le Duel du jour vient de s'arrêter en pleine Partie : il est déjà terminé sur un autre appareil. Le focus y va, pour
  * que le clavier et le lecteur d'écran, dont l'écran vient de disparaître, repartent de l'explication.
  */
@@ -200,7 +180,6 @@ function AccueilNouveau(props: PropsAccueil) {
         {survie && <RecordSurvie survie={survie} />}
         <SeanceAPlusieurs />
       </section>
-      <EntreeDuCompte compte={props.compte} relie={props.relieAUnCompte} />
     </div>
   )
 }
@@ -388,7 +367,6 @@ function TableauDeBord(props: PropsAccueil) {
       <section className="accueil__presentation">
         <Presentation />
       </section>
-      <EntreeDuCompte compte={props.compte} relie={props.relieAUnCompte} />
     </div>
   )
 }

@@ -1,0 +1,64 @@
+/*
+ * L'entrée du Compte, en haut à droite : une pilule au contour vert, pleine une fois l'appareil connecté.
+ * Une cible d'au moins 44 px de haut, facile à toucher.
+ */
+.entree-compte {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 2px solid var(--marque);
+  border-radius: 999px;
+  color: var(--marque);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.entree-compte:hover {
+  background: color-mix(in srgb, var(--marque) 10%, transparent);
+}
+
+.entree-compte--connecte {
+  background: var(--marque);
+  color: var(--sur-marque);
+}
+
+.entree-compte--connecte:hover {
+  background: color-mix(in srgb, var(--marque) 85%, var(--encre));
+}
+
+.entree-compte:focus-visible {
+  outline: 3px solid var(--marque);
+  outline-offset: 2px;
+}
+
+.entree-compte__icone {
+  display: block;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+/* Sur un téléphone, un rond avec l'icône seule : le nom du jeu garde sa ligne, jusqu'à 320 px de large. */
+@media (max-width: 559px) {
+  .entree-compte {
+    width: 44px;
+    padding: 0;
+  }
+
+  /* Caché à l'œil, mais toujours lu : c'est le nom du lien. */
+  .entree-compte__texte {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
