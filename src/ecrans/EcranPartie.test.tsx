@@ -256,7 +256,7 @@ describe('La Partie du jour : reprise, mémoire de chaque réponse, fin sans « 
         onRejouer={() => {}}
       />,
     )
-    expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 12' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Duel du jour n° 12' })).toBeInTheDocument()
     expect(screen.getByText(/Série : 3 jours/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()

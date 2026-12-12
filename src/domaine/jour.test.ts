@@ -28,7 +28,7 @@ describe('Le jour du Duel : minuit, heure de Paris, quel que soit le fuseau du j
 
   it('numérote les Duels du jour à partir du premier jour (n° 1)', () => {
     expect(numeroDuJour(PREMIER_JOUR)).toBe(1)
-    // Le lancement public (#19) : le samedi 14 novembre 2026 est le Duel Carbone du jour n° 1.
+    // Le lancement public (#19) : le samedi 14 novembre 2026 est le Duel du jour n° 1.
     expect(numeroDuJour('2026-11-14')).toBe(1)
   })
 

@@ -118,7 +118,7 @@ describe('Fin du Duel du jour : cap sur le partage', () => {
 
   it('titre sur le numéro du jour, avec la série et le temps avant le prochain', () => {
     finDuJour()
-    expect(screen.getByRole('heading', { level: 2, name: 'Duel Carbone du jour n° 12' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Duel du jour n° 12' })).toBeInTheDocument()
     expect(screen.getByText(/Série : 3 jours d'affilée/)).toBeInTheDocument()
     expect(screen.getByText(/Prochain Duel du jour dans/)).toBeInTheDocument()
   })

@@ -25,7 +25,7 @@ export const ACCROCHE_DU_JOUR = "C'est l'heure du Duel Carbone ! ⚔️"
  * pas la Partie des autres.
  *
  *     C'est l'heure du Duel Carbone ! ⚔️
- *     Duel Carbone du jour n° 12 : 8/10
+ *     Duel du jour n° 12 : 8/10
  *     🟩🟩🟩🟩🟥🟩🟩🟥🟩🟩
  *     https://…
  */
@@ -40,7 +40,7 @@ export function texteDePartageDuJour({
   bonnes: readonly boolean[]
 }): string {
   const grille = bonnes.map((bonne) => (bonne ? '🟩' : '🟥')).join('')
-  return [ACCROCHE_DU_JOUR, `Duel Carbone du jour n° ${numero} : ${score}/${NOMBRE_DE_DUELS}`, grille, ADRESSE_DU_JEU]
+  return [ACCROCHE_DU_JOUR, `Duel du jour n° ${numero} : ${score}/${NOMBRE_DE_DUELS}`, grille, ADRESSE_DU_JEU]
     .filter(Boolean)
     .join('\n')
 }

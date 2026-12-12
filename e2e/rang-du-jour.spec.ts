@@ -45,7 +45,7 @@ async function jouerLeDuelDuJour(page: Page): Promise<number> {
     await jouerUnDuel(page, n, n % 2 ? '1' : '2')
     await page.keyboard.press('Enter')
   }
-  await expect(page.getByRole('heading', { level: 2, name: `Duel Carbone du jour n° ${numero}` })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: `Duel du jour n° ${numero}` })).toBeVisible()
   return numero
 }
 

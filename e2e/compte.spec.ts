@@ -282,7 +282,7 @@ test("le Duel du jour terminé sur le téléphone s'affiche sur l'ordinateur, sa
     await jouerUnDuel(telephone, n)
     await telephone.keyboard.press('Enter')
   }
-  await expect(telephone.getByRole('heading', { name: /^Duel Carbone du jour n° / })).toBeVisible()
+  await expect(telephone.getByRole('heading', { name: /^Duel du jour n° / })).toBeVisible()
   await expect.poll(() => compte.progression?.partiesDuJour.at(-1)?.compteAuRang).toBe(true)
   const score = compte.progression!.partiesDuJour.at(-1)!.score
 
@@ -294,7 +294,7 @@ test("le Duel du jour terminé sur le téléphone s'affiche sur l'ordinateur, sa
   await verifierAccessibilite(ordinateur, "L'accueil : Duel du jour terminé ailleurs")
   await tabulerJusqua(ordinateur, /^Revoir mon récapitulatif$/)
   await ordinateur.keyboard.press('Enter')
-  await expect(ordinateur.getByRole('heading', { name: /^Duel Carbone du jour n° / })).toBeVisible()
+  await expect(ordinateur.getByRole('heading', { name: /^Duel du jour n° / })).toBeVisible()
   expect(envoisAuRang).toEqual(['téléphone'])
 })
 

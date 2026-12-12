@@ -32,7 +32,7 @@ test('le Duel du jour se joue en entier au clavier', async ({ page }) => {
   }
 
   // La fin : le focus est sur le titre, et le score est celui des réponses données.
-  const titre = page.getByRole('heading', { level: 2, name: `Duel Carbone du jour n° ${numero}` })
+  const titre = page.getByRole('heading', { level: 2, name: `Duel du jour n° ${numero}` })
   await expect(titre).toBeFocused()
   await expect(page.locator('.fin__score')).toHaveText(`${bonnes}/10`)
   // Sur ordinateur, pas de carte d'installation (#68) : une simple ligne pour les favoris, qui passe l'analyse.

@@ -108,7 +108,7 @@ describe("La mesure d'audience d'une Partie", () => {
   it("n'envoie rien quand on revoit une Partie du jour déjà terminée", () => {
     const toutes = DUELS.map((duel) => plusEmetteur(duel).id)
     render(<EcranPartie mode="jour" serie={5} duels={DUELS} reponsesInitiales={toutes} onRejouer={() => {}} />)
-    expect(screen.getByRole('heading', { name: /Partie terminée|Duel Carbone du jour/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Partie terminée|Duel du jour/ })).toBeInTheDocument()
     expect(recus()).toEqual([])
   })
 

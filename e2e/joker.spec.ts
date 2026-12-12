@@ -59,7 +59,7 @@ for (const theme of ['light', 'dark'] as const) {
     }
 
     // La fin : 13 jours, un protégé, un joué : 14, le deuxième palier. Le Joker dépensé est remplacé.
-    await expect(page.getByRole('heading', { level: 2, name: /^Duel Carbone du jour n° \d+$/ })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 2, name: /^Duel du jour n° \d+$/ })).toBeFocused()
     await expect(page.getByText(/Série : 14 jours d'affilée/)).toBeVisible()
     const annonce = page.locator('.fin__joker')
     await expect(annonce).toContainText('Tu gagnes un joker !')
