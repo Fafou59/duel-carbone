@@ -183,7 +183,9 @@ describe('le Duel du jour terminé sur un autre appareil', () => {
     telephone.memoire.commencerPartieDuJour(MARDI, DUELS)
     telephone.memoire.enregistrerReponseDuJour(MARDI, 'a0')
     await telephone.synchroniser()
-    expect(JSON.stringify(ligne(m.base))).not.toContain('a0')
+    // Le repère est tiré au hasard en hexadécimal : il contient « a0 » environ une fois sur neuf. On le retire avant
+    // de chercher la réponse, sinon le test échoue par hasard.
+    expect(JSON.stringify({ ...ligne(m.base), repere: null })).not.toContain('a0')
     expect(telephone.memoire.partieDuJour(MARDI)).toMatchObject({ reponses: ['a0'], score: null })
   })
 
