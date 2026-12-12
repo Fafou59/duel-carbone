@@ -201,6 +201,11 @@ export type Memoire = {
    * une Partie du jour ou une Survie en cours, et ce qui évite les répétitions (paires, Conseils, Boss récents).
    */
   oublierLaProgression: () => void
+  /**
+   * Le Compte vient d'être supprimé : l'appareil garde la Progression (elle est au joueur), mais oublie le repère de
+   * ce Compte. Il redevient un jeu sans Compte, et sa Progression rejoindra le prochain Compte où il se connectera.
+   */
+  oublierLeRepere: () => void
   /** La Survie en cours sur cet appareil (null : aucune). */
   survieEnCours: () => SurvieEnCours | null
   /** Une nouvelle Survie commence, avec son premier Duel (elle remplace une Survie qui serait restée en cours). */
@@ -351,6 +356,7 @@ export function creerMemoire(
     reunirAvecLeCompte: (recue) => ecrire(reunir(lire(), recue)),
     remplacerParLeCompte: (recue) => ecrire(reunir(sansProgression(lire()), recue)),
     oublierLaProgression: () => ecrire(sansProgression(lire())),
+    oublierLeRepere: () => ecrire({ ...lire(), repereDuCompte: null }),
     survieEnCours: () => lire().survie,
     commencerSurvie: (premierDuel) => {
       const contenu = lire()

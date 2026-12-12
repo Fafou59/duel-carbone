@@ -26,11 +26,25 @@ export type Synchronisation = {
    * s'arrêtant à la première étape qui échoue. Sans la certitude que le Compte a tout, l'appareil n'oublie rien.
    */
   seDeconnecter: () => Promise<'fait' | 'deconnecte' | 'autre-compte' | null>
+  /**
+   * L'appareil garde la Progression d'un Compte qui n'est pas celui-ci (souvent : un Compte supprimé depuis un autre
+   * appareil, puis recréé ici). Le joueur dit qu'elle est à lui : elle rejoint ce Compte, comme à une première
+   * Connexion (décidé avec Fabien, question A du lot 4).
+   */
+  ajouter: () => Promise<ResultatDeSynchro>
+  /**
+   * Supprime le Compte sur le serveur. Si c'est fait, l'appareil garde sa Progression, mais oublie le repère du
+   * Compte : il redevient un jeu sans Compte, et un échange parti avant ne le lui rendra pas. Sinon, rien ne change.
+   */
+  supprimer: () => Promise<'fait' | 'deconnecte' | null>
 }
 
 export function creerSynchronisation(
-  serveur: Pick<ServeurDuCompte, 'deposer' | 'seDeconnecter'>,
-  memoire: Pick<Memoire, 'progression' | 'repereDuCompte' | 'reunirAvecLeCompte' | 'remplacerParLeCompte' | 'oublierLaProgression'>,
+  serveur: Pick<ServeurDuCompte, 'deposer' | 'seDeconnecter'> & Partial<Pick<ServeurDuCompte, 'supprimer'>>,
+  memoire: Pick<
+    Memoire,
+    'progression' | 'repereDuCompte' | 'reunirAvecLeCompte' | 'remplacerParLeCompte' | 'oublierLaProgression' | 'oublierLeRepere'
+  >,
 ): Synchronisation {
   // Augmente quand l'appareil oublie sa Progression. Un échange parti avant et revenu après est ignoré : sinon, la
   // Progression du joueur qui vient de se déconnecter reviendrait sur l'appareil.
@@ -62,6 +76,24 @@ export function creerSynchronisation(
       generation++
       memoire.oublierLaProgression()
       return 'fait'
+    },
+    ajouter: async () => {
+      const depart = generation
+      // Sans repère : pour le serveur, cette Progression n'appartient encore à aucun Compte, elle rejoint celui-ci.
+      const reponse = await serveur.deposer(memoire.progression(), null)
+      if (depart !== generation) return null
+      if (reponse === null || typeof reponse === 'string') return reponse
+      memoire.reunirAvecLeCompte(reponse)
+      return { joker: reponse.joker }
+    },
+    supprimer: async () => {
+      const resultat = (await serveur.supprimer?.()) ?? null
+      // « deconnecte » : cet appareil n'était plus connecté. Le Compte existe peut-être encore (déconnecté à distance) :
+      // on garde le repère, pour ne jamais verser cette Progression dans le Compte de quelqu'un d'autre.
+      if (resultat !== 'fait') return resultat
+      generation++
+      memoire.oublierLeRepere()
+      return resultat
     },
   }
 }

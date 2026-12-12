@@ -15,7 +15,7 @@
  */
 import { ancreDuCheminCourt } from '../src/domaine/adresse-courte.ts'
 import { traiterRequete, type Environnement } from './api.ts'
-import { nettoyerLesComptes, traiterLeCompte, type EnvironnementDuCompte } from './compte.ts'
+import { nettoyerLesComptes, traiterLeCompte, traiterLesComptesInactifs, type EnvironnementDuCompte } from './compte.ts'
 import { envoyerLesLots, planifierLeRappel, traiterLeRappel, type EnvironnementDuRappel, type Lot } from './rappel.ts'
 import { traiterUneSeance, type EnvironnementDesSeances } from './seance-api.ts'
 
@@ -44,12 +44,15 @@ export default {
 
   // L'heure prévue de la tâche (et non l'heure exacte du lancement) : un Cron parti avec un peu de retard reste
   // celui de 7 h.
-  // Le même matin, le ménage du Compte (Codes expirés, compteurs d'envois de la veille, Connexions oubliées) : il
-  // passe aux deux lancements, sans dommage (il n'y a rien à effacer la seconde fois).
+  // Le même matin, le ménage du Compte (Codes expirés, compteurs d'envois de la veille, Connexions oubliées, Comptes
+  // inactifs) : il passe aux deux lancements, sans dommage (il n'y a rien à effacer la seconde fois, et un avis
+  // d'inactivité ne part jamais deux fois).
   scheduled: async (tache: ScheduledController, env: Tout): Promise<void> => {
     await planifierLeRappel(env, new Date(tache.scheduledTime))
     try {
       await nettoyerLesComptes(env)
+      // Puis les Comptes inactifs : l'avis un mois avant, la suppression après 2 ans sans visite (ADR 0009).
+      await traiterLesComptesInactifs(env)
     } catch (panne) {
       console.error('Compte : ménage du matin impossible.', panne instanceof Error ? panne.name : '')
     }

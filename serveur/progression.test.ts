@@ -24,7 +24,7 @@ const choix = (camp: 'a' | 'b') => DUELS.map((_, i) => `${camp}${i}`)
 /** Le serveur (une base et deux Comptes : 1 et 2), le jour qu'il est, et de quoi lui brancher des appareils. */
 function monde() {
   const base = baseDeTest()
-  for (const n of [1, 2]) base.sqlite.prepare('INSERT INTO comptes VALUES (?, ?, ?, ?)').run(n, `joueur${n}@exemple.fr`, LUNDI, LUNDI)
+  for (const n of [1, 2]) base.sqlite.prepare('INSERT INTO comptes (numero, adresse, cree_le, derniere_connexion) VALUES (?, ?, ?, ?)').run(n, `joueur${n}@exemple.fr`, LUNDI, LUNDI)
   const m = { base, jour: MARDI, enLigne: true }
 
   /** Un appareil neuf, relié au Compte donné (null : déconnecté). */
@@ -44,6 +44,14 @@ function monde() {
         if (!m.enLigne) return false
         connexion.compte = null
         return true
+      },
+      supprimer: async () => {
+        if (!m.enLigne) return null
+        if (connexion.compte === null) return 'deconnecte' as const
+        const numero = connexion.compte
+        await base.batch(['progressions WHERE compte', 'connexions WHERE compte', 'comptes WHERE numero'].map((t) => base.prepare(`DELETE FROM ${t} = ?`).bind(numero)))
+        connexion.compte = null
+        return 'fait' as const
       },
     }
     const jouer = (jour: string, score: number, camp: 'a' | 'b' = 'a') => {
@@ -253,6 +261,43 @@ describe('dépôts simultanés', () => {
     expect(JSON.parse(ligne(m.base)!.faits).carnet).toEqual(['de-l-intrus', 'le-mien'])
   })
 
+  it("le Compte est supprimé (depuis un autre appareil) entre notre lecture et notre écriture : il ne renaît pas", async () => {
+    const m = monde()
+    const supprimer = () =>
+      m.base.batch(['progressions WHERE compte', 'connexions WHERE compte', 'comptes WHERE numero'].map((t) => m.base.prepare(`DELETE FROM ${t} = 1`)))
+    // Pour une première fusion (création de la ligne), puis pour une écriture ordinaire (mise à jour).
+    for (const premiere of [true, false]) {
+      if (!premiere) {
+        m.base.sqlite.prepare("INSERT INTO comptes (numero, adresse, cree_le, derniere_connexion) VALUES (1, 'joueur1@exemple.fr', ?, ?)").run(LUNDI, LUNDI)
+        await deposer(m.base, 1, { progression: PROGRESSION_VIDE, repere: null }, MARDI)
+      }
+      let intrus = true
+      const base: BaseD1 = {
+        ...m.base,
+        prepare: (sql) => {
+          const requete = m.base.prepare(sql)
+          if (!/^(INSERT|UPDATE)/.test(sql) || !intrus) return requete
+          return {
+            ...requete,
+            bind: (...valeurs) => ({
+              ...requete,
+              all: async () => {
+                intrus = false
+                await supprimer()
+                return requete.bind(...valeurs).all()
+              },
+            }),
+          }
+        },
+      }
+      expect(await deposer(base, 1, { progression: avec({ carnet: ['le-mien'] }), repere: null }, MARDI)).toBeNull()
+      expect(intrus).toBe(false)
+      expect(ligne(m.base)).toBeUndefined()
+      // Le second Compte n'a rien perdu.
+      expect(m.base.sqlite.prepare('SELECT numero FROM comptes').all()).toEqual([{ numero: 2 }])
+    }
+  })
+
   it("si la place n'est jamais libre, rend null plutôt que d'écraser", async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const m = monde()
@@ -394,5 +439,57 @@ describe('ce que le serveur accepte', () => {
     m.base.sqlite.exec(`UPDATE progressions SET faits = '{pas du json', reponses = 'non plus'`)
     expect(await telephone.synchroniser()).toEqual({ joker: null })
     expect(JSON.parse(ligne(m.base)!.faits).partiesDuJour).toHaveLength(1)
+  })
+})
+
+describe('supprimer son Compte, puis le recréer (question A du lot 4)', () => {
+  it("l'appareil qui supprime garde sa Progression, oublie le repère, et rejoindra le prochain Compte", async () => {
+    const m = monde()
+    const telephone = m.appareil()
+    telephone.jouer(MARDI, 7)
+    await telephone.synchroniser()
+    expect(telephone.memoire.repereDuCompte()).not.toBeNull()
+    expect(await telephone.supprimer()).toBe('fait')
+    expect(telephone.memoire.repereDuCompte()).toBeNull()
+    expect(telephone.memoire.progression().partiesDuJour.map((p) => p.score)).toEqual([7])
+    expect(ligne(m.base)).toBeUndefined()
+  })
+
+  it("serveur injoignable : rien n'est supprimé, et l'appareil garde tout, repère compris", async () => {
+    const m = monde()
+    const telephone = m.appareil()
+    await telephone.synchroniser()
+    const repere = telephone.memoire.repereDuCompte()
+    m.enLigne = false
+    expect(await telephone.supprimer()).toBeNull()
+    expect(telephone.memoire.repereDuCompte()).toBe(repere)
+    expect(ligne(m.base)).toBeDefined()
+  })
+
+  it("l'autre appareil, resté sur l'ancien repère : « autre-compte », puis « L'ajouter à mon compte » ne perd rien", async () => {
+    const m = monde()
+    const telephone = m.appareil()
+    const ordinateur = m.appareil()
+    telephone.jouer(LUNDI, 5)
+    ordinateur.jouer(MARDI, 9)
+    await telephone.synchroniser()
+    await ordinateur.synchroniser()
+    await telephone.supprimer()
+    // Le joueur recrée un Compte depuis l'ordinateur (un nouveau numéro : 3).
+    m.base.sqlite.prepare("INSERT INTO comptes (numero, adresse, cree_le, derniere_connexion) VALUES (3, 'joueur1@exemple.fr', ?, ?)").run(MARDI, MARDI)
+    ordinateur.connexion.compte = 3
+    expect(await ordinateur.synchroniser()).toBe('autre-compte')
+    // Rien n'a été écrit pour le nouveau Compte, rien n'a été oublié sur l'ordinateur.
+    expect(ligne(m.base, 3)).toBeUndefined()
+    expect(await ordinateur.ajouter()).toEqual({ joker: 'gagne' })
+    const progression = ordinateur.memoire.progression()
+    expect(progression.partiesDuJour.map((p) => [p.jour, p.score])).toEqual([
+      [LUNDI, 5],
+      [MARDI, 9],
+    ])
+    expect(JSON.parse(ligne(m.base, 3)!.faits).partiesDuJour).toHaveLength(2)
+    // Désormais relié au nouveau Compte : les échanges suivants se passent comme d'habitude.
+    expect(ordinateur.memoire.repereDuCompte()).toBe(ligne(m.base, 3)!.repere)
+    expect(await ordinateur.synchroniser()).toEqual({ joker: null })
   })
 })

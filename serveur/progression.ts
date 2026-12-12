@@ -32,7 +32,9 @@ export type Depot = { repere: string; progression: Progression; joker: JokerDuPa
 type Ligne = { repere: string; faits: string; jour_des_reponses: string | null; reponses: string | null; version: number }
 
 const LIRE = 'SELECT repere, faits, jour_des_reponses, reponses, version FROM progressions WHERE compte = ?'
-const CREER = `INSERT INTO progressions (compte, repere, faits, jour_des_reponses, reponses) VALUES (?, ?, ?, ?, ?)
+// Seulement si le Compte existe encore : supprimé pendant ce dépôt (depuis un autre appareil), il ne renaît pas.
+const CREER = `INSERT INTO progressions (compte, repere, faits, jour_des_reponses, reponses)
+  SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM comptes WHERE numero = ?)
   ON CONFLICT (compte) DO NOTHING RETURNING version`
 const ECRIRE = `UPDATE progressions SET faits = ?, jour_des_reponses = ?, reponses = ?, version = version + 1
   WHERE compte = ? AND version = ? RETURNING version`
@@ -113,8 +115,10 @@ export async function deposer(
       // La première fusion : le Compte est vide, il reçoit la Progression de l'appareil, puis le Joker offert.
       const { progression, joker } = offrirLeJoker(recue)
       const repere = tirerUnRepere()
-      const creation = await base.prepare(CREER).bind(compte, repere, ...enColonnes(progression)).all()
+      const creation = await base.prepare(CREER).bind(compte, repere, ...enColonnes(progression), compte).all()
       if (creation.results.length > 0) return { repere, progression, joker }
+      // Personne n'a créé la ligne : le Compte n'existe plus (supprimé à l'instant). Rien à écrire, ni à rendre.
+      if ((await base.prepare(LIRE).bind(compte).all()).results.length === 0) return null
       continue // un autre appareil vient de créer la ligne (et de recevoir le Joker) : on fusionne avec elle
     }
 

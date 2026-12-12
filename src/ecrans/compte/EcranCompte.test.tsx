@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { PROGRESSION_VIDE } from '../../domaine/progression.ts'
+import { GESTES_CALCULES } from '../../donnees/index.ts'
 import type { EtatDuCompte, ServeurDuCompte } from '../../navigateur/compte.ts'
 import type { Verification } from '../../navigateur/turnstile.ts'
 import type { Synchronisation } from '../../navigateur/synchronisation.ts'
@@ -14,6 +17,10 @@ function fauxServeur(reglages: Partial<ServeurDuCompte> = {}, etat: EtatDuCompte
     deposer: vi.fn(async () => null),
     seDeconnecter: vi.fn(async () => true),
     deconnecterLesAutres: vi.fn(async () => 2),
+    supprimer: vi.fn(async () => 'fait' as const),
+    demanderUnCodeDAdresse: vi.fn(async () => 'envoye' as const),
+    changerDAdresse: vi.fn(async (adresse: string) => ({ adresse })),
+    essayerLInactivite: vi.fn(async () => ({ avis: 1, supprimes: 0 })),
     ...reglages,
   }
 }
@@ -23,6 +30,8 @@ const fausseSynchronisation = (reglages: Partial<Synchronisation> = {}): Synchro
   synchroniser: vi.fn(async () => ({ joker: null })),
   remplacer: vi.fn(async () => ({ joker: null })),
   seDeconnecter: vi.fn(async () => 'fait' as const),
+  ajouter: vi.fn(async () => ({ joker: null })),
+  supprimer: vi.fn(async () => 'fait' as const),
   ...reglages,
 })
 
@@ -45,6 +54,7 @@ async function afficher(
   mesurer = vi.fn(),
   synchronisation = fausseSynchronisation(),
   relie = false,
+  autres: Partial<ComponentProps<typeof EcranCompte>> = {},
 ) {
   const [onEtat, onProgression, onOubliee] = [vi.fn(), vi.fn(), vi.fn()]
   render(
@@ -57,6 +67,7 @@ async function afficher(
       onProgression={onProgression}
       onOubliee={onOubliee}
       mesurer={mesurer}
+      {...autres}
     />,
   )
   await screen.findByRole('heading', { level: 2 })
@@ -369,5 +380,130 @@ describe("La mesure d'audience du Compte", () => {
     const mesurer = vi.fn()
     await afficher(fauxServeur({}, null), undefined, mesurer)
     expect(mesurer).not.toHaveBeenCalled()
+  })
+})
+
+describe('Les droits, dans « Mon compte »', () => {
+  const connecte = (reglages: Partial<ServeurDuCompte> = {}, etat: EtatDuCompte = CONNECTE) => fauxServeur(reglages, etat)
+
+  it("supprimer son compte : une confirmation, puis l'appareil redevient un jeu sans compte, sa progression gardée", async () => {
+    const mesurer = vi.fn()
+    const { onEtat, onOubliee, synchronisation } = await afficher(connecte(), undefined, mesurer)
+    await cliquer(await screen.findByRole('button', { name: 'Supprimer mon compte' }))
+    expect(screen.getByRole('heading', { name: 'Supprimer ton compte ?' })).toHaveFocus()
+    expect(synchronisation.supprimer).not.toHaveBeenCalled()
+    await cliquer(screen.getByRole('button', { name: 'Supprimer mon compte' }))
+    expect(synchronisation.supprimer).toHaveBeenCalledOnce()
+    expect(screen.getByText(/C'est fait : ton compte est supprimé/)).toHaveTextContent('Cet appareil garde ta progression')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Retrouver ma progression')
+    expect(onEtat).toHaveBeenLastCalledWith({ connecte: false, cleDeSite: 'cle' })
+    expect(onOubliee).not.toHaveBeenCalled()
+    expect(mesurer).toHaveBeenCalledWith('compte/supprime')
+  })
+
+  it("supprimer, serveur injoignable : rien ne change, et le joueur en est prévenu", async () => {
+    const mesurer = vi.fn()
+    await afficher(connecte(), undefined, mesurer, fausseSynchronisation({ supprimer: vi.fn(async () => null) }))
+    await cliquer(await screen.findByRole('button', { name: 'Supprimer mon compte' }))
+    await cliquer(screen.getByRole('button', { name: 'Supprimer mon compte' }))
+    expect(screen.getByRole('alert')).toHaveTextContent("ton compte n'est pas supprimé, et rien n'a changé")
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Mon compte')
+    expect(mesurer).not.toHaveBeenCalledWith('compte/supprime')
+  })
+
+  it('« Annuler » ramène aux réglages, sans rien supprimer', async () => {
+    const { synchronisation } = await afficher(connecte())
+    await cliquer(await screen.findByRole('button', { name: 'Supprimer mon compte' }))
+    await cliquer(screen.getByRole('button', { name: 'Annuler' }))
+    expect(synchronisation.supprimer).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Télécharger ma progression' })).toBeInTheDocument()
+  })
+
+  it("télécharger sa progression : un fichier lisible, fait depuis l'appareil, sans appeler le serveur", async () => {
+    const geste = GESTES_CALCULES[0]
+    const telecharger = vi.fn()
+    const mesurer = vi.fn()
+    const serveur = connecte()
+    const lireLaProgression = () => ({ ...PROGRESSION_VIDE, carnet: [geste.id], recordSurvie: 12, partiesDuJour: [{ jour: '2026-12-08', score: 8, compteAuRang: true }] })
+    await afficher(serveur, undefined, mesurer, undefined, false, { telecharger, lireLaProgression })
+    await cliquer(await screen.findByRole('button', { name: 'Télécharger ma progression' }))
+    expect(telecharger).toHaveBeenCalledOnce()
+    const [nom, texte] = telecharger.mock.calls[0] as [string, string]
+    expect(nom).toMatch(/^duel-carbone-progression-\d{4}-\d{2}-\d{2}\.json$/)
+    const contenu = JSON.parse(texte)
+    expect(contenu).toMatchObject({
+      compte: 'joueur@exemple.fr',
+      records: { entrainement: null, survie: "12 duels d'affilée" },
+      duelsDuJour: [{ jour: '08/12/2026', score: '8/10', compteAuRangDuJour: true }],
+      carnet: { gestesDecouverts: 1, gestes: [{ id: geste.id, titre: geste.titre }] },
+    })
+    expect(serveur.deposer).not.toHaveBeenCalled()
+    expect(mesurer).toHaveBeenCalledWith('compte/telecharge')
+    expect(screen.getByText(/ta progression est dans le fichier téléchargé/)).toBeInTheDocument()
+  })
+
+  it("changer d'adresse : un Code à la nouvelle adresse, puis elle remplace l'ancienne", async () => {
+    const mesurer = vi.fn()
+    const serveur = connecte()
+    const { onEtat } = await afficher(serveur, undefined, mesurer)
+    await cliquer(await screen.findByRole('button', { name: "Changer d'adresse" }))
+    expect(screen.getByRole('heading', { name: "Changer d'adresse" })).toHaveFocus()
+    await act(async () => {})
+    await taper(screen.getByLabelText('Ta nouvelle adresse mail'), ' Nouvelle@Exemple.fr ')
+    expect(serveur.demanderUnCodeDAdresse).toHaveBeenCalledWith('nouvelle@exemple.fr', 'jeton-turnstile')
+    expect(serveur.demanderUnCode).not.toHaveBeenCalled()
+    expect(mesurer).not.toHaveBeenCalledWith('compte/code-demande')
+    await taper(screen.getByLabelText('Le code reçu par mail'), '123 456')
+    expect(serveur.changerDAdresse).toHaveBeenCalledWith('nouvelle@exemple.fr', '123456')
+    expect(screen.getByText(/C'est fait : ton compte est relié à nouvelle@exemple.fr/)).toHaveTextContent('Ton ancienne adresse a reçu un mail')
+    expect(screen.getByText(/Cet appareil est connecté au compte/)).toHaveTextContent('nouvelle@exemple.fr')
+    expect(onEtat).toHaveBeenLastCalledWith({ ...CONNECTE, adresse: 'nouvelle@exemple.fr' })
+    expect(mesurer).toHaveBeenCalledWith('compte/adresse-changee')
+  })
+
+  it("changer d'adresse vers une adresse qui a déjà un compte : refusé après le Code, l'adresse ne change pas", async () => {
+    const serveur = connecte({ changerDAdresse: vi.fn(async () => 'prise' as const) })
+    await afficher(serveur)
+    await cliquer(await screen.findByRole('button', { name: "Changer d'adresse" }))
+    await act(async () => {})
+    await taper(screen.getByLabelText('Ta nouvelle adresse mail'), 'prise@exemple.fr')
+    await taper(screen.getByLabelText('Le code reçu par mail'), '123456')
+    expect(screen.getByText("Cette adresse a déjà son propre compte, et deux comptes ne se réunissent pas. Ton adresse n'a pas changé.").closest('[role="alert"]')).not.toBeNull()
+  })
+
+  it("changer pour la même adresse : refusé sans rien demander au serveur", async () => {
+    const serveur = connecte()
+    await afficher(serveur)
+    await cliquer(await screen.findByRole('button', { name: "Changer d'adresse" }))
+    await act(async () => {})
+    await taper(screen.getByLabelText('Ta nouvelle adresse mail'), 'Joueur@exemple.fr')
+    expect(serveur.demanderUnCodeDAdresse).not.toHaveBeenCalled()
+    expect(screen.getByText("C'est déjà l'adresse de ton compte.").closest('[role="alert"]')).not.toBeNull()
+  })
+
+  it("la progression d'un compte supprimé : « L'ajouter à mon compte » la verse dans celui-ci", async () => {
+    const synchronisation = fausseSynchronisation({ synchroniser: vi.fn(async () => 'autre-compte' as const), ajouter: vi.fn(async () => ({ joker: 'gagne' as const })) })
+    const { onProgression } = await afficher(connecte(), undefined, undefined, synchronisation)
+    await cliquer(await screen.findByRole('button', { name: "L'ajouter à mon compte" }))
+    expect(synchronisation.ajouter).toHaveBeenCalledOnce()
+    expect(synchronisation.remplacer).not.toHaveBeenCalled()
+    expect(screen.getByText(/cette progression a rejoint ton compte/)).toHaveTextContent('Un joker t\'est offert')
+    expect(onProgression).toHaveBeenCalled()
+  })
+
+  it("sur un aperçu seulement, les essais de l'inactivité ; un compte supprimé déconnecte la page", async () => {
+    const serveur = connecte({ essayerLInactivite: vi.fn(async (etape: 'avis' | 'suppression') => ({ avis: etape === 'avis' ? 1 : 0, supprimes: etape === 'avis' ? 0 : 1 })) }, { ...CONNECTE, essai: true })
+    await afficher(serveur)
+    await cliquer(await screen.findByRole('button', { name: "23 mois sans visite : l'avis" }))
+    expect(screen.getByText('Tâche du matin : 1 avis envoyé(s), 0 compte(s) supprimé(s).')).toBeInTheDocument()
+    await cliquer(screen.getByRole('button', { name: '2 ans sans visite : la suppression' }))
+    expect(screen.getByText('Tâche du matin : 0 avis envoyé(s), 1 compte(s) supprimé(s).')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Retrouver ma progression')
+  })
+
+  it("en production, pas d'essais", async () => {
+    await afficher(connecte())
+    await screen.findByRole('button', { name: 'Supprimer mon compte' })
+    expect(screen.queryByRole('heading', { name: "Essais de l'aperçu" })).not.toBeInTheDocument()
   })
 })
