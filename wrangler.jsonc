@@ -76,8 +76,11 @@
   //   - TURNSTILE_CLE_SECRETE (posé au lot 0) ;
   //   - COMPTE_ADRESSE_ALERTES : l'adresse de Fabien, vérifiée dans Email Routing, pour les alertes à 200 et 250
   //     envois dans la journée.
-  // Le Compte reste fermé en production tant que COMPTE_OUVERT n'y vaut pas « oui » (lot 4 à faire).
-  "vars": { "TURNSTILE_CLE_DE_SITE": "0x4AAAAAAGj9nfVyQeKnfVVl" },
+  // COMPTE_OUVERT : le Compte est ouvert en production depuis cette PR (ouverture voulue par Fabien). Pour le refermer
+  // tout de suite, sans déploiement : tableau de bord Cloudflare, Workers, duel-carbone, Settings, Variables, mettre
+  // COMPTE_OUVERT à « non » ; puis, pour de bon, une PR qui retire la ligne ci-dessous. Sans COMPTE_ENVOIS, les mails
+  // partent à toutes les adresses (en production seulement).
+  "vars": { "TURNSTILE_CLE_DE_SITE": "0x4AAAAAAGj9nfVyQeKnfVVl", "COMPTE_OUVERT": "oui" },
   // Les alertes à Fabien, par Cloudflare Email : gratuites vers une adresse vérifiée du compte. Le binding ne fixe
   // pas de destinataire (ce serait écrire l'adresse ici) : elle vient du secret COMPTE_ADRESSE_ALERTES.
   "send_email": [{ "name": "ALERTES" }],
@@ -92,7 +95,7 @@
   // Les aperçus ne lancent ni la tâche planifiée ni la file du Rappel (Cloudflare ne le permet pas) : RAPPEL_ESSAI
   // y ouvre une adresse d'essai, qui envoie le Rappel tout de suite à l'appareil qui le demande (serveur/rappel.ts).
   //
-  // Le Compte n'est ouvert que sur les aperçus (COMPTE_OUVERT), tant que le lot 4 n'est pas fait. Les
+  // Le Compte est ouvert sur les aperçus aussi (COMPTE_OUVERT). Les
   // aperçus partagent les envois (et la facture) de la production : avec COMPTE_ENVOIS « essai », le Code n'y part
   // qu'aux adresses d'essai du secret COMPTE_ADRESSES_ESSAI (séparées par des virgules ; le reposer remplace
   // toute la liste) ; aux autres, l'aperçu répond qu'aucun e-mail n'est parti. Les secrets des aperçus se posent avec
