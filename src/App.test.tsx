@@ -323,7 +323,7 @@ describe('Application : le Duel Carbone du jour', () => {
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
     }
-    expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Duel du jour n° 7' })).toBeInTheDocument()
     expect(screen.getByText(/Série : 1 jour d'affilée/)).toBeInTheDocument()
     // Après le Duel du jour, la Survie est mise en avant ; l'Entraînement reste proposé, en dessous.
     expect(screen.getByRole('button', { name: 'Lancer une Survie' })).toBeInTheDocument()
@@ -393,7 +393,7 @@ describe('Application : le Duel Carbone du jour', () => {
     fireEvent.click(screen.getByRole('link', { name: /Duel Carbone/ }))
     expect(await screen.findByText(/🃏 1 joker/)).toBeInTheDocument()
     fireEvent.click(await boutonDuJour())
-    expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Duel du jour n° 7' })).toBeInTheDocument()
     expect(screen.queryByText('Tu gagnes un joker !')).not.toBeInTheDocument()
   })
 
@@ -584,7 +584,7 @@ describe('Application : le Rang du jour', () => {
     premier.unmount()
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} serveur={fauxServeur(null)} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon récapitulatif' }))
-    expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Duel du jour n° 7' })).toBeInTheDocument()
     expect(demanderMemoireDurable).toHaveBeenCalledOnce()
   })
 
@@ -597,7 +597,7 @@ describe('Application : le Rang du jour', () => {
     const ensuite = fauxServeur(effectifsAutourDe(score))
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} serveur={ensuite} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon récapitulatif' }))
-    expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Duel du jour n° 7' })).toBeInTheDocument()
     await waitFor(() => expect(ensuite.lire).toHaveBeenCalledTimes(2))
     expect(ensuite.lire).toHaveBeenCalledWith(NUMERO)
     expect(ensuite.envoyer).not.toHaveBeenCalled()
@@ -631,7 +631,7 @@ describe('Application : le Rang du jour', () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={serveur} />)
     await lancerLeDuelDuJour()
     jouerDixDuels()
-    expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Duel du jour n° 7' })).toBeInTheDocument()
     await waitFor(() => expect(serveur.envoyer).toHaveBeenCalled())
     expect(screen.queryByText(/des joueurs jusqu'ici|Sans-faute|Revanche demain/)).not.toBeInTheDocument()
   })
@@ -974,7 +974,7 @@ describe("Application : la Progression du Compte (lot 3 de l'issue 163)", () => 
     expect(screen.queryByRole('button', { name: /Jouer le Duel du jour/ })).not.toBeInTheDocument()
     expect(await screen.findByRole('img', { name: '6 bonnes réponses sur 10' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Revoir mon récapitulatif' }))
-    expect(await screen.findByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Duel du jour n° 7' })).toBeInTheDocument()
     expect(serveur.envoyer).not.toHaveBeenCalled()
   })
 
@@ -1045,7 +1045,7 @@ describe("Application : la Progression du Compte (lot 3 de l'issue 163)", () => 
     await lancerLeDuelDuJour()
     const avant = compte.deposer.mock.calls.length
     jouerUnePartie()
-    expect(screen.getByRole('heading', { name: 'Duel Carbone du jour n° 7' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Duel du jour n° 7' })).toBeInTheDocument()
     await waitFor(() => expect(compte.deposer.mock.calls.length).toBeGreaterThan(avant))
     expect(memoire.partieDuJour(JOUR)?.score).not.toBeNull()
   })

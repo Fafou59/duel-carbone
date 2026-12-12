@@ -187,7 +187,7 @@ export function EcranFin({
   return (
     <section className="fin" aria-labelledby="fin-titre">
       <h2 id="fin-titre" ref={refTitre} tabIndex={-1}>
-        {partieDuJour ? `Duel Carbone du jour n° ${partieDuJour.numero}` : 'Partie terminée !'}
+        {partieDuJour ? `Duel du jour n° ${partieDuJour.numero}` : 'Partie terminée !'}
       </h2>
       <p className="fin__score">
         {score}

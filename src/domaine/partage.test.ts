@@ -18,7 +18,7 @@ describe('Texte de partage du Duel du jour', () => {
     expect(texteDePartageDuJour({ numero: 12, score: 8, bonnes: BONNES })).toBe(
       [
         "C'est l'heure du Duel Carbone ! ⚔️",
-        'Duel Carbone du jour n° 12 : 8/10',
+        'Duel du jour n° 12 : 8/10',
         '🟩🟩🟩🟩🟥🟩🟩🟥🟩🟩',
         ADRESSE_DU_JEU,
       ].join('\n'),
@@ -27,7 +27,7 @@ describe('Texte de partage du Duel du jour', () => {
 
   it('omet la grille si les réponses ne sont pas connues', () => {
     expect(texteDePartageDuJour({ numero: 1, score: 7, bonnes: [] })).toBe(
-      ["C'est l'heure du Duel Carbone ! ⚔️", 'Duel Carbone du jour n° 1 : 7/10', ADRESSE_DU_JEU].join('\n'),
+      ["C'est l'heure du Duel Carbone ! ⚔️", 'Duel du jour n° 1 : 7/10', ADRESSE_DU_JEU].join('\n'),
     )
   })
 })

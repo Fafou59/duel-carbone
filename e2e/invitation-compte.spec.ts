@@ -59,7 +59,7 @@ async function jouerLeDuelDuJour(page: Page): Promise<void> {
     await jouerUnDuel(page, n)
     await page.keyboard.press('Enter')
   }
-  await expect(page.getByRole('heading', { name: /^Duel Carbone du jour n° / })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Duel du jour n° / })).toBeVisible()
 }
 
 const invitationDuJour = (page: Page) => page.getByRole('region', { name: 'Ne perds pas ta série' })
@@ -88,7 +88,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.reload()
     await tabulerJusqua(page, /^Revoir mon récapitulatif$/)
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('heading', { name: /^Duel Carbone du jour n° / })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Duel du jour n° / })).toBeVisible()
     await expect(invitationDuJour(page)).toHaveCount(0)
   })
 }

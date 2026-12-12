@@ -101,7 +101,7 @@ export const PHRASES_DE_PLACE: Record<CategorieDePlace, readonly string[]> = {
     'Courage, les duels difficiles rebattent souvent les cartes.',
     'Tu peux le faire, on est tous derrière toi ! Enfin, techniquement on est devant…',
     "C'est l'heure de la remontada !",
-    'Le dernier, finis en beauté !',
+    'Le dernier duel, finis en beauté !',
   ],
 }
 
