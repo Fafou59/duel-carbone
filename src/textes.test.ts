@@ -39,9 +39,7 @@ const REGLES: { motif: RegExp; regle: string }[] = [
  * Les écarts connus, en attente de leur paquet de réécriture (ticket #157) : Fabien tranche chaque texte avant qu'il
  * change. Un écart réécrit doit sortir de cette liste, sinon le test le signale.
  */
-const EN_ATTENTE: { fichier: string; extrait: string }[] = [
-  { fichier: './ecrans/EcranEnSavoirPlus.tsx', extrait: "Ouvre l'œil" }, // paquet « pages à lire »
-]
+const EN_ATTENTE: { fichier: string; extrait: string }[] = []
 
 const SOURCES = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}', '!./test/**'], {
   query: '?raw',
