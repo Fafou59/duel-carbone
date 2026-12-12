@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { CompteARebours } from '../composants/CompteARebours.tsx'
 import { Conseil } from '../composants/Conseil.tsx'
+import { InvitationCompte } from '../composants/InvitationCompte.tsx'
 import { InvitationInstallation } from '../composants/InvitationInstallation.tsx'
 import { InvitationRappel } from '../composants/InvitationRappel.tsx'
 import { Recapitulatif } from '../composants/Recapitulatif.tsx'
 import { RangDuJour } from '../composants/RangDuJour.tsx'
+import { COMPTE } from '../domaine/compte.ts'
 import type { ConseilAffiche } from '../domaine/conseils.ts'
 import { texteDePartage, texteDePartageDuJour } from '../domaine/partage.ts'
 import { messageDeScore, type LigneRecapitulatif } from '../domaine/recapitulatif.ts'
@@ -15,6 +17,7 @@ import { REGLES } from '../domaine/regles.ts'
 import { texteDuRecord } from '../domaine/survie-phrases.ts'
 import { CommeToi } from '../composants/CommeToi.tsx'
 import { fabriquerImageDePartage } from '../navigateur/image-de-partage.ts'
+import { useInvitationAuCompte } from '../navigateur/invitation-compte.ts'
 import { mesurer } from '../navigateur/mesure.ts'
 import {
   partager,
@@ -44,6 +47,8 @@ export type PropsFin = {
   partieDuJour?: {
     numero: number
     serie: number
+    /** Les Jokers du joueur : l'invitation au Compte ne promet le Joker offert que s'il en a moins que le maximum. */
+    jokers?: number
     rang?: Rang | null
     joker?: { palier: 'gagne' | 'maximum'; expliquer: boolean }
   }
@@ -172,6 +177,10 @@ export function EcranFin({
     mesurer('joker/gagne')
   }, [jokerGagne])
 
+  // La série atteint 3 jours, et le Compte est ouvert sans que cet appareil y soit connecté : une invitation, une
+  // seule fois, qui passe devant le Rappel du matin (ADR 0009, question D). Le Rappel attendra le lendemain.
+  const invitationAuCompte = useInvitationAuCompte('duJour', (partieDuJour?.serie ?? 0) >= COMPTE.serieDInvitation)
+
   // Le Duel du jour reste à jouer (ou à finir) : il passe devant « Rejouer ».
   const inviterAuDuJour = !partieDuJour && duJour && duJour.situation !== 'joue' ? duJour : null
 
@@ -259,9 +268,22 @@ export function EcranFin({
         </p>
       )}
       {/* À la fin du Duel du jour, « Ne rate pas le Duel de demain » : le Rappel du matin (ADR 0008), ou l'invitation
-          à installer sans lui. À la fin d'une Partie libre, seulement la ligne de l'ordinateur et son QR code (#103) :
+          à installer sans lui, sauf le jour où l'invitation au Compte passe devant. À la fin d'une Partie libre, seulement la ligne de l'ordinateur et son QR code (#103) :
           un joueur qui ne fait que des Parties libres sur PC le découvre aussi ; sur téléphone, rien. */}
-      {partieDuJour ? <InvitationRappel /> : <InvitationInstallation surOrdinateurSeulement />}
+      {partieDuJour ? (
+        invitationAuCompte.visible ? (
+          <InvitationCompte
+            ou="duJour"
+            serie={partieDuJour.serie}
+            jokers={partieDuJour.jokers}
+            onEcarter={invitationAuCompte.ecarter}
+          />
+        ) : (
+          <InvitationRappel />
+        )
+      ) : (
+        <InvitationInstallation surOrdinateurSeulement />
+      )}
       {partieDuJour && survie && (
         <div className="fin__entrainement fin__survie">
           <p>

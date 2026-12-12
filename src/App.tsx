@@ -29,6 +29,7 @@ import { appliquerNouvelleVersion, useNouvelleVersion } from './navigateur/mise-
 import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
 import { serveurDuCompte, type EtatDuCompte, type ServeurDuCompte } from './navigateur/compte.ts'
 import { creerSynchronisation } from './navigateur/synchronisation.ts'
+import { ContexteDuCompte } from './navigateur/invitation-compte.ts'
 
 import { IMPACT_CO2_DOC } from './liens.ts'
 import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
@@ -527,194 +528,199 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   }
 
   return (
-    <div className="page">
-      <header className="entete">
-        {/* Le logo et le nom ramènent à l'accueil, d'où qu'on soit (une Partie du jour se reprendra là où elle en était). */}
-        <h1>
-          <a
-            className="entete__lien"
-            href={ADRESSES.jeu}
-            onClick={(evenement) => {
-              // En pleine Partie, sur le jeu : comme la croix (l'ancre ne change pas, rien à ajouter à l'historique).
-              if (page === 'jeu' && surLEntreeDePartie()) {
-                evenement.preventDefault()
-                window.history.back()
-              } else revenirALAccueil()
-            }}
-          >
-            <img className="entete__logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="36" height="36" />
-            Duel Carbone
-          </a>
-        </h1>
-        {/* Pendant les Duels seulement (pas sur l'écran de fin) : une croix discrète pour revenir à l'accueil. */}
-        {enDuel && (
-          <button
-            type="button"
-            className="entete__quitter"
-            aria-label={partie?.mode === 'survie' ? 'Quitter la Survie' : 'Quitter la partie'}
-            onClick={quitterLaPartie}
-          >
-            ✕
-          </button>
-        )}
-      </header>
-      <main>
-        {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
-        {page === 'mentionsLegales' && <EcranMentionsLegales />}
-        {page === 'seance' && <EcranChoixSeance />}
-        {page === 'compte' && (
-          <Suspense fallback={null}>
-            <EcranCompte
-              serveur={serveurCompte}
-              synchronisation={synchronisation}
-              relie={memoire.repereDuCompte() !== null}
-              lireLaProgression={memoire.progression}
-              onEtat={setCompte}
-              onProgression={relireLaProgression}
-              onOubliee={() => {
-                // L'écran de fin encore affiché derrière cette page est celui du joueur qui vient de partir.
-                if (affiche.current.finie) setPartie(null)
-                setEffectifs(null)
-                relireLaProgression()
+    // Le Compte, pour les écrans qui en parlent sans être sa page : les invitations des fins de Partie et
+    // l'avertissement avant d'installer le jeu sur iPhone. Compte fermé (la production) : null, ils n'en disent rien.
+    <ContexteDuCompte.Provider value={compte}>
+      <div className="page">
+        <header className="entete">
+          {/* Le logo et le nom ramènent à l'accueil, d'où qu'on soit (une Partie du jour se reprendra là où elle en était). */}
+          <h1>
+            <a
+              className="entete__lien"
+              href={ADRESSES.jeu}
+              onClick={(evenement) => {
+                // En pleine Partie, sur le jeu : comme la croix (l'ancre ne change pas, rien à ajouter à l'historique).
+                if (page === 'jeu' && surLEntreeDePartie()) {
+                  evenement.preventDefault()
+                  window.history.back()
+                } else revenirALAccueil()
               }}
-            />
-          </Suspense>
-        )}
-        {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}
-        <div hidden={horsDuJeu}>
-          {!partie && (
-            <Accueil
-              jour={aujourdhui}
-              numero={numeroDuJourAffiche}
-              situation={situation}
-              resultat={resultat}
-              rang={rangDu(aujourdhui)}
-              scoreHier={scoreHier}
-              serie={serie.actuelle}
-              jokers={serie.jokers}
-              joursProteges={serie.joursProteges.length}
-              record={record}
-              calendrierPret={calendrier !== null}
-              onJouerDuJour={lancerPartieDuJour}
-              onPartieLibre={lancerPartie}
-              onRevoir={lancerPartieDuJour}
-              onTutoriel={() => setTutoriel(true)}
-              compte={compte}
-              relieAUnCompte={memoire.repereDuCompte() !== null}
-              survie={survie}
-              termineAilleurs={termineAilleurs && situation === 'aujourdhui'}
-            />
+            >
+              <img className="entete__logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="36" height="36" />
+              Duel Carbone
+            </a>
+          </h1>
+          {/* Pendant les Duels seulement (pas sur l'écran de fin) : une croix discrète pour revenir à l'accueil. */}
+          {enDuel && (
+            <button
+              type="button"
+              className="entete__quitter"
+              aria-label={partie?.mode === 'survie' ? 'Quitter la Survie' : 'Quitter la partie'}
+              onClick={quitterLaPartie}
+            >
+              ✕
+            </button>
           )}
-          {partie?.mode === 'libre' && (
-            <EcranPartie
-              key={numero}
-              duels={partie.duels}
-              ancienRecord={ancienRecord}
-              onReponse={(_, duel) => decouvrirLeDuel(duel)}
-              onTerminee={(score, choix) => {
-                terminerPartieLibre(score)
-                setPartieTerminee(numero)
-                // Les 10 Duels et les choix partent au serveur, une seule fois, pour le Taux d'erreur de leurs paires
-                // (issue 122, étape 2). Rien n'est envoyé pour le Rang du jour. S'il ne répond pas, rien ne s'affiche.
-                const numeroDeLaPartie = numero
-                serveur.envoyerReponses(partie.duels.map((d) => `${d.a.id}>${d.b.id}`), choix).then((paires) => {
-                  if (paires) ajouterComptes(numeroDeLaPartie, paires)
-                })
-              }}
-              onRejouer={lancerPartie}
-              tauxDErreur={tauxDe}
-              // Le Duel du jour, proposé en premier à la fin s'il reste à jouer (une fois le calendrier arrivé).
-              fin={{
-                conseil: conseilDeFin(),
-                duJour: calendrier
-                  ? {
-                      numero: numeroDuJourAffiche,
-                      situation: duJour?.score != null ? 'joue' : duJour ? 'enCours' : 'aJouer',
-                      onJouer: lancerPartieDuJour,
-                    }
-                  : undefined,
-              }}
-            />
+        </header>
+        <main>
+          {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
+          {page === 'mentionsLegales' && <EcranMentionsLegales />}
+          {page === 'seance' && <EcranChoixSeance />}
+          {page === 'compte' && (
+            <Suspense fallback={null}>
+              <EcranCompte
+                serveur={serveurCompte}
+                synchronisation={synchronisation}
+                relie={memoire.repereDuCompte() !== null}
+                lireLaProgression={memoire.progression}
+                onEtat={setCompte}
+                onProgression={relireLaProgression}
+                onOubliee={() => {
+                  // L'écran de fin encore affiché derrière cette page est celui du joueur qui vient de partir.
+                  if (affiche.current.finie) setPartie(null)
+                  setEffectifs(null)
+                  relireLaProgression()
+                }}
+              />
+            </Suspense>
           )}
-          {partie?.mode === 'jour' && (
-            <EcranPartie
-              key={numero}
-              mode="jour"
-              serie={partie.serie}
-              jokersUtilises={partie.jokersUtilises}
-              duels={partie.duels}
-              reponsesInitiales={partie.reponses}
-              onReponse={(idChoisi, duel) => {
-                memoire.enregistrerReponseDuJour(partie.jour, idChoisi)
-                decouvrirLeDuel(duel)
-              }}
-              onTerminee={(score, choix) => {
-                // La première fin de la Partie du jour (pas quand on la revoit), et le jour même : le score part au
-                // serveur du Rang du jour, une seule fois, sans nouvel essai. S'il ne répond pas, rien ne s'affiche.
-                const premiereFin = memoire.partieDuJour(partie.jour)?.score == null
-                const { joker, expliquer } = memoire.terminerPartieDuJour(partie.jour, score)
-                if (premiereFin && joker) setJokerDeFin({ numero, palier: joker, expliquer })
-                setActualisation((n) => n + 1)
-                setPartieTerminee(numero)
-                // La série vient d'avancer : on demande au navigateur de ne pas effacer la mémoire du jeu (#160).
-                // Jamais au lancement (Firefox ouvre une fenêtre) ; le jeu ne change pas, quelle que soit la réponse.
-                if (premiereFin) void demanderMemoireDurable()
-                if (!premiereFin) return
-                if (partie.jour !== aujourdhui) return void synchroniser()
-                const numeroDeLaPartie = numero
-                serveur.envoyer(numeroDuJour(partie.jour), choix).then((recus) => {
-                  if (!recus) return void synchroniser()
-                  memoire.noterScoreCompte(partie.jour)
-                  // Seulement maintenant : la Progression part avec « compté au Rang du jour », que les autres
-                  // appareils doivent savoir (pour ne pas comparer le joueur à lui-même).
-                  void synchroniser()
-                  setEffectifs({ jour: partie.jour, effectifs: recus.effectifs, score })
-                  // Les Taux d'erreur à jour, réponses du joueur comprises : le Récapitulatif les affiche.
-                  const paires = recus.paires
-                  if (paires) ajouterComptes(numeroDeLaPartie, paires)
-                })
-              }}
-              onRejouer={lancerPartie}
-              tauxDErreur={tauxDe}
-              fin={{
-                partieDuJour: {
-                  numero: numeroDuJour(partie.jour),
-                  serie: serie.actuelle,
-                  rang: rangDu(partie.jour),
-                  joker: jokerDeFin?.numero === numero ? jokerDeFin : undefined,
-                },
-                conseil: conseilDeFin(partie.jour),
-                survie,
-              }}
-            />
-          )}
-          {partie?.mode === 'survie' && (
-            <EcranSurvie
-              key={numero}
-              duels={partie.duels}
-              reponsesInitiales={partie.reponses}
-              record={partie.record}
-              tirerSuivant={tirerDuelSuivant}
-              onReponse={repondreEnSurvie}
-              onTerminee={() => setPartieTerminee(numero)}
-              onRejouer={lancerSurvie}
-              tauxDErreur={tauxDe}
-              fin={{ conseil: conseilDeFin() }}
-            />
-          )}
-        </div>
-      </main>
-      {afficherFrise && <Frise />}
-      <footer className="pied">
-        <p>
-          <button type="button" className="lien-bouton pied__lien-bouton" onClick={() => setTutoriel(true)}>
-            Comment ça marche ?
-          </button>{' '}
-          · <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a> ·{' '}
-          <a href={IMPACT_CO2_DOC}>Chiffres de l'ADEME</a>
-        </p>
-      </footer>
-      <Tutoriel ouvert={tutoriel} onFermer={() => setTutoriel(false)} onJouer={lancerPartieDuJour} />
-    </div>
+          {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}
+          <div hidden={horsDuJeu}>
+            {!partie && (
+              <Accueil
+                jour={aujourdhui}
+                numero={numeroDuJourAffiche}
+                situation={situation}
+                resultat={resultat}
+                rang={rangDu(aujourdhui)}
+                scoreHier={scoreHier}
+                serie={serie.actuelle}
+                jokers={serie.jokers}
+                joursProteges={serie.joursProteges.length}
+                record={record}
+                calendrierPret={calendrier !== null}
+                onJouerDuJour={lancerPartieDuJour}
+                onPartieLibre={lancerPartie}
+                onRevoir={lancerPartieDuJour}
+                onTutoriel={() => setTutoriel(true)}
+                compte={compte}
+                relieAUnCompte={memoire.repereDuCompte() !== null}
+                survie={survie}
+                termineAilleurs={termineAilleurs && situation === 'aujourdhui'}
+              />
+            )}
+            {partie?.mode === 'libre' && (
+              <EcranPartie
+                key={numero}
+                duels={partie.duels}
+                ancienRecord={ancienRecord}
+                onReponse={(_, duel) => decouvrirLeDuel(duel)}
+                onTerminee={(score, choix) => {
+                  terminerPartieLibre(score)
+                  setPartieTerminee(numero)
+                  // Les 10 Duels et les choix partent au serveur, une seule fois, pour le Taux d'erreur de leurs paires
+                  // (issue 122, étape 2). Rien n'est envoyé pour le Rang du jour. S'il ne répond pas, rien ne s'affiche.
+                  const numeroDeLaPartie = numero
+                  serveur.envoyerReponses(partie.duels.map((d) => `${d.a.id}>${d.b.id}`), choix).then((paires) => {
+                    if (paires) ajouterComptes(numeroDeLaPartie, paires)
+                  })
+                }}
+                onRejouer={lancerPartie}
+                tauxDErreur={tauxDe}
+                // Le Duel du jour, proposé en premier à la fin s'il reste à jouer (une fois le calendrier arrivé).
+                fin={{
+                  conseil: conseilDeFin(),
+                  duJour: calendrier
+                    ? {
+                        numero: numeroDuJourAffiche,
+                        situation: duJour?.score != null ? 'joue' : duJour ? 'enCours' : 'aJouer',
+                        onJouer: lancerPartieDuJour,
+                      }
+                    : undefined,
+                }}
+              />
+            )}
+            {partie?.mode === 'jour' && (
+              <EcranPartie
+                key={numero}
+                mode="jour"
+                serie={partie.serie}
+                jokersUtilises={partie.jokersUtilises}
+                duels={partie.duels}
+                reponsesInitiales={partie.reponses}
+                onReponse={(idChoisi, duel) => {
+                  memoire.enregistrerReponseDuJour(partie.jour, idChoisi)
+                  decouvrirLeDuel(duel)
+                }}
+                onTerminee={(score, choix) => {
+                  // La première fin de la Partie du jour (pas quand on la revoit), et le jour même : le score part au
+                  // serveur du Rang du jour, une seule fois, sans nouvel essai. S'il ne répond pas, rien ne s'affiche.
+                  const premiereFin = memoire.partieDuJour(partie.jour)?.score == null
+                  const { joker, expliquer } = memoire.terminerPartieDuJour(partie.jour, score)
+                  if (premiereFin && joker) setJokerDeFin({ numero, palier: joker, expliquer })
+                  setActualisation((n) => n + 1)
+                  setPartieTerminee(numero)
+                  // La série vient d'avancer : on demande au navigateur de ne pas effacer la mémoire du jeu (#160).
+                  // Jamais au lancement (Firefox ouvre une fenêtre) ; le jeu ne change pas, quelle que soit la réponse.
+                  if (premiereFin) void demanderMemoireDurable()
+                  if (!premiereFin) return
+                  if (partie.jour !== aujourdhui) return void synchroniser()
+                  const numeroDeLaPartie = numero
+                  serveur.envoyer(numeroDuJour(partie.jour), choix).then((recus) => {
+                    if (!recus) return void synchroniser()
+                    memoire.noterScoreCompte(partie.jour)
+                    // Seulement maintenant : la Progression part avec « compté au Rang du jour », que les autres
+                    // appareils doivent savoir (pour ne pas comparer le joueur à lui-même).
+                    void synchroniser()
+                    setEffectifs({ jour: partie.jour, effectifs: recus.effectifs, score })
+                    // Les Taux d'erreur à jour, réponses du joueur comprises : le Récapitulatif les affiche.
+                    const paires = recus.paires
+                    if (paires) ajouterComptes(numeroDeLaPartie, paires)
+                  })
+                }}
+                onRejouer={lancerPartie}
+                tauxDErreur={tauxDe}
+                fin={{
+                  partieDuJour: {
+                    numero: numeroDuJour(partie.jour),
+                    serie: serie.actuelle,
+                    jokers: serie.jokers,
+                    rang: rangDu(partie.jour),
+                    joker: jokerDeFin?.numero === numero ? jokerDeFin : undefined,
+                  },
+                  conseil: conseilDeFin(partie.jour),
+                  survie,
+                }}
+              />
+            )}
+            {partie?.mode === 'survie' && (
+              <EcranSurvie
+                key={numero}
+                duels={partie.duels}
+                reponsesInitiales={partie.reponses}
+                record={partie.record}
+                tirerSuivant={tirerDuelSuivant}
+                onReponse={repondreEnSurvie}
+                onTerminee={() => setPartieTerminee(numero)}
+                onRejouer={lancerSurvie}
+                tauxDErreur={tauxDe}
+                fin={{ conseil: conseilDeFin() }}
+              />
+            )}
+          </div>
+        </main>
+        {afficherFrise && <Frise />}
+        <footer className="pied">
+          <p>
+            <button type="button" className="lien-bouton pied__lien-bouton" onClick={() => setTutoriel(true)}>
+              Comment ça marche ?
+            </button>{' '}
+            · <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a> ·{' '}
+            <a href={IMPACT_CO2_DOC}>Chiffres de l'ADEME</a>
+          </p>
+        </footer>
+        <Tutoriel ouvert={tutoriel} onFermer={() => setTutoriel(false)} onJouer={lancerPartieDuJour} />
+      </div>
+    </ContexteDuCompte.Provider>
   )
 }

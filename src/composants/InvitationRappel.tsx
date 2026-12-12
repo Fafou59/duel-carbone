@@ -12,7 +12,7 @@ import {
   type ServiceDuRappel,
 } from '../navigateur/rappel.ts'
 import { ETAPES } from './etapes-installation.ts'
-import { InvitationInstallation } from './InvitationInstallation.tsx'
+import { AvertissementIphone, InvitationInstallation } from './InvitationInstallation.tsx'
 import './InvitationInstallation.css'
 import './InvitationRappel.css'
 
@@ -148,6 +148,7 @@ export function InvitationRappelVue({ rappel, situation, onEcarter, mesurer, aid
           Pour recevoir le rappel du matin, chaque jour à 7 h, installe d'abord Duel Carbone sur ton écran d'accueil, puis
           ouvre-le depuis là : le jeu te le proposera.
         </p>
+        <AvertissementIphone situation={situation} />
         <div className="installation__actions">
           <button type="button" className="bouton" aria-expanded={deplie} aria-controls={idEtapes} onClick={basculer}>
             Comment l'installer ?
