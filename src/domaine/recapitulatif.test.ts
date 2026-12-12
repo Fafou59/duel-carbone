@@ -67,8 +67,8 @@ describe('Message de fin de Partie', () => {
     [7, 'Très bien joué'],
     [6, 'Pas mal'],
     [5, 'Pas mal'],
-    [4, 'rejoue'],
-    [0, 'rejoue'],
+    [4, 'Coriace'],
+    [0, 'Coriace'],
   ])('pour %i/10, contient « %s »', (score, attendu) => {
     expect(messageDeScore(score, 10)).toContain(attendu)
   })

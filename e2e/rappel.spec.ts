@@ -35,7 +35,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme })
     await jouerLeDuelDuJour(page)
     const carte = page.getByRole('region', { name: 'Ne rate pas le duel de demain' })
-    await expect(carte).toContainText("Chaque jour à 7 h, le rappel du matin t'annonce le nouveau duel")
+    await expect(carte).toContainText("Chaque jour à 7 h, une notification t'annonce le nouveau duel")
     // Elle remplace l'invitation à installer : plus de ligne pour les favoris.
     await expect(page.getByText(/^Pour revenir demain/)).toHaveCount(0)
     await verifierAccessibilite(page, 'fin du Duel du jour, rappel proposé')

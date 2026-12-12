@@ -194,7 +194,9 @@ export function EcranFin({
         <span>/{total}</span>
       </p>
       <p className="fin__message">{messageDeScore(score, total)}</p>
-      {partieDuJour && <RangDuJour rang={partieDuJour.rang ?? null} />}
+      {/* Sous le score, le Rang seulement quand il donne un chiffre : son encouragement redirait le message du score
+          (décision de Fabien du 12/12, #157). L'accueil, lui, l'affiche. */}
+      {partieDuJour && <RangDuJour rang={partieDuJour.rang?.type === 'encouragement' ? null : (partieDuJour.rang ?? null)} />}
       {partieDuJour && (
         <p className="fin__complement">
           {partieDuJour.serie > 0 && <>🔥 Série : {jours(partieDuJour.serie)} d'affilée · </>}
@@ -213,7 +215,7 @@ export function EcranFin({
             Ton record : {ancienRecord}/{total}
           </p>
         ))}
-      {inviterAuDuJour && <p className="fin__invitation">Échauffement terminé : place au Duel du jour !</p>}
+      {inviterAuDuJour && <p className="fin__invitation">Échauffement terminé. Le Duel du jour t'attend !</p>}
 
       <div className="fin__actions" role="group" aria-label="Et maintenant ?">
         {partieDuJour ? (
