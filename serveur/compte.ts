@@ -16,8 +16,8 @@
  * - POST /api/compte/adresse          : { adresse, code } : le Code juste relie la nouvelle adresse au Compte ;
  * - POST /api/compte/essai/inactivite : sur les aperçus seulement, essaie l'avis et la suppression des Comptes inactifs.
  *
- * L'interrupteur : sans COMPTE_OUVERT=oui (wrangler.jsonc, sur les aperçus seulement tant que le lot 4 n'est
- * pas fait), toutes ces adresses répondent 404, et le jeu n'affiche pas l'entrée « Retrouver ma progression ».
+ * L'interrupteur : sans COMPTE_OUVERT=oui (wrangler.jsonc, en production comme sur les aperçus), toutes ces
+ * adresses répondent 404, et le jeu n'affiche pas l'entrée « Retrouver ma progression ».
  *
  * Les choix de sécurité, expliqués dans le cours apprentissage/comptes (leçons 1, 2 et 5) :
  * - le Code et le jeton de Connexion sont tirés au vrai hasard (crypto.getRandomValues), et la base n'en garde que
