@@ -142,13 +142,13 @@ for (const theme of ['light', 'dark'] as const) {
     await page.keyboard.type('123 456')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeFocused()
-    await expect(page.getByText(/C'est fait : ton compte est créé\. Ta progression y est à jour\. 🃏 Un joker t'est offert/)).toBeVisible()
+    await expect(page.getByText(/Ton compte est créé\. Ta progression y est à jour\. 🃏 Un joker t'est offert/)).toBeVisible()
     await expect(page.getByText(/Bientôt/)).toHaveCount(0)
     await verifierAccessibilite(page, 'Mon compte')
 
     await tabulerJusqua(page, /^Déconnecter mes autres appareils$/)
     await page.keyboard.press('Enter')
-    await expect(page.getByText("C'est fait : 1 autre appareil déconnecté.")).toBeVisible()
+    await expect(page.getByText("1 autre appareil déconnecté.")).toBeVisible()
     await tabulerJusqua(page, /^← Retour au jeu$/)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('link', { name: 'Mon compte' })).toBeVisible()
@@ -168,7 +168,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(focus(page)).toHaveText('Me déconnecter')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Retrouver ma progression' })).toBeFocused()
-    await expect(page.getByText(/cet appareil est déconnecté, et ta progression t'attend dans ton compte/)).toBeVisible()
+    await expect(page.getByText(/Cet appareil est déconnecté, et ta progression t'attend dans ton compte/)).toBeVisible()
   })
 
   test(`la Progression d'un autre Compte : le jeu demande, au clavier (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
@@ -190,14 +190,14 @@ for (const theme of ['light', 'dark'] as const) {
     if (theme === 'light') {
       // Elle est à moi (un compte que j'ai supprimé, par exemple) : elle rejoint mon compte, rien n'est perdu.
       await page.keyboard.press('Enter')
-      await expect(page.getByText(/C'est fait : cette progression a rejoint ton compte\./)).toBeVisible()
+      await expect(page.getByText(/Cette progression a rejoint ton compte\./)).toBeVisible()
       expect(compte.progression?.recordEntrainement).toBe(9)
     } else {
       // Elle est à quelqu'un d'autre : elle laisse la place.
       await page.keyboard.press('Tab')
       await expect(focus(page)).toHaveText('La remplacer par la mienne')
       await page.keyboard.press('Enter')
-      await expect(page.getByText(/C'est fait : cet appareil a maintenant ta progression\./)).toBeVisible()
+      await expect(page.getByText(/Cet appareil a maintenant ta progression\./)).toBeVisible()
       expect(compte.progression?.recordEntrainement).toBeNull()
     }
     await tabulerJusqua(page, /^← Retour au jeu$/)
@@ -217,7 +217,7 @@ for (const theme of ['light', 'dark'] as const) {
     await tabulerJusqua(page, /^Télécharger ma progression$/)
     const [telechargement] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')])
     expect(telechargement.suggestedFilename()).toMatch(/^duel-carbone-progression-\d{4}-\d{2}-\d{2}\.json$/)
-    await expect(page.getByText(/ta progression est dans le fichier téléchargé/)).toBeVisible()
+    await expect(page.getByText(/Ta progression est dans le fichier téléchargé/)).toBeVisible()
 
     // Changer d'adresse : la nouvelle adresse, puis le Code reçu à cette adresse.
     await tabulerJusqua(page, /^Changer d'adresse$/)
@@ -234,7 +234,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.keyboard.type('123456')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeFocused()
-    await expect(page.getByText(/C'est fait : ton compte est relié à nouvelle@exemple\.fr/)).toBeVisible()
+    await expect(page.getByText(/Ton compte est relié à nouvelle@exemple\.fr/)).toBeVisible()
     await expect(page.getByText(/Cet appareil est connecté au compte/)).toContainText('nouvelle@exemple.fr')
 
     // Supprimer : la question, puis l'appareil redevient un jeu sans compte, sa progression gardée.
@@ -246,7 +246,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(focus(page)).toHaveText('Supprimer mon compte')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Retrouver ma progression' })).toBeFocused()
-    await expect(page.getByText(/C'est fait : ton compte est supprimé/)).toBeVisible()
+    await expect(page.getByText(/Ton compte est supprimé/)).toBeVisible()
     expect(serveur.suppressions).toBe(1)
     const memoire = await page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}'))
     expect(memoire.repereDuCompte).toBeNull()

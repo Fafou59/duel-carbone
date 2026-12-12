@@ -152,7 +152,7 @@ export function EcranCompte({
   const connecter = async (nouveau: EtatDuCompte, cree: boolean) => {
     mesurer(cree ? 'compte/cree' : 'compte/connecte')
     changerDEtat(nouveau, { sorte: 'info', texte: 'Un instant, ta progression arrive…' })
-    const accueil = cree ? "C'est fait : ton compte est créé." : 'Te revoilà : cet appareil est connecté.'
+    const accueil = cree ? 'Ton compte est créé.' : 'Te revoilà : cet appareil est connecté.'
     const resultat = await synchronisation.synchroniser()
     if (resultat === null) {
       setMessage({ sorte: 'info', texte: `${accueil} Ta progression n'a pas encore pu y être rangée : le jeu réessaiera à ta prochaine partie.` })
@@ -177,7 +177,7 @@ export function EcranCompte({
     const maintenant = new Date()
     telecharger(nomDuFichier(maintenant), progressionLisible(lireLaProgression(), { maintenant, adresse, titres: titresDesGestes() }))
     mesurer('compte/telecharge')
-    setMessage({ sorte: 'info', texte: "C'est fait : ta progression est dans le fichier téléchargé, lisible avec n'importe quel éditeur de texte." })
+    setMessage({ sorte: 'info', texte: "Ta progression est dans le fichier téléchargé, lisible avec n'importe quel éditeur de texte." })
   }
 
   /** Sur un aperçu : vieillit ce Compte et lance la tâche du matin. */
@@ -200,7 +200,7 @@ export function EcranCompte({
       {etat === null && (
         <p className="compte__chapo" role="status">
           {relie
-            ? "Le serveur ne répond pas : tu es peut-être hors ligne. Rien n'est perdu : cet appareil garde ta progression, et ton compte se mettra à jour à ton retour en ligne. Tu peux continuer à jouer."
+            ? "Le serveur ne répond pas, tu es peut-être hors ligne. Rien n'est perdu : cet appareil garde ta progression, et ton compte se mettra à jour à ton retour en ligne. Tu peux continuer à jouer."
             : "Le compte n'est pas disponible pour le moment. Tu peux continuer à jouer sans compte : ta progression reste sur cet appareil."}
         </p>
       )}
@@ -233,7 +233,7 @@ export function EcranCompte({
           onResultat={(resultat) => {
             if (resultat === 'fait') {
               mesurer('compte/supprime')
-              deconnecte(etat.cleDeSite, { sorte: 'info', texte: "C'est fait : ton compte est supprimé. Cet appareil garde ta progression : tu continues à jouer, sans compte." })
+              deconnecte(etat.cleDeSite, { sorte: 'info', texte: "Ton compte est supprimé. Cet appareil garde ta progression : tu continues à jouer, sans compte." })
             } else if (resultat === 'deconnecte') {
               deconnecte(etat.cleDeSite, { sorte: 'info', texte: PLUS_CONNECTE })
             } else setMessage({ sorte: 'probleme', texte: "Le serveur ne répond pas : ton compte n'est pas supprimé, et rien n'a changé. Réessaie dans un moment." })
@@ -252,7 +252,7 @@ export function EcranCompte({
             mesurer('compte/adresse-changee')
             changerDEtat(
               { ...etat, adresse },
-              { sorte: 'info', texte: `C'est fait : ton compte est relié à ${adresse}. Ton ancienne adresse a reçu un mail pour la prévenir.` },
+              { sorte: 'info', texte: `Ton compte est relié à ${adresse}. Ton ancienne adresse a reçu un mail pour la prévenir.` },
             )
           }}
           onAnnuler={() => revenir()}
@@ -266,7 +266,7 @@ export function EcranCompte({
             if (resultat === 'fait') {
               mesurer('compte/deconnecte')
               onOubliee?.()
-              deconnecte(etat.cleDeSite, { sorte: 'info', texte: "C'est fait : cet appareil est déconnecté, et ta progression t'attend dans ton compte." })
+              deconnecte(etat.cleDeSite, { sorte: 'info', texte: "Cet appareil est déconnecté, et ta progression t'attend dans ton compte." })
             } else if (resultat === null) {
               setMessage({
                 sorte: 'probleme',
@@ -283,7 +283,7 @@ export function EcranCompte({
           adresse={etat.adresse}
           onRemplacee={(resultat, ajoutee) => {
             if (recevoir(resultat, etat)) {
-              const fait = ajoutee ? "C'est fait : cette progression a rejoint ton compte." : "C'est fait : cet appareil a maintenant ta progression."
+              const fait = ajoutee ? 'Cette progression a rejoint ton compte.' : 'Cet appareil a maintenant ta progression.'
               revenir({ sorte: 'info', texte: `${fait}${resultat.joker === 'gagne' ? ` ${JOKER_OFFERT}` : ''}` })
             } else if (resultat === null) setMessage({ sorte: 'probleme', texte: SANS_REPONSE_RIEN_CHANGE })
           }}
@@ -336,7 +336,7 @@ function Connexion({
     <>
       <p className="compte__chapo">
         Avec un compte, ta série et ton carnet te suivent sur tous tes appareils, même si ce navigateur oublie tout.
-        C'est facultatif : le jeu se joue entièrement sans.
+        C'est facultatif : tout le jeu marche sans compte.
       </p>
       <FormulaireACode
         variante="connexion"
@@ -361,7 +361,7 @@ const CODE_REFUSE = "Ce code n'est pas le bon, ou il a expiré. Vérifie-le, ou 
 /** Ce qui change d'un formulaire à Code à l'autre : les textes, et ce qui est compté. */
 const VARIANTES = {
   connexion: {
-    intro: `Pas de mot de passe : on t'envoie un code à ${COMPTE.chiffresDuCode} chiffres par mail. Créer son compte ou s'y reconnecter, c'est le même geste.`,
+    intro: `Pas de mot de passe : on t'envoie un code à ${COMPTE.chiffresDuCode} chiffres par mail. Créer son compte ou s'y reconnecter, c'est la même démarche.`,
     libelle: 'Ton adresse mail',
     valider: 'Me connecter',
     revenir: "Changer d'adresse ou redemander un code",
@@ -675,7 +675,7 @@ function Reglages({
     setEnCours(false)
     if (autres === null) onMessage({ sorte: 'probleme', texte: SANS_REPONSE })
     else if (autres === 0) onMessage({ sorte: 'info', texte: "Aucun autre appareil n'était connecté à ton compte." })
-    else onMessage({ sorte: 'info', texte: `C'est fait : ${autres === 1 ? '1 autre appareil déconnecté' : `${autres} autres appareils déconnectés`}.` })
+    else onMessage({ sorte: 'info', texte: `${autres === 1 ? '1 autre appareil déconnecté' : `${autres} autres appareils déconnectés`}.` })
   }
 
   /** Un bouton qui remplace les réglages par une question : le message en cours n'a plus lieu d'être. */
