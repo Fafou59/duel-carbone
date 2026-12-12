@@ -30,6 +30,8 @@ import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
 import { serveurDuCompte, type EtatDuCompte, type ServeurDuCompte } from './navigateur/compte.ts'
 import { creerSynchronisation } from './navigateur/synchronisation.ts'
 import { ContexteDuCompte } from './navigateur/invitation-compte.ts'
+// PROTOTYPE, À JETER : la place de l'entrée du Compte dans l'en-tête.
+import { BarrePrototype, DroiteDeLEntete, ecouterLesFleches, usePrototype } from './composants/PrototypeEntreeCompte.tsx'
 
 import { IMPACT_CO2_DOC } from './liens.ts'
 import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
@@ -114,6 +116,9 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const horsDuJeu = enLecture || page === 'seance' || page === 'compte'
   // « Comment ça marche ? » : le tutoriel, ouvert par-dessus l'écran en cours.
   const [tutoriel, setTutoriel] = useState(false)
+  // PROTOTYPE, À JETER : la variante de l'entrée du Compte (?variante=) et l'état simulé (?etat=connecte).
+  const prototype = usePrototype()
+  useEffect(() => ecouterLesFleches(prototype.variante), [prototype.variante])
 
   // Le jour, lu au démarrage, à chaque retour sur l'onglet et à minuit (heure de Paris) : passé minuit,
   // l'accueil propose le nouveau Duel du jour sans avoir à recharger la page.
@@ -551,16 +556,26 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
             </a>
           </h1>
           {/* Pendant les Duels seulement (pas sur l'écran de fin) : une croix discrète pour revenir à l'accueil. */}
-          {enDuel && (
-            <button
-              type="button"
-              className="entete__quitter"
-              aria-label={partie?.mode === 'survie' ? 'Quitter la Survie' : 'Quitter la partie'}
-              onClick={quitterLaPartie}
-            >
-              ✕
-            </button>
-          )}
+          <DroiteDeLEntete
+            variante={prototype.variante}
+            simuleConnecte={prototype.simuleConnecte}
+            compte={compte}
+            relie={memoire.repereDuCompte() !== null}
+            surLAccueil={page === 'jeu' && !partie}
+            surLaPageDuCompte={page === 'compte'}
+            croix={
+              enDuel ? (
+                <button
+                  type="button"
+                  className="entete__quitter"
+                  aria-label={partie?.mode === 'survie' ? 'Quitter la Survie' : 'Quitter la partie'}
+                  onClick={quitterLaPartie}
+                >
+                  ✕
+                </button>
+              ) : null
+            }
+          />
         </header>
         <main>
           {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
@@ -603,8 +618,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 onPartieLibre={lancerPartie}
                 onRevoir={lancerPartieDuJour}
                 onTutoriel={() => setTutoriel(true)}
-                compte={compte}
-                relieAUnCompte={memoire.repereDuCompte() !== null}
+                compte={prototype.variante === '0' ? compte : null}
+                relieAUnCompte={prototype.variante === '0' && memoire.repereDuCompte() !== null}
                 survie={survie}
                 termineAilleurs={termineAilleurs && situation === 'aujourdhui'}
               />
@@ -720,6 +735,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
           </p>
         </footer>
         <Tutoriel ouvert={tutoriel} onFermer={() => setTutoriel(false)} onJouer={lancerPartieDuJour} />
+        <BarrePrototype variante={prototype.variante} simuleConnecte={prototype.simuleConnecte} />
       </div>
     </ContexteDuCompte.Provider>
   )

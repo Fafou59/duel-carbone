@@ -1,0 +1,219 @@
+/* PROTOTYPE, À JETER : les variantes de l'entrée du Compte dans l'en-tête (PrototypeEntreeCompte.tsx). */
+
+.pec-droite {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pec__silhouette {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.pec__buste {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.pec-droite a:focus-visible {
+  outline: 3px solid var(--marque);
+  outline-offset: 2px;
+}
+
+/* --- A : la pilule --- */
+.pec-a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 2px solid var(--marque);
+  border-radius: 999px;
+  color: var(--marque);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pec-a:hover {
+  background: color-mix(in srgb, var(--marque) 10%, transparent);
+}
+
+.pec-a--connecte {
+  background: var(--marque);
+  color: var(--sur-marque);
+}
+
+.pec-a--connecte:hover {
+  background: color-mix(in srgb, var(--marque) 85%, var(--encre));
+}
+
+@media (max-width: 559px) {
+  .pec-a {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /* Le texte reste le nom du lien pour un lecteur d'écran. */
+  .pec-a__texte {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* --- B : l'icône seule --- */
+.pec-b {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ece6f2;
+  border: 1px solid var(--ligne);
+  text-decoration: none;
+}
+
+.pec-b:hover {
+  border-color: var(--marque);
+}
+
+.pec-b--connecte {
+  background: var(--marque);
+  border-color: var(--marque);
+}
+
+.pec-b__initiale {
+  color: var(--sur-marque);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* --- C : l'icône et sa légende --- */
+.pec-c {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 2px 4px;
+  border-radius: 10px;
+  color: var(--discret);
+  text-decoration: none;
+}
+
+.pec-c:hover {
+  color: var(--encre);
+}
+
+.pec-c__icone {
+  position: relative;
+}
+
+.pec-c__pastille {
+  position: absolute;
+  right: -3px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--fond);
+  border-radius: 50%;
+  background: var(--bon);
+}
+
+.pec-c--connecte {
+  color: var(--marque);
+}
+
+.pec-c__legende {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* --- D : le lien, sur l'accueil --- */
+.pec-d {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 13em;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.pec-d .pec__silhouette {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 419px) {
+  .pec-d {
+    max-width: 7.5em;
+    font-size: 13px;
+  }
+}
+
+/* --- La barre du prototype : hors du design, bien visible --- */
+.pec-barre {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  z-index: 1000;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+  font: 13px/1.2 system-ui, sans-serif;
+}
+
+/* Pendant un Duel, au-dessus du bouton « Duel suivant ». */
+html:has(.duel__suite) .pec-barre {
+  bottom: calc(var(--hauteur-suite, 96px) + 8px);
+}
+
+.pec-barre button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #333;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pec-barre__nom {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pec-barre__etat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid #555;
+  white-space: nowrap;
+}
