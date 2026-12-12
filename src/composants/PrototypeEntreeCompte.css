@@ -160,10 +160,20 @@
   height: 18px;
 }
 
+/* Sur un petit écran, le nom du jeu reste sur une ligne : c'est le lien qui passe sur deux lignes, sans icône. */
+.entete:has(.pec-droite) h1 {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 @media (max-width: 419px) {
   .pec-d {
-    max-width: 7.5em;
-    font-size: 13px;
+    max-width: 84px;
+    font-size: 12px;
+  }
+
+  .pec-d .pec__silhouette {
+    display: none;
   }
 }
 
