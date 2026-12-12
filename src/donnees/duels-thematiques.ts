@@ -130,9 +130,9 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     relu: '014852db',
     cites: ['paris-marseille-voiture'],
     titre: "Covoit' ou TGV ?",
-    accroche: 'À quatre dans la voiture, on partage les frais… et les émissions. Assez pour battre le train ?',
+    accroche: "À quatre dans la voiture, on partage l'essence et les émissions. Assez pour battre le train ?",
     texte:
-      "Le covoiturage divise bien l'empreinte de la voiture par quatre : ta part tombe à {a}. Mais le TGV part de beaucoup plus bas, car il roule à l'électricité : {b} par passager. Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50.",
+      "À quatre, ta part tombe à {a}. Le TGV, qui roule à l'électricité, émet bien moins encore, {b} par passager. Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50.",
   },
   {
     a: 'paris-marseille-avion',
@@ -142,7 +142,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Ciel ou autoroute ?',
     accroche: 'Paris–Marseille, aller simple : en avion, ou seul au volant de ta voiture ?',
     texte:
-      "Près de la moitié de l'empreinte de l'avion (45 %) vient des traînées de condensation, que l'ADEME compte en plus du carburant. Sans elles, il passerait même derrière la voiture (82 kg). Mais les deux restent loin des autres options : à quatre en covoiturage, ta part tombe à 28 kg, et à 2,2 kg en TGV.",
+      "Près de la moitié de l'empreinte de l'avion vient des traînées de condensation, que l'ADEME compte en plus du carburant. Sans elles, il passerait derrière la voiture (82 kg). En TGV, le même trajet émet 2,2 kg.",
   },
   {
     a: 'velo-electrique-10km',
@@ -150,7 +150,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     relu: '91c3f736',
     cites: ['voiture-10km'],
     titre: 'Deux-roues contre souterrain',
-    accroche: '10 km pour aller au travail : en pédalant avec un coup de pouce électrique, ou sous terre en métro ?',
+    accroche: "10 km pour aller au travail : vélo électrique ou métro ?",
     texte:
       "Le vélo électrique émet surtout à sa fabrication (80 %), et un seul cycliste l'utilise. Le métro roule à l'électricité et partage ses rames entre des milliers de voyageurs : {b} pour 10 km. Les deux restent très loin de la voiture (1,4 kg).",
   },
@@ -162,7 +162,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Bus ou voiture électrique ?',
     accroche: "10 km en bus avec les autres passagers, ou seul au volant d'une voiture électrique ?",
     texte:
-      "Le bus thermique brûle du gazole : ta part pèse {a} pour 10 km, avec le remplissage moyen retenu par l'ADEME. La voiture électrique émet surtout à sa fabrication (82 %), puis roule avec peu d'émissions. Un bus électrique, lui, ne pèse que 217 g.",
+      "Le bus thermique roule au gazole : ta part émet {a} pour 10 km, avec le remplissage moyen retenu par l'ADEME. La voiture électrique émet surtout à sa fabrication (82 %). Un bus électrique, lui, n'émet que 217 g.",
   },
   {
     a: 'trottinette-10km',
@@ -171,16 +171,16 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Trottinette ou métro ?',
     accroche: '10 km en ville : en trottinette électrique, ou en métro ?',
     texte:
-      "La trottinette électrique émet surtout à sa fabrication : 92 % de son empreinte, soit 229 g pour 10 km. Pour le métro, c'est l'inverse : 95 % de son empreinte vient de l'électricité qui le fait rouler, et sa construction ne pèse que 2,4 g par passager.",
+      "La trottinette électrique émet surtout à sa fabrication, 229 g sur 10 km. Pour le métro, c'est l'inverse : presque tout vient de l'électricité qui le fait rouler, et sa construction ne compte que 2,4 g par passager.",
   },
   {
     a: 'bus-electrique-10km',
     b: 'tramway-10km',
     relu: '795dcd59',
     titre: 'Bus électrique ou tramway ?',
-    accroche: 'Deux transports en commun électriques, 10 km en ville. Lequel pèse le plus ?',
+    accroche: "Deux transports en commun électriques, 10 km en ville. Sur rails ou sur roues ?",
     texte:
-      "Tous deux roulent à l'électricité, mais le bus en consomme plus par passager (95 g pour 10 km, contre 38 g pour le tramway). Et surtout, sa construction pèse lourd : 122 g, plus de la moitié de son empreinte (56 %), contre 4,8 g pour le tramway.",
+      "Par passager, le bus consomme plus d'électricité que le tramway. Surtout, sa construction émet 122 g pour 10 km, contre 4,8 g pour le tramway.",
   },
   {
     a: 'ter-100km',
@@ -190,7 +190,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Train contre train',
     accroche: '100 km en train : en TER ou en TGV ?',
     texte:
-      "Tous les trains ne se valent pas : pour 100 km, l'énergie qui fait rouler le TER pèse 2,3 kg (83 % de son empreinte), contre 230 g pour le TGV. Mais même le TER reste cinq fois moins émetteur que la voiture seul au volant (14,2 kg).",
+      "Sur 100 km, l'énergie qui fait rouler le TER émet 2,3 kg, contre 230 g pour le TGV. Même le TER reste cinq fois moins émetteur que la voiture seul au volant.",
   },
   {
     a: 'autocar-100km',
@@ -200,7 +200,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Car ou TER ?',
     accroche: '100 km : en autocar ou en TER ?',
     texte:
-      "Car ou TER, l'écart est mince : l'essentiel, c'est de laisser la voiture. Seul au volant, les mêmes 100 km émettent 14,2 kg, près de quatre fois plus qu'en autocar thermique.",
+      "Car ou TER, l'écart est mince. Seul au volant, les mêmes 100 km émettent 14,2 kg, près de quatre fois plus qu'en autocar thermique.",
   },
 
   // ─── Livraison ───
@@ -212,7 +212,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Le colis du jour',
     accroche: 'Un colis de 1 kg : on se le fait livrer, ou on va le chercher en voiture au magasin, à 15 km ?',
     texte:
-      "La livraison a mauvaise réputation, mais ici, c'est ton trajet qui pèse : 30 km aller-retour en voiture, soit 89 % de l'empreinte de l'achat en magasin. Le livreur, lui, répartit sa tournée entre de nombreux colis. Et à pied, le magasin reprend l'avantage (545 g).",
+      "Ici, c'est ton trajet qui pèse : 30 km aller-retour en voiture, 89 % de l'empreinte de l'achat en magasin. Le livreur, lui, répartit sa tournée entre de nombreux colis. À pied ou à vélo, le magasin reprend l'avantage (545 g).",
   },
   {
     a: 'livraison-point-relais',
@@ -221,7 +221,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Le détour du point relais',
     accroche: "Ton colis t'attend. Chez toi, ou au point relais, où tu passes le prendre en voiture ?",
     texte:
-      "Le point relais évite au livreur de passer chez chacun… mais si tu y vas en voiture, tes 7 km aller-retour pèsent 1 kg, soit 60 % de l'empreinte. À pied ou à vélo, il ne reste que 656 g : un peu moins qu'à domicile.",
+      "Le point relais évite au livreur de passer chez chacun. Mais en voiture, tes 7 km aller-retour émettent 1 kg à eux seuls. À pied ou à vélo, il ne reste que 656 g, un peu moins qu'à domicile.",
   },
 
   // ─── Objets, numérique et chauffage ───
@@ -232,7 +232,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Laine ou synthétique ?',
     accroche: "Deux pulls bien chauds, portés 5 ans. L'un est naturel, l'autre synthétique.",
     texte:
-      "Naturel ne veut pas dire peu émetteur : les matières premières du pull en laine pèsent à elles seules 39,3 kg de CO2e (69 % de son empreinte), presque trois fois celles du pull en acrylique (13,9 kg). La mise en forme et l'assemblage, eux, pèsent à peu près pareil.",
+      "Les matières premières du pull en laine émettent à elles seules 39,3 kg de CO2e, presque trois fois celles du pull en acrylique. La mise en forme et l'assemblage, eux, émettent à peu près autant.",
   },
   {
     a: 'smartphone',
@@ -242,16 +242,16 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     accroche:
       'Un smartphone utilisé 2 ans et demi, ou une année entière de chauffage à la pompe à chaleur pour ta part du logement ?',
     texte:
-      "Presque tout se joue avant même d'allumer le téléphone : la fabrication représente 99 % de son empreinte (79 kg). Le recharger pendant 2 ans et demi ne pèse que 0,6 kg. Plus on le garde longtemps, plus sa fabrication se répartit sur de nombreuses années d'usage.",
+      "La fabrication fait 99 % de l'empreinte du smartphone, 79 kg de CO2e. Le recharger pendant 2 ans et demi n'émet que 0,6 kg.",
   },
   {
     a: 'chauffage-gaz',
     b: 'chauffage-pac',
     relu: 'bec97b3c',
     titre: 'Bien au chaud',
-    accroche: 'Même logement, même hiver, même température. Seul le chauffage change.',
+    accroche: "L'hiver arrive. Chaudière au gaz ou pompe à chaleur ?",
     texte:
-      "La pompe à chaleur ne brûle rien : elle puise la chaleur de l'air extérieur et rend plus de chaleur qu'elle ne consomme d'électricité. Résultat : une année au gaz émet autant que {rapport} années à la pompe à chaleur.",
+      "La pompe à chaleur ne brûle rien. Elle puise la chaleur de l'air extérieur et en rend plus qu'elle ne consomme d'électricité. Une année au gaz émet autant que {rapport} années à la pompe à chaleur.",
   },
   {
     a: 'emails',
@@ -260,7 +260,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Une matinée de bureau',
     accroche: "Un mug de thé d'un côté, dix mails envoyés de l'autre.",
     texte:
-      "Un mail pèse surtout par la fabrication des appareils (52 %) et des data-centers (38 %) qui servent à l'écrire, l'envoyer et le stocker. L'électricité pour les faire fonctionner ne compte que pour 10 %. Pour alléger son numérique, garder plus longtemps son téléphone et son ordinateur compte donc bien plus que de trier ses mails.",
+      "Un mail émet surtout par la fabrication des appareils et des data-centers qui servent à l'écrire, l'envoyer et le stocker. L'électricité pour les faire fonctionner ne compte que pour 10 %.",
   },
   {
     a: 'streaming-film',
@@ -269,7 +269,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'En direct ou en différé ?',
     accroche: 'Ce soir, un film de 2 h : en streaming, ou téléchargé avant de le regarder ?',
     texte:
-      "Des deux côtés, la transmission des données fait l'essentiel : 89 % pour le streaming, 98 % pour le téléchargement (4 Go). Pour regarder ensuite le film téléchargé, l'écran consommera environ 6 g d'électricité : même en les comptant, le streaming reste devant.",
+      "Des deux côtés, presque tout vient de la transmission des données. Regarder ensuite le film téléchargé ajoute environ 6 g pour l'électricité de l'écran, et le streaming reste devant.",
   },
 
   // ─── Les géants : une année d'émissions en France ───
@@ -280,7 +280,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les géants : écrans contre avions',
     accroche: "À l'échelle de la France, sur un an : le numérique ou l'aviation civile ?",
     texte:
-      "Le chiffre surprend, mais les deux ne sont pas mesurés de la même façon : le numérique ({a} par an) compte la fabrication de nos appareils, où qu'ils soient fabriqués, alors que l'aviation civile ({b}) est un inventaire des émissions des vols au départ de la France.",
+      "Les deux ne sont pas mesurés de la même façon. Le numérique compte la fabrication de nos appareils, où qu'ils soient fabriqués. L'aviation civile, elle, ne compte que les vols au départ de la France.",
   },
   {
     a: 'bovins-france',
@@ -289,7 +289,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les géants : vaches contre avions',
     accroche: "Sur un an en France : les émissions de tous les bovins, ou celles de l'aviation civile ?",
     texte:
-      "On voit passer les avions, pas les émissions des troupeaux. Pourtant, sur un an en France, le parc bovin émet {a}, bien plus que toute l'aviation civile au départ du pays ({b}).",
+      "Sur un an en France, le parc bovin émet {a}, bien plus que toute l'aviation civile au départ du pays.",
   },
   {
     a: 'voitures-france',
@@ -298,7 +298,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les géants : voitures contre écrans',
     accroche: 'Sur un an en France : les voitures thermiques, ou le numérique, fabrication des appareils comprise ?',
     texte:
-      "On parle beaucoup de l'empreinte du numérique ({b} en 2022, fabrication des appareils comprise). Les voitures particulières thermiques pèsent pourtant bien plus lourd : {a} par an en moyenne en France.",
+      "Le numérique émet {b} par an en France, fabrication des appareils comprise (chiffre de 2022). Les voitures particulières thermiques émettent bien plus, {a} par an en moyenne.",
   },
   {
     a: 'voitures-france',
@@ -307,7 +307,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les géants : routes contre radiateurs',
     accroche: 'Sur un an en France : les voitures thermiques, ou le chauffage des logements ?',
     texte:
-      'Rouler et se chauffer : deux postes lourds du quotidien. Les voitures thermiques émettent en moyenne {a} par an en France, le chauffage des logements {b}, eau chaude et cuisson comprises.',
+      "Les voitures thermiques émettent en moyenne {a} par an en France. Le chauffage des logements émet {b}, eau chaude et cuisson comprises.",
   },
   {
     a: 'bovins-france',
@@ -316,7 +316,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les géants : vaches contre écrans',
     accroche: 'Sur un an en France : tous les bovins, ou tout le numérique ?',
     texte:
-      'Le numérique est pourtant compté avec la fabrication de tous nos appareils ({b} par an) : le parc bovin français le dépasse encore, avec {a}.',
+      "Même en comptant la fabrication de tous nos appareils, le numérique ({b} par an) reste derrière le parc bovin français ({a}).",
   },
   {
     a: 'trains-france',
@@ -335,7 +335,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Le télétravail',
     accroche: "Une heure de réunion en visio depuis chez toi, ou 10 km en voiture jusqu'au bureau ?",
     texte:
-      "Une heure de visioconférence pèse {a}, surtout par la fabrication de l'appareil (72 %) et la transmission des données (23 %). Les 10 km en voiture, seul au volant, émettent {b}. Un seul trajet évité pèse autant que près de 25 heures de visio.",
+      "Une heure de visioconférence émet {a}, surtout par la fabrication de l'appareil et la transmission des données. Un seul trajet de 10 km seul en voiture émet autant que près de 25 heures de visio.",
   },
   {
     a: 'nuit-camping',
@@ -345,7 +345,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Tente ou chambre ?',
     accroche: "Pour les vacances : une nuit au camping, ou une nuit à l'hôtel ?",
     texte:
-      "Une nuit à l'hôtel pèse {b} : près de la moitié vient de l'énergie qu'il consomme (2,1 kg), plus d'un tiers des services d'entretien (1,5 kg). Au camping, la nuit ne pèse que {a}. Mais le trajet compte souvent bien plus que l'hébergement : Paris–Marseille seul en voiture émet 110 kg, plus que 25 nuits à l'hôtel.",
+      "Une nuit à l'hôtel émet {b}, surtout pour l'énergie qu'il consomme et son entretien. Au camping, la nuit n'émet que {a}. Le trajet compte souvent bien plus : Paris–Marseille seul en voiture émet 110 kg, plus que 25 nuits à l'hôtel.",
   },
   {
     a: 'recherches-web',
@@ -354,7 +354,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Chercher ou écrire ?',
     accroche: 'Dix recherches sur le web, ou dix mails envoyés ?',
     texte:
-      "Dix recherches pèsent {a}, dix mails {b}. Pour l'un comme pour l'autre, l'essentiel ne vient pas de l'électricité, mais de la construction du matériel : les appareils, les data-centers et les réseaux font 60 % de l'empreinte des recherches, et 90 % de celle des mails.",
+      "Pour les recherches comme pour les mails, ce qui émet le plus, c'est la fabrication du matériel : appareils, data-centers et réseaux. Elle fait 60 % de l'empreinte des recherches, et 90 % de celle des mails.",
   },
   // Sa dernière phrase, sur la santé, sort des données ADEME à la demande de Fabien :
   // elle ne donne aucun chiffre et renvoie aux recommandations de santé publique.
@@ -394,7 +394,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Les vacances dans le Sud',
     accroche: 'Paris–Marseille, aller simple : en avion, ou à deux en camping-car ?',
     texte:
-      "Le camping-car émet 494 g de CO2e par kilomètre, dont 76 % pour le carburant. Même partagé à deux, ta part ({b}) dépasse l'avion ({a}), pourtant alourdi par ses traînées de condensation (45 %). En TGV, le même trajet ne pèse que 2,2 kg.",
+      "Le camping-car émet 494 g de CO2e par kilomètre, surtout pour le carburant. Même à deux, ta part dépasse l'avion, pourtant alourdi par ses traînées de condensation. En TGV, le même trajet n'émet que 2,2 kg.",
   },
 
   // ─── L'Easter Egg (#63) : la création de ce jeu avec une IA, estimée hors ADEME (ADR 0004) ───
@@ -406,7 +406,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Un jeu, combien de steaks ?',
     accroche: "Des milliers d'échanges avec une IA pour coder ce jeu, ou un seul steak ?",
     texte:
-      "D'après notre estimation (hors ADEME), coder Duel Carbone avec une IA a émis environ {a} : l'électricité des serveurs qui font tourner l'IA, pendant des milliers d'échanges. Une estimation large : sa méthode et sa fourchette sont dans « En savoir plus ». Le steak, lui, est chiffré par l'ADEME.",
+      "D'après notre estimation (hors ADEME), coder Duel Carbone avec une IA a émis environ {a}, surtout l'électricité des serveurs pendant des milliers d'échanges. C'est une estimation large, dont la méthode est détaillée dans « En savoir plus ». Le steak, lui, est chiffré par l'ADEME.",
   },
   {
     a: 'jean',
@@ -415,6 +415,6 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: "Le jean ou l'IA ?",
     accroche: 'Tout un jeu codé avec une IA, ou un seul jean porté 5 ans ?',
     texte:
-      "Selon l'ADEME, un jean pèse surtout par sa fabrication : la mise en forme du tissu (9,9 kg) et les matières premières (6,7 kg). La création de ce jeu avec une IA ({b}) est, elle, une estimation hors ADEME, détaillée dans « En savoir plus ».",
+      "Selon l'ADEME, un jean émet surtout à sa fabrication : 9,9 kg pour la mise en forme du tissu, 6,7 kg pour les matières premières. La création de ce jeu avec une IA est, elle, une estimation hors ADEME, détaillée dans « En savoir plus ».",
   },
 ]
