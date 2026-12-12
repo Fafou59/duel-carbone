@@ -1,7 +1,7 @@
 /**
  * Le passage de Palier (PRD docs/prd-survie.md, section 5) : après un Boss battu, un court écran « Palier 4 » et une
  * phrase propre au Palier, tirée au hasard. Il passe seul au Duel suivant au bout de 3,2 s (une barre de temps, sauf si
- * les animations sont réduites) ; « C'est parti → » pour aller plus vite, « Attendre » pour rester.
+ * les animations sont réduites) ; « C'est parti → » (ou Entrée) pour aller plus vite, « Attendre » pour rester.
  */
 import { useEffect, useRef, useState } from 'react'
 import { mouvementReduit } from '../../navigateur/mouvement.ts'
@@ -36,6 +36,21 @@ export function PassagePalier({ palier, phrase, onContinuer, refTitre }: Props) 
     const minuteur = window.setTimeout(() => continuer.current(), DUREE_DU_PASSAGE_MS)
     return () => window.clearTimeout(minuteur)
   }, [pause])
+  // Raccourci clavier, comme sur la révélation : le focus est sur le titre « Palier N », où Entrée ne ferait rien.
+  // Sur un bouton, on laisse faire le bouton (« Attendre » doit rester « Attendre ») ; une touche tenue enfoncée,
+  // celle qui vient de quitter la révélation, ne saute pas l'écran.
+  useEffect(() => {
+    const surTouche = (evenement: KeyboardEvent) => {
+      if (evenement.key !== 'Enter' || evenement.repeat || evenement.defaultPrevented) return
+      if (evenement.altKey || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey) return
+      const cible = evenement.target
+      if (cible instanceof Element && cible.closest('a, button, input, select, textarea, [contenteditable]')) return
+      evenement.preventDefault()
+      continuer.current()
+    }
+    window.addEventListener('keydown', surTouche)
+    return () => window.removeEventListener('keydown', surTouche)
+  }, [])
   return (
     <section className="survie__passage" aria-labelledby="survie-passage-titre">
       <p className="survie__passage-battu">
@@ -49,7 +64,7 @@ export function PassagePalier({ palier, phrase, onContinuer, refTitre }: Props) 
         <span className="survie__passage-temps" style={{ animationDuration: `${DUREE_DU_PASSAGE_MS}ms` }} />
       )}
       <div className="survie__passage-actions">
-        <button ref={boutonContinuer} type="button" className="bouton" onClick={onContinuer}>
+        <button ref={boutonContinuer} type="button" className="bouton" aria-keyshortcuts="Enter" onClick={onContinuer}>
           C'est parti →
         </button>
         {!pause && (

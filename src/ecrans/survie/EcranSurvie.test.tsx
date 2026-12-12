@@ -138,6 +138,23 @@ describe("La Survie à l'écran : le Boss et le passage de Palier", () => {
     expect(screen.getByRole('button', { name: contenant(duels[6].a.titre) })).toBeEnabled()
   })
 
+  it('Entrée passe le Palier, comme « C\'est parti → », sans attendre la fin de la barre', () => {
+    const { duels, tirerSuivant } = survieDeTest()
+    render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
+    for (let i = 0; i < 5; i++) jouer(duels[i], true)
+    affronterLeBoss()
+    jouer(duels[5], true)
+    // Le focus est sur le titre « Palier 2 », comme à l'arrivée sur l'écran.
+    const titre = screen.getByRole('heading', { name: 'Palier 2' })
+    expect(titre).toHaveFocus()
+    // Une touche tenue enfoncée (la même que celle qui a quitté la révélation) ne saute pas l'écran.
+    fireEvent.keyDown(titre, { key: 'Enter', repeat: true })
+    expect(screen.getByRole('heading', { name: 'Palier 2' })).toBeInTheDocument()
+    fireEvent.keyDown(titre, { key: 'Enter' })
+    expect(screen.queryByRole('heading', { name: 'Palier 2' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: contenant(duels[6].a.titre) })).toBeEnabled()
+  })
+
   it('passe seul au Duel suivant au bout de 3,2 s, sauf si le joueur demande à attendre', () => {
     vi.useFakeTimers()
     try {
