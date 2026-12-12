@@ -83,7 +83,7 @@ function Presentation() {
       <p className="accueil__accroche">
         Un Français émet en moyenne {enTonnes(REPERES_CLIMAT.francais)} de <Co2e /> par an ; l'objectif pour 2050, c'est{' '}
         {enTonnes(REPERES_CLIMAT.objectif2050)}. Pour s'en approcher, il faut d'abord savoir ce qui émet dans nos gestes du quotidien.{' '}
-        <b>10 duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.</b>
+        <b>Chaque jour, 10 duels pour l'apprendre en jouant.</b>
       </p>
     </>
   )
@@ -287,7 +287,7 @@ function TableauDeBord(props: PropsAccueil) {
           {survie ? (
             /* Le Duel du jour est joué : la Survie passe au premier plan, dans sa couleur ; l'Entraînement en dessous. */
             <section className="accueil__carte accueil__libre accueil__survie">
-              <p>Envie de continuer ? Des duels de plus en plus serrés, jusqu'à la première erreur.</p>
+              <p>Envie de continuer ? Joue au mode Survie et vois jusqu'où tu peux aller.</p>
               <button type="button" className="bouton bouton--survie accueil__gros" onClick={survie.onLancer}>
                 <span aria-hidden="true">👑 </span>
                 {lancerOuReprendre(survie)}
@@ -339,7 +339,7 @@ function TableauDeBord(props: PropsAccueil) {
             </p>
           </section>
           <section className="accueil__carte accueil__carte--jour">
-            <p className="accueil__etiquette">Le Duel Carbone du jour</p>
+            <p className="accueil__etiquette">Aujourd'hui</p>
             <button type="button" className="bouton accueil__gros" onClick={onJouerDuJour} disabled={!calendrierPret}>
               {situation === 'enCours' ? 'Reprendre' : 'Jouer'} le Duel du jour n° {numero}
             </button>
