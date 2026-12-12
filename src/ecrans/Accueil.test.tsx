@@ -27,7 +27,7 @@ describe('Accueil : le nouveau joueur (la vitrine)', () => {
     const accroche = screen.getByText(/Un Français émet en moyenne/)
     expect(accroche).toHaveTextContent(enTonnes(REPERES_CLIMAT.francais))
     expect(accroche).toHaveTextContent(`l'objectif pour 2050, c'est ${enTonnes(REPERES_CLIMAT.objectif2050)}`)
-    expect(screen.getByText("10 duels par jour pour apprendre à connaître l'empreinte des gestes du quotidien.")).toBeInTheDocument()
+    expect(screen.getByText("Chaque jour, 10 duels pour l'apprendre en jouant.")).toBeInTheDocument()
   })
 
   it('met en avant le Duel du jour, puis « Comment ça marche ? » et la Partie libre', () => {

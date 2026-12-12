@@ -265,7 +265,7 @@ export function EcranFin({
       {partieDuJour && survie && (
         <div className="fin__entrainement fin__survie">
           <p>
-            <b>Envie de continuer ?</b> Des duels de plus en plus serrés, jusqu'à la première erreur.
+            <b>Envie de continuer ?</b> Joue au mode Survie et vois jusqu'où tu peux aller.
           </p>
           <button type="button" className="bouton bouton--survie" onClick={survie.onLancer}>
             <span aria-hidden="true">👑 </span>
