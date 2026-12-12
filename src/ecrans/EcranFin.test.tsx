@@ -71,7 +71,7 @@ describe('Fin de Partie libre : cap sur le Duel du jour', () => {
 
   it("n'invite pas à installer le jeu : seulement à la fin du Duel du jour", () => {
     finLibre('aJouer')
-    expect(screen.queryByRole('region', { name: 'Reviens demain en un geste' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Reviens demain en une touche' })).not.toBeInTheDocument()
   })
 
   it("propose d'abord le Duel du jour s'il n'est pas encore joué, puis « Rejouer »", () => {

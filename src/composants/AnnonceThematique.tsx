@@ -72,7 +72,7 @@ export function AnnonceThematique({ duel, barre, onFermer }: Props) {
         {/* Le titre et l'accroche propres à ce Duel : ils piquent la curiosité sans donner la réponse. */}
         {duel.thematique && <p className="annonce-thematique__nom">{duel.thematique.titre}</p>}
         <p className="annonce-thematique__texte">
-          {duel.thematique?.accroche ?? 'Un duel spécial pour en apprendre davantage sur une thématique particulière.'}
+          {duel.thematique?.accroche ?? "Un duel choisi à la main pour ce qu'il nous apprend."}
         </p>
         <button ref={bouton} type="button" className="bouton annonce-thematique__bouton" onClick={fermer}>
           Au duel !

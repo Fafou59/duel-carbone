@@ -11,19 +11,19 @@ const afficher = (props: Partial<Parameters<typeof InvitationInstallationVue>[0]
 describe("L'invitation à installer le jeu, à la fin du Duel du jour", () => {
   it("propose d'installer en un bouton quand le navigateur le permet, et le compte", async () => {
     const p = afficher()
-    expect(screen.getByRole('region', { name: 'Reviens demain en un geste' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Reviens demain en une touche' })).toBeInTheDocument()
     expect(p.mesurer).toHaveBeenCalledWith('installation/proposee')
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Installer Duel Carbone' })))
     expect(p.installer).toHaveBeenCalled()
     expect(p.mesurer).toHaveBeenCalledWith('installation/acceptee')
-    expect(screen.queryByRole('region', { name: 'Reviens demain en un geste' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Reviens demain en une touche' })).not.toBeInTheDocument()
   })
 
   it("reste là si le joueur ferme la fenêtre d'installation sans installer", async () => {
     const p = afficher({ installer: vi.fn(async () => false) })
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Installer Duel Carbone' })))
     expect(p.mesurer).toHaveBeenCalledWith('installation/refusee')
-    expect(screen.getByRole('region', { name: 'Reviens demain en un geste' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Reviens demain en une touche' })).toBeInTheDocument()
   })
 
   it.each([
@@ -33,7 +33,7 @@ describe("L'invitation à installer le jeu, à la fin du Duel du jour", () => {
     ['mobile-autre', ['Ouvre le menu de ton navigateur.', "Cherche « Ajouter à l'écran d'accueil » ou « Installer »."]],
   ] as const)("déplie les étapes du navigateur (%s), sans bouton d'installation", (situation, etapes) => {
     const p = afficher({ situation, installer: undefined })
-    expect(screen.getByRole('region', { name: 'Reviens demain en un geste' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Reviens demain en une touche' })).toBeInTheDocument()
     expect(p.mesurer).toHaveBeenCalledWith('installation/proposee')
     expect(screen.queryByRole('button', { name: 'Installer Duel Carbone' })).not.toBeInTheDocument()
 
@@ -120,7 +120,7 @@ describe("L'invitation à installer le jeu, à la fin du Duel du jour", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Non merci' }))
     expect(p.onEcarter).toHaveBeenCalled()
     expect(p.mesurer).toHaveBeenCalledWith('installation/refusee')
-    expect(screen.queryByRole('region', { name: 'Reviens demain en un geste' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Reviens demain en une touche' })).not.toBeInTheDocument()
   })
 
   it('en fin de Partie libre (#103), sur ordinateur : la même ligne, avec son QR code', () => {

@@ -119,7 +119,7 @@ export function InvitationInstallationVue({ situation, installer, onEcarter, mes
 
   return (
     <section className="installation" aria-labelledby="installation-titre">
-      <h3 id="installation-titre">Reviens demain en un geste</h3>
+      <h3 id="installation-titre">Reviens demain en une touche</h3>
       <p>Installe Duel Carbone sur ton écran d'accueil : le Duel du jour t'y attendra, même hors ligne.</p>
       <AvertissementIphone situation={situation} />
       <div className="installation__actions">

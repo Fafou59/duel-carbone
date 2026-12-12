@@ -37,7 +37,7 @@ test('le Duel du jour se joue en entier au clavier', async ({ page }) => {
   await expect(page.locator('.fin__score')).toHaveText(`${bonnes}/10`)
   // Sur ordinateur, pas de carte d'installation (#68) : une simple ligne pour les favoris, qui passe l'analyse.
   await expect(page.getByText(/^Pour revenir demain : ajoute Duel Carbone à tes favoris \(Ctrl \+ D\)/)).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Reviens demain en un geste' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Reviens demain en une touche' })).toHaveCount(0)
   await verifierAccessibilite(page, 'fin du Duel du jour, sur ordinateur')
 
   // « joue sur ton téléphone » ouvre le QR code du jeu (#98) : au clavier, l'image chargée, l'adresse en clair,
