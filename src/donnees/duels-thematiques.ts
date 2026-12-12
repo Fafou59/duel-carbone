@@ -26,7 +26,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Robinet contre bouteille',
     accroche: "Le grand clash de l'eau. Cette fois, sous l'angle écologique.",
     texte:
-      "L'eau du robinet arrive par des canalisations déjà en place : 0,2 g de CO2e pour 1,5 L. En bouteille, presque tout vient de l'emballage (58 %) et du transport (36 %). Ce qui émet, c'est l'emballage et le transport.",
+      "L'eau du robinet arrive par des canalisations déjà en place : 0,2 g de CO2e pour 1,5 L. En bouteille, ce qui émet, c'est l'emballage et le transport.",
   },
   {
     a: 'mangue-avion',
@@ -35,16 +35,16 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Le match des mangues',
     accroche: "Le même fruit, arrivé à toi par l'eau ou par les airs ?",
     texte:
-      "Les deux mangues sont cultivées de la même façon : 60 g de CO2e chacune. Tout se joue pendant le voyage. Par avion, le transport pèse 4,6 kg, soit 98 % de l'empreinte ; par bateau, 189 g.",
+      "Les deux mangues sont cultivées de la même façon, 60 g de CO2e chacune. L'écart vient du voyage : par avion, le transport émet 4,6 kg, contre 189 g par bateau.",
   },
   {
     a: 'cafe',
     b: 'the',
     relu: 'ca435a77',
     titre: 'La pause boisson',
-    accroche: 'Deux boissons chaudes du matin : laquelle pèse le plus ?',
+    accroche: "Le match du réveil, mug contre mug.",
     texte:
-      "Chauffer l'eau pèse presque pareil pour les deux : moins de 3 g par mug. Tout l'écart vient d'avant : la plantation pèse 109 g pour un mug de café, contre 5,6 g pour un mug de thé, et l'emballage du café ajoute encore 32 g.",
+      "Chauffer l'eau ne compte presque pas, pour l'un comme pour l'autre. L'écart vient de la plantation : 109 g pour un mug de café, contre 5,6 g pour le thé. L'emballage du café ajoute encore 32 g.",
   },
   {
     a: 'crevettes',
@@ -53,7 +53,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Fruits de mer contre volaille',
     accroche: 'Même portion de 150 g : des crevettes ou un demi-magret de canard ?',
     texte:
-      "Au kilo, les crevettes émettent 20,3 kg de CO2e, plus de deux fois le canard (8,1 kg). L'essentiel se joue à l'étape agricole : 2,7 kg pour la portion de crevettes, soit 88 % de leur empreinte, contre 908 g pour le demi-magret.",
+      "Au kilo, les crevettes émettent 20,3 kg de CO2e, plus de deux fois le canard. Presque tout vient de l'étape agricole : 2,7 kg pour la portion, contre 908 g pour le demi-magret.",
   },
   {
     a: 'cabillaud',
@@ -63,7 +63,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Poisson ou viande ?',
     accroche: 'Un filet de cabillaud ou une côte de porc ?',
     texte:
-      "On imagine souvent le poisson plus léger que la viande. C'est vrai face au bœuf (28 kg de CO2e au kilo), mais pas toujours : au kilo, le cabillaud émet 12,1 kg, presque deux fois le porc (6,7 kg), et bien plus que le poulet (4,6 kg). L'essentiel vient de son étape de production (85 %). Tout dépend donc du poisson et de la viande qu'on compare.",
+      "Le poisson bat le bœuf (28 kg de CO2e au kilo), mais pas toutes les viandes. Au kilo, le cabillaud émet 12,1 kg, presque deux fois le porc, et bien plus que le poulet.",
   },
   {
     a: 'pizza',
@@ -73,16 +73,16 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Deux assiettes sans viande',
     accroche: 'Deux repas végétariens : une pizza quatre fromages, ou un repas type avec légumes, pain et dessert ?',
     texte:
-      "Le repas végétarien type de l'ADEME (légumes, 120 g de protéines animales hors viande, pain et dessert) émet 0,85 kg. La pizza quatre fromages, végétarienne elle aussi, émet {a} : plus qu'un repas avec du poulet (1,46 kg).",
+      "Le repas végétarien type (légumes, 120 g de protéines animales hors viande, pain et dessert) émet 0,85 kg de CO2e. La pizza quatre fromages, végétarienne aussi, émet {a} : plus qu'un repas avec du poulet (1,46 kg).",
   },
   {
     a: 'pain-au-chocolat',
     b: 'croissant',
     relu: '8a1a7616',
     titre: 'Croissant ou chocolatine ?',
-    accroche: 'Même pâte feuilletée, même poids : croissant ou pain au chocolat ?',
+    accroche: "Pain au chocolat ou chocolatine, on ne tranchera pas ici. Mais face au croissant ?",
     texte:
-      "La transformation, l'emballage et le transport pèsent presque pareil pour les deux viennoiseries. Tout l'écart se joue à l'étape agricole, celle des ingrédients : 380 g pour le pain au chocolat, contre 162 g pour le croissant.",
+      "La transformation, l'emballage et le transport émettent presque autant pour les deux viennoiseries. L'écart vient des ingrédients : 380 g pour le pain au chocolat, contre 162 g pour le croissant.",
   },
   {
     a: 'lait',
@@ -91,7 +91,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Vache ou soja ?',
     accroche: 'Au petit-déjeuner : un verre de lait de vache ou un verre de boisson au soja ?',
     texte:
-      "Hors étape agricole, les deux verres pèsent presque pareil : environ 85 g chacun pour la transformation, l'emballage, le transport et la distribution. Tout l'écart se joue à la ferme : 203 g pour le lait de vache (71 % de son empreinte), 22 g pour le soja.",
+      "Pour la transformation, l'emballage et le transport, les deux verres émettent environ 85 g chacun. L'écart vient de la ferme : 203 g pour le lait de vache, contre 22 g pour le soja.",
   },
   {
     a: 'poulet',
@@ -100,7 +100,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Nuggets végétaux contre poulet',
     accroche: 'Une portion de poulet, ou la même quantité de nuggets végétaux ?',
     texte:
-      "Les nuggets végétaux ne sont pas sans empreinte : leur étape agricole ne pèse que 31 %, mais la transformation, l'emballage et le transport ajoutent plus de 160 g. Pour le poulet, c'est l'étape agricole qui domine : 450 g, soit 66 % de son empreinte.",
+      "Pour les nuggets végétaux, la transformation, l'emballage et le transport émettent plus de 160 g, plus que les ingrédients. Pour le poulet, l'élevage domine : 450 g, 66 % de son empreinte.",
   },
   {
     a: 'repas-boeuf',
@@ -110,7 +110,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Bœuf ou poulet ?',
     accroche: "Deux assiettes du midi : l'une avec du bœuf, l'autre avec du poulet.",
     texte:
-      "Changer de viande suffit déjà à alléger beaucoup une assiette. Et sans viande, on descend encore : le repas végétarien type de l'ADEME émet 0,85 kg, près de six fois moins qu'avec du bœuf.",
+      "Passer du bœuf au poulet divise déjà l'empreinte de l'assiette par {rapport}. Sans viande, on descend encore : le repas végétarien type de l'ADEME émet 0,85 kg de CO2e, près de six fois moins qu'avec du bœuf.",
   },
   {
     a: 'repas-vegetarien',
@@ -120,7 +120,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Végétarien ou végétalien ?',
     accroche: 'Deux repas sans viande : végétarien ou végétalien ?',
     texte:
-      "Sans viande, l'empreinte d'un repas chute déjà : 0,85 kg pour un repas végétarien, contre 4,97 kg avec du bœuf. Retirer aussi les œufs et les produits laitiers fait encore gagner 0,31 kg : bien moins que de quitter le bœuf, mais plus du tiers du repas végétarien.",
+      "Un repas végétarien émet 0,85 kg de CO2e, contre 4,97 kg avec du bœuf. Retirer aussi les œufs et les produits laitiers fait gagner encore 0,31 kg, plus du tiers du repas végétarien.",
   },
 
   // ─── Transports ───
@@ -365,7 +365,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Le menu fast-food',
     accroche: "Dans ton menu, une canette de soda ou une petite bouteille d'eau ?",
     texte:
-      "À volume égal, le soda pèse {a}, l'eau en bouteille {b}. Pour l'eau, presque tout vient de la bouteille (58 %) et du transport (36 %). Le soda pèse aussi par son transport (42 %) et son emballage (28 %), mais ses ingrédients agricoles ajoutent 30 g. Et côté santé, l'eau l'emporte encore : les recommandations nutritionnelles conseillent de limiter les boissons sucrées.",
+      "À volume égal, le soda émet {a}, l'eau en bouteille {b}. Pour l'eau, presque tout vient de la bouteille et du transport. Le soda y ajoute 30 g d'ingrédients agricoles.",
   },
   {
     a: 'cheeseburger',
@@ -374,7 +374,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Le match des burgers',
     accroche: 'Deux burgers de 200 g : un cheeseburger, ou un burger végétarien ?',
     texte:
-      "Après la ferme, les deux burgers pèsent presque pareil : transformation, emballage et transport font environ 290 g chacun. Tout l'écart se joue à l'étape agricole, celle des ingrédients : 3,5 kg pour le cheeseburger (92 % de son empreinte), contre 246 g pour le burger végétarien. Au total, {a} contre {b}.",
+      "Transformation, emballage et transport émettent environ 290 g pour chacun des deux burgers. À la ferme, rien à voir : 3,5 kg pour les ingrédients du cheeseburger, contre 246 g pour le burger végétarien.",
   },
   // La dernière phrase, sur l'alcool, sort des données ADEME à la demande de Fabien (aucun chiffre).
   {
@@ -384,7 +384,7 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     titre: 'Un demi ou un verre de vin ?',
     accroche: "À l'apéro : un demi de bière, ou un verre de vin ?",
     texte:
-      "Au litre, la bière et le vin se valent presque : 1,35 kg de CO2e pour la bière, 1,27 kg pour le vin. Tout est une histoire de quantité : un demi (25 cl), c'est deux fois un verre de vin standard (12,5 cl). Quoi qu'il en soit, n'oublie pas : l'abus d'alcool est dangereux pour la santé.",
+      "Au litre, la bière et le vin émettent presque autant, environ 1,3 kg de CO2e. L'écart vient de la quantité : un demi (25 cl), c'est deux verres de vin standard (12,5 cl). L'abus d'alcool est dangereux pour la santé.",
   },
   {
     a: 'paris-marseille-avion',
