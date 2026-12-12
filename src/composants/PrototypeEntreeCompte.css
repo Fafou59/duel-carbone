@@ -142,6 +142,27 @@
   line-height: 1.1;
 }
 
+/* Pendant un duel, sur un petit écran : la croix et l'icône seule, serrées, pour tenir à 320 px. */
+@media (max-width: 419px) {
+  .pec-droite:has(.pec-c--en-duel) {
+    gap: 0;
+  }
+
+  .pec-droite:has(.pec-c--en-duel) .entete__quitter {
+    width: 40px;
+    margin-right: 0;
+  }
+
+  .pec-c--en-duel {
+    min-width: 40px;
+    align-content: center;
+  }
+
+  .pec-c--en-duel .pec-c__legende {
+    display: none;
+  }
+}
+
 /* --- D : le lien, sur l'accueil --- */
 .pec-d {
   display: inline-flex;

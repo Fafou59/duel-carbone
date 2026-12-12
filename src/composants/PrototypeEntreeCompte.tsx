@@ -80,7 +80,7 @@ function BusteFluent() {
 
 // --- Les variantes ---
 
-type Etat = { connecte: boolean; initiale: string; surLaPage: boolean }
+type Etat = { connecte: boolean; initiale: string; surLaPage: boolean; enDuel: boolean }
 
 /** A : une pilule bordée, icône et texte ; sous 420 px de large, le texte disparaît et il reste un rond. */
 function VarianteA({ connecte, surLaPage }: Etat) {
@@ -115,10 +115,10 @@ function VarianteB({ connecte, initiale, surLaPage }: Etat) {
 }
 
 /** C : l'icône au-dessus d'une légende courte ; connecté, une pastille verte sur l'icône. */
-function VarianteC({ connecte, surLaPage }: Etat) {
+function VarianteC({ connecte, surLaPage, enDuel }: Etat) {
   return (
     <a
-      className={`pec-c${connecte ? ' pec-c--connecte' : ''}`}
+      className={`pec-c${connecte ? ' pec-c--connecte' : ''}${enDuel ? ' pec-c--en-duel' : ''}`}
       href={ADRESSES.compte}
       aria-label={connecte ? 'Mon compte' : 'Retrouver ma progression'}
       aria-current={surLaPage ? 'page' : undefined}
@@ -163,8 +163,8 @@ export function DroiteDeLEntete({ variante, simuleConnecte, compte, relie, croix
   const visible = vraimentConnecte || Boolean(compte?.cleDeSite)
   const connecte = vraimentConnecte || (simuleConnecte && compte !== null)
   const adresse = compte?.connecte ? compte.adresse : 'joueur@exemple.fr'
-  const etat: Etat = { connecte, initiale: adresse.charAt(0).toUpperCase(), surLaPage: surLaPageDuCompte }
   const enDuel = croix !== null
+  const etat: Etat = { connecte, initiale: adresse.charAt(0).toUpperCase(), surLaPage: surLaPageDuCompte, enDuel }
 
   let entree: ReactNode = null
   if (visible) {
