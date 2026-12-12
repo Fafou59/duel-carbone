@@ -5,6 +5,8 @@ import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
 import { moinsEmetteur, plusEmetteur } from '../../domaine/duel.ts'
 import { hasardReproductible } from '../../domaine/hasard.ts'
 import { lignesDeSurvie, reprendreSurvie, tirerDuelDeSurvie, type DuelDeSurvie, type TourDesBoss } from '../../domaine/survie.ts'
+import type { EtatDuCompte } from '../../navigateur/compte.ts'
+import { ContexteDuCompte } from '../../navigateur/invitation-compte.ts'
 import type { ResultatPartage } from '../../navigateur/partager.ts'
 import { FinSurvie } from './FinSurvie.tsx'
 
@@ -63,5 +65,38 @@ describe("La fin de la Survie : le Duel qui t'a eu", () => {
     // À l'écran : le numéro et l'équation, sans phrase visible.
     expect(caseRatee.querySelector('.visuellement-cache')).toHaveTextContent(`${rate.plus.titre} émet`)
     expect(caseRatee).toHaveAccessibleName(expect.stringMatching(new RegExp(`Duel 8 *: ${rate.plus.titre} émet .*Revoir l'explication\.$`)))
+  })
+})
+
+describe('La fin de la Survie : garder son record avec un compte (ADR 0009)', () => {
+  const SANS_COMPTE = { connecte: false, cleDeSite: null } as const
+  const finir = (ancienRecord: number | null, etat: EtatDuCompte | null = SANS_COMPTE) =>
+    render(
+      <ContexteDuCompte.Provider value={etat}>
+        <FinSurvie refTitre={() => {}} lignes={lignesDeTest()} ancienRecord={ancienRecord} onRejouer={() => {}} />
+      </ContexteDuCompte.Provider>,
+    )
+  const invitation = () => screen.queryByRole('region', { name: 'Garde ton record' })
+
+  it('à chaque record battu, tant que l’appareil n’a pas de compte', () => {
+    finir(5).unmount()
+    finir(6)
+    expect(invitation()).toBeInTheDocument()
+  })
+
+  it("rien sans record battu, à la première Survie, avec le Compte fermé, connecté, ou après « Non merci »", () => {
+    finir(7).unmount() // 7 duels : égaler n'est pas battre
+    expect(invitation()).not.toBeInTheDocument()
+    finir(null).unmount()
+    expect(invitation()).not.toBeInTheDocument()
+    finir(3, null).unmount()
+    expect(invitation()).not.toBeInTheDocument()
+    finir(3, { connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: null }).unmount()
+    expect(invitation()).not.toBeInTheDocument()
+    finir(3)
+    fireEvent.click(screen.getByRole('button', { name: 'Non merci' }))
+    expect(invitation()).not.toBeInTheDocument()
+    finir(4)
+    expect(invitation()).not.toBeInTheDocument()
   })
 })

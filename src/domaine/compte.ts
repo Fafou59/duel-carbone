@@ -39,6 +39,11 @@ export const COMPTE = {
    * les demande), mais Scaleway les facture : au-delà, ils partent les matins suivants, et la suppression attend.
    */
   avisParMatin: 100,
+  /**
+   * La série (en jours) à partir de laquelle la fin du Duel du jour invite à créer un Compte, une seule fois : assez
+   * pour que le joueur tienne à sa série, assez tôt pour qu'il ne la perde pas en changeant d'appareil.
+   */
+  serieDInvitation: 3,
 } as const
 
 /** Une adresse e-mail fait au plus 254 caractères (RFC 5321) : au-delà, ce n'en est pas une. */

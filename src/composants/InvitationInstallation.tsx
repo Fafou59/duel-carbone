@@ -9,9 +9,27 @@ import {
   type Situation,
 } from '../navigateur/installation.ts'
 import { ETAPES } from './etapes-installation.ts'
+import { ADRESSES } from '../navigateur/adresse.ts'
+import { sansCompte, useEtatDuCompte } from '../navigateur/invitation-compte.ts'
 import { stockageDuNavigateur } from '../navigateur/memoire.ts'
 import { mesurer as mesurerPourDeVrai, type Evenement } from '../navigateur/mesure.ts'
 import './InvitationInstallation.css'
+
+/**
+ * Sur iPhone et iPad, le jeu installé ne partage pas la mémoire du navigateur : il repart d'une progression vide.
+ * Quand le Compte est ouvert et que cet appareil n'y est pas connecté, on le dit avant d'installer, pour que le
+ * joueur se connecte d'abord et retrouve sa progression dans le jeu installé. Rien sinon (Compte fermé, Android, PC).
+ */
+export function AvertissementIphone({ situation }: { situation: Situation }) {
+  const etat = useEtatDuCompte()
+  if (!sansCompte(etat) || (situation !== 'safari-ios' && situation !== 'ios-autre')) return null
+  return (
+    <p className="installation__avertissement">
+      Installer le jeu le sépare de {situation === 'safari-ios' ? 'Safari' : 'ton navigateur'} :{' '}
+      <a href={ADRESSES.compte}>connecte-toi d'abord</a> pour garder ta progression.
+    </p>
+  )
+}
 
 type PropsVue = {
   situation: Situation
@@ -103,6 +121,7 @@ export function InvitationInstallationVue({ situation, installer, onEcarter, mes
     <section className="installation" aria-labelledby="installation-titre">
       <h3 id="installation-titre">Reviens demain en un geste</h3>
       <p>Installe Duel Carbone sur ton écran d'accueil : le Duel du jour t'y attendra, même hors ligne.</p>
+      <AvertissementIphone situation={situation} />
       <div className="installation__actions">
         {etapes ? (
           <button
@@ -229,10 +248,13 @@ export function GuideInstallation() {
     )
   }
   return (
-    <ol className="installation__etapes">
-      {ETAPES[situation].map((etape) => (
-        <li key={etape}>{etape}</li>
-      ))}
-    </ol>
+    <>
+      <AvertissementIphone situation={situation} />
+      <ol className="installation__etapes">
+        {ETAPES[situation].map((etape) => (
+          <li key={etape}>{etape}</li>
+        ))}
+      </ol>
+    </>
   )
 }

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CommeToi } from '../../composants/CommeToi.tsx'
 import { Conseil } from '../../composants/Conseil.tsx'
 import { Icone } from '../../composants/Icone.tsx'
+import { InvitationCompte } from '../../composants/InvitationCompte.tsx'
 import { PanneauDuel } from '../../composants/PanneauDuel.tsx'
 import { Recapitulatif } from '../../composants/Recapitulatif.tsx'
 import type { ConseilAffiche } from '../../domaine/conseils.ts'
@@ -18,6 +19,7 @@ import { texteDePartageDeSurvie } from '../../domaine/partage.ts'
 import type { LigneRecapitulatif } from '../../domaine/recapitulatif.ts'
 import { estBoss } from '../../domaine/survie.ts'
 import { enDuels, messageDeFinDeSurvie, texteDuRecord } from '../../domaine/survie-phrases.ts'
+import { useInvitationAuCompte } from '../../navigateur/invitation-compte.ts'
 import { partager, type ResultatPartage } from '../../navigateur/partager.ts'
 import '../EcranFin.css'
 
@@ -53,6 +55,10 @@ export function FinSurvie({
   const [rateOuvert, setRateOuvert] = useState(false)
   const caseRatee = useRef<HTMLButtonElement>(null)
   const replie = lignes.length > DUELS_VISIBLES && !deplie
+  // Un record battu, sur un appareil sans Compte (le Compte ouvert) : l'invitation à le garder, à chaque nouveau
+  // record, jusqu'à « Non merci » (ADR 0009, « Les droits et les invitations »).
+  const recordBattu = ancienRecord !== null && score > ancienRecord
+  const invitationAuCompte = useInvitationAuCompte('survie', recordBattu)
 
   // Le texte partagé, et le résultat du dernier partage : une confirmation, ou le texte si la copie a échoué.
   const texte = texteDePartageDeSurvie(score)
@@ -136,6 +142,8 @@ export function FinSurvie({
           </>
         )}
       </div>
+
+      {invitationAuCompte.visible && <InvitationCompte ou="survie" onEcarter={invitationAuCompte.ecarter} />}
 
       {conseilAffiche && <Conseil conseil={conseilAffiche} />}
 

@@ -37,6 +37,14 @@
   display: none;
 }
 
+/* Sur iPhone, avant d'installer : se connecter d'abord (le jeu installé ne partage pas la mémoire de Safari). Un
+   filet sur le côté, sans couleur d'alerte : un conseil, pas une erreur. */
+.installation__avertissement {
+  padding-left: 10px;
+  border-left: 4px solid var(--ligne);
+  font-weight: 600;
+}
+
 /* Sur ordinateur : une simple ligne discrète, sous les actions de fin. */
 .installation-ligne {
   margin: 0 0 8px;
