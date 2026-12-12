@@ -30,6 +30,7 @@ import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
 import { serveurDuCompte, type EtatDuCompte, type ServeurDuCompte } from './navigateur/compte.ts'
 import { creerSynchronisation } from './navigateur/synchronisation.ts'
 import { ContexteDuCompte } from './navigateur/invitation-compte.ts'
+import { EntreeDuCompte } from './composants/EntreeDuCompte.tsx'
 
 import { IMPACT_CO2_DOC } from './liens.ts'
 import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
@@ -76,7 +77,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const [serveur] = useState(() => serveurFourni ?? serveurDuRang())
   const [serveurCompte] = useState(() => compteFourni ?? serveurDuCompte())
   // Le Compte : null tant que le serveur n'a pas dit qu'il est ouvert (et pour toujours s'il est fermé, ou hors
-  // ligne). L'accueil n'affiche « Retrouver ma progression » qu'une fois la réponse arrivée : jamais de fenêtre.
+  // ligne). L'en-tête n'affiche « Retrouver ma progression » qu'une fois la réponse arrivée : jamais de fenêtre.
   const [compte, setCompte] = useState<EtatDuCompte | null>(null)
   const [synchronisation] = useState(() => creerSynchronisation(serveurCompte, memoire))
   // Les derniers Effectifs reçus du serveur du Rang du jour, et le jour auquel ils se rapportent.
@@ -166,7 +167,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       // Sans nouvelle du serveur (hors ligne au lancement), un appareil déjà relié à un Compte essaie quand même.
       if (!(etat ? etat.connecte : memoire.repereDuCompte() !== null)) return
       const resultat = await synchronisation.synchroniser()
-      // Déconnecté depuis un autre appareil : l'accueil propose de nouveau « Retrouver ma progression ».
+      // Déconnecté depuis un autre appareil : l'en-tête propose de nouveau « Retrouver ma progression ».
       if (resultat === 'deconnecte') setCompte((c) => c && { connecte: false, cleDeSite: c.cleDeSite })
       else if (resultat !== null && resultat !== 'autre-compte') relireLaProgression()
     },
@@ -550,8 +551,9 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               Duel Carbone
             </a>
           </h1>
-          {/* Pendant les Duels seulement (pas sur l'écran de fin) : une croix discrète pour revenir à l'accueil. */}
-          {enDuel && (
+          {/* Pendant les Duels seulement (pas sur l'écran de fin) : une croix discrète pour revenir à l'accueil. Elle
+              prend la place de l'entrée du Compte, qui revient dès la fin de la Partie. */}
+          {enDuel ? (
             <button
               type="button"
               className="entete__quitter"
@@ -560,6 +562,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
             >
               ✕
             </button>
+          ) : (
+            <EntreeDuCompte compte={compte} relie={memoire.repereDuCompte() !== null} surLaPage={page === 'compte'} />
           )}
         </header>
         <main>
@@ -603,8 +607,6 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 onPartieLibre={lancerPartie}
                 onRevoir={lancerPartieDuJour}
                 onTutoriel={() => setTutoriel(true)}
-                compte={compte}
-                relieAUnCompte={memoire.repereDuCompte() !== null}
                 survie={survie}
                 termineAilleurs={termineAilleurs && situation === 'aujourdhui'}
               />
