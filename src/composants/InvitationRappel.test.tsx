@@ -38,7 +38,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('La carte « Ne rate pas le Duel de demain » (Rappel du matin, ADR 0008)', () => {
   it('propose le Rappel, et le compte', async () => {
     const mesurer = await afficher(fauxService())
-    expect(carte()).toHaveTextContent("Chaque jour à 7 h, le rappel du matin t'annonce le nouveau duel par une notification.")
+    expect(carte()).toHaveTextContent("Chaque jour à 7 h, une notification t'annonce le nouveau duel.")
     expect(screen.getByRole('button', { name: 'Activer le rappel' })).toBeInTheDocument()
     expect(mesurer).toHaveBeenCalledWith('notifications/proposees')
   })

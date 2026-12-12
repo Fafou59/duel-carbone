@@ -76,7 +76,7 @@ describe('Fin de Partie libre : cap sur le Duel du jour', () => {
 
   it("propose d'abord le Duel du jour s'il n'est pas encore joué, puis « Rejouer »", () => {
     const { onJouer } = finLibre('aJouer')
-    expect(screen.getByText('Échauffement terminé : place au Duel du jour !')).toBeInTheDocument()
+    expect(screen.getByText("Échauffement terminé. Le Duel du jour t'attend !")).toBeInTheDocument()
     expect(boutons().map((b) => b.textContent)).toEqual([
       'Jouer le Duel du jour n° 12',
       'Rejouer',
@@ -121,6 +121,17 @@ describe('Fin du Duel du jour : cap sur le partage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Duel Carbone du jour n° 12' })).toBeInTheDocument()
     expect(screen.getByText(/Série : 3 jours d'affilée/)).toBeInTheDocument()
     expect(screen.getByText(/Prochain Duel du jour dans/)).toBeInTheDocument()
+  })
+
+  it('montre le Rang sous le score quand il donne un chiffre, jamais son encouragement, qui redirait le message', () => {
+    const { rerender } = render(
+      <EcranFin lignes={LIGNES} score={0} total={10} onRejouer={vi.fn()} onPartager={vi.fn()} partieDuJour={{ numero: 12, serie: 0, rang: { type: 'encouragement' } }} />,
+    )
+    expect(screen.queryByText(/Revanche demain/)).not.toBeInTheDocument()
+    rerender(
+      <EcranFin lignes={LIGNES} score={7} total={10} onRejouer={vi.fn()} onPartager={vi.fn()} partieDuJour={{ numero: 12, serie: 0, rang: { type: 'pourcentage', pourcentage: 72 } }} />,
+    )
+    expect(screen.getByText(/mieux ou autant que 72/)).toBeInTheDocument()
   })
 
   it('met « Défier mes proches » en premier, avec le texte du jour : accroche, score et grille', () => {

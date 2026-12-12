@@ -73,7 +73,7 @@ export function phraseDuRang(rang: RangDuJour): string {
         ? "Sans-faute ! Personne d'autre n'y est arrivé aujourd'hui, pour l'instant."
         : `Sans-faute, comme ${pourcent(rang.pourcentage)} des joueurs jusqu'ici.`
     case 'encouragement':
-      return "Chaque duel raté t'en apprend un peu plus. Revanche demain !"
+      return "Aujourd'hui, les pièges ont gagné. Revanche demain !"
   }
 }
 

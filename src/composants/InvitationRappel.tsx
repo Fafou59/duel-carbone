@@ -145,8 +145,8 @@ export function InvitationRappelVue({ rappel, situation, onEcarter, mesurer, aid
       <section className="installation" aria-labelledby="rappel-titre">
         <h3 id="rappel-titre">Ne rate pas le duel de demain</h3>
         <p>
-          Pour recevoir le rappel du matin, chaque jour à 7 h, installe d'abord Duel Carbone sur ton écran d'accueil, puis
-          ouvre-le depuis là : le jeu te le proposera.
+          Le rappel du matin arrive par notification, chaque jour à 7 h. Pour le recevoir, installe d'abord Duel Carbone sur
+          ton écran d'accueil, puis ouvre-le depuis là.
         </p>
         <div className="installation__actions">
           <button type="button" className="bouton" aria-expanded={deplie} aria-controls={idEtapes} onClick={basculer}>
@@ -167,7 +167,7 @@ export function InvitationRappelVue({ rappel, situation, onEcarter, mesurer, aid
     <section className="installation" aria-labelledby="rappel-titre">
       <h3 id="rappel-titre">Ne rate pas le duel de demain</h3>
       {rappel.etat !== 'actif' && (
-        <p>Chaque jour à 7 h, le rappel du matin t'annonce le nouveau duel par une notification. Rien d'autre, et tu l'arrêtes quand tu veux.</p>
+        <p>Chaque jour à 7 h, une notification t'annonce le nouveau duel. Une seule, et tu l'arrêtes quand tu veux.</p>
       )}
       <div role="status" className="rappel__message">
         <Message rappel={rappel} aide={aide} />

@@ -53,8 +53,8 @@ export function recapitulatif(etat: EtatPartie): LigneRecapitulatif[] {
  */
 export function messageDeScore(score: number, total: number): string {
   const part = score / total
-  if (part >= 0.9) return 'Du grand art ! Tu connais tes ordres de grandeur. 🏆'
+  if (part >= 0.9) return 'Du grand art ! Tu pourrais animer la prochaine séance. 🏆'
   if (part >= 0.7) return 'Très bien joué !'
   if (part >= 0.5) return 'Pas mal ! Quelques pièges ont fait mouche.'
-  return 'Les chiffres surprennent souvent : rejoue pour les apprivoiser !'
+  return 'Coriace, ce carbone ! La prochaine sera meilleure.'
 }
