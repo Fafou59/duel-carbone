@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { enMinuscule, formaterDate, formaterEmpreinte, formaterMultiple, formaterRapport, queDevant } from './format.ts'
+import {
+  enMinuscule,
+  formaterDate,
+  formaterEmpreinte,
+  formaterMultiple,
+  formaterRapport,
+  formaterRapportEnCours,
+  queDevant,
+} from './format.ts'
 
 describe("Mise en forme d'une empreinte carbone", () => {
   it('affiche en grammes sous 1 kg, sans décimale', () => {
@@ -71,6 +79,21 @@ describe("Mise en forme d'un Rapport", () => {
   it('garde une décimale sous ×10', () => {
     expect(formaterRapport(1.587)).toBe('×1,6')
     expect(formaterRapport(3)).toBe('×3')
+  })
+})
+
+describe('Un Rapport qui défile vers sa valeur', () => {
+  it('garde les décimales de la valeur finale, pour ne jamais changer de largeur', () => {
+    expect(formaterRapportEnCours(1, 3.4)).toBe('×1,0')
+    expect(formaterRapportEnCours(2.26, 3.4)).toBe('×2,3')
+    expect(formaterRapportEnCours(1, 140)).toBe('×1')
+    expect(formaterRapportEnCours(57.6, 140)).toBe('×58')
+    expect(formaterRapportEnCours(2.5, 3)).toBe('×3')
+  })
+
+  it("s'arrête sur la valeur finale, telle qu'elle s'affiche ensuite", () => {
+    for (const final of [1.587, 3, 9.96, 10.8, 370.1, 1234])
+      expect(formaterRapportEnCours(final, final)).toBe(formaterRapport(final))
   })
 })
 

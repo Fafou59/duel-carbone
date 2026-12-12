@@ -43,6 +43,26 @@ describe('Écran de fin de Partie', () => {
     expect(screen.getByText('Très bien joué !')).toBeInTheDocument()
   })
 
+  it("garde le score lisible en entier pendant qu'il monte de 0 à sa valeur, puis ne garde que lui", async () => {
+    const { container } = afficher()
+    const bloc = container.querySelector('.fin__score')
+    // Le texte final (lu par les lecteurs d'écran), et par-dessus le nombre qui monte, caché d'eux.
+    expect(screen.getByText('7')).not.toHaveAttribute('aria-hidden')
+    expect(bloc?.querySelector('[aria-hidden="true"]')).toHaveTextContent('0')
+    await waitFor(() => expect(bloc).toHaveTextContent(/^7\/10$/))
+  })
+
+  it("affiche le score d'un coup si le joueur a demandé à réduire les animations", () => {
+    vi.stubGlobal('matchMedia', (requete: string) => ({ matches: requete.includes('reduce') }))
+    try {
+      const { container } = afficher()
+      expect(container.querySelector('.fin__score')).toHaveTextContent(/^7\/10$/)
+      expect(container.querySelector('.fin')).not.toHaveClass('fin--anime')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('« Rejouer » lance une nouvelle Partie', () => {
     const onRejouer = vi.fn()
     afficher(onRejouer)

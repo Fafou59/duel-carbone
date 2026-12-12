@@ -201,3 +201,152 @@
     content: ' ✨' / '';
   }
 }
+
+/*
+ * Les animations d'un Duel (durées : animations-partie.ts ; choisies sur prototype, variante D) :
+ * - à l'arrivée, les deux cartes glissent de chaque côté, puis le « VS » frappe au centre ;
+ * - à la révélation, les deux empreintes et le ×N apparaissent dès le choix (le ×N défile : NombreQuiDefile) ; le
+ *   bon Geste s'allume un peu après (--allumage), et jusque-là ni contour ni étiquette ne trahissent la réponse ;
+ * - une mauvaise réponse fait trembler la carte choisie ;
+ * - le verdict, puis l'explication, arrivent après l'allumage : sur grand écran, l'explication est visible sous les
+ *   cartes et donnerait la réponse avant lui.
+ * Sans animation si le joueur a demandé à son appareil de les réduire : tout s'affiche d'un coup.
+ */
+.duel {
+  /* Même valeur que ALLUMAGE_MS (animations-partie.ts). */
+  --allumage: 0.45s;
+}
+
+/*
+ * Ni la carte qui arrive de la droite, ni celle qui tremble ou fait un bond ne doivent dépasser du bord de l'écran :
+ * sur téléphone, la page s'élargirait un instant et le navigateur la recentrerait (tout ce qui est centré à l'écran,
+ * comme « Dernier duel », glissait alors depuis le coin bas-droit). Les cartes sont donc coupées à 14 px de leur bord,
+ * assez loin pour garder leur halo et leur contour de focus. « clip » coupe sans rendre la zone défilante.
+ */
+.duel__cartes {
+  margin-inline: -14px;
+  padding-inline: 14px;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .duel--question .duel__cartes > .carte:first-child {
+    animation: duel-entre-gauche 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .duel--question .duel__cartes > .carte:last-child {
+    animation: duel-entre-droite 0.45s 0.08s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .duel--question .duel__vs {
+    animation: duel-frappe 0.5s 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  .duel--revele .carte__valeur {
+    animation: duel-surgit 0.4s 0.05s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  }
+
+  .duel--revele .carte__etiquette {
+    animation: duel-apparait 0.3s var(--allumage) both;
+  }
+
+  .duel--revele .carte--plus-emetteur {
+    animation: duel-allume 0.8s var(--allumage) ease-out backwards;
+  }
+
+  /* Le bon choix du joueur : la carte s'allume et fait un petit bond (CarteGeste.css), pendant l'éclat de confettis. */
+  .duel--revele .carte--plus-emetteur.carte--bon-choix {
+    animation:
+      duel-allume 0.8s var(--allumage) ease-out backwards,
+      bond 0.5s var(--allumage) cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+  }
+
+  .duel--revele .carte--mauvais-choix {
+    animation:
+      duel-rougit 0.6s var(--allumage) backwards,
+      duel-tremble 0.45s var(--allumage);
+  }
+
+  .duel__verdict {
+    animation: duel-apparait 0.4s calc(var(--allumage) + 0.3s) both;
+  }
+
+  .duel__explication {
+    animation: duel-apparait 0.5s calc(var(--allumage) + 0.5s) both;
+  }
+}
+
+@keyframes duel-entre-gauche {
+  from {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+}
+
+@keyframes duel-entre-droite {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+
+@keyframes duel-frappe {
+  from {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes duel-surgit {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes duel-apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Le contour reste neutre jusqu'à l'allumage (la valeur de départ tient pendant l'attente : « backwards »). */
+@keyframes duel-allume {
+  from {
+    border-color: var(--ligne);
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  40% {
+    border-color: var(--bon);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--bon) 40%, transparent);
+  }
+}
+
+@keyframes duel-rougit {
+  from {
+    border-color: var(--ligne);
+  }
+}
+
+@keyframes duel-tremble {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}

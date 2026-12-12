@@ -1,15 +1,18 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GESTES_CALCULES } from '../donnees/index.ts'
 import { plusEmetteur, moinsEmetteur } from '../domaine/duel.ts'
 import { hasardReproductible } from '../domaine/hasard.ts'
 import { genererPartie } from '../domaine/generateur.ts'
-import { PROTECTION_DU_FOND_MS } from '../composants/AnnonceThematique.tsx'
+import { AFFILEE_MINIMUM, ALLUMAGE_MS, DERNIER_DUEL_MS } from './animations-partie.ts'
 import { EcranPartie } from './EcranPartie.tsx'
 import { contenant } from '../test/texte.ts'
 
 // Une Partie reproductible : toujours les mêmes 10 Duels, tirés avec la graine 3.
 const DUELS = genererPartie({ gestes: GESTES_CALCULES, hasard: hasardReproductible(3) })
+
+/** Le score de l'en-tête (« Score : 3 », le nombre à part, pour son bond). */
+const score = () => screen.getByText(/^Score :/)
 
 /** Joue un Duel comme un joueur : clique sur une carte, puis sur le bouton de suite. */
 const jouerDuel = (index: number, bien: boolean) => {
@@ -24,7 +27,7 @@ describe('Une Partie de 10 Duels', () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     expect(screen.getByText('facile')).toBeInTheDocument()
-    expect(screen.getByText('Score : 0')).toBeInTheDocument()
+    expect(score()).toHaveTextContent('Score : 0')
   })
 
   it('propose « Duel suivant » seulement après le choix', () => {
@@ -38,7 +41,7 @@ describe('Une Partie de 10 Duels', () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     jouerDuel(0, true)
     expect(screen.getByText('Duel 2/10')).toBeInTheDocument()
-    expect(screen.getByText('Score : 1')).toBeInTheDocument()
+    expect(score()).toHaveTextContent('Score : 1')
     expect(screen.getByRole('button', { name: contenant(DUELS[1].a.titre) })).toBeEnabled()
   })
 
@@ -172,24 +175,15 @@ describe('Un Duel thématique dans la Partie', () => {
     expect(annonce.queryByText(TEXTES.texte)).not.toBeInTheDocument()
   })
 
-  it('ne se ferme pas sur un toucher du fond pendant son apparition (un doigt encore en route vers les cartes)', () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    try {
-      render(<EcranPartie duels={AVEC_THEMATIQUE} onRejouer={() => {}} />)
-      jouerDuel(0, true)
-      jouerDuel(1, true)
-      const annonce = screen.getByRole('dialog', { name: 'Duel thématique' })
-      // Juste après l'ouverture, un toucher sur le fond est ignoré : l'annonce reste.
-      vi.advanceTimersByTime(300)
-      fireEvent.click(annonce)
-      expect(annonce).toHaveAttribute('open')
-      // Une fois la carte bien visible, toucher le fond la ferme, comme prévu.
-      vi.advanceTimersByTime(PROTECTION_DU_FOND_MS)
-      fireEvent.click(annonce)
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    } finally {
-      vi.useRealTimers()
-    }
+  it("prend tout l'écran, comme le Boss : un toucher ne la ferme pas (un doigt encore en route vers les cartes)", () => {
+    render(<EcranPartie duels={AVEC_THEMATIQUE} onRejouer={() => {}} />)
+    jouerDuel(0, true)
+    jouerDuel(1, true)
+    const annonce = screen.getByRole('dialog', { name: 'Duel thématique' })
+    fireEvent.click(annonce)
+    expect(annonce).toHaveAttribute('open')
+    fireEvent.click(screen.getByRole('button', { name: 'Au duel !' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('explique le piège après la réponse, avec son texte rédigé à la main', () => {
@@ -229,7 +223,7 @@ describe('La Partie du jour : reprise, mémoire de chaque réponse, fin sans « 
     const dejaDonnees = [plusEmetteur(DUELS[0]).id, moinsEmetteur(DUELS[1]).id, plusEmetteur(DUELS[2]).id]
     render(<EcranPartie duels={DUELS} reponsesInitiales={dejaDonnees} onRejouer={() => {}} />)
     expect(screen.getByText('Duel 4/10')).toBeInTheDocument()
-    expect(screen.getByText('Score : 2')).toBeInTheDocument()
+    expect(score()).toHaveTextContent('Score : 2')
   })
 
   it("signale chaque réponse dès qu'elle est donnée, pour pouvoir reprendre plus tard", () => {
@@ -260,5 +254,80 @@ describe('La Partie du jour : reprise, mémoire de chaque réponse, fin sans « 
     expect(screen.getByText(/Série : 3 jours/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Les animations de la Partie', () => {
+  const choisirBien = (index: number) =>
+    fireEvent.click(screen.getByRole('button', { name: contenant(plusEmetteur(DUELS[index]).titre) }))
+  const reduireLesAnimations = () =>
+    vi.stubGlobal('matchMedia', (requete: string) => ({ matches: requete.includes('reduce') }))
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it("compte le point dans l'en-tête quand le bon Geste s'allume, pas avant : il ne trahit pas la réponse", () => {
+    vi.useFakeTimers()
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    choisirBien(0)
+    expect(score()).toHaveTextContent('Score : 0')
+    act(() => vi.advanceTimersByTime(ALLUMAGE_MS))
+    expect(score()).toHaveTextContent('Score : 1')
+  })
+
+  it('compte le point tout de suite si le joueur a demandé à réduire les animations', () => {
+    reduireLesAnimations()
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    choisirBien(0)
+    expect(score()).toHaveTextContent('Score : 1')
+  })
+
+  it(`encourage à partir de ${AFFILEE_MINIMUM} bonnes réponses d'affilée`, () => {
+    vi.useFakeTimers()
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    jouerDuel(0, true)
+    choisirBien(1)
+    act(() => vi.advanceTimersByTime(ALLUMAGE_MS))
+    expect(screen.queryByText(/d'affilée/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
+    choisirBien(2)
+    expect(screen.queryByText(/d'affilée/)).not.toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(ALLUMAGE_MS))
+    expect(screen.getByText("🔥 3 d'affilée !")).toBeInTheDocument()
+    // Une erreur remet le compte à zéro.
+    fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
+    fireEvent.click(screen.getByRole('button', { name: contenant(moinsEmetteur(DUELS[3]).titre) }))
+    act(() => vi.advanceTimersByTime(ALLUMAGE_MS))
+    expect(screen.queryByText(/d'affilée/)).not.toBeInTheDocument()
+  })
+
+  it('annonce le dernier duel en arrivant au 10e, le temps de son animation', () => {
+    vi.useFakeTimers()
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    for (let i = 0; i < 8; i++) jouerDuel(i, true)
+    expect(screen.queryByText('Dernier duel')).not.toBeInTheDocument()
+    jouerDuel(8, true)
+    expect(screen.getByText('Dernier duel')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(DERNIER_DUEL_MS))
+    expect(screen.queryByText('Dernier duel')).not.toBeInTheDocument()
+  })
+
+  it("n'annonce pas le dernier duel s'il est thématique (il a déjà son annonce), ni sans animations", () => {
+    const avecDernierThematique = DUELS.map((duel, i) =>
+      i === 9 ? { ...duel, thematique: { titre: 'Un titre', accroche: 'Une accroche', texte: 'Un texte' } } : duel,
+    )
+    const { unmount } = render(<EcranPartie duels={avecDernierThematique} onRejouer={() => {}} />)
+    for (let i = 0; i < 9; i++) jouerDuel(i, true)
+    expect(screen.getByRole('dialog', { name: 'Duel thématique' })).toBeInTheDocument()
+    expect(screen.queryByText('Dernier duel')).not.toBeInTheDocument()
+    unmount()
+
+    reduireLesAnimations()
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    for (let i = 0; i < 9; i++) jouerDuel(i, true)
+    expect(screen.getByText('Duel 10/10')).toBeInTheDocument()
+    expect(screen.queryByText('Dernier duel')).not.toBeInTheDocument()
   })
 })

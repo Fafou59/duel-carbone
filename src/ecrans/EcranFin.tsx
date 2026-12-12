@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { CompteARebours } from '../composants/CompteARebours.tsx'
 import { Conseil } from '../composants/Conseil.tsx'
+import { lancerEclat } from '../composants/eclat.ts'
 import { InvitationCompte } from '../composants/InvitationCompte.tsx'
 import { InvitationInstallation } from '../composants/InvitationInstallation.tsx'
 import { InvitationRappel } from '../composants/InvitationRappel.tsx'
+import { NombreQuiDefile } from '../composants/NombreQuiDefile.tsx'
 import { Recapitulatif } from '../composants/Recapitulatif.tsx'
 import { RangDuJour } from '../composants/RangDuJour.tsx'
 import { COMPTE } from '../domaine/compte.ts'
@@ -19,6 +21,8 @@ import { CommeToi } from '../composants/CommeToi.tsx'
 import { fabriquerImageDePartage } from '../navigateur/image-de-partage.ts'
 import { useInvitationAuCompte } from '../navigateur/invitation-compte.ts'
 import { mesurer } from '../navigateur/mesure.ts'
+import { mouvementReduit } from '../navigateur/mouvement.ts'
+import { DEPART_DU_SCORE_MS, MONTEE_DU_SCORE_MS, SCORE_FETE } from './animations-partie.ts'
 import {
   partager,
   partagerImage,
@@ -181,17 +185,40 @@ export function EcranFin({
   // seule fois, qui passe devant le Rappel du matin (ADR 0009, question D). Le Rappel attendra le lendemain.
   const invitationAuCompte = useInvitationAuCompte('duJour', (partieDuJour?.serie ?? 0) >= COMPTE.serieDInvitation)
 
+  // Le score monte de 0 à sa valeur (NombreQuiDefile), puis le reste arrive (EcranFin.css). Un beau score ou un
+  // nouveau record : des confettis partent du score quand il arrive (rien si les animations sont réduites).
+  const [anime] = useState(() => !mouvementReduit())
+  const blocScore = useRef<HTMLParagraphElement>(null)
+  const fete = score >= SCORE_FETE || (!partieDuJour && ancienRecord !== null && score > ancienRecord)
+  useEffect(() => {
+    if (!fete) return
+    let arreter = () => {}
+    const minuteur = window.setTimeout(() => {
+      if (blocScore.current) arreter = lancerEclat(blocScore.current.getBoundingClientRect(), 'salle')
+    }, DEPART_DU_SCORE_MS + MONTEE_DU_SCORE_MS)
+    return () => {
+      window.clearTimeout(minuteur)
+      arreter()
+    }
+  }, [fete])
+
   // Le Duel du jour reste à jouer (ou à finir) : il passe devant « Rejouer ».
   const inviterAuDuJour = !partieDuJour && duJour && duJour.situation !== 'joue' ? duJour : null
 
   return (
-    <section className="fin" aria-labelledby="fin-titre">
+    <section className={anime ? 'fin fin--anime' : 'fin'} aria-labelledby="fin-titre">
       <h2 id="fin-titre" ref={refTitre} tabIndex={-1}>
         {partieDuJour ? `Duel du jour n° ${partieDuJour.numero}` : 'Partie terminée !'}
       </h2>
-      <p className="fin__score">
-        {score}
-        <span>/{total}</span>
+      <p ref={blocScore} className="fin__score">
+        <NombreQuiDefile
+          final={String(score)}
+          enCours={(avancement) => String(Math.round(score * avancement))}
+          actif={anime}
+          delai={DEPART_DU_SCORE_MS}
+          duree={MONTEE_DU_SCORE_MS}
+        />
+        <span className="fin__total">/{total}</span>
       </p>
       <p className="fin__message">{messageDeScore(score, total)}</p>
       {/* Sous le score, le Rang seulement quand il donne un chiffre : son encouragement redirait le message du score

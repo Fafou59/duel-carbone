@@ -135,19 +135,25 @@ La référence visuelle est la variante **A2** du prototype ; le détail et les 
 - **Fin de Partie libre** : si le Duel du jour reste à jouer, « Échauffement terminé : place au Duel du jour ! » et son bouton en premier, puis « Rejouer » ; sinon, « Rejouer » en premier et le temps avant le prochain Duel du jour. Le Conseil arrive sous les boutons de partage, comme après le Duel du jour. Sur ordinateur seulement, la ligne « Pour revenir demain : ajoute Duel Carbone à tes favoris (Ctrl + D), ou joue sur ton téléphone. » et son QR code (#103) : discrète et sans rien à refuser, elle peut revenir à chaque Partie, et un joueur qui ne fait que des Parties libres sur PC découvre ainsi le QR code ; sur téléphone, rien (ni carte d'installation ni Rappel), pour ne pas insister.
 - **Comment ça marche ?** : un diaporama en 5 étapes, dans une fenêtre, sur un Duel fixe (un jean contre un Paris–Marseille en TGV). Toucher une carte dès la première étape passe directement à la réponse ; la navigation reste visible en bas de la fenêtre ; la dernière étape lance le Duel du jour.
 
-- **Duel** : deux cartes (empilées sur mobile) qui tiennent sur un écran de téléphone. Le libellé tient sur deux lignes : le geste, puis la quantité ou la durée d'utilisation.
+- **Duel** : deux cartes (empilées sur mobile) qui tiennent sur un écran de téléphone. Le libellé tient sur deux lignes : le geste, puis la quantité ou la durée d'utilisation. À l'arrivée d'un Duel, les deux cartes glissent de chaque côté, puis le « VS » frappe au centre ; on peut répondre sans attendre la fin.
 - **Révélation** :
-  - les empreintes s'affichent sur les cartes ;
-  - le bon Geste est encadré en vert, un mauvais choix en rouge, toujours doublé d'un texte ;
-  - le Rapport apparaît dans un gros badge ;
-  - la page descend automatiquement vers l'explication après 1,5 s.
+  - les empreintes s'affichent sur les cartes, toutes les deux en même temps ;
+  - le Rapport apparaît dans un gros badge, au même moment, et défile de ×1 à sa valeur (0,9 s) ; le badge garde sa largeur pendant le défilement (le ×N en cours a autant de décimales que sa valeur finale) ;
+  - le bon Geste est encadré en vert, un mauvais choix en rouge, toujours doublé d'un texte ; ce contour, les étiquettes, le verdict, l'explication et le point du score attendent 0,45 s que le bon Geste « s'allume » : rien ne trahit la réponse avant ;
+  - un bon choix : la carte fait un petit bond et des confettis en partent ; un mauvais choix : la carte choisie tremble ;
+  - à partir de 3 bonnes réponses de suite, « 🔥 3 d'affilée ! » s'affiche près du score, dans l'or de la Survie ;
+  - la page descend automatiquement vers l'explication après 2 s (1,5 s si les animations sont réduites).
+- **Dernier duel** : en arrivant au 10e Duel, « Dernier duel » passe en grand devant l'écran pendant 1,5 s, sans rien bloquer ; pas si ce Duel est thématique (il a déjà son annonce).
+- **Annonce d'un Duel thématique** : en plein écran, comme l'annonce du Boss de la Survie, dans le bleu des Duels thématiques : « ★ Duel thématique » frappe, puis les deux Gestes, le titre et l'accroche du Duel, et « Au duel ! » (ou Échap) pour la fermer.
+- **Animations** : choisies sur prototype en décembre 2026 (branche `prototype/animations-partie`, variante D), réglées dans `src/ecrans/animations-partie.ts`. Si l'appareil demande de réduire les animations, tout s'affiche d'un coup, sans confettis ni « Dernier duel ».
 - **Explication**, dans cet ordre :
   - le verdict ;
   - l'équivalence « 1 [A] = x [B] » ;
   - le texte du Duel thématique, s'il y en a un ;
   - un tableau comparatif unique (étapes × Gestes, ligne Total), avec des jauges à échelle commune derrière les chiffres. Il reste affiché en entier (décision du ticket #35) : le bouton « Duel suivant » est toujours visible, donc le joueur pressé passe au Duel suivant et le curieux lit le détail ;
   - les liens vers les fiches ADEME.
-- **Récapitulatif** : une grille de cases « ✓/✗ Duel n » puis « 1 [A] = x [B] », encadrées en vert ou en rouge. Chaque case ouvre le détail du Duel dans un panneau qu'on peut fermer.
+- **Récapitulatif** : une grille de cases « ✓/✗ Duel n » puis « 1 [A] = x [B] », encadrées en vert ou en rouge. Chaque case ouvre le détail du Duel dans un panneau qu'on peut fermer. Les cases se retournent l'une après l'autre quand la grille arrive à l'écran.
+- **Score de fin** : il monte de 0 à sa valeur (environ 1 s), fait un bond, puis le message, le Rang du jour, la série et le record arrivent ; les boutons sont là tout de suite. Des confettis à partir de 7/10, ou pour un nouveau record de Partie libre.
 - **Icônes** : un jeu d'icônes cohérent sur tous les appareils (les emojis système ne suffisent pas). Choix du ticket #14 : **Fluent Emoji « Flat »** (Microsoft, licence MIT), plutôt qu'OpenMoji (contour noir illisible en mode sombre, licence « share-alike ») ou Twemoji (crédit visible obligatoire). Quand l'icône officielle n'est pas parlante, on dessine la nôtre dans le même style, et deux Gestes semblables reçoivent des couleurs différentes. Une icône est un fichier par Geste (`public/icones/`, fabriqué par `npm run icones`), chargé à part : un Duel ne télécharge que ses deux icônes, et celles du Duel suivant sont préchargées.
 
 ## 6. Décisions d'implémentation

@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { formaterMultiple, queDevant } from '../domaine/format.ts'
+import { mouvementReduit } from '../navigateur/mouvement.ts'
 import type { LigneRecapitulatif } from '../domaine/recapitulatif.ts'
 import { Icone } from './Icone.tsx'
 import { PanneauDuel } from './PanneauDuel.tsx'
@@ -21,6 +22,24 @@ export function Recapitulatif({ lignes, complement = () => null }: Props) {
   // Les 10 cases, pour rendre le focus à celle qu'on vient de consulter.
   const cases = useRef<(HTMLButtonElement | null)[]>([])
 
+  // Les cases se retournent l'une après l'autre quand la liste arrive à l'écran (Recapitulatif.css), souvent bien
+  // après l'écran de fin. Elles ne sont cachées en attendant que si le navigateur sait dire quand elle arrive.
+  const liste = useRef<HTMLUListElement>(null)
+  const [retournement, setRetournement] = useState<'sans' | 'attend' | 'joue'>(() =>
+    typeof IntersectionObserver === 'undefined' || mouvementReduit() ? 'sans' : 'attend',
+  )
+  useEffect(() => {
+    if (retournement !== 'attend' || !liste.current) return
+    const observateur = new IntersectionObserver(
+      ([entree]) => {
+        if (entree.isIntersecting) setRetournement('joue')
+      },
+      { threshold: 0.15 },
+    )
+    observateur.observe(liste.current)
+    return () => observateur.disconnect()
+  }, [retournement])
+
   const fermer = () => {
     if (ouvert === null) return
     setOuvert(null)
@@ -33,7 +52,7 @@ export function Recapitulatif({ lignes, complement = () => null }: Props) {
         Récapitulatif
       </h3>
       <p className="recap__aide">Touche un duel pour revoir son explication.</p>
-      <ul className="recap" aria-labelledby="recap-titre">
+      <ul ref={liste} className={retournement === 'sans' ? 'recap' : `recap recap--${retournement}`} aria-labelledby="recap-titre">
         {lignes.map((ligne, i) => {
           const plus = complement(ligne)
           // Un Duel d'une Séance auquel le Participant n'a pas répondu compte comme raté.

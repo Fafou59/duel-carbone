@@ -18,8 +18,41 @@
   line-height: 1;
 }
 
-.fin__score span {
+.fin__total {
   font-size: 28px;
+}
+
+/*
+ * À l'arrivée sur l'écran (EcranFin.tsx, durées dans animations-partie.ts) : le score monte de 0 à sa valeur, fait un
+ * bond, puis ce qui le commente arrive. Les boutons sont là tout de suite. Rien ne bouge si l'appareil demande de
+ * réduire les animations (la classe fin--anime n'est alors pas posée).
+ */
+.fin--anime {
+  /* DEPART_DU_SCORE_MS + MONTEE_DU_SCORE_MS. */
+  --fin-suite: 1.2s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fin--anime .fin__score .nombre-qui-defile {
+    animation: fin-rebond 0.5s var(--fin-suite) ease-out;
+  }
+
+  .fin--anime :is(.fin__message, .fin__record, .fin__complement, .rang-du-jour, .fin__joker, .fin__invitation) {
+    animation: fin-arrive 0.45s var(--fin-suite) ease-out both;
+  }
+}
+
+@keyframes fin-rebond {
+  35% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes fin-arrive {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
 }
 
 .fin__message {

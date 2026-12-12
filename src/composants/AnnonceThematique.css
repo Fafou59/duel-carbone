@@ -1,75 +1,100 @@
-/* L'annonce d'un Duel thématique : une carte au centre de l'écran, qui se retourne en apparaissant. */
+/*
+ * L'annonce d'un Duel thématique : en plein écran, comme celle du Boss de la Survie (survie/EcranSurvie.css), mais
+ * dans le bleu des Duels thématiques, quel que soit le thème de l'appareil. Choisie sur prototype (variante D).
+ */
 .annonce-thematique {
-  width: min(420px, calc(100% - 32px));
-  margin: auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
   padding: 0;
   border: 0;
-  border-top: 6px solid var(--thematique);
-  border-radius: 22px;
-  background: var(--carte);
-  color: var(--encre);
-  text-align: center;
-  box-shadow: 0 14px 40px rgb(0 0 0 / 40%);
+  background: radial-gradient(circle at 50% 30%, #1d4f93, #060f20 70%);
+  color: #e6f0ff;
 }
 
-/* Le voile commence sous la barre de progression (--debut-voile) : la case bleue du Duel reste visible. */
 .annonce-thematique::backdrop {
-  background: linear-gradient(
-    to bottom,
-    transparent var(--debut-voile, 0px),
-    rgb(0 0 0 / 50%) var(--debut-voile, 0px)
-  );
+  background: #000;
 }
 
 .annonce-thematique__contenu {
+  box-sizing: border-box;
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: 6px;
-  padding: 20px 18px 22px;
+  gap: 10px;
+  min-height: 100%;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  text-align: center;
 }
 
 .annonce-thematique__titre {
+  display: grid;
   margin: 0;
-  color: var(--thematique-texte);
-  font-size: 24px;
+  color: #8db8ff;
+  font-size: 44px;
   font-weight: 900;
-  line-height: 1.15;
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.annonce-thematique__etoile {
+  font-size: 56px;
+  line-height: 1.1;
 }
 
 .annonce-thematique__duo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 4px 0;
-  font-size: 40px;
-  line-height: 1;
+  gap: 16px;
+  margin: 10px 0;
 }
 
-.annonce-thematique__duo small {
-  color: var(--discret);
-  font-size: 14px;
-  font-weight: 700;
+.annonce-thematique__duo span {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  background: #e6f0ff;
+}
+
+.annonce-thematique__duo img {
+  width: 60px;
+  height: 60px;
+}
+
+.annonce-thematique__duo b {
+  color: #8db8ff;
+  font-size: 22px;
 }
 
 .annonce-thematique__nom {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.2;
 }
 
 .annonce-thematique__texte {
-  margin: 0 0 10px;
+  max-width: 340px;
+  margin: 0 0 12px;
+  color: #cfdcf2;
 }
 
+/* Sur le fond bleu nuit, un bleu clair, quel que soit le thème de l'appareil. */
 .annonce-thematique__bouton {
   justify-self: center;
-  background: var(--thematique);
-  color: #fff;
+  padding: 14px 30px;
+  background: #8db8ff;
+  color: #06142c;
+  font-size: 18px;
 }
 
 .annonce-thematique__bouton:focus-visible {
-  outline-color: var(--thematique);
+  outline-color: #8db8ff;
 }
 
 /* Tant que l'annonce est ouverte, la page derrière ne défile pas. */
@@ -77,26 +102,37 @@ body:has(.annonce-thematique[open]) {
   overflow: hidden;
 }
 
-/* La carte se retourne après le changement d'étiquette (0,3 s), pendant que le voile apparaît. */
+/* Le titre frappe, puis le reste monte (les mêmes mouvements que l'annonce du Boss). */
 @media (prefers-reduced-motion: no-preference) {
   .annonce-thematique[open] {
-    animation: annonce-retourne 0.65s 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    animation: annonce-apparait 0.25s both;
   }
 
-  .annonce-thematique[open]::backdrop {
-    animation: voile-apparait 0.3s both;
+  .annonce-thematique[open] .annonce-thematique__titre {
+    animation: annonce-frappe 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  .annonce-thematique[open] :is(.annonce-thematique__duo, .annonce-thematique__nom, .annonce-thematique__texte, .annonce-thematique__bouton) {
+    animation: annonce-monte 0.5s 0.6s ease-out both;
   }
 }
 
-@keyframes annonce-retourne {
+@keyframes annonce-apparait {
   from {
-    transform: perspective(700px) rotateY(90deg) scale(0.8);
     opacity: 0;
   }
 }
 
-@keyframes voile-apparait {
+@keyframes annonce-frappe {
   from {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes annonce-monte {
+  from {
+    transform: translateY(16px);
     opacity: 0;
   }
 }

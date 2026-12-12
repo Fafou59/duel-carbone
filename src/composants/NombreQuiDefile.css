@@ -1,0 +1,15 @@
+/* Le texte final et le texte en cours, dans la même case : la largeur reste celle du texte final. */
+.nombre-qui-defile {
+  display: inline-grid;
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.nombre-qui-defile > span {
+  grid-area: 1 / 1;
+}
+
+/* Il garde sa place et reste lu par les lecteurs d'écran, mais ne se voit pas. */
+.nombre-qui-defile__place {
+  color: transparent;
+}

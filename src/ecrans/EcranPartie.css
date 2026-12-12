@@ -16,8 +16,111 @@
 
 .partie__score {
   margin: 0 0 0 auto;
+  text-align: right;
   color: var(--discret);
   font-size: 14px;
+}
+
+/* Le nombre fait un bond à chaque point gagné (animations : plus bas). */
+.partie__points {
+  display: inline-block;
+}
+
+/* « 🔥 3 d'affilée ! », dans l'or de la Survie (qui compte aussi les bonnes réponses d'affilée). */
+.partie__affilee {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--boss) 22%, transparent);
+  color: var(--encre);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/*
+ * « Dernier duel », au 10e Duel : par-dessus la page, centré par la mise en page (flex) et non par un calcul de
+ * position, puis agrandi depuis son centre. Il ne retient ni les clics ni les touchers.
+ */
+.dernier-duel {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 45%);
+  pointer-events: none;
+  animation: dernier-duel-voile 1.5s ease-out both;
+}
+
+.dernier-duel__texte {
+  padding: 0.3em 0.8em;
+  border-radius: 20px;
+  background: var(--ultime);
+  color: #fff;
+  font-size: clamp(34px, 9vw, 64px);
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 45%);
+  transform-origin: center;
+  animation: dernier-duel-frappe 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* Le voile et le texte, présents 1,5 s en tout (DERNIER_DUEL_MS, animations-partie.ts), s'effacent sur la fin. */
+@keyframes dernier-duel-voile {
+  0% {
+    opacity: 0;
+  }
+
+  15%,
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dernier-duel-frappe {
+  from {
+    transform: scale(2.2);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .partie__points {
+    animation: score-rebond 0.5s ease-out;
+  }
+
+  .partie__affilee {
+    animation: affilee-surgit 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  }
+}
+
+@keyframes score-rebond {
+  35% {
+    transform: scale(1.5);
+  }
+}
+
+@keyframes affilee-surgit {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 /*
