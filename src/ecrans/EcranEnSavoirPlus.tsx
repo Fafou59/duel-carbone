@@ -93,8 +93,7 @@ const PARTIES: PartieDeLecture[] = [
           un mail) et on sous-estime ce qui ne se voit pas (la viande, la fabrication d'un smartphone, l'avion).
         </p>
         <p>
-          Les bons chiffres existent : l'ADEME les publie. Mais un chiffre lu dans un tableau s'oublie vite. Duel
-          Carbone fait le pari du jeu : deux gestes, un choix, puis la réponse et ce qui pèse vraiment. On apprend en se
+          Les bons chiffres existent : l'ADEME les publie. Mais un chiffre lu dans un tableau s'oublie vite. Duel Carbone mise sur le jeu. Tu choisis entre deux gestes, puis tu découvres la réponse et d'où vient l'écart. On apprend en se
           trompant, sans leçon de morale.
         </p>
         <p>
@@ -110,7 +109,7 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Chaque jour, le Duel Carbone du jour propose la même partie à tous les joueurs : elle change à minuit, heure
+          Chaque jour, le Duel du jour propose la même partie à tous les joueurs. Elle change à minuit, heure
           de Paris, et ne se joue qu'une fois. Ses duels sont tirés à l'avance, selon les mêmes règles que
           l'entraînement, que tu peux rejouer à volonté. Un même duel ne revient pas avant{' '}
           {MEMOIRE_DU_CALENDRIER} jours dans le Duel du jour, ni avant {PARTIES_MEMORISEES} parties à l'entraînement,
@@ -248,7 +247,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           <a href={ADRESSES.animer}>Animer une séance</a>. Ce qu'une séance garde, et combien de temps : voir les{' '}
-          <a href={ADRESSES.mentionsLegales}>mentions légales et la vie privée</a>.
+          <a href={ADRESSES.mentionsLegales}>Mentions légales et vie privée</a>.
         </p>
       </>
     ),
@@ -259,12 +258,9 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Toutes les empreintes carbone viennent de l'ADEME, l'Agence de la transition écologique. C'est un
-          établissement public, placé sous la tutelle des ministères chargés de l'environnement, de l'énergie et de la
-          recherche. Elle accompagne l'État, les entreprises, les collectivités et les citoyens pour baisser la
-          consommation d'énergie, développer les énergies renouvelables et réduire les émissions de gaz à effet de
-          serre : elle apporte son expertise, finance des projets, soutient la recherche et l'innovation, et informe le
-          public (<a href={ADEME}>les missions de l'ADEME</a>).
+          Toutes les empreintes carbone viennent de l'ADEME, l'Agence de la transition écologique : un établissement public,
+          qui aide l'État, les entreprises et les citoyens à identifier et réduire leurs émissions de gaz à effet de serre
+          (<a href={ADEME}>les missions de l'ADEME</a>).
         </p>
         <p>
           Parmi ses outils, <a href={IMPACT_CO2}>Impact CO2</a> mesure l'empreinte des objets et des gestes du
@@ -347,8 +343,7 @@ const PARTIES: PartieDeLecture[] = [
           L'électricité, enfin, est celle de la France. Pour tout ce qui en consomme pendant son usage (appareils,
           numérique, chauffage électrique, train, voiture électrique…), l'ADEME compte le mix électrique moyen
           français, l'un des moins carbonés d'Europe grâce au nucléaire et aux renouvelables. Dans un pays où
-          l'électricité vient davantage du charbon ou du gaz, les mêmes gestes émettent plus, parfois plusieurs fois
-          plus : les chiffres du jeu valent pour la France.
+          l'électricité vient davantage du charbon ou du gaz, les mêmes gestes émettent plus, parfois plusieurs fois plus. Les chiffres du jeu valent pour la France.
         </p>
       </>
     ),
@@ -385,7 +380,7 @@ const PARTIES: PartieDeLecture[] = [
           facultatif, la garde pour toi et te la rend partout : sur ton téléphone, ton ordinateur ou le jeu installé.
         </p>
         <p>
-          Pas de mot de passe : tu donnes ton adresse mail, tu reçois un code, et c'est tout. Un joker t'est offert à
+          Pas de mot de passe : tu donnes ton adresse mail et tu reçois un code. Un joker t'est offert à
           la création du compte. Dans « Mon compte », tu peux télécharger ta progression, changer d'adresse ou
           supprimer ton compte à tout moment. Ce que garde le serveur, et combien de temps, est dans les{' '}
           <a href={ADRESSES.mentionsLegales}>Mentions légales et vie privée</a>.
@@ -403,7 +398,7 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Pour ne manquer aucun Duel du jour, installe Duel Carbone sur l'écran d'accueil de ton téléphone : il
-          s'ouvre en un geste, en plein écran, comme une appli. Il fonctionne aussi hors ligne : une fois le jeu
+          s'ouvre en une touche, en plein écran, comme une appli. Il fonctionne aussi hors ligne : une fois le jeu
           ouvert, plus besoin de réseau pour jouer (dans le métro, en avion…). Rien à télécharger depuis un magasin
           d'applications. Sur iPhone et iPad, le jeu installé ne voit pas la mémoire de Safari : si tu as une
           progression à garder, connecte-toi d'abord à ton compte.
@@ -430,13 +425,12 @@ const PARTIES: PartieDeLecture[] = [
           Ce chiffre-là ne vient pas de l'ADEME : aucune source publique ne donne l'énergie consommée par ce modèle.
           Nous l'avons estimé à partir des {nombre(APPELS)} échanges avec le modèle depuis le{' '}
           {formaterDate(DEBUT_DU_PROJET)} (le nombre de mots lus et écrits), de l'énergie estimée pour des modèles
-          comparables (par Epoch AI, et par une étude universitaire sur Claude), et de l'électricité des centres de
-          données d'Amazon, où tournent ses serveurs. Il ne compte ni
+          comparables (par Epoch AI, et par une étude universitaire sur Claude), et de l'électricité des data-centers d'Amazon, où tournent ses serveurs. Il ne compte ni
           l'entraînement du modèle, ni la fabrication des serveurs : c'est un ordre de grandeur, qui grandira avec le
           projet. La <a href={METHODE_EMPREINTE_IA}>méthode détaillée</a> est sur GitHub.
         </p>
         <p>
-          Cette estimation est aussi devenue un geste du jeu, caché dans deux duels ★. Ouvre l'œil : c'est le seul
+          Cette estimation est aussi devenue un geste du jeu, caché dans deux duels ★. C'est le seul
           chiffre d'un duel qui ne vient pas de l'ADEME.
         </p>
       </>

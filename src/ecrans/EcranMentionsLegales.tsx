@@ -37,12 +37,12 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Sans cookie, sauf celui du compte si tu en crées un (voir plus bas). Ton record, ta partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
+          Sans cookie, sauf celui du compte si tu en crées un (voir plus bas). Ton navigateur garde, sur cet appareil, ce dont le jeu a besoin : ton record, ta partie du jour (pour la reprendre ou revoir ton résultat), ta Survie en
           cours (pour la reprendre au même duel), ton record de Survie et les boss thématiques déjà croisés (pour ne pas te
           les reposer trop tôt), ta série (les jours où tu as terminé le Duel du jour et ton score, tes jokers et les jours qu'ils ont protégés), les gestes
           que tu as découverts dans les duels, les derniers duels joués et les derniers conseils lus (pour ne pas te reposer les mêmes) et ton éventuel « Non merci » à
           l'invitation à installer le jeu, au rappel du matin ou à créer un compte et, sur Firefox, le fait que le jeu t'a déjà demandé de garder sa
-          mémoire (pour ne pas te le redemander) sont gardés dans ton navigateur, sur cet appareil. Ils ne sont envoyés nulle part, sauf
+          mémoire (pour ne pas te le redemander). Rien de tout cela n'est envoyé ailleurs, sauf
           ta progression si tu crées un compte (voir plus bas).
         </p>
         <p>
@@ -160,7 +160,7 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Le compte est facultatif : tout le jeu se joue sans lui. Il sert à une seule chose : garder ta progression et
+          Le compte est facultatif, et tout le jeu marche sans lui. Il sert à une seule chose : garder ta progression et
           te la rendre sur tous tes appareils. Aucune lettre d'information, aucune publicité.
         </p>
         <p>

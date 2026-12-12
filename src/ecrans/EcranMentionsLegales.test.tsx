@@ -47,13 +47,13 @@ describe('Page Mentions légales et vie privée', () => {
     expect(partie).toHaveTextContent(/au plus tard 90 jours après ta dernière ouverture du jeu/)
     expect(partie).toHaveTextContent(/ton accord \(article 6\.1\.a du RGPD\)/)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/la proposition du rappel du matin et sa réponse/)
-    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu, au rappel du matin ou à créer un compte/)
+    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton navigateur garde, sur cet appareil, ce dont le jeu a besoin : ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu, au rappel du matin ou à créer un compte/)
   })
 
   it('dit ce que le compte garde, qui envoie ses mails, combien de temps, et sur quelle base (ADR 0009)', () => {
     render(<EcranMentionsLegales />)
     const partie = screen.getByRole('region', { name: 'Si tu crées un compte' })
-    expect(partie).toHaveTextContent(/Le compte est facultatif : tout le jeu se joue sans lui\. Il sert à une seule chose/)
+    expect(partie).toHaveTextContent(/Le compte est facultatif, et tout le jeu marche sans lui\. Il sert à une seule chose/)
     // Tout ce que garde la Progression (src/domaine/progression.ts), record de Survie compris.
     expect(partie).toHaveTextContent(
       /les gestes que tu as découverts, les jours où tu as terminé le Duel du jour, ton score et s'il a été compté dans le rang du jour .* ta meilleure série, tes records d'entraînement et de Survie, tes jokers et les jours qu'ils ont protégés/,
@@ -169,14 +169,14 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("dit ce que la Survie garde sur l'appareil", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton record/)).toHaveTextContent(
+    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton navigateur garde, sur cet appareil, ce dont le jeu a besoin : ton record/)).toHaveTextContent(
       /ta Survie en cours \(pour la reprendre au même duel\), ton record de Survie et les boss thématiques déjà croisés/,
     )
   })
 
   it("dit ce que l'invitation à installer garde et compte", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu/)
+    expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton navigateur garde, sur cet appareil, ce dont le jeu a besoin : ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu/)
     expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur,/)
   })
 

@@ -19,7 +19,7 @@ describe('Page En savoir plus', () => {
     render(<EcranEnSavoirPlus />)
     const partie = screen.getByRole('region', { name: 'Le compte, pour retrouver ta progression' })
     expect(partie).toHaveTextContent(/Le compte, facultatif, la garde pour toi et te la rend partout/)
-    expect(partie).toHaveTextContent(/Pas de mot de passe : tu donnes ton adresse mail, tu reçois un code/)
+    expect(partie).toHaveTextContent(/Pas de mot de passe : tu donnes ton adresse mail et tu reçois un code/)
     expect(partie).toHaveTextContent(/Un joker t'est offert à la création du compte/)
     expect(within(partie).getByRole('link', { name: 'Mentions légales et vie privée' })).toHaveAttribute('href', '#mentions-legales')
     expect(within(partie).getByRole('link', { name: 'Retrouver ma progression' })).toHaveAttribute('href', '#compte')
@@ -31,8 +31,7 @@ describe('Page En savoir plus', () => {
   it("présente l'ADEME et ses missions, au-delà de la mesure de l'empreinte", () => {
     render(<EcranEnSavoirPlus />)
     const ademe = screen.getByText(/établissement public/)
-    expect(ademe).toHaveTextContent(/énergies renouvelables/)
-    expect(ademe).toHaveTextContent(/recherche/)
+    expect(ademe).toHaveTextContent(/aide l'État, les entreprises et les citoyens à identifier et réduire leurs émissions/)
     expect(screen.getByRole('link', { name: /missions de l'ADEME/ })).toHaveAttribute('href', 'https://www.ademe.fr/lagence/')
   })
 
@@ -179,7 +178,7 @@ describe('Page En savoir plus', () => {
 
   it('explique le Duel Carbone du jour', () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByText(/le Duel Carbone du jour propose la même partie à tous les joueurs/)).toBeInTheDocument()
+    expect(screen.getByText(/le Duel du jour propose la même partie à tous les joueurs/)).toBeInTheDocument()
   })
 
   it("crédite le jeu d'icônes, comme le demande sa licence", () => {
@@ -260,7 +259,7 @@ describe('Page En savoir plus', () => {
     expect(partie).toHaveTextContent(/avec toujours un duel ★/)
     expect(partie).toHaveTextContent(/ne compte ni pour ta série, ni pour ton record/)
     expect(within(partie).getByRole('link', { name: 'Animer une séance' })).toHaveAttribute('href', '#animer')
-    expect(within(partie).getByRole('link', { name: /mentions légales et la vie privée/ })).toHaveAttribute('href', '#mentions-legales')
+    expect(within(partie).getByRole('link', { name: /Mentions légales et vie privée/ })).toHaveAttribute('href', '#mentions-legales')
   })
 
   it('ne parle plus de vie privée ni de mentions légales, mais renvoie vers leur page', () => {
