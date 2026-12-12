@@ -109,7 +109,7 @@ test('Compte fermé (la production pour l’instant) : rien ne parle du compte �
   await compte(page, false)
   await memoire(page)
   await jouerLeDuelDuJour(page)
-  // Pas « compte » tout court : un Conseil peut dire « le geste qui compte vraiment ».
+  // Pas « compte » tout court : un texte de l'écran de fin peut le dire dans un autre sens (« le trajet compte »).
   await expect(page.locator('.fin')).not.toContainText(/créer mon compte|ton compte|un compte|ta série n'est gardée/i)
   await expect(invitationDuJour(page)).toHaveCount(0)
 })

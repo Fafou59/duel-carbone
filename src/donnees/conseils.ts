@@ -2,7 +2,8 @@
  * Catalogue des Conseils de fin de Partie : 28 Conseils écrits maison et validés par Fabien (issues 88 et 126).
  *
  * Règles d'écriture :
- * - une suggestion (« Et si… »), jamais un ordre ; à l'échelle d'une personne ;
+ * - le fait, puis l'effet chiffré ; « Et si… ? » et l'impératif amical servent à varier, sans injonction ni
+ *   conclusion à la place du joueur (docs/guide-de-ton.md) ; à l'échelle d'une personne ; « kg de CO2e » au premier chiffre ;
  * - seulement des gestes à fort effet, ou de petits gestes fréquents dont le cumul sur l'année pèse
  *   (la fréquence est alors écrite dans le texte) : jamais un Conseil sur un geste négligeable ;
  * - les chiffres ne sont jamais écrits en dur : chaque {repère} du texte est calculé à partir des valeurs
@@ -35,7 +36,7 @@ export const CONSEILS: Conseil[] = [
   // ─── Alimentation et boissons ───
   {
     id: 'repas-vegetarien',
-    texte: 'Et si 2 repas au bœuf par semaine devenaient végétariens ? Environ {economie} kg CO2e de moins par an.',
+    texte: 'Et si 2 repas au bœuf par semaine devenaient végétariens ? Environ {economie} kg de CO2e de moins par an.',
     chiffres: {
       economie: { calcul: (v) => 2 * SEMAINES * (v.valeur('repasavecduboeuf') - v.valeur('repasvegetarien')), arrondi: 10 },
     },
@@ -64,7 +65,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'boeuf-poulet',
     texte:
-      "Pas prêt à passer au végétarien ? Remplacer le bœuf par du poulet 2 fois par semaine, c'est déjà {economie} kg de moins par an.",
+      "Le végétarien, ce n'est pas pour toi ? Remplacer le bœuf par du poulet 2 fois par semaine, c'est déjà {economie} kg de CO2e de moins par an.",
     chiffres: {
       economie: { calcul: (v) => 2 * SEMAINES * (v.valeur('repasavecduboeuf') - v.valeur('repasavecdupoulet')), arrondi: 5 },
     },
@@ -78,13 +79,12 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'mangue-bateau',
     texte:
-      "Une mangue venue par avion émet {fois} fois plus qu'une venue par bateau ({avion} kg contre {bateau} kg pour 400 g) : pour les fruits exotiques, cherche « transporté par bateau ».",
+      'Par avion, une mangue de 400 g émet {avion} kg de CO2e, {fois} fois plus que par bateau. Pour les fruits exotiques, cherche la mention « transporté par bateau ».',
     chiffres: {
       fois: { calcul: (v) => v.valeur('mangue') / v.valeur('manguebateau'), arrondi: 1 },
       avion: { calcul: (v) => 0.4 * v.valeur('mangue'), arrondi: 0.1 },
-      bateau: { calcul: (v) => 0.4 * v.valeur('manguebateau'), arrondi: 0.1 },
     },
-    relu: { fois: '16', avion: '4,7', bateau: '0,3' },
+    relu: { fois: '16', avion: '4,7' },
     lien: { url: `${NGC}/alimentation/manger-local-saison`, titre: 'Quels sont les aliments de saison ce mois-ci ?' },
     declencheurs: ['mangue-avion', 'mangue-bateau'],
   },
@@ -92,7 +92,7 @@ export const CONSEILS: Conseil[] = [
     id: 'eau-du-robinet',
     // « Presque zéro » : l'eau du robinet émet 0,13 g CO2e par litre (Équivalent « eaudurobinet »).
     texte:
-      "1,5 L d'eau en bouteille par jour, c'est {bouteille} kg CO2e par an. Une canette de soda par jour, {soda} kg par an. L'eau du robinet : presque zéro.",
+      "1,5 L d'eau en bouteille par jour, c'est {bouteille} kg de CO2e par an, et une canette de soda par jour, {soda} kg. L'eau du robinet, elle, n'émet presque rien.",
     chiffres: {
       bouteille: { calcul: (v) => 1.5 * 365 * v.valeur('eauenbouteille'), arrondi: 5 },
       soda: { calcul: (v) => 0.33 * 365 * v.valeur('soda'), arrondi: 5 },
@@ -106,7 +106,7 @@ export const CONSEILS: Conseil[] = [
   },
   {
     id: 'boisson-soja',
-    texte: '1 L de lait de vache par semaine remplacé par une boisson au soja : {economie} kg de moins par an.',
+    texte: '1 L de lait de vache par semaine remplacé par une boisson au soja : {economie} kg de CO2e de moins par an.',
     chiffres: {
       economie: { calcul: (v) => SEMAINES * (v.valeur('laitdevache') - v.valeur('soja')), arrondi: 1 },
     },
@@ -120,7 +120,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'cafe-the',
     // Une tasse de 25 cl, comme les Gestes « Boire un café » et « Boire un thé », tous les jours de l'année.
-    texte: 'Et si un café par jour devenait un thé ? Environ {economie} kg CO2e de moins par an.',
+    texte: "Un thé à la place d'un café chaque jour, c'est environ {economie} kg de CO2e de moins par an.",
     chiffres: {
       economie: { calcul: (v) => 365 * 0.25 * (v.valeur('cafe') - v.valeur('the')), arrondi: 1 },
     },
@@ -134,13 +134,12 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'produits-de-la-mer',
     texte:
-      '100 g de crevettes émettent {fois} fois plus que 100 g de sardines ({crevettes} kg contre {sardines} kg). Et si les petits poissons, comme la sardine, remplaçaient de temps en temps les crevettes ?',
+      '100 g de crevettes émettent {crevettes} kg de CO2e, {fois} fois plus que 100 g de sardines. Et si les petits poissons remplaçaient de temps en temps les crevettes ?',
     chiffres: {
       fois: { calcul: (v) => v.valeur('crevettes') / v.valeur('sardines'), arrondi: 1 },
       crevettes: { calcul: (v) => 0.1 * v.valeur('crevettes'), arrondi: 0.1 },
-      sardines: { calcul: (v) => 0.1 * v.valeur('sardines'), arrondi: 0.1 },
     },
-    relu: { fois: '9', crevettes: '2', sardines: '0,2' },
+    relu: { fois: '9', crevettes: '2' },
     lien: {
       url: `${NGC}/alimentation/consommation-responsable-produit-mer`,
       titre: 'Comment choisir ses produits de la mer ?',
@@ -151,13 +150,12 @@ export const CONSEILS: Conseil[] = [
     id: 'legumineuses',
     // Au kilo, pour comparer à poids égal (choix de Fabien, 22/11) ; les lentilles sont comptées sèches.
     texte:
-      "1 kg de bœuf émet {fois} fois plus qu'1 kg de lentilles ({boeuf} kg contre {lentilles} kg). Et si les légumineuses (lentilles, pois chiches, haricots) remplaçaient la viande dans un repas par semaine ?",
+      "1 kg de bœuf émet {boeuf} kg de CO2e, {fois} fois plus qu'1 kg de lentilles. Un repas par semaine, essaie les lentilles, les pois chiches ou les haricots à la place de la viande.",
     chiffres: {
       fois: { calcul: (v) => v.valeur('boeuf') / v.valeur('lentilles'), arrondi: 1 },
       boeuf: { calcul: (v) => v.valeur('boeuf'), arrondi: 1 },
-      lentilles: { calcul: (v) => v.valeur('lentilles'), arrondi: 0.1 },
     },
-    relu: { fois: '48', boeuf: '28', lentilles: '0,6' },
+    relu: { fois: '48', boeuf: '28' },
     lien: {
       url: `${NGC}/alimentation/cuisiner-plus-de-legumineuses`,
       titre: 'Pourquoi et comment cuisiner des légumineuses ?',
@@ -169,7 +167,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'avion-long-courrier',
     texte:
-      "Un aller-retour Paris–New York, c'est environ {allerRetour} t CO2e : plus que tout le budget annuel visé en 2050 ({objectif} t).",
+      "Un aller-retour Paris–New York émet environ {allerRetour} t de CO2e, plus que tout le budget d'une année visé pour 2050 ({objectif} t).",
     chiffres: {
       allerRetour: { calcul: (v) => (2 * 5840 * v.valeur('avion-longcourrier')) / 1000, arrondi: 0.1 },
       // L'objectif 2050 de l'ADEME pour l'empreinte d'un Français, par an (Équivalent « 2050 »).
@@ -185,7 +183,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'train-plutot-qu-avion',
     texte:
-      "Paris–Marseille en TGV plutôt qu'en avion : {fois} fois moins, environ {economie} kg de moins pour un aller-retour.",
+      "Paris–Marseille en TGV plutôt qu'en avion, c'est environ {economie} kg de CO2e de moins pour un aller-retour, {fois} fois moins.",
     chiffres: {
       fois: { calcul: (v) => (660 * v.valeur('avion-courtcourrier')) / (750 * v.valeur('tgv')), arrondi: 1 },
       economie: { calcul: (v) => 2 * (660 * v.valeur('avion-courtcourrier') - 750 * v.valeur('tgv')), arrondi: 10 },
@@ -200,7 +198,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'velo-electrique',
     texte:
-      "10 km pour aller au travail, à vélo électrique plutôt qu'en voiture : environ {economie} kg de moins par an (220 jours, aller-retour).",
+      "10 km pour aller au travail, à vélo électrique plutôt qu'en voiture : environ {economie} kg de CO2e de moins par an (220 jours, aller-retour).",
     chiffres: {
       economie: {
         calcul: (v) => TRAJETS_TRAVAIL_KM * (v.valeur('voiturethermique') - v.valeur('veloelectrique')),
@@ -218,7 +216,7 @@ export const CONSEILS: Conseil[] = [
     id: 'voiture-electrique',
     // Seul à l'écran, ce Conseil ne peut pas renvoyer au précédent (« la même distance ») : la distance est redite.
     texte:
-      'Si la voiture est indispensable pour aller au travail (10 km), la même distance en électrique : environ {economie} kg de moins par an.',
+      'Si la voiture reste indispensable pour aller au travail (10 km), une électrique émet environ {economie} kg de CO2e de moins par an.',
     chiffres: {
       economie: {
         calcul: (v) => TRAJETS_TRAVAIL_KM * (v.valeur('voiturethermique') - v.valeur('voitureelectrique')),
@@ -236,7 +234,7 @@ export const CONSEILS: Conseil[] = [
     id: 'teletravail',
     // 46 semaines travaillées, 20 km par jour (10 km aller, 10 km retour).
     texte:
-      'Un jour de télétravail par semaine, quand on va au travail en voiture (10 km) : environ {economie} kg de trajets en moins par an.',
+      'Quand on va au travail en voiture (10 km), un jour de télétravail par semaine évite environ {economie} kg de CO2e par an.',
     chiffres: { economie: { calcul: (v) => 46 * 20 * v.valeur('voiturethermique'), arrondi: 10 } },
     relu: { economie: '130' },
     lien: {
@@ -248,7 +246,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'covoiturage-longue-distance',
     texte:
-      'Partir à 4 en covoiturage divise ta part par 4 : un aller-retour Paris–Marseille passe de {seul} à {aQuatre} kg.',
+      'Partir à 4 en covoiturage divise ta part par 4 : un aller-retour Paris–Marseille passe de {seul} à {aQuatre} kg de CO2e.',
     chiffres: {
       seul: { calcul: (v) => 2 * 775 * v.valeur('voiturethermique'), arrondi: 10 },
       aQuatre: { calcul: (v) => (2 * 775 * v.valeur('voiturethermique')) / 4, arrondi: 5 },
@@ -263,7 +261,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'cent-kilometres',
     texte:
-      "100 km seul en voiture, c'est {voiture} kg ; en TER, {ter} kg ; en TGV, {tgv} kg. Pour ton prochain trajet, et si tu prenais le train ?",
+      "100 km seul en voiture, c'est {voiture} kg de CO2e ; en TER, {ter} kg ; en TGV, {tgv} kg. Pour ton prochain trajet, et si tu prenais le train ?",
     chiffres: {
       voiture: { calcul: (v) => 100 * v.valeur('voiturethermique'), arrondi: 1 },
       ter: { calcul: (v) => 100 * v.valeur('ter'), arrondi: 0.1 },
@@ -280,7 +278,7 @@ export const CONSEILS: Conseil[] = [
     id: 'petits-trajets',
     // 3 allers-retours de 3 km par semaine, toute l'année ; le vélo (mécanique) compte sa fabrication.
     texte:
-      "Les trajets de moins de 3 km, à pied ou à vélo plutôt qu'en voiture : 3 allers-retours par semaine, c'est {economie} kg de moins par an.",
+      "Moins de 3 km ? À pied ou à vélo plutôt qu'en voiture, 3 allers-retours par semaine font {economie} kg de CO2e de moins par an.",
     chiffres: {
       economie: { calcul: (v) => 3 * 2 * 3 * SEMAINES * (v.valeur('voiturethermique') - v.valeur('velo')), arrondi: 1 },
     },
@@ -295,7 +293,7 @@ export const CONSEILS: Conseil[] = [
     id: 'ecole-sans-voiture',
     // 2 km jusqu'à l'école, aller et retour, matin et soir : 8 km par jour, 180 jours d'école par an.
     texte:
-      "Emmener les enfants à l'école (2 km) à pied ou à vélo plutôt qu'en voiture : environ {economie} kg de moins par an.",
+      "Emmener les enfants à l'école (2 km) à pied ou à vélo plutôt qu'en voiture : environ {economie} kg de CO2e de moins par an.",
     chiffres: {
       economie: { calcul: (v) => 8 * 180 * (v.valeur('voiturethermique') - v.valeur('velo')), arrondi: 10 },
     },
@@ -309,7 +307,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'covoiturage-quotidien',
     texte:
-      'Covoiturer à 2 pour aller au travail (10 km) divise ta part par deux : environ {economie} kg de moins par an.',
+      'Covoiturer à 2 pour aller au travail (10 km) divise ta part par deux : environ {economie} kg de CO2e de moins par an.',
     chiffres: { economie: { calcul: (v) => (TRAJETS_TRAVAIL_KM * v.valeur('voiturethermique')) / 2, arrondi: 10 } },
     relu: { economie: '310' },
     lien: {
@@ -321,12 +319,11 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'transports-en-commun',
     texte:
-      "10 km pour aller au travail en métro ou en tram plutôt qu'en voiture : {fois} fois moins, environ {economie} kg de moins par an.",
+      "10 km pour aller au travail en métro ou en tram plutôt qu'en voiture, c'est environ {economie} kg de CO2e de moins par an.",
     chiffres: {
-      fois: { calcul: (v) => v.valeur('voiturethermique') / v.valeur('metro'), arrondi: 1 },
       economie: { calcul: (v) => TRAJETS_TRAVAIL_KM * (v.valeur('voiturethermique') - v.valeur('metro')), arrondi: 100 },
     },
-    relu: { fois: '32', economie: '600' },
+    relu: { economie: '600' },
     lien: {
       url: `${NGC}/transport/transports-en-commun`,
       titre: 'Découvrir les lignes de transports en commun à proximité',
@@ -338,7 +335,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'garder-son-smartphone',
     texte:
-      "{part} % de l'empreinte d'un smartphone vient de sa fabrication : le garder plus longtemps ou le faire réparer, c'est le geste numérique qui compte vraiment.",
+      "{part} % de l'empreinte d'un smartphone vient de sa fabrication. Le garder 4 ans au lieu de 2 divise presque par deux son empreinte par an.",
     chiffres: {
       part: { calcul: (v) => (100 * v.etape('smartphone', 'Construction')) / v.valeur('smartphone'), arrondi: 1 },
     },
@@ -350,7 +347,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'reparer-sa-television',
     texte:
-      "Une télévision, c'est {total} kg CO2e, dont {part} % pour sa fabrication. La faire réparer prolonge sa durée de vie et émet moins que d'en acheter une nouvelle.",
+      "Une télévision émet {total} kg de CO2e, dont {part} % rien que pour la fabriquer. La faire réparer évite d'en fabriquer une neuve.",
     chiffres: {
       total: { calcul: (v) => v.valeur('television'), arrondi: 10 },
       part: { calcul: (v) => (100 * v.etape('television', 'Construction')) / v.valeur('television'), arrondi: 1 },
@@ -363,7 +360,7 @@ export const CONSEILS: Conseil[] = [
     id: 'reparer-electromenager',
     // « Avant même de le brancher » : toutes les étapes avant l'usage (matières, fabrication, distribution), sur le total.
     texte:
-      "Un lave-linge, c'est {total} kg CO2e, dont {part} % avant même de le brancher. Et si tu le faisais réparer plutôt que d'en racheter un ?",
+      "Un lave-linge émet {total} kg de CO2e, et {part} % viennent de sa fabrication. En panne ? Fais-le réparer plutôt que d'en racheter un.",
     chiffres: {
       total: { calcul: (v) => v.valeur('lavelinge'), arrondi: 1 },
       part: { calcul: (v) => (100 * v.fabrication('lavelinge')) / v.valeur('lavelinge'), arrondi: 1 },
@@ -384,7 +381,7 @@ export const CONSEILS: Conseil[] = [
     id: 'vetements-seconde-main',
     // « Avant que tu le portes » : toutes les étapes avant l'usage (matières, fabrication, distribution), sur le total.
     texte:
-      "{part} % de l'empreinte d'un jean est émise avant que tu le portes. Seconde main, réparation : chaque vêtement qu'on n'achète pas neuf compte.",
+      "{part} % de l'empreinte d'un jean est émise avant que tu le portes. Acheté de seconde main, il n'a presque plus rien à émettre.",
     chiffres: { part: { calcul: (v) => (100 * v.fabrication('jeans')) / v.valeur('jeans'), arrondi: 1 } },
     relu: { part: '92' },
     lien: {
@@ -406,7 +403,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'meubles-d-occasion',
     texte:
-      "Un canapé neuf, c'est {total} kg CO2e, autant que {repas} repas au bœuf : l'occasion, c'est autant de fabrication évitée.",
+      "Un canapé neuf émet {total} kg de CO2e, autant que {repas} repas au bœuf. D'occasion, cette fabrication est déjà faite.",
     chiffres: {
       total: { calcul: (v) => v.valeur('canapetextile'), arrondi: 1 },
       repas: { calcul: (v) => v.valeur('canapetextile') / v.valeur('repasavecduboeuf'), arrondi: 1 },
@@ -421,7 +418,7 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'pompe-a-chaleur',
     texte:
-      "Remplacer une chaudière au gaz par une pompe à chaleur, c'est environ {gaz} kg CO2e de moins par an pour ta part du logement (40 m²). Depuis une chaudière au fioul, environ {fioul} kg.",
+      "Remplacer une chaudière au gaz par une pompe à chaleur, c'est environ {gaz} kg de CO2e de moins par an pour ta part du logement (40 m²). Depuis une chaudière au fioul, environ {fioul} kg.",
     chiffres: {
       gaz: { calcul: (v) => 40 * (v.valeur('chauffagegaz') - v.valeur('pompeachaleur')), arrondi: 5 },
       fioul: { calcul: (v) => 40 * (v.valeur('chauffagefioul') - v.valeur('pompeachaleur')), arrondi: 10 },
@@ -438,19 +435,19 @@ export const CONSEILS: Conseil[] = [
     id: 'grouper-ses-achats',
     // 2 achats par mois : 24 trajets de 30 km aller-retour par an, comparés à 24 livraisons d'un colis de 1 kg.
     texte:
-      "Faire 30 km en voiture pour un achat, c'est {fois} fois une livraison à domicile. Pour 2 achats par mois, ça fait {economie} kg par an : groupe tes courses, ou fais-toi livrer.",
+      "30 km en voiture pour un seul achat émettent environ {fois} fois plus qu'une livraison à domicile. À 2 achats par mois, ça fait {economie} kg de CO2e par an. Groupe tes courses, ou fais-toi livrer.",
     chiffres: {
-      fois: { calcul: (v) => v.valeur('magasin') / v.valeur('livraisondomicile'), arrondi: 0.1 },
+      fois: { calcul: (v) => v.valeur('magasin') / v.valeur('livraisondomicile'), arrondi: 1 },
       economie: { calcul: (v) => 24 * (v.valeur('magasin') - v.valeur('livraisondomicile')), arrondi: 10 },
     },
-    relu: { fois: '6,7', economie: '100' },
+    relu: { fois: '7', economie: '100' },
     lien: { url: 'https://impactco2.fr/outils/livraison', titre: 'Livraison' },
     declencheurs: ['colis-magasin-voiture', 'livraison-domicile', 'livraison-point-relais', 'colis-magasin-velo'],
   },
   {
     id: 'ordinateur-reconditionne',
     texte:
-      "Un ordinateur portable reconditionné plutôt que neuf, c'est la fabrication d'un neuf en moins : {fabrication} kg CO2e.",
+      "Un ordinateur portable reconditionné plutôt que neuf, c'est {fabrication} kg de CO2e de fabrication en moins.",
     chiffres: { fabrication: { calcul: (v) => v.etape('ordinateurportable', 'Construction'), arrondi: 10 } },
     relu: { fabrication: '170' },
     lien: {
@@ -462,9 +459,12 @@ export const CONSEILS: Conseil[] = [
   {
     id: 'frais-sans-clim',
     texte:
-      "Un climatiseur, c'est {total} kg CO2e sur sa durée de vie. Volets fermés le jour, fenêtres ouvertes la nuit : le frais sans en acheter un.",
-    chiffres: { total: { calcul: (v) => v.valeur('climatiseur'), arrondi: 10 } },
-    relu: { total: '420' },
+      "Un climatiseur émet {total} kg de CO2e sur sa durée de vie. {part} % viennent de sa fabrication, avant le premier jour de chaleur.",
+    chiffres: {
+      total: { calcul: (v) => v.valeur('climatiseur'), arrondi: 10 },
+      part: { calcul: (v) => (100 * v.fabrication('climatiseur')) / v.valeur('climatiseur'), arrondi: 1 },
+    },
+    relu: { total: '420', part: '57' },
     lien: {
       url: `${NGC}/logement/logement-frais-sans-climatisation`,
       titre: "Comment conserver le frais chez soi sans clim' ?",
