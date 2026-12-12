@@ -185,7 +185,8 @@ const PARTIES: PartieDeLecture[] = [
           Ces mails (le code, l'avis de changement d'adresse et celui qui précède la suppression d'un compte inactif)
           sont envoyés par Scaleway, une société française, depuis la France et pour notre compte. Ce n'est que du
           texte : aucune image cachée pour savoir si tu l'as ouvert, aucun lien suivi. Scaleway efface leur contenu dès
-          que ta messagerie l'a accepté (ses copies de sécurité, chiffrées, durent 7 jours de plus). Il garde en
+          que ta messagerie l'a accepté, ou au plus tard 15 jours après s'il n'a pas pu être remis (ses copies de
+          sécurité, chiffrées, durent 7 jours de plus). Il garde en
           revanche un historique des envois, avec ton adresse, l'objet du mail, sa date et s'il est bien arrivé, aussi
           longtemps que le jeu se sert de ce service. Supprimer ton compte n'efface pas cet historique : écris-nous
           (<Contact />), et nous demanderons à Scaleway de t'en retirer.
