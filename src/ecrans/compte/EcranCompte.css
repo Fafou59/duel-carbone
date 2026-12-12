@@ -122,3 +122,16 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* Les choix d'une question, expliqués un à un (« Cet appareil garde la progression d'un autre compte »). */
+.compte__choix {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* Les essais de l'aperçu : en pointillés, pour qu'on ne les prenne pas pour une partie du jeu. */
+.compte__essai {
+  border-style: dashed;
+}

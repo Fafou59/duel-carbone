@@ -10,7 +10,11 @@
  * - POST /api/compte/progression      : { progression, repere } : dépose la Progression de l'appareil et rend celle du
  *                                       Compte, réunies ;
  * - POST /api/compte/deconnexion      : efface la Connexion de cet appareil ;
- * - POST /api/compte/autres-appareils : « Déconnecter mes autres appareils ».
+ * - POST /api/compte/autres-appareils : « Déconnecter mes autres appareils » ;
+ * - POST /api/compte/suppression      : supprime le Compte, tout de suite et en entier (lot 4) ;
+ * - POST /api/compte/adresse/code     : { adresse, jeton } : demande un Code à la nouvelle adresse (changer d'adresse) ;
+ * - POST /api/compte/adresse          : { adresse, code } : le Code juste relie la nouvelle adresse au Compte ;
+ * - POST /api/compte/essai/inactivite : sur les aperçus seulement, essaie l'avis et la suppression des Comptes inactifs.
  *
  * L'interrupteur : sans COMPTE_OUVERT=oui (wrangler.jsonc, sur les aperçus seulement tant que le lot 4 n'est
  * pas fait), toutes ces adresses répondent 404, et le jeu n'affiche pas l'entrée « Retrouver ma progression ».
@@ -26,7 +30,20 @@
  * - le cookie de Connexion est « __Host- », HttpOnly, Secure, SameSite=Strict ;
  * - aucune adresse e-mail, aucun Code, aucun jeton n'est écrit dans les journaux du Worker.
  */
-import { COMPTE, estUneAdresse, lireCode, normaliserAdresse, OBJET_DE_L_EMAIL, texteDeLEmail } from '../src/domaine/compte.ts'
+import {
+  COMPTE,
+  estUneAdresse,
+  lireCode,
+  normaliserAdresse,
+  OBJET_DE_L_AVIS_D_INACTIVITE,
+  OBJET_DE_L_AVIS_DE_CHANGEMENT,
+  OBJET_DE_L_EMAIL,
+  OBJET_DU_CHANGEMENT,
+  texteDeLAvisDeChangement,
+  texteDeLAvisDInactivite,
+  texteDeLEmail,
+  texteDuChangement,
+} from '../src/domaine/compte.ts'
 import { decalerJour, jourDeParis } from '../src/domaine/jour.ts'
 import type { BaseD1 } from './base.ts'
 import { deposer, EFFACER_LES_REPONSES_PASSEES, TAILLE_MAX_DU_DEPOT } from './progression.ts'
@@ -166,27 +183,54 @@ const RESERVER = `INSERT INTO envois_de_codes (jour, cle, envois) VALUES (?, ?, 
 const RENDRE = 'UPDATE envois_de_codes SET envois = envois - 1 WHERE jour = ? AND cle = ? AND envois > 0'
 const TOUT_LE_JEU = '*'
 
-// Un seul Code actif par adresse : le nouveau remplace l'ancien, et remet les essais à zéro.
-const RANGER_LE_CODE = `INSERT INTO codes_de_connexion (adresse, sel, empreinte, expire_le, essais) VALUES (?, ?, ?, ?, 0)
+// Un seul Code actif par adresse : le nouveau remplace l'ancien, et remet les essais à zéro. `pour_le_compte` : le
+// Compte qui veut prendre cette adresse (changer d'adresse), ou NULL pour un Code de connexion ordinaire.
+const RANGER_LE_CODE = `INSERT INTO codes_de_connexion (adresse, sel, empreinte, expire_le, essais, pour_le_compte) VALUES (?, ?, ?, ?, 0, ?)
   ON CONFLICT (adresse) DO UPDATE SET sel = excluded.sel, empreinte = excluded.empreinte,
-    expire_le = excluded.expire_le, essais = 0`
+    expire_le = excluded.expire_le, essais = 0, pour_le_compte = excluded.pour_le_compte`
 // Un essai est compté avant d'être vérifié, et seulement si le Code est encore valable : 5 essais, pas un de plus.
+// Un Code de changement d'adresse ne sert pas à se connecter : il ne créerait pas de Compte en douce.
 const ESSAYER_LE_CODE = `UPDATE codes_de_connexion SET essais = essais + 1
-  WHERE adresse = ? AND essais < ? AND expire_le > ? RETURNING sel, empreinte`
+  WHERE adresse = ? AND essais < ? AND expire_le > ? AND pour_le_compte IS NULL RETURNING sel, empreinte`
+// Et un Code de connexion ne sert pas à changer d'adresse : seulement celui demandé par ce Compte-là.
+const ESSAYER_LE_CHANGEMENT = `UPDATE codes_de_connexion SET essais = essais + 1
+  WHERE adresse = ? AND essais < ? AND expire_le > ? AND pour_le_compte = ? RETURNING sel, empreinte`
 const EFFACER_LE_CODE = 'DELETE FROM codes_de_connexion WHERE adresse = ?'
 // Le Compte naît au premier Code juste : « DO NOTHING RETURNING » ne rend une ligne que s'il vient d'être créé.
 const CREER_LE_COMPTE = `INSERT INTO comptes (adresse, cree_le, derniere_connexion) VALUES (?, ?, ?)
   ON CONFLICT (adresse) DO NOTHING RETURNING numero`
-const NOTER_LA_CONNEXION = 'UPDATE comptes SET derniere_connexion = ? WHERE adresse = ? RETURNING numero'
+// Une Connexion, comme une visite, efface l'avis d'inactivité : le joueur est revenu, le compte à rebours repart de zéro.
+const NOTER_LA_CONNEXION = 'UPDATE comptes SET derniere_connexion = ?, avis_d_inactivite = NULL WHERE adresse = ? RETURNING numero'
 const OUVRIR_LA_CONNEXION = 'INSERT INTO connexions (empreinte, compte, derniere_visite) VALUES (?, ?, ?)'
 // Une Connexion n'est valable qu'un an après la dernière visite (le cookie aussi, mais on ne s'y fie pas).
 const LIRE_LA_CONNEXION = `SELECT connexions.compte AS compte, comptes.adresse AS adresse FROM connexions
   JOIN comptes ON comptes.numero = connexions.compte WHERE connexions.empreinte = ? AND connexions.derniere_visite >= ?`
 const NOTER_LA_VISITE = 'UPDATE connexions SET derniere_visite = ? WHERE empreinte = ? AND derniere_visite <> ?'
-const NOTER_LA_VISITE_DU_COMPTE = 'UPDATE comptes SET derniere_connexion = ? WHERE numero = ? AND derniere_connexion <> ?'
+const NOTER_LA_VISITE_DU_COMPTE =
+  'UPDATE comptes SET derniere_connexion = ?, avis_d_inactivite = NULL WHERE numero = ? AND derniere_connexion <> ?'
 const FERMER_LA_CONNEXION = 'DELETE FROM connexions WHERE empreinte = ?'
 const FERMER_LES_AUTRES = 'DELETE FROM connexions WHERE compte = ? AND empreinte <> ? RETURNING compte'
 const NOTER_L_ALERTE = 'INSERT INTO alertes_d_envois (jour, seuil) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING seuil'
+// Changer d'adresse : seulement si la nouvelle n'a pas déjà de Compte (la colonne est UNIQUE : deux changements vers
+// la même adresse à la même seconde ne peuvent pas réussir tous les deux, le second échoue dans la base).
+const ADRESSE_PRISE = 'SELECT numero FROM comptes WHERE adresse = ?'
+const CHANGER_D_ADRESSE = 'UPDATE comptes SET adresse = ? WHERE numero = ? RETURNING numero'
+
+/**
+ * Supprimer un Compte : tout ce qui le concerne, dans un seul lot (D1 le passe en entier ou pas du tout). Dans
+ * l'ordre : les compteurs d'envois de son adresse et de l'adresse qu'il voulait prendre (ils se trouvent par les Codes,
+ * qu'on efface donc après), ses Codes, sa Progression, les Connexions de tous ses appareils, puis le Compte. Les
+ * tables du Rang du jour et du Taux d'erreur ne savent rien de lui (ADR 0005) : il n'y a rien à y chercher.
+ */
+const effacerLeCompte = (base: BaseD1, numero: number, adresse: string) => [
+  base
+    .prepare('DELETE FROM envois_de_codes WHERE cle = ? OR cle IN (SELECT adresse FROM codes_de_connexion WHERE pour_le_compte = ?)')
+    .bind(adresse, numero),
+  base.prepare('DELETE FROM codes_de_connexion WHERE adresse = ? OR pour_le_compte = ?').bind(adresse, numero),
+  base.prepare('DELETE FROM progressions WHERE compte = ?').bind(numero),
+  base.prepare('DELETE FROM connexions WHERE compte = ?').bind(numero),
+  base.prepare('DELETE FROM comptes WHERE numero = ?').bind(numero),
+]
 
 // --- Turnstile, Scaleway et les alertes ---
 
@@ -241,25 +285,22 @@ function raisonDeScaleway(corps: unknown): string {
   return [typeof type === 'string' ? type : '?', ...precisions].join(' ')
 }
 
+/** Un mail à envoyer : son objet et son texte. */
+type Mail = { objet: string; texte: string }
+
 /**
- * Envoie l'e-mail du Code par l'API de Scaleway, en texte seul (« text », sans « html ») : sans HTML, pas d'image,
- * donc pas de pixel de suivi. Scaleway n'en ajoute pas, contrairement à Brevo, qui transformait nos e-mails en HTML
- * pour y glisser le sien. Rend null si Scaleway l'a accepté, sinon la raison du refus, qui va aussi dans les journaux :
- * jamais l'adresse ni le Code.
+ * Envoie un mail par l'API de Scaleway, en texte seul (« text », sans « html ») : sans HTML, pas d'image, donc pas de
+ * pixel de suivi. Scaleway n'en ajoute pas, contrairement à Brevo, qui transformait nos e-mails en HTML pour y glisser
+ * le sien. Rend null si Scaleway l'a accepté, sinon la raison du refus, qui va aussi dans les journaux : jamais
+ * l'adresse ni le contenu (un Code, par exemple).
  */
-export async function envoyerLeCode(adresse: string, code: string, cleApi: string, transport: Transport): Promise<string | null> {
+export async function envoyerUnMail(adresse: string, { objet, texte }: Mail, cleApi: string, transport: Transport): Promise<string | null> {
   try {
     const reponse = await transport(
       new Request(SCALEWAY, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Auth-Token': cleApi },
-        body: JSON.stringify({
-          project_id: PROJET_SCALEWAY,
-          from: EXPEDITEUR,
-          to: [{ email: adresse }],
-          subject: OBJET_DE_L_EMAIL,
-          text: texteDeLEmail(code),
-        }),
+        body: JSON.stringify({ project_id: PROJET_SCALEWAY, from: EXPEDITEUR, to: [{ email: adresse }], subject: objet, text: texte }),
       }),
     )
     if (reponse.ok) {
@@ -267,12 +308,26 @@ export async function envoyerLeCode(adresse: string, code: string, cleApi: strin
       return null
     }
     const raison = `${reponse.status}, ${raisonDeScaleway(await reponse.json().catch(() => null))}`
-    console.error(`Compte : Scaleway refuse l'envoi du Code (${raison}).`)
+    console.error(`Compte : Scaleway refuse l'envoi d'un mail (${raison}).`)
     return raison
   } catch {
-    console.error('Compte : Scaleway injoignable, Code non envoyé.')
+    console.error('Compte : Scaleway injoignable, mail non envoyé.')
     return 'Scaleway injoignable'
   }
+}
+
+/** Le mail du Code de connexion. */
+export const envoyerLeCode = (adresse: string, code: string, cleApi: string, transport: Transport) =>
+  envoyerUnMail(adresse, { objet: OBJET_DE_L_EMAIL, texte: texteDeLEmail(code) }, cleApi, transport)
+
+/**
+ * Sur un aperçu (COMPTE_ENVOIS « essai »), les mails ne partent qu'aux adresses d'essai : les aperçus partagent les
+ * envois (et la facture) de la production. Rend la raison pour laquelle ce mail ne doit pas partir, ou null.
+ */
+function horsDeLEssai(env: EnvironnementDuCompte, adresse: string): string | null {
+  if (env.COMPTE_ENVOIS !== 'essai') return null
+  const essais = adressesDEssai(env)
+  return essais.has(adresse) ? null : `adresse absente de la liste d'essai de cet aperçu (adresses dans la liste : ${essais.size})`
 }
 
 /** Les adresses d'essai des aperçus (secret COMPTE_ADRESSES_ESSAI), normalisées. */
@@ -345,7 +400,17 @@ async function connexionDe(requete: Request, base: BaseD1, jour: string) {
 /** La réponse, toujours la même, à une demande de Code acceptée (qu'un e-mail parte ou non). */
 const REPONSE_A_LA_DEMANDE = { envoye: true }
 
-/** POST /api/compte/code : la demande d'un Code de connexion. */
+/**
+ * Pour qui part le Code : null pour un Code de connexion ; pour un changement d'adresse, le Compte qui le demande et
+ * son adresse actuelle.
+ */
+type PourLeCompte = { compte: number; adresse: string } | null
+
+/**
+ * POST /api/compte/code : la demande d'un Code de connexion. POST /api/compte/adresse/code : celle d'un Code envoyé à
+ * la nouvelle adresse d'un Compte (changer d'adresse). Les mêmes protections pour les deux : Turnstile, 5 Codes par
+ * jour et par adresse, 250 envois par jour pour tout le jeu, et toujours la même réponse.
+ */
 async function demanderUnCode(
   requete: Request,
   env: EnvironnementDuCompte,
@@ -353,6 +418,7 @@ async function demanderUnCode(
   ctx: Contexte | undefined,
   maintenant: Date,
   transport: Transport,
+  pour: PourLeCompte = null,
 ): Promise<Response> {
   const { TURNSTILE_CLE_SECRETE: secret, SCALEWAY_CLE_SECRETE: cleApi } = env
   if (!secret || !cleApi) return erreur(503, 'compte indisponible')
@@ -360,6 +426,7 @@ async function demanderUnCode(
   if (!corps) return erreur(400, 'JSON illisible ou trop long')
   const adresse = typeof corps.adresse === 'string' ? normaliserAdresse(corps.adresse) : null
   if (!estUneAdresse(adresse)) return erreur(400, 'adresse e-mail illisible')
+  if (pour && adresse === pour.adresse) return erreur(400, 'même adresse')
   const { jeton } = corps
   if (typeof jeton !== 'string' || jeton.length === 0 || jeton.length > LONGUEUR_MAX_DU_JETON) return erreur(400, 'vérification manquante')
 
@@ -375,6 +442,8 @@ async function demanderUnCode(
   const jour = jourDeParis(maintenant)
   // 2. La limite de l'adresse : 5 Codes par jour. Au-delà, la même réponse que d'habitude, mais rien ne part. On ne
   //    dit pas « limite atteinte » : ce serait dire à un curieux qu'on a déjà demandé des Codes pour cette adresse.
+  //    Pour un changement d'adresse, on ne dit pas non plus ici si la nouvelle adresse a déjà un Compte : seulement
+  //    après le Code juste, quand le joueur a prouvé qu'il lit cette boîte (changerDAdresse).
   const pourLAdresse = await base.prepare(RESERVER).bind(jour, adresse, COMPTE.codesParJourEtParAdresse).all()
   if (pourLAdresse.results.length === 0) {
     console.log("Compte : limite de Codes du jour atteinte pour une adresse, rien n'est envoyé.")
@@ -393,21 +462,20 @@ async function demanderUnCode(
   const code = tirerUnCode()
   const sel = enHexadecimal(crypto.getRandomValues(new Uint8Array(16)))
   const expireLe = maintenant.getTime() + COMPTE.minutesDuCode * 60_000
-  await base.prepare(RANGER_LE_CODE).bind(adresse, sel, await empreinte(sel + code), expireLe).all()
+  await base.prepare(RANGER_LE_CODE).bind(adresse, sel, await empreinte(sel + code), expireLe, pour?.compte ?? null).all()
 
   // 5. Répondre d'abord, envoyer ensuite : l'e-mail part pendant que le joueur lit déjà la réponse. Le temps de
   //    réponse ne dépend donc pas de l'envoi (un chronomètre ne peut rien en déduire).
   const surUnApercu = env.COMPTE_ENVOIS === 'essai'
+  const mail: Mail = pour
+    ? { objet: OBJET_DU_CHANGEMENT, texte: texteDuChangement(code) }
+    : { objet: OBJET_DE_L_EMAIL, texte: texteDeLEmail(code) }
   const envoi = async (): Promise<string | null> => {
-    let refus: string | null = null
-    // Les aperçus partagent les envois (et la facture) de la production : on n'y écrit qu'aux adresses d'essai.
-    const essais = adressesDEssai(env)
-    if (surUnApercu && !essais.has(adresse)) {
-      refus = `adresse absente de la liste d'essai de cet aperçu (adresses dans la liste : ${essais.size})`
-      console.log("Compte (aperçu) : adresse hors de la liste d'essai, aucun e-mail envoyé.")
-    } else {
-      refus = await envoyerLeCode(adresse, code, cleApi, transport)
-      if (refus === null) console.log('Compte : un Code de connexion envoyé.')
+    let refus = horsDeLEssai(env, adresse)
+    if (refus !== null) console.log("Compte (aperçu) : adresse hors de la liste d'essai, aucun e-mail envoyé.")
+    else {
+      refus = await envoyerUnMail(adresse, mail, cleApi, transport)
+      if (refus === null) console.log(pour ? "Compte : un Code de changement d'adresse envoyé." : 'Compte : un Code de connexion envoyé.')
     }
     await alerterSiBesoin(env, base, jour, envoisDuJour)
     return refus
@@ -470,6 +538,163 @@ async function synchroniser(requete: Request, base: BaseD1, jour: string): Promi
   return depot ? json(200, depot) : erreur(503, 'compte indisponible')
 }
 
+/** La Connexion de cet appareil, telle que la rend connexionDe. */
+type ConnexionValable = NonNullable<Awaited<ReturnType<typeof connexionDe>>>
+
+/**
+ * POST /api/compte/adresse : { adresse, code } : le Code reçu à la nouvelle adresse relie celle-ci au Compte.
+ *
+ * C'est seulement ici, le Code juste (le joueur a prouvé qu'il lit cette boîte), qu'on dit si l'adresse a déjà un
+ * Compte : un curieux, qui ne reçoit pas le Code, n'en apprend jamais rien (décidé avec Fabien, question C du lot 4).
+ * L'ancienne adresse reçoit ensuite un avis : si quelqu'un d'autre a fait le changement, son joueur le saura.
+ */
+async function changerDAdresse(
+  requete: Request,
+  env: EnvironnementDuCompte,
+  base: BaseD1,
+  ctx: Contexte | undefined,
+  maintenant: Date,
+  transport: Transport,
+  connexion: ConnexionValable,
+): Promise<Response> {
+  const corps = await lireJson(requete)
+  if (!corps) return erreur(400, 'JSON illisible ou trop long')
+  const adresse = typeof corps.adresse === 'string' ? normaliserAdresse(corps.adresse) : null
+  const code = lireCode(corps.code)
+  if (!estUneAdresse(adresse) || !code) return erreur(400, 'adresse ou code illisible')
+
+  const { results } = await base
+    .prepare(ESSAYER_LE_CHANGEMENT)
+    .bind(adresse, COMPTE.essaisParCode, maintenant.getTime(), connexion.compte)
+    .all<{ sel: string; empreinte: string }>()
+  if (results.length === 0 || !egalesATempsConstant(await empreinte(results[0].sel + code), results[0].empreinte)) return codeRefuse()
+  // Juste : le Code ne sert qu'une fois, quoi qu'il arrive ensuite.
+  await base.prepare(EFFACER_LE_CODE).bind(adresse).all()
+
+  const prise = await base.prepare(ADRESSE_PRISE).bind(adresse).all()
+  if (prise.results.length > 0) return erreur(409, 'adresse prise')
+  try {
+    const { results: change } = await base.prepare(CHANGER_D_ADRESSE).bind(adresse, connexion.compte).all()
+    // Le Compte a disparu entre-temps (supprimé depuis un autre appareil) : plus rien à changer.
+    if (change.length === 0) return erreur(401, 'non connecté', EFFACER_LE_COOKIE)
+  } catch {
+    // La colonne est UNIQUE : un autre Compte vient de prendre cette adresse à la même seconde.
+    return erreur(409, 'adresse prise')
+  }
+  console.log("Compte : une adresse changée.")
+
+  // L'avis à l'ancienne adresse, après la réponse, comme les Codes. S'il ne part pas, le changement reste fait.
+  const ancienne = connexion.adresse
+  const avis = async () => {
+    const { SCALEWAY_CLE_SECRETE: cleApi } = env
+    if (!cleApi || horsDeLEssai(env, ancienne) !== null) return
+    const refus = await envoyerUnMail(ancienne, { objet: OBJET_DE_L_AVIS_DE_CHANGEMENT, texte: texteDeLAvisDeChangement(adresse) }, cleApi, transport)
+    if (refus === null) console.log("Compte : l'avis de changement d'adresse est parti.")
+  }
+  if (env.COMPTE_ENVOIS === 'essai') await avis()
+  else if (ctx) ctx.waitUntil(avis())
+  else await avis()
+  return json(200, { adresse })
+}
+
+/**
+ * Les Comptes inactifs (ADR 0009) : un avis un mois avant, puis la suppression après 2 ans sans visite. Lancé par la
+ * tâche du matin (serveur/index.ts), et sur un aperçu par l'adresse d'essai.
+ *
+ * La règle d'or : **jamais de suppression sans avis parti**. Le jour de l'avis n'est écrit qu'une fois le mail
+ * accepté par Scaleway ; sans lui, le Compte reste. Et pour qu'un avis ne parte jamais deux fois (si la tâche passe
+ * deux fois le même matin), le Compte est d'abord « retenu » (« envoi-AAAA-MM-JJ ») : une seule tâche peut le retenir.
+ * Si le Worker s'arrête au milieu, la retenue d'un jour passé est reprise le lendemain.
+ *
+ * Rend le nombre d'avis partis et de Comptes supprimés (pour les journaux, et l'essai sur l'aperçu).
+ */
+export async function traiterLesComptesInactifs(
+  env: EnvironnementDuCompte,
+  maintenant = new Date(),
+  transport: Transport = (r) => fetch(r),
+): Promise<{ avis: number; supprimes: number }> {
+  const { BASE: base, SCALEWAY_CLE_SECRETE: cleApi } = env
+  const bilan = { avis: 0, supprimes: 0 }
+  if (!base) return bilan
+  const jour = jourDeParis(maintenant)
+  const retenue = `envoi-${jour}`
+
+  // 1. Les avis : sans visite depuis 2 ans moins un mois, et pas encore avertis.
+  const { results: aAvertir } = await base
+    .prepare(
+      `SELECT numero, adresse, derniere_connexion FROM comptes WHERE derniere_connexion <= ?
+        AND (avis_d_inactivite IS NULL OR (avis_d_inactivite LIKE 'envoi-%' AND avis_d_inactivite < ?)) LIMIT ?`,
+    )
+    .bind(decalerJour(jour, -(COMPTE.joursAvantSuppression - COMPTE.joursDAvis)), retenue, COMPTE.avisParMatin)
+    .all<{ numero: number; adresse: string; derniere_connexion: string }>()
+  if (aAvertir.length > 0 && !cleApi) console.error("Compte : des avis d'inactivité attendent, mais la clé de Scaleway manque.")
+  for (const compte of cleApi ? aAvertir : []) {
+    if (horsDeLEssai(env, compte.adresse) !== null) continue // aperçu : pas d'avis, donc pas de suppression
+    const { results: retenu } = await base
+      .prepare(
+        `UPDATE comptes SET avis_d_inactivite = ? WHERE numero = ? AND derniere_connexion = ?
+          AND (avis_d_inactivite IS NULL OR (avis_d_inactivite LIKE 'envoi-%' AND avis_d_inactivite < ?)) RETURNING numero`,
+      )
+      .bind(retenue, compte.numero, compte.derniere_connexion, retenue)
+      .all()
+    if (retenu.length === 0) continue // une autre tâche s'en occupe, ou le joueur vient de revenir
+    // La date annoncée : 2 ans après la dernière visite, et jamais moins d'un mois après l'avis.
+    const suppression = [decalerJour(compte.derniere_connexion, COMPTE.joursAvantSuppression), decalerJour(jour, COMPTE.joursDAvis)].sort()[1]
+    const refus = await envoyerUnMail(compte.adresse, { objet: OBJET_DE_L_AVIS_D_INACTIVITE, texte: texteDeLAvisDInactivite(suppression) }, cleApi!, transport)
+    await base
+      .prepare('UPDATE comptes SET avis_d_inactivite = ? WHERE numero = ? AND avis_d_inactivite = ?')
+      .bind(refus === null ? jour : null, compte.numero, retenue)
+      .all()
+    if (refus === null) bilan.avis++
+  }
+
+  // 2. Les suppressions : sans visite depuis 2 ans, et avertis depuis un mois au moins. Une retenue
+  //    (« envoi-… ») n'est pas un avis parti : elle ne passe pas le filtre (« e » vient après les chiffres).
+  const { results: aSupprimer } = await base
+    .prepare(
+      `SELECT numero, adresse FROM comptes WHERE derniere_connexion <= ? AND avis_d_inactivite <= ?
+        AND avis_d_inactivite NOT LIKE 'envoi-%'`,
+    )
+    .bind(decalerJour(jour, -COMPTE.joursAvantSuppression), decalerJour(jour, -COMPTE.joursDAvis))
+    .all<{ numero: number; adresse: string }>()
+  for (const compte of aSupprimer) {
+    await base.batch(effacerLeCompte(base, compte.numero, compte.adresse))
+    bilan.supprimes++
+  }
+  if (bilan.avis + bilan.supprimes > 0) {
+    console.log(`Compte : ${bilan.avis} avis d'inactivité envoyé(s), ${bilan.supprimes} Compte(s) inactif(s) supprimé(s).`)
+  }
+  return bilan
+}
+
+/**
+ * POST /api/compte/essai/inactivite, sur les aperçus seulement (ils n'ont pas de tâche du matin) : vieillit le Compte
+ * de cet appareil, puis lance ce que ferait la tâche du matin. { etape: "avis" } : comme sans visite depuis 2 ans
+ * moins un mois (l'avis part). { etape: "suppression" } : comme sans visite depuis 2 ans, l'avis parti depuis un
+ * mois (le Compte est supprimé ; si l'avis n'était pas parti, il part, et rien n'est supprimé).
+ */
+async function essayerLInactivite(requete: Request, env: EnvironnementDuCompte, base: BaseD1, maintenant: Date, transport: Transport, connexion: ConnexionValable) {
+  const corps = await lireJson(requete)
+  const etape = corps?.etape
+  if (etape !== 'avis' && etape !== 'suppression') return erreur(400, 'étape inconnue')
+  const jour = jourDeParis(maintenant)
+  if (etape === 'avis') {
+    await base
+      .prepare('UPDATE comptes SET derniere_connexion = ?, avis_d_inactivite = NULL WHERE numero = ?')
+      .bind(decalerJour(jour, -(COMPTE.joursAvantSuppression - COMPTE.joursDAvis)), connexion.compte)
+      .all()
+  } else {
+    await base
+      .prepare(
+        `UPDATE comptes SET derniere_connexion = ?,
+          avis_d_inactivite = CASE WHEN avis_d_inactivite GLOB '[0-9]*' THEN ? ELSE avis_d_inactivite END WHERE numero = ?`,
+      )
+      .bind(decalerJour(jour, -COMPTE.joursAvantSuppression), decalerJour(jour, -COMPTE.joursDAvis), connexion.compte)
+      .all()
+  }
+  return json(200, await traiterLesComptesInactifs(env, maintenant, transport))
+}
+
 /**
  * Répond aux adresses /api/compte… ; rend null pour toute autre adresse (elle est pour api.ts, rappel.ts ou
  * seance-api.ts). `maintenant` et `transport` sont remplaçables dans les tests.
@@ -493,7 +718,12 @@ export async function traiterLeCompte(
     `POST ${ADRESSE_DU_COMPTE}/progression`,
     `POST ${ADRESSE_DU_COMPTE}/deconnexion`,
     `POST ${ADRESSE_DU_COMPTE}/autres-appareils`,
+    `POST ${ADRESSE_DU_COMPTE}/suppression`,
+    `POST ${ADRESSE_DU_COMPTE}/adresse/code`,
+    `POST ${ADRESSE_DU_COMPTE}/adresse`,
   ]
+  // Sur les aperçus seulement : de quoi essayer la suppression des Comptes inactifs sans attendre 2 ans.
+  if (env.COMPTE_ENVOIS === 'essai') routes.push(`POST ${ADRESSE_DU_COMPTE}/essai/inactivite`)
   if (!routes.includes(route)) return erreur(404, 'adresse inconnue')
   // Comme ailleurs : exiger du JSON empêche un formulaire d'un autre site d'agir à la place du joueur.
   if (requete.method === 'POST' && !requete.headers.get('Content-Type')?.startsWith('application/json')) {
@@ -519,7 +749,9 @@ export async function traiterLeCompte(
         base.prepare(NOTER_LA_VISITE).bind(jour, connexion.cle, jour),
         base.prepare(NOTER_LA_VISITE_DU_COMPTE).bind(jour, connexion.compte, jour),
       ])
-      return json(200, { connecte: true, adresse: connexion.adresse, cleDeSite }, poserLeCookie(connexion.jeton))
+      // « essai » : sur un aperçu, « Mon compte » montre les boutons qui essaient la suppression des Comptes inactifs.
+      const essai = env.COMPTE_ENVOIS === 'essai' ? { essai: true } : {}
+      return json(200, { connecte: true, adresse: connexion.adresse, cleDeSite, ...essai }, poserLeCookie(connexion.jeton))
     }
 
     if (route === `POST ${ADRESSE_DU_COMPTE}/code`) return await demanderUnCode(requete, env, base, ctx, maintenant, transport)
@@ -533,9 +765,23 @@ export async function traiterLeCompte(
       return json(200, { connecte: false }, EFFACER_LE_COOKIE)
     }
 
-    // POST /api/compte/autres-appareils : toutes les Connexions du Compte, sauf celle-ci.
+    // Toutes les autres adresses demandent d'être connecté.
     const connexion = await connexionDe(requete, base, jour)
     if (!connexion) return erreur(401, 'non connecté', EFFACER_LE_COOKIE)
+
+    if (route === `POST ${ADRESSE_DU_COMPTE}/suppression`) {
+      // Tout, tout de suite (ADR 0009). L'appareil, lui, garde sa copie de la Progression.
+      await base.batch(effacerLeCompte(base, connexion.compte, connexion.adresse))
+      console.log('Compte : un Compte supprimé à la demande de son joueur.')
+      return json(200, { supprime: true }, EFFACER_LE_COOKIE)
+    }
+    if (route === `POST ${ADRESSE_DU_COMPTE}/adresse/code`) {
+      return await demanderUnCode(requete, env, base, ctx, maintenant, transport, { compte: connexion.compte, adresse: connexion.adresse })
+    }
+    if (route === `POST ${ADRESSE_DU_COMPTE}/adresse`) return await changerDAdresse(requete, env, base, ctx, maintenant, transport, connexion)
+    if (route === `POST ${ADRESSE_DU_COMPTE}/essai/inactivite`) return await essayerLInactivite(requete, env, base, maintenant, transport, connexion)
+
+    // POST /api/compte/autres-appareils : toutes les Connexions du Compte, sauf celle-ci.
     const { results } = await base.prepare(FERMER_LES_AUTRES).bind(connexion.compte, connexion.cle).all()
     console.log(`Compte : ${results.length} autre(s) appareil(s) déconnecté(s).`)
     return json(200, { autres: results.length })

@@ -941,6 +941,10 @@ describe("Application : la Progression du Compte (lot 3 de l'issue 163)", () => 
       seConnecter: vi.fn(),
       seDeconnecter: vi.fn(async () => true),
       deconnecterLesAutres: vi.fn(),
+      supprimer: vi.fn(),
+      demanderUnCodeDAdresse: vi.fn(),
+      changerDAdresse: vi.fn(),
+      essayerLInactivite: vi.fn(),
     }) satisfies ServeurDuCompte
   const duCompte = (progression: Partial<Progression> = {}): ReponseAuDepot => ({ repere: REPERE, joker: null, progression: { ...PROGRESSION_VIDE, ...progression } })
   /** Le Duel du jour, terminé sur le téléphone : la première carte choisie à chaque Duel. */

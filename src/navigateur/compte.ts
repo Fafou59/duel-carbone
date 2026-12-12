@@ -21,7 +21,16 @@ export const ADRESSE_DU_COMPTE = '/api/compte'
 const DELAI_MS = 8000
 
 /** Ce que dit le serveur à l'ouverture : la clé de site de Turnstile (null : pas de Code possible pour l'instant). */
-export type EtatDuCompte = { connecte: false; cleDeSite: string | null } | { connecte: true; adresse: string; cleDeSite: string | null }
+export type EtatDuCompte =
+  | { connecte: false; cleDeSite: string | null }
+  /** essai : sur un aperçu, de quoi essayer la suppression des Comptes inactifs (serveur/compte.ts). */
+  | { connecte: true; adresse: string; cleDeSite: string | null; essai?: boolean }
+
+/** Ce que rend un geste réservé à un appareil connecté : « deconnecte » s'il ne l'est plus (Compte supprimé ailleurs…). */
+type OuDeconnecte<T> = T | 'deconnecte'
+
+/** La réponse au Code reçu à la nouvelle adresse : l'adresse changée, Code refusé, ou adresse qui a déjà un Compte. */
+export type ReponseAuChangement = { adresse: string } | 'refuse' | 'prise'
 
 /**
  * La réponse à une demande de Code : partie (toujours la même phrase), plafond du jour atteint, ou robot soupçonné.
@@ -50,6 +59,14 @@ export type ServeurDuCompte = {
   seDeconnecter: () => Promise<boolean>
   /** « Déconnecter mes autres appareils » : le nombre d'appareils déconnectés, ou null. */
   deconnecterLesAutres: () => Promise<number | null>
+  /** Supprime le Compte sur le serveur, tout de suite. « fait », ou null si le serveur n'a pas répondu (rien n'a changé). */
+  supprimer: () => Promise<OuDeconnecte<'fait'> | null>
+  /** Demande un Code à la nouvelle adresse (changer d'adresse) : les mêmes réponses qu'une demande de Code. */
+  demanderUnCodeDAdresse: (adresse: string, jeton: string) => Promise<OuDeconnecte<ReponseALaDemande> | null>
+  /** Le Code reçu à la nouvelle adresse : relie celle-ci au Compte. */
+  changerDAdresse: (adresse: string, code: string) => Promise<OuDeconnecte<ReponseAuChangement> | null>
+  /** Sur un aperçu : vieillit le Compte et lance la tâche du matin (avis, puis suppression des Comptes inactifs). */
+  essayerLInactivite: (etape: 'avis' | 'suppression') => Promise<{ avis: number; supprimes: number } | null>
 }
 
 type Reponse = { statut: number; corps: Record<string, unknown> } | null
@@ -82,17 +99,12 @@ export function serveurDuCompte(faireFetch: typeof fetch = (...args) => fetch(..
       const r = await appeler('')
       if (!r || r.statut !== 200) return null
       const { corps } = r
-      if (corps.connecte === true && typeof corps.adresse === 'string') return { connecte: true, adresse: corps.adresse, cleDeSite: cleDe(corps) }
+      if (corps.connecte === true && typeof corps.adresse === 'string') {
+        return { connecte: true, adresse: corps.adresse, cleDeSite: cleDe(corps), ...(corps.essai === true ? { essai: true } : {}) }
+      }
       return corps.connecte === false ? { connecte: false, cleDeSite: cleDe(corps) } : null
     },
-    demanderUnCode: async (adresse, jeton) => {
-      const r = await appeler('/code', { adresse, jeton })
-      if (r?.statut === 200 && r.corps.envoye === true) return 'envoye'
-      if (r?.statut === 429) return 'plafond'
-      if (r?.statut === 403) return 'verification'
-      if (r?.statut === 502 && typeof r.corps.raison === 'string') return { envoiRefuse: r.corps.raison }
-      return null
-    },
+    demanderUnCode: async (adresse, jeton) => reponseALaDemande(await appeler('/code', { adresse, jeton })),
     seConnecter: async (adresse, code) => {
       const r = await appeler('/connexion', { adresse, code })
       if (r?.statut === 401) return 'refuse'
@@ -120,5 +132,34 @@ export function serveurDuCompte(faireFetch: typeof fetch = (...args) => fetch(..
       const r = await appeler('/autres-appareils', {})
       return r?.statut === 200 && typeof r.corps.autres === 'number' ? r.corps.autres : null
     },
+    supprimer: async () => {
+      const r = await appeler('/suppression', {})
+      if (r?.statut === 401) return 'deconnecte'
+      return r?.statut === 200 && r.corps.supprime === true ? 'fait' : null
+    },
+    demanderUnCodeDAdresse: async (adresse, jeton) => {
+      const r = await appeler('/adresse/code', { adresse, jeton })
+      return r?.statut === 401 ? 'deconnecte' : reponseALaDemande(r)
+    },
+    changerDAdresse: async (adresse, code) => {
+      const r = await appeler('/adresse', { adresse, code })
+      if (r?.statut === 401) return r.corps.erreur === 'code refusé' ? 'refuse' : 'deconnecte'
+      if (r?.statut === 409) return 'prise'
+      return r?.statut === 200 && typeof r.corps.adresse === 'string' ? { adresse: r.corps.adresse } : null
+    },
+    essayerLInactivite: async (etape) => {
+      const r = await appeler('/essai/inactivite', { etape })
+      const { avis, supprimes } = r?.corps ?? {}
+      return r?.statut === 200 && typeof avis === 'number' && typeof supprimes === 'number' ? { avis, supprimes } : null
+    },
   }
+}
+
+/** La réponse du serveur à une demande de Code (de connexion, ou pour changer d'adresse). */
+function reponseALaDemande(r: Reponse): ReponseALaDemande | null {
+  if (r?.statut === 200 && r.corps.envoye === true) return 'envoye'
+  if (r?.statut === 429) return 'plafond'
+  if (r?.statut === 403) return 'verification'
+  if (r?.statut === 502 && typeof r.corps.raison === 'string') return { envoiRefuse: r.corps.raison }
+  return null
 }

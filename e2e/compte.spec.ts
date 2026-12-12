@@ -22,7 +22,7 @@ const FAUX_TURNSTILE = `window.turnstile = {
   remove() {},
 }`
 
-type FauxServeur = { demandes: Record<string, unknown>[]; codes: Record<string, unknown>[] }
+type FauxServeur = { demandes: Record<string, unknown>[]; codes: Record<string, unknown>[]; suppressions: number }
 
 /** Ce que garde le faux serveur pour un Compte : sa Progression (null : jamais synchronisé) et son repère. */
 type FauxCompte = { progression: Progression | null; repere: string }
@@ -33,8 +33,9 @@ async function fauxServeur(
   page: Page,
   { ouvert = true, compte = compteNeuf(), dejaConnecte = false, enPanne = () => false }: { ouvert?: boolean; compte?: FauxCompte; dejaConnecte?: boolean; enPanne?: () => boolean } = {},
 ): Promise<FauxServeur> {
-  const suivi: FauxServeur = { demandes: [], codes: [] }
+  const suivi: FauxServeur = { demandes: [], codes: [], suppressions: 0 }
   let connecte = dejaConnecte
+  let adresse = 'joueur@exemple.fr'
   await page.route('https://challenges.cloudflare.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: FAUX_TURNSTILE }))
   await page.route('**/api/compte**', async (route) => {
     const requete = route.request()
@@ -42,7 +43,7 @@ async function fauxServeur(
     if (!ouvert) return route.fulfill({ status: 404, json: { erreur: 'adresse inconnue' } })
     if (chemin === '/api/compte') {
       if (enPanne()) return route.abort()
-      return route.fulfill({ json: connecte ? { connecte, adresse: 'joueur@exemple.fr', cleDeSite: '1x00000000000000000000AA' } : { connecte, cleDeSite: '1x00000000000000000000AA' } })
+      return route.fulfill({ json: connecte ? { connecte, adresse, cleDeSite: '1x00000000000000000000AA' } : { connecte, cleDeSite: '1x00000000000000000000AA' } })
     }
     const corps = requete.postDataJSON() as Record<string, unknown>
     if (chemin === '/api/compte/code') {
@@ -67,6 +68,20 @@ async function fauxServeur(
       return route.fulfill({ json: { repere: compte.repere, progression, joker } })
     }
     if (chemin === '/api/compte/autres-appareils') return route.fulfill({ json: { autres: 1 } })
+    if (chemin === '/api/compte/suppression') {
+      suivi.suppressions++
+      connecte = false
+      return route.fulfill({ json: { supprime: true } })
+    }
+    if (chemin === '/api/compte/adresse/code') {
+      suivi.demandes.push(corps)
+      return route.fulfill({ json: { envoye: true } })
+    }
+    if (chemin === '/api/compte/adresse') {
+      if (corps.code !== '123456') return route.fulfill({ status: 401, json: { erreur: 'code refusé' } })
+      adresse = corps.adresse as string
+      return route.fulfill({ json: { adresse } })
+    }
     if (chemin === '/api/compte/deconnexion') {
       connecte = false
       return route.fulfill({ json: { connecte: false } })
@@ -171,14 +186,74 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByRole('heading', { name: "Cet appareil garde la progression d'un autre compte" })).toBeFocused()
     await verifierAccessibilite(page, "Mon compte : la progression d'un autre compte")
     await page.keyboard.press('Tab')
-    await expect(focus(page)).toHaveText('La remplacer par la mienne')
-    await page.keyboard.press('Enter')
-    await expect(page.getByText(/C'est fait : cet appareil a maintenant ta progression\./)).toBeVisible()
-    expect(compte.progression?.recordEntrainement).toBeNull()
+    await expect(focus(page)).toHaveText("L'ajouter à mon compte")
+    if (theme === 'light') {
+      // Elle est à moi (un compte que j'ai supprimé, par exemple) : elle rejoint mon compte, rien n'est perdu.
+      await page.keyboard.press('Enter')
+      await expect(page.getByText(/C'est fait : cette progression a rejoint ton compte\./)).toBeVisible()
+      expect(compte.progression?.recordEntrainement).toBe(9)
+    } else {
+      // Elle est à quelqu'un d'autre : elle laisse la place.
+      await page.keyboard.press('Tab')
+      await expect(focus(page)).toHaveText('La remplacer par la mienne')
+      await page.keyboard.press('Enter')
+      await expect(page.getByText(/C'est fait : cet appareil a maintenant ta progression\./)).toBeVisible()
+      expect(compte.progression?.recordEntrainement).toBeNull()
+    }
     await tabulerJusqua(page, /^← Retour au jeu$/)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('link', { name: 'Mon compte' })).toBeVisible()
-    await expect(page.getByText(/Ton record à l'entraînement/)).toHaveCount(0)
+    await expect(page.getByText(/Ton record à l'entraînement/)).toHaveCount(theme === 'light' ? 1 : 0)
+  })
+
+  test(`les droits au clavier : télécharger, changer d'adresse, supprimer (mode ${theme === 'light' ? 'clair' : 'sombre'})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme })
+    const serveur = await fauxServeur(page, { dejaConnecte: true })
+    await page.goto('/#compte')
+    await expect(page.getByRole('button', { name: 'Me déconnecter' })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}').repereDuCompte)).toBe('a'.repeat(32))
+
+    // Télécharger : un fichier JSON lisible, fait sur l'appareil.
+    await tabulerJusqua(page, /^Télécharger ma progression$/)
+    const [telechargement] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')])
+    expect(telechargement.suggestedFilename()).toMatch(/^duel-carbone-progression-\d{4}-\d{2}-\d{2}\.json$/)
+    await expect(page.getByText(/ta progression est dans le fichier téléchargé/)).toBeVisible()
+
+    // Changer d'adresse : la nouvelle adresse, puis le Code reçu à cette adresse.
+    await tabulerJusqua(page, /^Changer d'adresse$/)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: "Changer d'adresse" })).toBeFocused()
+    await expect(page.getByText('Vérification réussie')).toBeVisible()
+    await verifierAccessibilite(page, "Mon compte : changer d'adresse")
+    await page.keyboard.press('Tab')
+    await expect(focus(page)).toHaveAttribute('type', 'email')
+    await page.keyboard.type('nouvelle@exemple.fr')
+    await page.keyboard.press('Enter')
+    await expect(page.getByLabel('Le code reçu par mail')).toBeFocused()
+    expect(serveur.demandes).toEqual([{ adresse: 'nouvelle@exemple.fr', jeton: 'XXXX.DUMMY.TOKEN.XXXX' }])
+    await page.keyboard.type('123456')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeFocused()
+    await expect(page.getByText(/C'est fait : ton compte est relié à nouvelle@exemple\.fr/)).toBeVisible()
+    await expect(page.getByText(/Cet appareil est connecté au compte/)).toContainText('nouvelle@exemple.fr')
+
+    // Supprimer : la question, puis l'appareil redevient un jeu sans compte, sa progression gardée.
+    await tabulerJusqua(page, /^Supprimer mon compte$/)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'Supprimer ton compte ?' })).toBeFocused()
+    await verifierAccessibilite(page, 'Mon compte : supprimer ton compte ?')
+    await page.keyboard.press('Tab')
+    await expect(focus(page)).toHaveText('Supprimer mon compte')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'Retrouver ma progression' })).toBeFocused()
+    await expect(page.getByText(/C'est fait : ton compte est supprimé/)).toBeVisible()
+    expect(serveur.suppressions).toBe(1)
+    const memoire = await page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}'))
+    expect(memoire.repereDuCompte).toBeNull()
+    expect(memoire.progression.jokers).toBe(1) // le Joker offert, gardé sur l'appareil
+    await tabulerJusqua(page, /^← Retour au jeu$/)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('link', { name: 'Retrouver ma progression' })).toBeVisible()
   })
 }
 
@@ -277,5 +352,15 @@ test.describe('zoom à 200 %', () => {
     await page.getByRole('button', { name: 'Me déconnecter' }).press('Enter')
     await expect(page.getByRole('heading', { name: 'Te déconnecter ?' })).toBeVisible()
     expect(await largeur()).toBeLessThanOrEqual(320)
+    await page.getByRole('button', { name: 'Annuler' }).press('Enter')
+    await page.getByRole('button', { name: "Changer d'adresse" }).press('Enter')
+    await expect(page.getByLabel('Ta nouvelle adresse mail')).toBeVisible()
+    expect(await largeur()).toBeLessThanOrEqual(320)
+    await verifierAccessibilite(page, "Changer d'adresse, à 320 px")
+    await page.getByRole('button', { name: 'Annuler' }).press('Enter')
+    await page.getByRole('button', { name: 'Supprimer mon compte' }).press('Enter')
+    await expect(page.getByRole('heading', { name: 'Supprimer ton compte ?' })).toBeVisible()
+    expect(await largeur()).toBeLessThanOrEqual(320)
+    await verifierAccessibilite(page, 'Supprimer ton compte, à 320 px')
   })
 })

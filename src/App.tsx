@@ -568,6 +568,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               serveur={serveurCompte}
               synchronisation={synchronisation}
               relie={memoire.repereDuCompte() !== null}
+              lireLaProgression={memoire.progression}
               onEtat={setCompte}
               onProgression={relireLaProgression}
               onOubliee={() => {
