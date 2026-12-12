@@ -13,24 +13,24 @@ export const PHRASES_DE_PALIER: Readonly<Record<number, readonly string[]>> = {
     'Le premier boss ? Une mise en bouche !',
     'Trop facile ? Profites-en, ça ne va pas durer.',
     'Bravo, tu as fini le tutoriel.',
-    'Prêt à enlever les petites roues ?',
+    'On enlève les petites roues ?',
   ],
   3: [
     'Ça commence à chauffer. Tu tiendras encore longtemps ?',
     'La température monte. Garde la tête froide.',
-    "Jusqu'ici c'était évident, ça va se corser…",
+    "Jusqu'ici c'était évident. Ça va se corser.",
     'Tu transpires un peu, non ?',
     'Tu penses pouvoir passer ce nouveau palier ?',
   ],
   4: [
-    'Toujours là ? Plus pour très longtemps…',
+    'Toujours là ? Plus pour très longtemps.',
     'Encore toi ? Ici, les duels ne te feront plus de cadeaux.',
     'Ce tombeau sera votre tombeau.',
   ],
   5: [
     "Ça devient sérieux. Tu n'es pas là pour rigoler.",
     'Dernier palier, fini de jouer.',
-    'Fini de rire. Chaque duel se joue sur un fil.',
+    'Fini de rire. Chaque duel tient à un fil.',
   ],
   // Le Palier 6 et les suivants (le Palier 5 qui se répète) : le joueur a gagné, on le félicite.
   6: [
@@ -53,8 +53,8 @@ export const enDuels = (n: number): string => `${n} duel${n > 1 ? 's' : ''}`
 export function messageDeFinDeSurvie(score: number): string {
   const palier = palierDu(score)
   if (estBoss(score)) return `Le boss du palier ${palier} a eu raison de toi.`
-  if (palier === 1) return `Tombé avant le premier boss, au duel ${placeDansLePalier(score) + 1}. La prochaine sera la bonne !`
-  return `Tombé au duel ${placeDansLePalier(score) + 1} du palier ${palier}, sur la route du boss.`
+  if (palier === 1) return `Fin de course au duel ${placeDansLePalier(score) + 1}, avant le premier boss. La prochaine sera la bonne !`
+  return `Fin de course au duel ${placeDansLePalier(score) + 1} du palier ${palier}, sur la route du boss.`
 }
 
 /** Le record tel qu'on le lit : « 12 Duels d'affilée », sans le Palier, pour un affichage plus léger. */

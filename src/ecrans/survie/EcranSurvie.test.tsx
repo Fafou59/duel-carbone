@@ -192,7 +192,7 @@ describe("La Survie à l'écran : la fin à la première erreur", () => {
     jouer(duels[3], false)
     expect(screen.getByRole('heading', { name: 'Survie terminée' })).toBeInTheDocument()
     expect(screen.queryByText(/Palier \d+ atteint/)).not.toBeInTheDocument()
-    expect(screen.getByText('Tombé avant le premier boss, au duel 4. La prochaine sera la bonne !')).toBeInTheDocument()
+    expect(screen.getByText('Fin de course au duel 4, avant le premier boss. La prochaine sera la bonne !')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: "Le duel qui t'a eu" })).toBeInTheDocument()
     expect(onTerminee).toHaveBeenCalledWith(3)
     // Le Duel raté n'a pas tiré de Duel suivant.

@@ -9,9 +9,9 @@ describe('Les textes de la Survie', () => {
   })
 
   it('dit où le joueur est tombé : avant le premier Boss, sur la route du Boss, ou face au Boss', () => {
-    expect(messageDeFinDeSurvie(0)).toBe('Tombé avant le premier boss, au duel 1. La prochaine sera la bonne !')
+    expect(messageDeFinDeSurvie(0)).toBe('Fin de course au duel 1, avant le premier boss. La prochaine sera la bonne !')
     expect(messageDeFinDeSurvie(5)).toBe('Le boss du palier 1 a eu raison de toi.')
-    expect(messageDeFinDeSurvie(9)).toBe('Tombé au duel 4 du palier 2, sur la route du boss.')
+    expect(messageDeFinDeSurvie(9)).toBe('Fin de course au duel 4 du palier 2, sur la route du boss.')
     expect(messageDeFinDeSurvie(17)).toBe('Le boss du palier 3 a eu raison de toi.')
   })
 
