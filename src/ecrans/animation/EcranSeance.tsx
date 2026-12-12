@@ -665,7 +665,7 @@ function Plateau({
         </p>
         <p className="an-teaser__texte">{vue.classementEnJeu ? 'Qui monte sur le podium ?' : 'Les 10 duels sont joués !'}</p>
         <p className="an-teaser__sous-texte">
-          {vue.salle.some((s) => s.reponses > 0) ? 'Place aux résultats de la salle.' : 'Place au conseil pour agir.'}
+          {vue.salle.some((s) => s.reponses > 0) ? 'Place aux résultats de la salle.' : 'Place au conseil.'}
         </p>
       </aside>
     )
