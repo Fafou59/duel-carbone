@@ -41,6 +41,17 @@ export function formaterRapport(rapport: number): string {
 }
 
 /**
+ * Le Rapport pendant qu'il défile vers sa valeur finale, à la révélation : avec autant de décimales qu'elle (« ×3,0 »,
+ * « ×3,1 »… vers « ×3,4 » ; « ×12 », « ×13 »… vers « ×140 »). Il n'a donc jamais plus de caractères qu'elle, et sa
+ * pastille ne change pas de largeur en route.
+ */
+export function formaterRapportEnCours(valeur: number, final: number): string {
+  const decimales = formaterRapport(final).includes(',') ? 1 : 0
+  const texte = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
+  return `×${texte.format(Math.min(valeur, final))}`
+}
+
+/**
  * Un titre de Geste en milieu de phrase : seule la première lettre passe en minuscule, les titres et les noms
  * propres gardent leur majuscule (« regarder l'intégrale de Friends », « faire Paris–Marseille en TGV »).
  */

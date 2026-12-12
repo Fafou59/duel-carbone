@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { preload } from 'react-dom'
+import { createPortal, preload } from 'react-dom'
 import { AnnonceThematique } from '../composants/AnnonceThematique.tsx'
 import { difficulteAttendue } from '../domaine/difficulte.ts'
 import { iconeDe } from '../donnees/icones.ts'
 import { avancer, estThematique, NOMBRE_DE_DUELS, reprendrePartie, score, type DuelDePartie } from '../domaine/partie.ts'
 import { recapitulatif } from '../domaine/recapitulatif.ts'
 import { mesurer, useMesureDePartie, type Mode } from '../navigateur/mesure.ts'
+import { mouvementReduit } from '../navigateur/mouvement.ts'
+import { AFFILEE_MINIMUM, ALLUMAGE_MS, DERNIER_DUEL_MS } from './animations-partie.ts'
 import { EcranDuel } from './EcranDuel.tsx'
 import { EcranFin, type PropsFin } from './EcranFin.tsx'
 import './EcranPartie.css'
@@ -121,7 +123,6 @@ export function EcranPartie({
   }, [etat.phase])
 
   // L'annonce d'un Duel thématique s'ouvre en arrivant dessus ; on retient le Duel dont elle a été fermée.
-  const barre = useRef<HTMLOListElement>(null)
   const [annonceFermee, setAnnonceFermee] = useState<number | null>(null)
 
   // « Référence de rappel » : React nous donne l'élément HTML dès qu'il est affiché.
@@ -155,6 +156,9 @@ export function EcranPartie({
   // Premier Duel d'une nouvelle Difficulté : toute la tranche de la barre s'illumine.
   const nouvelleDifficulte = etat.index === 0 || difficulteAttendue(etat.index - 1) !== difficulte
   const debutDeTranche = etat.duels.findIndex((_, i) => difficulteAttendue(i) === difficulte)
+  // Les bonnes réponses de suite, en finissant par la dernière donnée.
+  let affilee = 0
+  for (let i = etat.reponses.length - 1; i >= 0 && etat.reponses[i].bonne; i--) affilee++
 
   const segment = (d: DuelDePartie, i: number) => {
     const classes = ['progression__segment', `difficulte--${difficulteAttendue(i)}`]
@@ -187,26 +191,32 @@ export function EcranPartie({
             difficulte
           )}
         </span>
-        <p className="partie__score">Score : {score(etat)}</p>
+        <ScoreDeLaPartie
+          score={score(etat)}
+          revele={etat.phase === 'revelation' ? etat.index : null}
+          bonne={etat.phase === 'revelation' && etat.reponses[etat.index].bonne}
+          affilee={affilee}
+        />
       </div>
 
       {/* Barre de progression : un segment par Duel, coloré selon sa Difficulté attendue.
           key : une barre neuve à chaque Duel, pour rejouer ses animations
           (préfixée : deux éléments voisins ne doivent pas partager la même clé, l'écran Duel utilise déjà le numéro). */}
-      <ol key={`barre-${etat.index}`} ref={barre} className="progression" aria-hidden="true">
+      <ol key={`barre-${etat.index}`} className="progression" aria-hidden="true">
         {etat.duels.map(segment)}
       </ol>
 
       {thematique && etat.phase === 'duel' && annonceFermee !== etat.index && (
         <AnnonceThematique
           duel={duel}
-          barre={barre}
           onFermer={() => {
             setAnnonceFermee(etat.index)
             position.current?.focus()
           }}
         />
       )}
+
+      {dernier && !thematique && etat.phase === 'duel' && <AnnonceDernierDuel />}
 
       {/* key : un nouvel écran Duel pour chaque Duel, qui repart donc d'un état neuf. */}
       <EcranDuel
@@ -227,5 +237,68 @@ export function EcranPartie({
         }
       />
     </div>
+  )
+}
+
+/**
+ * Le score de l'en-tête. À la révélation d'une bonne réponse, il attend que le bon Geste s'allume pour ne pas trahir
+ * la réponse (animations-partie.ts), puis fait un bond. « 🔥 3 d'affilée ! » le suit, à partir de 3 bonnes réponses de
+ * suite : un encouragement, que les lecteurs d'écran n'ont pas besoin d'entendre après le verdict.
+ */
+function ScoreDeLaPartie({
+  score,
+  revele,
+  bonne,
+  affilee,
+}: {
+  score: number
+  /** Le Duel révélé (son index), ou null tant que le joueur n'a pas choisi. */
+  revele: number | null
+  /** La réponse révélée est bonne. */
+  bonne: boolean
+  affilee: number
+}) {
+  const anime = !mouvementReduit()
+  // Le Duel dont le bon Geste s'est allumé.
+  const [allume, setAllume] = useState<number | null>(null)
+  useEffect(() => {
+    if (revele === null || !anime) return
+    const minuteur = window.setTimeout(() => setAllume(revele), ALLUMAGE_MS)
+    return () => window.clearTimeout(minuteur)
+  }, [revele, anime])
+  const enAttente = anime && revele !== null && allume !== revele
+  const affiche = enAttente && bonne ? score - 1 : score
+  const encourager = revele !== null && bonne && !enAttente && affilee >= AFFILEE_MINIMUM
+  return (
+    <p className="partie__score">
+      {/* key : un nouveau nombre à chaque point gagné, dont le bond se joue (EcranPartie.css). */}
+      Score : <span key={affiche} className={affiche > 0 ? 'partie__points' : undefined}>{affiche}</span>
+      {encourager && (
+        <span className="partie__affilee" aria-hidden="true">
+          🔥 {affilee} d'affilée !
+        </span>
+      )}
+    </p>
+  )
+}
+
+/**
+ * « Dernier duel », en grand, passe devant l'écran en arrivant au 10e Duel, sans rien bloquer (sauf s'il est
+ * thématique : il a déjà son annonce). Il est accroché à <body> et centré par la mise en page (EcranPartie.css) :
+ * rien de ce qui bouge dans la page, comme les cartes qui arrivent, ne peut le décaler. Les lecteurs d'écran ont déjà
+ * « Duel 10/10 ». Rien si l'appareil demande de réduire les animations.
+ */
+function AnnonceDernierDuel() {
+  const [visible, setVisible] = useState(!mouvementReduit())
+  useEffect(() => {
+    const minuteur = window.setTimeout(() => setVisible(false), DERNIER_DUEL_MS)
+    return () => window.clearTimeout(minuteur)
+  }, [])
+  if (!visible) return null
+  return createPortal(
+    <div className="dernier-duel" aria-hidden="true">
+      <span className="dernier-duel__texte">Dernier duel</span>
+    </div>,
+    document.body,
   )
 }

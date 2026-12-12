@@ -17,6 +17,9 @@ import type { ReponseDeFin } from './navigateur/rang-du-jour.ts'
 import { signalerNouvelleVersion } from './navigateur/mise-a-jour.ts'
 import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
 
+/** Le score de l'écran de fin : son texte final, présent dès l'affichage, pendant que le nombre monte par-dessus. */
+const scoreDeFin = () => Number(screen.getByText('/10').parentElement?.firstElementChild?.firstElementChild?.textContent)
+
 // Le vrai générateur, observé : on lit ce que l'application lui demande d'écarter.
 vi.mock('./domaine/generateur.ts', async (importOriginal) => {
   const original = await importOriginal<typeof import('./domaine/generateur.ts')>()
@@ -406,7 +409,7 @@ describe('Application : le Duel Carbone du jour', () => {
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
     }
-    const score = Number(screen.getByText('/10').parentElement?.firstChild?.textContent)
+    const score = scoreDeFin()
     partie.unmount()
     // Retour sur l'accueil (comme après un rechargement) : le score, et sa grille de 10 cases.
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
@@ -544,7 +547,7 @@ describe('Application : le Rang du jour', () => {
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
     }
-    return Number(screen.getByText('/10').parentElement?.firstChild?.textContent)
+    return scoreDeFin()
   }
   /** Des Effectifs qui comptent le joueur (case `score`), 3 joueurs en dessous et 1 au-dessus. */
   const effectifsAutourDe = (score: number) => {

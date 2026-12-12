@@ -4,6 +4,7 @@ import { GESTE_CREATION_IA } from '../donnees/geste-ia.ts'
 import { gesteCalcule } from '../donnees/index.ts'
 import { METHODE_EMPREINTE_IA } from '../liens.ts'
 import { DuelDeTest } from '../test/DuelDeTest.tsx'
+import { DELAI_DEFILEMENT_ANIME_MS } from './animations-partie.ts'
 import { DELAI_DEFILEMENT_MS } from './EcranDuel.tsx'
 
 const duel = (a: string, b: string) => ({ a: gesteCalcule(a), b: gesteCalcule(b) })
@@ -95,20 +96,22 @@ describe("Explication après un Duel : le défilement automatique", () => {
     vi.unstubAllGlobals()
   })
 
-  it(`attend ${DELAI_DEFILEMENT_MS} ms puis descend en douceur vers l'explication`, () => {
+  it(`attend ${DELAI_DEFILEMENT_ANIME_MS} ms, le temps de la révélation, puis descend en douceur vers l'explication`, () => {
     render(<DuelDeTest duel={duel('steak-boeuf', 'avocat')} />)
     choisir(/steak/)
-    act(() => vi.advanceTimersByTime(DELAI_DEFILEMENT_MS - 1))
+    act(() => vi.advanceTimersByTime(DELAI_DEFILEMENT_ANIME_MS - 1))
     expect(defiler).not.toHaveBeenCalled()
     act(() => vi.advanceTimersByTime(1))
     expect(defiler).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
   })
 
-  it('descend sans animation si le joueur a demandé à réduire les animations', () => {
+  it(`descend sans animation, au bout de ${DELAI_DEFILEMENT_MS} ms, si le joueur a demandé à réduire les animations`, () => {
     vi.stubGlobal('matchMedia', (requete: string) => ({ matches: requete.includes('reduce') }))
     render(<DuelDeTest duel={duel('steak-boeuf', 'avocat')} />)
     choisir(/steak/)
-    act(() => vi.advanceTimersByTime(DELAI_DEFILEMENT_MS))
+    act(() => vi.advanceTimersByTime(DELAI_DEFILEMENT_MS - 1))
+    expect(defiler).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(1))
     expect(defiler).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
   })
 
@@ -116,7 +119,7 @@ describe("Explication après un Duel : le défilement automatique", () => {
     render(<DuelDeTest duel={duel('steak-boeuf', 'avocat')} />)
     choisir(/steak/)
     fireEvent.click(screen.getByRole('button', { name: 'Rejouer ce duel' }))
-    act(() => vi.advanceTimersByTime(DELAI_DEFILEMENT_MS))
+    act(() => vi.advanceTimersByTime(DELAI_DEFILEMENT_ANIME_MS))
     expect(defiler).not.toHaveBeenCalled()
   })
 })

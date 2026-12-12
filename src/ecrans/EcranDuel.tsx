@@ -2,12 +2,14 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { CarteGeste, type EtatCarte } from '../composants/CarteGeste.tsx'
 import { lancerEclat } from '../composants/eclat.ts'
 import { ExplicationDuel } from '../composants/ExplicationDuel.tsx'
+import { NombreQuiDefile } from '../composants/NombreQuiDefile.tsx'
 import { estBonChoix, plusEmetteur, rapport } from '../domaine/duel.ts'
-import { formaterRapport } from '../domaine/format.ts'
+import { formaterRapport, formaterRapportEnCours } from '../domaine/format.ts'
 import type { GesteCalcule } from '../domaine/geste.ts'
 import type { DuelDePartie } from '../domaine/partie.ts'
 import { CommeToi } from '../composants/CommeToi.tsx'
 import { mouvementReduit } from '../navigateur/mouvement.ts'
+import { ALLUMAGE_MS, DEFILEMENT_DU_RAPPORT_MS, DELAI_DEFILEMENT_ANIME_MS } from './animations-partie.ts'
 import './EcranDuel.css'
 
 /**
@@ -25,7 +27,10 @@ type Props = {
   tauxDErreur?: number | null
 }
 
-/** Délai pendant lequel le joueur voit les chiffres sur les cartes avant de descendre vers l'explication. */
+/**
+ * Délai pendant lequel le joueur voit les chiffres sur les cartes avant de descendre vers l'explication, si
+ * l'appareil demande de réduire les animations (sinon DELAI_DEFILEMENT_ANIME_MS), et sur le téléphone d'une Séance.
+ */
 export const DELAI_DEFILEMENT_MS = 1500
 
 export function EcranDuel({ duel, choix, onChoisir, suite, tauxDErreur = null }: Props) {
@@ -35,25 +40,34 @@ export function EcranDuel({ duel, choix, onChoisir, suite, tauxDErreur = null }:
   const cartes = useRef<HTMLDivElement>(null)
   const bonChoix = choix !== null && estBonChoix(duel, choix)
 
-  // Bon choix : un éclat de confettis part de la carte gagnante (rien si les animations sont réduites).
+  // Bon choix : un éclat de confettis part de la carte gagnante quand elle s'allume (animations-partie.ts ; rien si
+  // les animations sont réduites).
   useEffect(() => {
     if (!bonChoix) return
     const gagnante = cartes.current?.querySelector('.carte--plus-emetteur')
     if (!gagnante) return
-    // En quittant le Duel, on arrête l'éclat s'il est encore en cours.
-    return lancerEclat(gagnante.getBoundingClientRect())
+    let arreter = () => {}
+    const minuteur = window.setTimeout(() => {
+      arreter = lancerEclat(gagnante.getBoundingClientRect())
+    }, ALLUMAGE_MS)
+    // En quittant le Duel, on annule l'éclat, ou on l'arrête s'il est en cours.
+    return () => {
+      window.clearTimeout(minuteur)
+      arreter()
+    }
   }, [bonChoix])
 
-  // Après le choix : 1,5 s pour voir les chiffres, puis on descend vers l'explication.
+  // Après le choix : le temps de voir la révélation, puis on descend vers l'explication.
   // Sans animation si le joueur a demandé à son appareil de réduire les animations.
   useEffect(() => {
     if (!revele) return
+    const reduit = mouvementReduit()
     const minuteur = window.setTimeout(() => {
       // D'abord le focus (sans défiler), ensuite le défilement : dans l'autre ordre,
       // le focus interrompt l'animation de défilement dans Chrome.
       explication.current?.focus({ preventScroll: true })
-      explication.current?.scrollIntoView({ behavior: mouvementReduit() ? 'auto' : 'smooth', block: 'start' })
-    }, DELAI_DEFILEMENT_MS)
+      explication.current?.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' })
+    }, reduit ? DELAI_DEFILEMENT_MS : DELAI_DEFILEMENT_ANIME_MS)
     // Si le joueur passe au Duel suivant avant la fin du délai, on annule le défilement prévu.
     return () => window.clearTimeout(minuteur)
   }, [revele, duel])
@@ -108,7 +122,8 @@ export function EcranDuel({ duel, choix, onChoisir, suite, tauxDErreur = null }:
   const r = rapport(duel)
 
   return (
-    <section className="duel" aria-labelledby="duel-question">
+    // duel--question puis duel--revele : chaque moment a ses animations (EcranDuel.css).
+    <section className={`duel duel--${revele ? 'revele' : 'question'}`} aria-labelledby="duel-question">
       <h2 id="duel-question" className="duel__question">
         Lequel émet le plus ?
       </h2>
@@ -117,7 +132,15 @@ export function EcranDuel({ duel, choix, onChoisir, suite, tauxDErreur = null }:
         {carte(duel.a, '1')}
         {revele ? (
           <div className="duel__rapport">
-            <b>{formaterRapport(r)}</b>
+            {/* Le ×N défile de ×1 à sa valeur, en même temps que les empreintes apparaissent. */}
+            <b>
+              <NombreQuiDefile
+                final={formaterRapport(r)}
+                enCours={(avancement) => formaterRapportEnCours(1 + (r - 1) * avancement, r)}
+                actif={!mouvementReduit()}
+                duree={DEFILEMENT_DU_RAPPORT_MS}
+              />
+            </b>
             <small>fois plus</small>
           </div>
         ) : (

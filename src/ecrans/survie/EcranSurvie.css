@@ -1,5 +1,5 @@
 /*
- * Les écrans propres à la Survie (PRD docs/prd-survie.md, section 5), repris du prototype de l'issue 168 : le sentier
+ * Les écrans propres à la Survie (PRD docs/prd-survie.md, section 5), repris du prototype de l'issue 168 : la barre
  * du Palier, l'annonce du Boss en plein écran, le passage de Palier et la fin. L'or (--boss, index.css) est la couleur
  * de la Survie.
  */
@@ -17,56 +17,31 @@
   font-weight: 800;
 }
 
-/* ─── Le sentier du Palier en cours : 5 pastilles, puis la case dorée du Boss ─── */
-.survie__sentier {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  margin: 8px -16px 12px;
-  padding: 10px 16px 14px;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
+/* ─── La barre du Palier en cours : 5 segments, puis le segment doré du Boss (la barre d'une Partie, EcranPartie.css) ─── */
+.progression.survie__barre {
+  grid-template-columns: repeat(6, 1fr);
 }
 
-.survie__pas {
+/* La place du drapeau 🏁, au-dessus de son segment. */
+.survie__barre--drapeau {
+  margin-top: 16px;
+}
+
+.survie__barre .progression__segment {
   position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
 }
 
-.survie__pas--a-venir {
-  opacity: 0.28;
-}
-
-/* Le Duel en cours est entouré d'un anneau à sa couleur (--c, défini avec les couleurs de Difficulté). */
-.survie__pas--courant {
-  box-shadow:
-    0 0 0 2px var(--fond),
-    0 0 0 4px var(--c);
-}
-
-.survie__pas--boss {
+.survie__segment-boss {
   --c: var(--boss);
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
   background: var(--boss);
-  font-size: 14px;
 }
 
 .survie__drapeau {
   position: absolute;
-  top: -16px;
-  left: 6px;
-  font-size: 16px;
+  bottom: 8px;
+  left: 0;
+  font-size: 14px;
+  line-height: 1;
 }
 
 /* ─── L'annonce du Boss : plein écran, sombre et doré ─── */

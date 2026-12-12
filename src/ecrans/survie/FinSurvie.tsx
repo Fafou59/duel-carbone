@@ -82,7 +82,7 @@ export function FinSurvie({
       </h2>
       <p className="fin__score">
         {score}
-        <span> {score > 1 ? 'duels' : 'duel'} d'affilée</span>
+        <span className="fin__total"> {score > 1 ? 'duels' : 'duel'} d'affilée</span>
       </p>
       <p className="fin__message">{messageDeFinDeSurvie(score)}</p>
       {ancienRecord !== null &&
