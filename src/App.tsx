@@ -284,8 +284,23 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     if (calendrier) memoire.amorcerLeCarnet((jour) => codesDuCalendrier(calendrier, jour))
   }, [calendrier, memoire])
 
-  /** Un Duel vient d'être révélé (Partie du jour ou Entraînement) : ses deux Gestes sont découverts (le Carnet). */
-  const decouvrirLeDuel = (duel: DuelDePartie) => memoire.decouvrirGestes([duel.a.id, duel.b.id])
+  // Les Gestes que la Partie affichée a fait découvrir pour la première fois : la carte de fin de Partie les montre
+  // (issue 208). Remis à zéro à chaque lancement ; une Partie reprise ne compte que ce qu'elle révèle depuis.
+  const [nouveauxDeLaPartie, setNouveauxDeLaPartie] = useState<string[]>([])
+
+  /** Un Duel vient d'être révélé (Duel du jour, Entraînement ou Survie) : ses deux Gestes sont découverts (le Carnet). */
+  const decouvrirLeDuel = (duel: DuelDePartie) => {
+    const dejaLa = new Set(memoire.carnet())
+    const neufs = [duel.a.id, duel.b.id].filter((id) => !dejaLa.has(id))
+    memoire.decouvrirGestes([duel.a.id, duel.b.id])
+    if (neufs.length > 0) setNouveauxDeLaPartie((avant) => [...avant, ...neufs.filter((id) => !avant.includes(id))])
+  }
+
+  // Où en est le Carnet, compté sur le catalogue actuel (un Geste retiré du jeu n'est plus compté) : l'entrée de
+  // l'accueil et la carte de fin de Partie.
+  const idsDuCarnet = new Set(memoire.carnet())
+  const etatDuCarnet = { decouverts: GESTES_CALCULES.filter((g) => idsDuCarnet.has(g.id)).length, total: GESTES_CALCULES.length }
+  const nouveauxGestes = { gestes: nouveauxDeLaPartie, carnet: etatDuCarnet }
 
   // À chaque changement de page : le titre de l'onglet, et retour en haut de l'écran.
   // Sur l'accueil, celui de index.html, que Google lit aussi une fois le jeu affiché (src/referencement.ts).
@@ -330,6 +345,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   /** Au lancement d'une Partie (sauf si on en rejoue une depuis l'écran de fin) : l'entrée de l'historique. */
   const entrerDansLaPartie = () => {
     setTermineAilleurs(false)
+    setNouveauxDeLaPartie([])
     if (!surLEntreeDePartie()) window.history.pushState({ [ENTREE_DE_PARTIE]: true }, '')
     surLaPartieAvant.current = true
   }
@@ -618,6 +634,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 onTutoriel={() => setTutoriel(true)}
                 survie={survie}
                 termineAilleurs={termineAilleurs && situation === 'aujourdhui'}
+                carnet={etatDuCarnet}
               />
             )}
             {partie?.mode === 'libre' && (
@@ -641,6 +658,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 // Le Duel du jour, proposé en premier à la fin s'il reste à jouer (une fois le calendrier arrivé).
                 fin={{
                   conseil: conseilDeFin(),
+                  nouveauxGestes,
                   duJour: calendrier
                     ? {
                         numero: numeroDuJourAffiche,
@@ -701,6 +719,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                   },
                   conseil: conseilDeFin(partie.jour),
                   survie,
+                  nouveauxGestes,
                 }}
               />
             )}
@@ -715,7 +734,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 onTerminee={() => setPartieTerminee(numero)}
                 onRejouer={lancerSurvie}
                 tauxDErreur={tauxDe}
-                fin={{ conseil: conseilDeFin() }}
+                fin={{ conseil: conseilDeFin(), nouveauxGestes }}
               />
             )}
           </div>

@@ -493,3 +493,37 @@ describe('Fin du Duel du jour : le Joker du palier', () => {
     expect(JSON.stringify(fabriquer.mock.calls)).not.toMatch(/joker/i)
   })
 })
+
+describe('Fin de Partie : la carte des nouveaux Gestes du Carnet (issue 208)', () => {
+  const nouveauxGestes = { gestes: ['pates', 'riz'], carnet: { decouverts: 12, total: 132 } }
+  const survie = { enCours: false, record: null, onLancer: () => {} }
+
+  it('vient après le Conseil, avant « Envie de continuer ? »', () => {
+    const choisir = () => ({
+      id: 'teletravail',
+      texte: 'Un jour de télétravail par semaine.',
+      lien: { url: 'https://impactco2.fr/doc/questions-frequentes', titre: 'Le télétravail ?' },
+    })
+    render(
+      <EcranFin
+        lignes={LIGNES}
+        score={7}
+        total={10}
+        onRejouer={() => {}}
+        partieDuJour={{ numero: 3, serie: 1 }}
+        conseil={{ choisir, onVu: () => {} }}
+        survie={survie}
+        nouveauxGestes={nouveauxGestes}
+      />,
+    )
+    const carte = screen.getByRole('link', { name: /2 nouveaux gestes dans ton carnet/ })
+    const continuer = screen.getByText('Envie de continuer ?')
+    expect(carte.compareDocumentPosition(continuer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it("n'apparaît pas sans nouveau Geste", () => {
+    render(<EcranFin lignes={LIGNES} score={7} total={10} onRejouer={() => {}} nouveauxGestes={{ ...nouveauxGestes, gestes: [] }} />)
+    expect(screen.queryByRole('link', { name: /dans ton carnet/ })).toBeNull()
+  })
+})
+

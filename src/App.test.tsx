@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { redigerConseil, valeursDe } from './domaine/conseils.ts'
@@ -477,6 +477,47 @@ describe('Application : le Duel Carbone du jour', () => {
     render(<App memoire={creerMemoire(null)} aujourdhui={JOUR} />)
     fireEvent.click(await boutonDuJour())
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
+  })
+})
+
+describe("Application : le Carnet à l'accueil et en fin de Partie (issue 208)", () => {
+  const jouerDixDuels = () => {
+    for (let i = 0; i < 10; i++) {
+      const auDuel = screen.queryByRole('button', { name: 'Au duel !' })
+      if (auDuel) fireEvent.click(auDuel)
+      fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
+      fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
+    }
+  }
+
+  it("n'affiche l'entrée du Carnet qu'après le premier Geste découvert", () => {
+    render(<App memoire={creerMemoire(stockage())} />)
+    expect(screen.queryByRole('link', { name: /Carnet des gestes/ })).toBeNull()
+  })
+
+  it('montre en fin de Partie les Gestes découverts pour la première fois, puis seulement les nouveaux de la Partie suivante', () => {
+    const memoire = creerMemoire(stockage())
+    render(<App memoire={memoire} />)
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
+    jouerDixDuels()
+    const premiere = memoire.carnet().length
+    const carte = screen.getByRole('link', { name: new RegExp(`${premiere} nouveaux gestes dans ton carnet`) })
+    expect(carte).toHaveAttribute('href', '#carnet')
+    expect(carte).toHaveTextContent(`Voir mon carnet (${premiere}/${GESTES_CALCULES.length})`)
+
+    // Une seconde Partie : seuls les Gestes qu'elle découvre comptent, pas ceux de la première.
+    fireEvent.click(screen.getByRole('button', { name: 'Rejouer' }))
+    jouerDixDuels()
+    const nouveaux = memoire.carnet().length - premiere
+    if (nouveaux === 0) expect(screen.queryByRole('link', { name: /nouveaux? gestes? dans ton carnet/ })).toBeNull()
+    else expect(screen.getByRole('link', { name: new RegExp(`^${nouveaux} nouveaux? gestes? dans ton carnet`) })).toBeVisible()
+
+    // De retour sur l'accueil (le jeu rouvert), l'entrée du Carnet le compte.
+    cleanup()
+    render(<App memoire={memoire} />)
+    expect(screen.getByRole('link', { name: /Carnet des gestes/ })).toHaveTextContent(
+      `${memoire.carnet().length} / ${GESTES_CALCULES.length} découverts`,
+    )
   })
 })
 

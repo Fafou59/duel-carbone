@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CompteARebours } from '../composants/CompteARebours.tsx'
 import { Conseil } from '../composants/Conseil.tsx'
 import { lancerEclat } from '../composants/eclat.ts'
+import { NouveauxGestes, type EtatDuCarnet } from '../composants/CartesDuCarnet.tsx'
 import { InvitationCompte } from '../composants/InvitationCompte.tsx'
 import { InvitationInstallation } from '../composants/InvitationInstallation.tsx'
 import { InvitationRappel } from '../composants/InvitationRappel.tsx'
@@ -70,6 +71,11 @@ export type PropsFin = {
    * reprend. Sans elle, l'Entraînement seul.
    */
   survie?: PropositionDeSurvie
+  /**
+   * Les Gestes que cette Partie a fait découvrir pour la première fois, et où en est le Carnet (issue 208) : une carte
+   * après le Conseil et les invitations. Rien si la Partie n'en a fait découvrir aucun.
+   */
+  nouveauxGestes?: { gestes: readonly string[]; carnet: EtatDuCarnet }
   /** Comment partager (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
   onPartager?: (texte: string) => Promise<ResultatPartage>
   /** Comment partager le score en image (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
@@ -114,6 +120,7 @@ export function EcranFin({
   conseil,
   tauxDErreur: tauxDe = () => null,
   survie,
+  nouveauxGestes,
   onPartager = partager,
   partageImage = PARTAGE_IMAGE_DU_NAVIGATEUR,
 }: PropsFin) {
@@ -313,6 +320,7 @@ export function EcranFin({
       ) : (
         <InvitationInstallation surOrdinateurSeulement />
       )}
+      {nouveauxGestes && <NouveauxGestes {...nouveauxGestes} />}
       {partieDuJour && survie && (
         <div className="fin__entrainement fin__survie">
           <p>

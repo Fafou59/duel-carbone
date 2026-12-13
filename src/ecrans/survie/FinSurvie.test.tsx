@@ -100,3 +100,19 @@ describe('La fin de la Survie : garder son record avec un compte (ADR 0009)', ()
     expect(invitation()).not.toBeInTheDocument()
   })
 })
+
+describe('Fin de Survie : la carte des nouveaux Gestes du Carnet (issue 208)', () => {
+  it('dit combien de gestes la Survie a fait découvrir, avant le Récapitulatif', () => {
+    render(
+      <FinSurvie
+        refTitre={() => {}}
+        lignes={lignesDeTest()}
+        ancienRecord={null}
+        onRejouer={() => {}}
+        nouveauxGestes={{ gestes: ['pates'], carnet: { decouverts: 30, total: 132 } }}
+      />,
+    )
+    expect(screen.getByRole('link', { name: /^1 nouveau geste dans ton carnet/ })).toHaveTextContent('Voir mon carnet (30/132)')
+  })
+})
+

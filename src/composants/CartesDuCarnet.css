@@ -1,0 +1,90 @@
+/* L'entrée du Carnet sur l'accueil : une carte entière cliquable, l'icône, le texte et sa barre, puis une flèche. */
+.entree-carnet {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0;
+  padding: 14px 16px;
+  border: 3px solid var(--ligne);
+  border-radius: 20px;
+  background: var(--carte);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.entree-carnet:focus-visible,
+.nouveaux-gestes:focus-visible {
+  outline: 3px solid var(--marque);
+  outline-offset: 3px;
+}
+
+.entree-carnet__icone {
+  font-size: 32px;
+}
+
+.entree-carnet__texte {
+  display: grid;
+  gap: 2px;
+}
+
+.entree-carnet__texte small {
+  color: var(--discret);
+  font-size: 15px;
+}
+
+.entree-carnet__texte progress {
+  width: 100%;
+  height: 10px;
+  margin-top: 4px;
+  accent-color: var(--marque);
+}
+
+.entree-carnet__fleche {
+  color: var(--marque);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* En fin de Partie : les icônes des nouveaux Gestes, serrées, puis le titre et le lien. */
+.nouveaux-gestes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--carte);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.nouveaux-gestes__icones {
+  display: flex;
+  align-items: center;
+  font-size: 30px;
+}
+
+.nouveaux-gestes__icones .icone + .icone {
+  margin-left: -8px;
+}
+
+.nouveaux-gestes__reste {
+  margin-left: 6px;
+  color: var(--discret);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.nouveaux-gestes__texte {
+  display: grid;
+  gap: 2px;
+}
+
+.nouveaux-gestes__texte small {
+  color: var(--marque);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+}

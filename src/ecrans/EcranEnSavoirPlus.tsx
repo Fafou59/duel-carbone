@@ -221,6 +221,31 @@ const PARTIES: PartieDeLecture[] = [
     ),
   },
   {
+    // Le Carnet des Gestes (issue 208) : ce qui le remplit, ce qu'il montre, où il est gardé.
+    id: 'carnet',
+    titre: 'Le carnet des gestes',
+    contenu: (
+      <>
+        <p>
+          Chaque duel joué range ses deux gestes dans ton carnet, que tu aies trouvé ou non. Le carnet garde ce que tu
+          as appris, pas ton score.
+        </p>
+        <p>
+          Touche un geste découvert pour revoir sa fiche, avec son empreinte, d'où viennent ses émissions et sa page sur
+          Impact CO2. Les autres restent en ombre. Certains ne sortent que dans les duels ★, il faudra de la patience
+          pour tout voir.
+        </p>
+        <p>
+          Une séance du mode animation ne remplit pas le carnet. Il vit dans ton navigateur, et dans ton compte si tu
+          en as un.
+        </p>
+        <p>
+          <a href={ADRESSES.carnet}>Ouvrir mon carnet</a>
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'animation',
     titre: 'Jouer à plusieurs : le mode animation',
     contenu: (

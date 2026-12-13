@@ -234,6 +234,7 @@ describe('Page En savoir plus', () => {
       'Les règles du jeu',
       'La Survie',
       'Les conseils de fin de partie',
+      'Le carnet des gestes',
       'Jouer à plusieurs : le mode animation',
       "D'où viennent les chiffres",
       "L'unité : le CO2e",
