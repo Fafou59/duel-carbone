@@ -8,7 +8,7 @@ describe("L'entrée du Carnet sur l'accueil (issue 208)", () => {
   it('mène au Carnet et dit combien de gestes sont découverts', () => {
     render(<EntreeDuCarnet carnet={CARNET} />)
     const entree = screen.getByRole('link', { name: /Carnet des gestes/ })
-    expect(entree).toHaveAttribute('href', '#carnet')
+    expect(entree).toHaveAttribute('href', '/#carnet')
     expect(entree).toHaveTextContent('47 / 132 découverts')
   })
 
@@ -23,7 +23,7 @@ describe('La carte des nouveaux Gestes en fin de Partie (issue 208)', () => {
     const { rerender } = render(<NouveauxGestes gestes={['pates']} carnet={CARNET} />)
     expect(screen.getByRole('link', { name: /^1 nouveau geste dans ton carnet/ })).toHaveTextContent('Voir mon carnet (47/132)')
     rerender(<NouveauxGestes gestes={['pates', 'riz', 'poulet']} carnet={CARNET} />)
-    expect(screen.getByRole('link', { name: /^3 nouveaux gestes dans ton carnet/ })).toHaveAttribute('href', '#carnet')
+    expect(screen.getByRole('link', { name: /^3 nouveaux gestes dans ton carnet/ })).toHaveAttribute('href', '/#carnet')
   })
 
   it('montre 5 icônes au plus, puis « +n »', () => {
