@@ -191,11 +191,12 @@ export const ImageVote = () => (
   <Image>
     <DuelCoteACote x={70} y={6} />
     <path d="M160 96v80" stroke="var(--ligne)" strokeWidth={2} strokeDasharray="5 5" />
-    {[48, 92, 134].map((x) => (
+    {/* Le camp de gauche lève la main ; celui de droite attend, mains baissées. Un peu d'air de chaque côté du pointillé. */}
+    {[36, 78, 120].map((x) => (
       <Personne key={x} x={x} y={126} couleur="var(--marque)" bras />
     ))}
     {[200, 250].map((x) => (
-      <Personne key={x} x={x} y={126} couleur="var(--ligne)" bras={x === 250} />
+      <Personne key={x} x={x} y={126} couleur="var(--ligne)" />
     ))}
   </Image>
 )
