@@ -4,7 +4,7 @@
  * Ces robots ne lancent pas le JavaScript du jeu : ils lisent seulement le fichier HTML, tel qu'il est envoyé.
  * - L'accueil : ses balises sont écrites à la main dans index.html ; ce fichier réunit les valeurs que le code du jeu
  *   doit répéter (le titre de l'onglet), et un test (referencement.test.ts) vérifie que les deux concordent.
- * - Les pages fixes (En savoir plus, Mentions légales, la page « introuvable ») : leur fichier HTML est fabriqué au
+ * - Les pages fixes (En savoir plus, Mentions légales, la Page de présentation pour la classe, la page « introuvable ») : leur fichier HTML est fabriqué au
  *   build, texte compris (src/pages-fixes), avec les titres, descriptions et adresses de PAGES_FIXES ci-dessous.
  */
 import { CHEMINS } from './chemins.ts'
@@ -24,6 +24,12 @@ export const TITRE_EN_SAVOIR_PLUS = 'En savoir plus · Duel Carbone'
 
 /** Le titre de l'onglet sur la page Mentions légales et vie privée. */
 export const TITRE_MENTIONS_LEGALES = 'Mentions légales et vie privée · Duel Carbone'
+
+/**
+ * Le titre de la Page de présentation pour la classe (/classe) : ce qu'on y trouve d'abord, le nom du jeu ensuite.
+ * 60 caractères au plus, au-delà Google le coupe.
+ */
+export const TITRE_CLASSE = "Un jeu sur l'empreinte carbone pour la classe · Duel Carbone"
 
 /** Le titre de l'onglet de la page du Compte. */
 export const TITRE_COMPTE = 'Retrouver ma progression · Duel Carbone'
@@ -49,7 +55,7 @@ export const IMAGE_PARTAGE = { fichier: 'apercu-partage.png', largeur: 1200, hau
 /** Une page fixe : un fichier HTML fabriqué au build (src/pages-fixes), à partir de index.html et d'un écran du jeu. */
 export type PageFixe = {
   /** L'écran du jeu qu'elle contient. */
-  page: 'enSavoirPlus' | 'mentionsLegales' | 'introuvable'
+  page: 'enSavoirPlus' | 'mentionsLegales' | 'classe' | 'introuvable'
   /** Le fichier écrit dans dist/. Cloudflare sert « en-savoir-plus.html » à l'adresse « /en-savoir-plus ». */
   fichier: string
   /** Son adresse officielle, ou null pour la page « introuvable », qui n'en a pas. */
@@ -79,6 +85,16 @@ export const PAGES_FIXES: PageFixe[] = [
     titre: TITRE_MENTIONS_LEGALES,
     description: "Ce que Duel Carbone garde de toi, où et combien de temps, et qui édite le jeu.",
     indexee: false,
+  },
+  {
+    // Page de présentation (13/12/2026) : comment faire jouer une classe avec le Mode animation.
+    page: 'classe',
+    fichier: 'classe.html',
+    adresse: `${ADRESSE_CANONIQUE}${CHEMINS.classe.slice(1)}`,
+    titre: TITRE_CLASSE,
+    description:
+      'Un jeu gratuit pour la classe, au collège ou au lycée : 10 duels projetés au tableau, la classe vote à main levée, puis débat. Sans compte ni téléphone.',
+    indexee: true,
   },
   {
     // Servie par Cloudflare, avec le code 404, pour toute adresse inconnue (wrangler.jsonc, « not_found_handling »).

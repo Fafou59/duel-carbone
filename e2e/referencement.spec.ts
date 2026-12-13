@@ -32,6 +32,7 @@ test('robots.txt et sitemap.xml sont servis tels quels', async ({ request }) => 
   expect(plan.headers()['content-type']).toMatch(/xml/)
   expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/</loc>')
   expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/en-savoir-plus</loc>')
+  expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/classe</loc>')
 })
 
 test('les pages à lire sont servies à leur propre adresse, et une adresse inconnue reçoit la page « introuvable » (404)', async ({
@@ -40,6 +41,11 @@ test('les pages à lire sont servies à leur propre adresse, et une adresse inco
   const enSavoirPlus = await request.get(`${SERVEUR_COMPLET}/en-savoir-plus`)
   expect(enSavoirPlus.status()).toBe(200)
   expect(await enSavoirPlus.text()).toContain('<link rel="canonical" href="https://duelcarbone.fr/en-savoir-plus" />')
+
+  const classe = await request.get(`${SERVEUR_COMPLET}/classe`)
+  expect(classe.status()).toBe(200)
+  expect(await classe.text()).toContain('<link rel="canonical" href="https://duelcarbone.fr/classe" />')
+  expect(await classe.text()).not.toContain('noindex')
 
   const mentions = await request.get(`${SERVEUR_COMPLET}/mentions-legales`)
   expect(mentions.status()).toBe(200)
@@ -84,6 +90,20 @@ test.describe('sans JavaScript', () => {
     // Le pied de page mène aux Mentions légales, elles aussi lisibles sans JavaScript.
     await page.getByRole('contentinfo').getByRole('link', { name: 'Mentions légales' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeVisible()
+  })
+})
+
+test.describe('sans JavaScript, la page pour la classe', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("se lit en entier, depuis le lien de l'accueil, et mène à la création d'une séance", async ({ page }) => {
+    await page.goto(`${SERVEUR_COMPLET}/classe`)
+    await expect(page.getByRole('heading', { level: 2, name: 'Faire jouer une classe' })).toBeVisible()
+    await expect(page.getByText(/Personne n'a besoin de la rejoindre/)).toBeVisible()
+    await page.getByRole('navigation', { name: 'Sommaire' }).getByRole('link', { name: 'Lancer le débat' }).click()
+    await expect(page).toHaveURL(/\/classe#lecture-debat$/)
+    await expect(page.getByRole('heading', { name: 'Lancer le débat' })).toBeInViewport()
+    await expect(page.getByRole('link', { name: 'Animer une séance →' })).toHaveAttribute('href', '/#animer')
   })
 })
 
@@ -146,5 +166,6 @@ test.describe('avec le service worker (mode hors ligne)', () => {
     // Les pages fixes sont gardées en copie : le jeu installé les affiche aussi sans réseau.
     expect(copies.some((adresse) => adresse.includes('en-savoir-plus.html'))).toBe(true)
     expect(copies.some((adresse) => adresse.includes('mentions-legales.html'))).toBe(true)
+    expect(copies.some((adresse) => adresse.includes('classe.html'))).toBe(true)
   })
 })

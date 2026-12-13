@@ -193,3 +193,7 @@ _À éviter_ : joueur (réservé à la Partie en solo), invité
 **Classement** :
 La liste des Participants d'une Séance rangés par nombre de bonnes réponses, sous leur pseudo : les 10 premiers sur l'écran projeté après chacun des Duels 1 à 9 et à la fin, et sur son téléphone le score et le rang de chaque Participant. Les scores égaux sont ex aequo et partagent le même rang ; le rang suivant compte tous ceux qui le précèdent (1, 2, 2, 4…). La médaille suit le rang : or au rang 1, argent au rang 2, bronze au rang 3 ; deux premiers ex aequo reçoivent tous deux l'or, et le suivant, 3e, le bronze. La vitesse de réponse ne compte pas. Toute Séance a son Classement, dès 2 Participants.
 _À éviter_ : podium, palmarès, Rang (réservé au Rang du jour)
+
+**Page de présentation** :
+Une page à lire, sur sa propre adresse, qui explique à une personne qui ne connaît pas encore le jeu comment faire jouer un public précis avec le Mode animation : une classe (`/classe`), un groupe d'adultes (`/groupe`). Elle dit pour qui, combien de temps, avec quel matériel et comment, puis mène à la création d'une Séance.
+_À éviter_ : landing page, page SEO, page d'atterrissage

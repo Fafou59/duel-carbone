@@ -17,6 +17,7 @@ import { codeDuDuel, duelsDeSurvieDepuisCodes, envoiDeSurvie, tirerDuelDeSurvie,
 import { doitForcerUnDuelThematique } from './domaine/thematiques.ts'
 import { Accueil, type Situation } from './ecrans/Accueil.tsx'
 import { EcranPartie } from './ecrans/EcranPartie.tsx'
+import { EcranClasse } from './ecrans/EcranClasse.tsx'
 import { EcranEnSavoirPlus } from './ecrans/EcranEnSavoirPlus.tsx'
 import { EcranIntrouvable } from './ecrans/EcranIntrouvable.tsx'
 import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
@@ -38,6 +39,7 @@ import {
   TITRE_ACCUEIL,
   TITRE_CARNET,
   TITRE_CHOIX_SEANCE,
+  TITRE_CLASSE,
   TITRE_COMPTE,
   TITRE_EN_SAVOIR_PLUS,
   TITRE_INTROUVABLE,
@@ -123,7 +125,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const page = usePage()
   useLiensSansRechargement()
   // Une page à lire, par-dessus le jeu (qui reste en place, caché).
-  const enLecture = page === 'enSavoirPlus' || page === 'mentionsLegales'
+  const enLecture = page === 'enSavoirPlus' || page === 'mentionsLegales' || page === 'classe'
   // Une page hors du jeu (à lire, ou le choix entre animer et rejoindre une Séance) : le jeu reste en place, caché.
   const horsDuJeu = enLecture || page === 'seance' || page === 'compte' || page === 'carnet' || page === 'introuvable'
   // « Comment ça marche ? » : le tutoriel, ouvert par-dessus l'écran en cours.
@@ -318,6 +320,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     const titres: Partial<Record<typeof page, string>> = {
       enSavoirPlus: TITRE_EN_SAVOIR_PLUS,
       mentionsLegales: TITRE_MENTIONS_LEGALES,
+      classe: TITRE_CLASSE,
       seance: TITRE_CHOIX_SEANCE,
       compte: TITRE_COMPTE,
       carnet: TITRE_CARNET,
@@ -602,6 +605,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
         <main>
           {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
           {page === 'mentionsLegales' && <EcranMentionsLegales />}
+          {page === 'classe' && <EcranClasse />}
           {page === 'introuvable' && <EcranIntrouvable />}
           {page === 'seance' && <EcranChoixSeance />}
           {page === 'compte' && (

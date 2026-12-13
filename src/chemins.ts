@@ -6,4 +6,6 @@ export const CHEMINS = {
   jeu: '/',
   enSavoirPlus: '/en-savoir-plus',
   mentionsLegales: '/mentions-legales',
+  /** La Page de présentation pour la classe. */
+  classe: '/classe',
 } as const

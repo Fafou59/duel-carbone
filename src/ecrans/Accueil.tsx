@@ -107,13 +107,19 @@ const RecordSurvie = ({ survie }: { survie: PropositionDeSurvie }) =>
 /** Le libellé du bouton de la Survie : une Survie restée en cours se reprend au même Duel. */
 const lancerOuReprendre = (survie: PropositionDeSurvie) => (survie.enCours ? 'Reprendre ma Survie' : 'Lancer une Survie')
 
-/** Le Mode animation, juste après la Survie : animer ou rejoindre une Séance, tous en même temps. */
+/**
+ * Le Mode animation, juste après la Survie : animer ou rejoindre une Séance, tous en même temps. Dessous, le lien
+ * discret vers la Page de présentation pour la classe (celle des groupes la rejoindra sur la même ligne).
+ */
 const SeanceAPlusieurs = () => (
   <div className="accueil__seance">
     <a className="bouton bouton--secondaire" href={ADRESSES.seance}>
       Séance à plusieurs
     </a>
     <p className="accueil__discret">En simultané, idéalement entre amis, collègues ou en famille.</p>
+    <p className="accueil__discret accueil__presentations">
+      <a href={ADRESSES.classe}>Faire jouer une classe</a>
+    </p>
   </div>
 )
 

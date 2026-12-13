@@ -1,0 +1,25 @@
+/* La Page de présentation pour la classe (/classe) : le reste de la mise en page vient de PageDeLecture.css. */
+
+/* « En bref » : pour qui, durée, matériel. Le nom en gras, sa réponse dessous. */
+.classe__bref {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+}
+
+.classe__bref dt {
+  font-weight: 800;
+}
+
+.classe__bref dd {
+  margin: 0 0 10px;
+}
+
+/* Le déroulé et les questions : une étape ou une question par ligne, bien séparées. */
+.classe__etapes,
+.classe__questions {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding-left: 1.6em;
+}

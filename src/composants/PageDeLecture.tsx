@@ -15,7 +15,14 @@ type Props = {
   parties: PartieDeLecture[]
   /** Ce qui suit la dernière partie (un renvoi vers l'autre page). */
   children?: ReactNode
+  /**
+   * Le bouton collé en bas de l'écran : « ← Retour au jeu » par défaut. Une Page de présentation, lue par quelqu'un
+   * qui arrive d'un moteur de recherche et n'a jamais joué, y met plutôt ce qu'elle propose de faire.
+   */
+  action?: { adresse: string; libelle: string }
 }
+
+const RETOUR_AU_JEU = { adresse: ADRESSES.jeu, libelle: '← Retour au jeu' }
 
 /** Descend jusqu'à un élément de la page, et y place le clavier et le lecteur d'écran. */
 function allerA(element: HTMLElement | null) {
@@ -25,11 +32,11 @@ function allerA(element: HTMLElement | null) {
 }
 
 /**
- * Une page à lire, hors du jeu : En savoir plus, et Mentions légales et vie privée. Les deux se présentent de la
- * même façon (titre, chapo, sommaire, parties, « Retour au jeu » collé en bas, bouton ↑) : ce composant le fait une
- * seule fois, et chaque page ne fournit que ses textes.
+ * Une page à lire, hors du jeu : En savoir plus, Mentions légales et vie privée, et les Pages de présentation
+ * (/classe). Toutes se présentent de la même façon (titre, chapo, sommaire, parties, un bouton collé en bas,
+ * bouton ↑) : ce composant le fait une seule fois, et chaque page ne fournit que ses textes.
  */
-export function PageDeLecture({ titre, chapo, parties, children }: Props) {
+export function PageDeLecture({ titre, chapo, parties, children, action = RETOUR_AU_JEU }: Props) {
   const titreDeLaPage = useRef<HTMLHeadingElement>(null)
   const sommaire = useRef<HTMLElement>(null)
   const titreDuSommaire = useRef<HTMLParagraphElement>(null)
@@ -90,11 +97,11 @@ export function PageDeLecture({ titre, chapo, parties, children }: Props) {
 
       {children}
 
-      {/* « Retour au jeu » reste collé en bas de l'écran, comme « Duel suivant » : pas besoin de remonter. */}
+      {/* Le bouton (« Retour au jeu ») reste collé en bas de l'écran, comme « Duel suivant » : pas besoin de remonter. */}
       <div className="lecture__suite">
         <div className="lecture__suite-barre">
-          <a className="bouton" href={ADRESSES.jeu}>
-            ← Retour au jeu
+          <a className="bouton" href={action.adresse}>
+            {action.libelle}
           </a>
           {!sommaireVisible && (
             <button

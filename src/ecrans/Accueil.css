@@ -285,6 +285,14 @@
   margin: 0;
 }
 
+/* « Faire jouer une classe » : un lien discret, de la couleur du texte autour, avec une cible confortable au doigt
+   (24 px au moins, WCAG 2.5.8). */
+.accueil__presentations a {
+  display: inline-block;
+  padding: 4px 0;
+  color: inherit;
+}
+
 .accueil__boutons {
   display: flex;
   flex-wrap: wrap;

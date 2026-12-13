@@ -31,6 +31,13 @@ describe('rendrePageFixe : le texte des pages fixes, écrit au build', () => {
     expect(page.querySelector('button')).toBeNull()
   })
 
+  it('écrit la Page de présentation pour la classe, avec son bouton vers la création d\'une séance', () => {
+    const page = lire('classe')
+    expect(page.querySelector('h2')?.textContent).toBe('Faire jouer une classe')
+    expect(page.textContent).toMatch(/Lancer le débat/)
+    expect(page.querySelector('.lecture__suite a.bouton')?.getAttribute('href')).toBe('/#animer')
+  })
+
   it('écrit les Mentions légales et la page « introuvable »', () => {
     expect(lire('mentionsLegales').querySelector('h2')?.textContent).toBe('Mentions légales et vie privée')
     const introuvable = lire('introuvable')

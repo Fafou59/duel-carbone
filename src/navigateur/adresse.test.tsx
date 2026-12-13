@@ -15,6 +15,8 @@ describe("pageDeLAdresse : la page qu'une adresse désigne", () => {
     expect(pageDeLAdresse('/en-savoir-plus', '')).toBe('enSavoirPlus')
     expect(pageDeLAdresse('/en-savoir-plus/', '')).toBe('enSavoirPlus')
     expect(pageDeLAdresse('/mentions-legales', '')).toBe('mentionsLegales')
+    expect(pageDeLAdresse('/classe', '')).toBe('classe')
+    expect(pageDeLAdresse('/classe/', '')).toBe('classe')
     // Un passage de la page (le sommaire, sans JavaScript) reste sur la page.
     expect(pageDeLAdresse('/en-savoir-plus', '#lecture-chiffres')).toBe('enSavoirPlus')
   })
@@ -71,7 +73,7 @@ describe("estUnLienDePage : un lien que le jeu suit sans recharger", () => {
   it("laisse au navigateur les autres sites, les fichiers, les chemins inconnus et les passages d'une page", () => {
     expect(estUnLienDePage(new URL('https://impactco2.fr/'), origine)).toBe(false)
     expect(lien('/sitemap.xml')).toBe(false)
-    expect(lien('/classe')).toBe(false)
+    expect(lien('/classe-verte')).toBe(false)
     expect(lien('/en-savoir-plus#lecture-chiffres')).toBe(false)
   })
 })
