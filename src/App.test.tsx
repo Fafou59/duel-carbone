@@ -525,7 +525,7 @@ describe("Application : le Carnet à l'accueil et en fin de Partie (issue 208)",
     jouerDixDuels()
     const premiere = memoire.carnet().length
     const carte = screen.getByRole('link', { name: new RegExp(`${premiere} nouveaux gestes dans ton carnet`) })
-    expect(carte).toHaveAttribute('href', '#carnet')
+    expect(carte).toHaveAttribute('href', '/#carnet')
     expect(carte).toHaveTextContent(`Voir mon carnet (${premiere}/${GESTES_CALCULES.length})`)
 
     // Une seconde Partie : seuls les Gestes qu'elle découvre comptent, pas ceux de la première.

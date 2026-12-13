@@ -2,11 +2,11 @@
  * Ce que le jeu envoie à GoatCounter, joué « pour de vrai » : la page de test se fait passer
  * pour l'adresse publique du jeu, et un faux GoatCounter note chaque événement reçu.
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GESTES_CALCULES } from '../donnees/index.ts'
 import { moinsEmetteur, plusEmetteur } from '../domaine/duel.ts'
-import { genererPartie } from '../domaine/generateur.ts'
+import { cleDePaire, genererPartie } from '../domaine/generateur.ts'
 import { hasardReproductible } from '../domaine/hasard.ts'
 import App from '../App.tsx'
 import { EcranPartie } from '../ecrans/EcranPartie.tsx'
@@ -131,6 +131,34 @@ describe("La mesure d'audience depuis l'accueil", () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(recus()).toEqual(['partie_lancee/libre'])
+  })
+
+  it("compte une Partie libre jouée depuis l'accueil jusqu'à l'écran de fin, avec sa durée (issue 196)", async () => {
+    // Comme en production : le calendrier est arrivé (la fin propose le Duel du jour), et le serveur rend les Taux
+    // d'erreur au lancement, puis à la fin, quand les réponses de la Partie libre lui sont envoyées (PR 125).
+    const comptes = (cles: string[]) => Object.fromEntries(cles.map((cle) => [cle, { reponses: 100, fausses: 30 }]))
+    const serveur = {
+      envoyer: vi.fn(async () => null),
+      lire: vi.fn(async () => null),
+      lireTaux: vi.fn(async (cles: string[]) => comptes(cles)),
+      envoyerReponses: vi.fn(async (duels: string[]) =>
+        comptes(duels.map((code) => cleDePaire(...(code.split('>') as [string, string])))),
+      ),
+    }
+    render(<App aujourdhui="2026-11-20" serveur={serveur} />)
+    await waitFor(() => expect(screen.getByRole('button', { name: /Duel du jour n° 7/ })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
+    await waitFor(() => expect(serveur.lireTaux).toHaveBeenCalled())
+    for (let i = 0; i < 10; i++) {
+      // Un Duel thématique s'ouvre sur son annonce : on la ferme, comme un joueur.
+      const auDuel = screen.queryByRole('button', { name: 'Au Duel !' })
+      if (auDuel) fireEvent.click(auDuel)
+      fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
+      fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
+    }
+    expect(await screen.findByRole('button', { name: 'Rejouer' })).toBeInTheDocument()
+    await waitFor(() => expect(serveur.envoyerReponses).toHaveBeenCalledOnce())
+    expect(recus()).toEqual(['partie_lancee/libre', 'partie_terminee/libre', 'duree_partie/0m00-0m30'])
   })
 
   /** Lance le Duel du jour depuis l'accueil, une fois le calendrier arrivé. */
