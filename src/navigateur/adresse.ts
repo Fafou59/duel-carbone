@@ -154,6 +154,18 @@ export function estUnLienDePage(cible: URL, origine: string = window.location.or
   return estLAccueil(chemin) && pageDeLAdresse(chemin, cible.hash) !== 'jeu'
 }
 
+/**
+ * Le clavier repart du haut de la page, comme après un lien vers une ancre : sans cela, la touche Tab reprendrait là où
+ * était le lien qu'on vient de suivre, au milieu de la nouvelle page. Une page qui place elle-même le focus (sur son
+ * titre) le fait ensuite, quand React l'affiche.
+ */
+function repartirDuHaut() {
+  const corps = document.body
+  corps.setAttribute('tabindex', '-1')
+  corps.focus({ preventScroll: true })
+  corps.removeAttribute('tabindex')
+}
+
 /** Les clics sur les liens des pages du jeu (voir useLiensSansRechargement). */
 function ecouterLesLiens(): () => void {
   const auClic = (evenement: MouseEvent) => {
@@ -165,6 +177,7 @@ function ecouterLesLiens(): () => void {
     const cible = new URL(lien.href, window.location.href)
     if (!estUnLienDePage(cible)) return
     evenement.preventDefault()
+    repartirDuHaut()
     naviguer(cible.href)
   }
   document.addEventListener('click', auClic)
