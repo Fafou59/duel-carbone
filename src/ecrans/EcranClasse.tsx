@@ -1,7 +1,9 @@
 import { REGLES } from '../domaine/regles.ts'
 import { IMPACT_CO2 } from '../liens.ts'
 import { ADRESSES } from '../navigateur/adresse.ts'
+import { Carrousel, type VueDuCarrousel } from '../composants/Carrousel.tsx'
 import { PageDeLecture, Renvoi, type PartieDeLecture } from '../composants/PageDeLecture.tsx'
+import { ImageDebat, ImageDuel, ImageEcran, ImageVote } from './animation/images-du-carrousel.tsx'
 import './EcranClasse.css'
 
 const { dureeMaxEnHeures, effacementEnHeures } = REGLES.seance
@@ -14,16 +16,51 @@ const { dureeMaxEnHeures, effacementEnHeures } = REGLES.seance
  *   pédagogique prévu par le règlement intérieur. Le jeu s'y prête : une Séance sans Participant devient une
  *   discussion collective, et l'Animateur révèle chaque Duel lui-même. Les téléphones ne sont qu'une variante.
  * - **Pas de programme scolaire cité** : aucun n'a été vérifié.
- * - **Les questions du débat** marchent quels que soient les Duels tirés.
+ * - **Les questions du débat** marchent quels que soient les Duels tirés ; elles restent toutes visibles, en cartes.
+ * - **Plus vivante** (second tour) : le déroulé en carrousel illustré (celui de « Comment ça marche »), des titres
+ *   avec un peu d'humour, et un lien vers le Duel du jour pour essayer le jeu avant de le projeter.
  * - Le bouton collé en bas mène à la création d'une Séance, pas au jeu : le lecteur arrive souvent d'un moteur de
  *   recherche et n'a jamais joué.
  *
  * Page fixe (src/pages-fixes) : rien ici ne lit `window` pendant l'affichage.
  */
+/**
+ * Le déroulé, en carrousel illustré (décidé le 13/12/2026 : moins de texte d'un coup). Les quatre vues restent dans la
+ * page fixe : un moteur de recherche les lit toutes.
+ */
+const ETAPES: VueDuCarrousel[] = [
+  {
+    titre: 'Projette le jeu',
+    texte: (
+      <>
+        Sur l'ordinateur relié au vidéoprojecteur, ouvre <a href={ADRESSES.animer}>Animer une séance</a> et crée la
+        séance. Personne n'a besoin de la rejoindre, lance directement le premier duel. Crée-la au début du cours, elle
+        se ferme {dureeMaxEnHeures} heures plus tard.
+      </>
+    ),
+    image: <ImageEcran />,
+  },
+  {
+    titre: 'Fais voter la classe',
+    texte: 'À chaque duel, les élèves lèvent la main, ou se placent du côté de la salle qui correspond à leur choix.',
+    image: <ImageVote />,
+  },
+  {
+    titre: 'Révèle la réponse',
+    texte: "L'écran montre ce qu'émet chaque geste. Ouvre le détail des émissions pour voir d'où vient l'écart, de la fabrication au transport.",
+    image: <ImageDuel />,
+  },
+  {
+    titre: 'Lance le débat',
+    texte: `Après le ${REGLES.nombreDeDuels}e duel, lis le conseil affiché à l'écran, puis lance le débat avec les questions plus bas.`,
+    image: <ImageDebat />,
+  },
+]
+
 const PARTIES: PartieDeLecture[] = [
   {
     id: 'en-bref',
-    titre: 'En bref',
+    titre: "Ce qu'il te faut (pas grand-chose)",
     contenu: (
       <dl className="classe__bref">
         <dt>Pour qui</dt>
@@ -40,37 +77,29 @@ const PARTIES: PartieDeLecture[] = [
           Un ordinateur connecté à internet et un vidéoprojecteur, ou un tableau interactif. Ni compte, ni inscription,
           ni rien à installer. C'est gratuit.
         </dd>
+        <dt>Pour te faire une idée</dt>
+        <dd>
+          Joue le <a href={ADRESSES.jeu}>Duel du jour</a> : {REGLES.nombreDeDuels} duels en quelques minutes, comme ceux
+          que verra ta classe.
+        </dd>
       </dl>
     ),
   },
   {
     id: 'deroule',
-    titre: 'Le déroulé',
+    titre: 'En quatre temps',
     contenu: (
-      <ol className="classe__etapes">
-        <li>
-          <strong>Projette le jeu.</strong> Sur l'ordinateur relié au vidéoprojecteur, ouvre{' '}
-          <a href={ADRESSES.animer}>Animer une séance</a> et crée la séance. Personne n'a besoin de la rejoindre, lance
-          directement le premier duel. Crée-la au début du cours, elle se ferme {dureeMaxEnHeures} heures plus tard.
-        </li>
-        <li>
-          <strong>Fais voter la classe.</strong> À chaque duel, les élèves lèvent la main, ou se placent du côté de la
-          salle qui correspond à leur choix.
-        </li>
-        <li>
-          <strong>Révèle la réponse.</strong> L'écran montre ce qu'émet chaque geste. Ouvre le détail des émissions pour
-          voir d'où vient l'écart, de la fabrication au transport.
-        </li>
-        <li>
-          <strong>Après le {REGLES.nombreDeDuels}e duel</strong>, lis le conseil affiché à l'écran, puis lance le débat
-          avec les questions plus bas.
-        </li>
-      </ol>
+      <Carrousel
+        vues={ETAPES}
+        libelle="Les étapes d'une séance en classe"
+        niveauDeTitre="h4"
+        className="classe__carrousel"
+      />
     ),
   },
   {
     id: 'telephones',
-    titre: 'Avec les téléphones des élèves',
+    titre: 'Et si les téléphones sont permis',
     contenu: (
       <>
         <p>
@@ -87,7 +116,7 @@ const PARTIES: PartieDeLecture[] = [
   },
   {
     id: 'debat',
-    titre: 'Lancer le débat',
+    titre: 'De quoi faire parler la classe',
     contenu: (
       <>
         <p>Les duels sont tirés au hasard. Ces questions marchent avec tous.</p>
