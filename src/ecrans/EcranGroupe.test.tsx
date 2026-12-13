@@ -16,6 +16,7 @@ describe('Page de présentation pour les groupes (/groupe)', () => {
     ])
     const bref = screen.getByRole('region', { name: "Ce qu'il te faut" })
     expect(bref).toHaveTextContent(/Un groupe d'adultes : une équipe au travail, un atelier, une association/)
+    expect(bref).toHaveTextContent(/Personne n'a besoin d'être un expert du GIEC pour jouer, c'est accessible à tous !/)
     expect(bref).toHaveTextContent(/Pour ouvrir un atelier, une réunion d'équipe ou un événement/)
     expect(bref).toHaveTextContent(`10 à 20 minutes pour les ${REGLES.nombreDeDuels} duels`)
     expect(bref).toHaveTextContent(`jusqu'à ${REGLES.seance.participantsMax} participants`)
@@ -54,7 +55,8 @@ describe('Page de présentation pour les groupes (/groupe)', () => {
   it("se joue aussi en visio ou sans téléphone, sans renvoyer à la page de la classe, et dit ce que la séance garde", () => {
     render(<EcranGroupe />)
     const distance = screen.getByRole('region', { name: 'À distance, ou sans téléphone' })
-    expect(distance).toHaveTextContent(/partage ton écran dans la visio et colle le lien de la séance/)
+    expect(distance).toHaveTextContent(/partage ton écran dans la visio\. Les participants peuvent scanner le QR code/)
+    expect(distance).toHaveTextContent(/coller le lien de la séance dans la conversation/)
     expect(distance).toHaveTextContent(/tu révèles toi-même chaque réponse/)
     expect(distance).toHaveTextContent(`à partir de ${REGLES.seance.participantsPourUnClassement} participants`)
     expect(distance).toHaveTextContent(`effacés sous ${REGLES.seance.effacementEnHeures} heures (mentions légales)`)

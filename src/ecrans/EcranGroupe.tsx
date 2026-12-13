@@ -63,8 +63,8 @@ const PARTIES: PartieDeLecture[] = [
       <dl className="presentation__bref">
         <dt>Pour qui</dt>
         <dd>
-          Un groupe d'adultes : une équipe au travail, un atelier, une association. Personne n'a besoin de connaître le
-          sujet.
+          Un groupe d'adultes : une équipe au travail, un atelier, une association. Personne n'a besoin d'être un expert
+          du GIEC pour jouer, c'est accessible à tous !
         </dd>
         <dt>Quand le jouer</dt>
         <dd>
@@ -111,8 +111,8 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          En télétravail, partage ton écran dans la visio et colle le lien de la séance dans la conversation. Chacun
-          l'ouvre sur son téléphone ou son ordinateur.
+          En télétravail, partage ton écran dans la visio. Les participants peuvent scanner le QR code et tu peux aussi
+          coller le lien de la séance dans la conversation. Chacun l'ouvre sur son téléphone ou son ordinateur.
         </p>
         <p>
           S'il manque quelques téléphones, on joue à deux sur le même. Sans aucun téléphone, le groupe vote à main levée,
