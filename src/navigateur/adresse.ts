@@ -21,6 +21,7 @@
  */
 import { useEffect, useSyncExternalStore } from 'react'
 import { CHEMINS } from '../chemins.ts'
+import { PROVENANCE } from './mesure.ts'
 
 export { CHEMINS }
 
@@ -143,10 +144,12 @@ export function naviguer(adresse: string): void {
 
 /**
  * Un lien vers une page du jeu (et pas vers un passage de la page, comme les liens du sommaire « #lecture-… ») : un
- * chemin connu, sans ancre, ou l'accueil avec l'ancre d'une page.
+ * chemin connu, sans ancre, ou l'accueil avec l'ancre d'une page. Un lien marqué d'une provenance (« ?ref=seance », à
+ * la fin d'une Séance) recharge la page : c'est au chargement que la mesure compte l'arrivée et retient sa provenance.
  */
 export function estUnLienDePage(cible: URL, origine: string = window.location.origin): boolean {
   if (cible.origin !== origine) return false
+  if (cible.searchParams.has(PROVENANCE)) return false
   const chemin = sansBarreFinale(cible.pathname)
   const cheminConnu = Object.values(CHEMINS).some((c) => c === chemin) || chemin === '/index.html'
   if (!cheminConnu) return false
