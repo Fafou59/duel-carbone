@@ -4,12 +4,14 @@
  * - On ne compte que sur l'adresse publique du jeu (duelcarbone.fr) : ni en local, ni depuis l'aperçu d'une branche
  *   (« <branche>-duel-carbone.fabien-lesage.workers.dev »). Ailleurs, le script n'est même pas chargé.
  * - Le jeu ne dépend jamais de la mesure : si GoatCounter est bloqué, lent ou en panne, rien ne se passe.
- * - GoatCounter compte des événements mais ne calcule pas de moyenne : la durée d'une Partie
- *   est envoyée sous forme de tranche (voir docs/prd-v1-duel.md, « Événements de mesure d'audience »).
+ * - GoatCounter compte des événements mais ne calcule pas de moyenne : la durée d'une Partie est envoyée sous
+ *   forme de tranche, avec son mode (voir docs/prd-v1-duel.md, « Événements de mesure d'audience »).
  * - L'arrivée par le QR code (?ref=qr-code-pc, #98) est comptée avec la visite, puis effacée de l'adresse ; de même
  *   l'arrivée depuis la fin d'une Séance du Mode animation (?ref=seance, sur « Jouer le Duel du jour »),
  *   l'ouverture depuis le Rappel du matin (?ref=notification, l'adresse que la notification ouvre, ADR 0008), et
  *   l'arrivée par le partage d'une Survie (?ref=survie, le lien de son texte).
+ * - Cette provenance est aussi gardée en mémoire de la page, le temps de la visite (jamais sur l'appareil) : chaque
+ *   Partie terminée l'envoie en plus, `ref/<provenance>/partie_terminee/<mode>` (issue 215).
  */
 import { useEffect, useRef } from 'react'
 import { ADRESSE_DU_JEU } from '../domaine/partage.ts'
@@ -36,8 +38,9 @@ export type SerieMesuree = `${number}` | '30+'
 export type Evenement =
   | `partie_lancee/${Mode}`
   | `partie_terminee/${Mode}`
+  | `ref/${string}/partie_terminee/${Mode}`
   | `rejouer/${Mode}`
-  | `duree_partie/${Tranche}`
+  | `duree_partie/${Mode}/${Tranche}`
   | `serie/${SerieMesuree}`
   | `joker/utilise/${number}`
   | 'joker/gagne'
@@ -142,6 +145,7 @@ export function mesurer(evenement: Evenement, env: Environnement = environnement
  * efface la provenance de l'adresse (compterLaVisite). Si le script est bloqué, l'adresse est nettoyée quand même.
  */
 export function chargerMesure(hote: string = window.location.hostname): void {
+  retenirProvenance()
   if (!estAdresseMesuree(hote)) {
     effacerProvenance()
     return
@@ -160,7 +164,34 @@ export function chargerMesure(hote: string = window.location.hostname): void {
  * Le paramètre de provenance de l'adresse : le QR code mène à « https://duelcarbone.fr/?ref=qr-code-pc » (#98).
  * GoatCounter le lit au moment de compter la visite et range ces arrivées sous la provenance « qr-code-pc ».
  */
-const PROVENANCE = 'ref'
+export const PROVENANCE = 'ref'
+
+/** Une provenance libre (un QR code, un lien envoyé à quelqu'un) : de quoi en créer une sans changer le jeu. */
+const PROVENANCE_SURE = /^[a-z0-9_-]{1,40}$/
+/** Ce qu'on envoie à la place d'une provenance mal formée ou trop longue : rien d'autre n'entre dans la mesure. */
+const PROVENANCE_AUTRE = 'autre'
+
+/**
+ * La provenance telle qu'envoyée à la fin d'une Partie : en minuscules, et seulement des lettres sans accent, des
+ * chiffres, « - » et « _ », 40 caractères au plus. Sinon « autre » : un lien bricolé ne peut rien glisser d'autre dans
+ * la mesure. null s'il n'y a pas de provenance.
+ */
+export function provenanceSure(brute: string | null): string | null {
+  const valeur = brute?.trim().toLowerCase()
+  if (!valeur) return null
+  return PROVENANCE_SURE.test(valeur) ? valeur : PROVENANCE_AUTRE
+}
+
+/** La provenance de l'arrivée, gardée en mémoire de la page : elle s'oublie avec l'onglet ou au rechargement. */
+let provenanceDeLaVisite: string | null = null
+
+/**
+ * Retient la provenance de l'adresse d'arrivée (« ?ref=… »), avant qu'elle ne soit effacée de la barre d'adresse.
+ * Une arrivée sans provenance n'en a pas : rien de plus n'est envoyé à la fin de ses Parties.
+ */
+export function retenirProvenance(adresse: string = window.location.href): void {
+  provenanceDeLaVisite = provenanceSure(new URL(adresse).searchParams.get(PROVENANCE))
+}
 
 /** La page, pour savoir si elle est visible (passée en paramètre pour que les tests puissent la simuler). */
 type Page = {
@@ -227,7 +258,9 @@ function environnementReel(): Environnement {
 }
 
 /**
- * Les événements d'une Partie : lancée (à l'affichage du premier Duel), terminée (à l'écran de fin), et sa durée.
+ * Les événements d'une Partie : lancée (à l'affichage du premier Duel), terminée (à l'écran de fin), et sa durée
+ * (`duree_partie/<mode>/<tranche>`, issue 215). Une visite arrivée par un lien marqué (« ?ref=… ») envoie aussi, à
+ * chaque Partie terminée, `ref/<provenance>/partie_terminee/<mode>`.
  * Au lancement du Duel du jour, aussi la série en cours (`serie` : les jours d'affilée en comptant
  * celui-ci), pour mesurer le retour des joueurs ; et, si des Jokers viennent de protéger la série, le nombre de
  * jours protégés (`jokersUtilises`, de 1 à 3). Un seul `joker/utilise/<n>` par lancement, quel que soit n : le taux
@@ -270,6 +303,7 @@ export function useMesureDePartie({
     if (!terminee || dejaTerminee.current || comptee.current) return
     comptee.current = true
     mesurer(`partie_terminee/${mode}`)
-    if (debut.current !== null) mesurer(`duree_partie/${trancheDeDuree(Date.now() - debut.current)}`)
+    if (provenanceDeLaVisite) mesurer(`ref/${provenanceDeLaVisite}/partie_terminee/${mode}`)
+    if (debut.current !== null) mesurer(`duree_partie/${mode}/${trancheDeDuree(Date.now() - debut.current)}`)
   }, [mode, terminee])
 }

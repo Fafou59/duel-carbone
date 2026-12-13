@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { chargerMesure, compterLaVisite, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, scoreDeSurvieMesure, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
+import { chargerMesure, compterLaVisite, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, provenanceSure, scoreDeSurvieMesure, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
 
 const PRODUCTION = 'duelcarbone.fr'
 /** L'ancienne adresse publique chez Cloudflare, et la base des aperçus des branches. */
@@ -48,6 +48,27 @@ describe("La durée d'une Partie, en tranches de 30 secondes", () => {
     [minutes(90), '10m00-et-plus'],
   ])('%i ms → %s', (duree, tranche) => {
     expect(trancheDeDuree(duree)).toBe(tranche)
+  })
+})
+
+describe("La provenance de l'arrivée, telle qu'envoyée à la fin d'une Partie (issue 215)", () => {
+  it.each([
+    ['qr-code-pc', 'qr-code-pc'],
+    ['seance', 'seance'],
+    ['une_provenance-libre-2', 'une_provenance-libre-2'],
+    ['  Notification ', 'notification'],
+  ])('« %s » est gardée : « %s »', (brute, envoyee) => {
+    expect(provenanceSure(brute)).toBe(envoyee)
+  })
+
+  it.each([['été'], ['a/b'], ['a b'], ['<script>'], ['x'.repeat(41)]])('« %s » devient « autre »', (brute) => {
+    expect(provenanceSure(brute)).toBe('autre')
+  })
+
+  it("sans provenance, il n'y a rien à envoyer", () => {
+    expect(provenanceSure(null)).toBeNull()
+    expect(provenanceSure('')).toBeNull()
+    expect(provenanceSure('  ')).toBeNull()
   })
 })
 

@@ -13,6 +13,7 @@ import { EcranPartie } from '../ecrans/EcranPartie.tsx'
 import { EcranFin } from '../ecrans/EcranFin.tsx'
 import { lignesDuRecapitulatif } from '../domaine/recapitulatif.ts'
 import { CLE_MEMOIRE, creerMemoire, type Stockage } from './memoire.ts'
+import { retenirProvenance } from './mesure.ts'
 import { partager, partagerLeLien } from './partager.ts'
 import { contenant } from '../test/texte.ts'
 
@@ -50,6 +51,7 @@ beforeEach(() => {
   vi.setSystemTime(0)
 })
 afterEach(() => {
+  retenirProvenance('https://duelcarbone.fr/')
   delete window.goatcounter
   vi.useRealTimers()
 })
@@ -65,20 +67,40 @@ describe("La mesure d'audience d'une Partie", () => {
     jouerDuels(0, 9)
     vi.setSystemTime(minutes(3))
     jouerDuel(9)
-    expect(recus()).toEqual(['partie_lancee/libre', 'partie_terminee/libre', 'duree_partie/3m00-3m30'])
+    expect(recus()).toEqual(['partie_lancee/libre', 'partie_terminee/libre', 'duree_partie/libre/3m00-3m30'])
+  })
+
+  it("envoie aussi la provenance de l'arrivée avec chaque Partie terminée (issue 215)", () => {
+    retenirProvenance('https://duelcarbone.fr/?ref=qr-code-pc')
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    jouerDuels(0, 10)
+    expect(recus()).toEqual([
+      'partie_lancee/libre',
+      'partie_terminee/libre',
+      'ref/qr-code-pc/partie_terminee/libre',
+      'duree_partie/libre/0m00-0m30',
+    ])
+  })
+
+  it("envoie la provenance avec une Partie du jour reprise, qui n'envoie que sa fin", () => {
+    retenirProvenance('https://duelcarbone.fr/?ref=notification')
+    const dejaDonnees = DUELS.slice(0, 4).map((duel) => moinsEmetteur(duel).id)
+    render(<EcranPartie mode="jour" serie={5} duels={DUELS} reponsesInitiales={dejaDonnees} onRejouer={() => {}} />)
+    jouerDuels(4, 10)
+    expect(recus()).toEqual(['partie_terminee/jour', 'ref/notification/partie_terminee/jour'])
   })
 
   it('distingue la Partie du jour de la Partie libre', () => {
     render(<EcranPartie mode="jour" duels={DUELS} onRejouer={() => {}} />)
     vi.setSystemTime(minutes(12))
     jouerDuels(0, 10)
-    expect(recus()).toEqual(['partie_lancee/jour', 'serie/1', 'partie_terminee/jour', 'duree_partie/10m00-et-plus'])
+    expect(recus()).toEqual(['partie_lancee/jour', 'serie/1', 'partie_terminee/jour', 'duree_partie/jour/10m00-et-plus'])
   })
 
   it('compte la série en cours au lancement du Duel du jour', () => {
     render(<EcranPartie mode="jour" serie={5} duels={DUELS} onRejouer={() => {}} />)
     jouerDuels(0, 10)
-    expect(recus()).toEqual(['partie_lancee/jour', 'serie/5', 'partie_terminee/jour', 'duree_partie/0m00-0m30'])
+    expect(recus()).toEqual(['partie_lancee/jour', 'serie/5', 'partie_terminee/jour', 'duree_partie/jour/0m00-0m30'])
   })
 
   it('compte les jours que des Jokers viennent de protéger, une seule fois, avec le lancement', () => {
@@ -89,7 +111,7 @@ describe("La mesure d'audience d'une Partie", () => {
       'serie/9',
       'joker/utilise/2',
       'partie_terminee/jour',
-      'duree_partie/0m00-0m30',
+      'duree_partie/jour/0m00-0m30',
     ])
   })
 
@@ -158,7 +180,7 @@ describe("La mesure d'audience depuis l'accueil", () => {
     }
     expect(await screen.findByRole('button', { name: 'Rejouer' })).toBeInTheDocument()
     await waitFor(() => expect(serveur.envoyerReponses).toHaveBeenCalledOnce())
-    expect(recus()).toEqual(['partie_lancee/libre', 'partie_terminee/libre', 'duree_partie/0m00-0m30'])
+    expect(recus()).toEqual(['partie_lancee/libre', 'partie_terminee/libre', 'duree_partie/libre/0m00-0m30'])
   })
 
   /** Lance le Duel du jour depuis l'accueil, une fois le calendrier arrivé. */

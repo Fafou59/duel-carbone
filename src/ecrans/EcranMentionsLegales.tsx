@@ -84,6 +84,10 @@ const PARTIES: PartieDeLecture[] = [
           d'un site à l'autre, n'enregistre pas ton adresse IP, et ni le score de tes parties ni tes réponses ne lui sont envoyés. Si
           ton navigateur la bloque, le jeu marche tout autant.
         </p>
+        <p>
+          Si tu arrives par un lien marqué, comme le QR code ou un rappel du matin, le nom de ce lien est compté avec
+          chaque partie que tu termines. Le jeu le garde le temps de ta visite, sans rien écrire sur ton appareil.
+        </p>
       </>
     ),
   },

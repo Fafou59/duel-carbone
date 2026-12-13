@@ -76,6 +76,11 @@ describe("estUnLienDePage : un lien que le jeu suit sans recharger", () => {
     expect(lien('/classe-verte')).toBe(false)
     expect(lien('/en-savoir-plus#lecture-chiffres')).toBe(false)
   })
+
+  it("recharge la page pour un lien marqué d'une provenance : la mesure compte l'arrivée au chargement (issue 215)", () => {
+    expect(lien('/?ref=seance')).toBe(false)
+    expect(lien('/en-savoir-plus?ref=qr-code-pc')).toBe(false)
+  })
 })
 
 /** Un petit écran qui affiche la page en cours et propose des liens, comme le jeu. */
