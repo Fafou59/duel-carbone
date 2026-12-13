@@ -33,11 +33,14 @@ import { ContexteDuCompte } from './navigateur/invitation-compte.ts'
 import { EntreeDuCompte } from './composants/EntreeDuCompte.tsx'
 
 import { IMPACT_CO2_DOC } from './liens.ts'
-import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
+import { TITRE_ACCUEIL, TITRE_CARNET, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
 
 // « Retrouver ma progression » (#compte, ADR 0009) : chargée à part, seulement quand on l'ouvre. Un joueur qui ne se
 // sert pas du Compte ne télécharge jamais son code.
 const EcranCompte = lazy(() => import('./ecrans/compte/EcranCompte.tsx').then((m) => ({ default: m.EcranCompte })))
+
+// Le Carnet des Gestes (#carnet, issue 208) : chargé à part, de la même façon.
+const EcranCarnet = lazy(() => import('./ecrans/carnet/EcranCarnet.tsx').then((m) => ({ default: m.EcranCarnet })))
 
 type Props = {
   /** La mémoire locale (remplaçable dans les tests) : par défaut, le localStorage du navigateur. */
@@ -112,7 +115,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Une page à lire, par-dessus le jeu (qui reste en place, caché).
   const enLecture = page === 'enSavoirPlus' || page === 'mentionsLegales'
   // Une page hors du jeu (à lire, ou le choix entre animer et rejoindre une Séance) : le jeu reste en place, caché.
-  const horsDuJeu = enLecture || page === 'seance' || page === 'compte'
+  const horsDuJeu = enLecture || page === 'seance' || page === 'compte' || page === 'carnet'
   // « Comment ça marche ? » : le tutoriel, ouvert par-dessus l'écran en cours.
   const [tutoriel, setTutoriel] = useState(false)
 
@@ -292,6 +295,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       mentionsLegales: TITRE_MENTIONS_LEGALES,
       seance: TITRE_CHOIX_SEANCE,
       compte: TITRE_COMPTE,
+      carnet: TITRE_CARNET,
     }
     document.title = titres[page] ?? TITRE_ACCUEIL
     window.scrollTo(0, 0)
@@ -586,6 +590,11 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                   relireLaProgression()
                 }}
               />
+            </Suspense>
+          )}
+          {page === 'carnet' && (
+            <Suspense fallback={null}>
+              <EcranCarnet carnet={memoire.carnet()} />
             </Suspense>
           )}
           {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}

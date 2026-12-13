@@ -701,6 +701,10 @@ function Reglages({
           Ta progression te suit sur tous tes appareils connectés : elle se met à jour à l'ouverture du jeu et à la fin de
           chaque partie. Une partie en cours, elle, se finit sur l'appareil où tu l'as commencée.
         </p>
+        {/* Le Carnet des Gestes fait partie de la Progression (issue 208) : on peut aller le voir d'ici. */}
+        <p>
+          <a href={ADRESSES.carnet}>Voir mon carnet des gestes</a>
+        </p>
         <div className="compte__actions">
           <button type="button" className="bouton bouton--secondaire" onClick={ouvrir(onDeconnecter)}>
             Me déconnecter

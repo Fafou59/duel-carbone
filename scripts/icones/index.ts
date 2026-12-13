@@ -14,6 +14,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dessiner } from './dessins.ts'
 import { OFFICIELLES } from './officielles.ts'
+import { ecrireLesSilhouettes } from './silhouettes.ts'
 
 /** Version figée de Fluent Emoji (un commit précis) : relancer le script donne toujours les mêmes fichiers. */
 const VERSION_FLUENT = '1ffb34c752ecf5d402f04cfb4b392c77f57c54bc'
@@ -59,3 +60,6 @@ const dessins = dessiner(interieur)
 for (const [id, svg] of dessins) writeFileSync(`${DOSSIER}${id}.svg`, svg)
 
 console.log(`${Object.keys(OFFICIELLES).length} icônes officielles et ${dessins.size} icônes maison écrites dans public/icones/.`)
+
+// Les silhouettes du Carnet des Gestes, refaites à partir des icônes qu'on vient d'écrire (silhouettes.ts).
+console.log(`${ecrireLesSilhouettes()} silhouettes écrites dans public/icones/silhouettes/.`)

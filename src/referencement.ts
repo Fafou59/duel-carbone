@@ -24,6 +24,9 @@ export const TITRE_MENTIONS_LEGALES = 'Mentions légales et vie privée · Duel 
 /** Le titre de l'onglet de la page qui mène au Mode animation (animer ou rejoindre une Séance). */
 export const TITRE_COMPTE = 'Retrouver ma progression · Duel Carbone'
 
+/** Le titre de l'onglet sur le Carnet des Gestes (#carnet). */
+export const TITRE_CARNET = 'Carnet des gestes · Duel Carbone'
+
 export const TITRE_CHOIX_SEANCE = 'Animer ou rejoindre une séance · Duel Carbone'
 
 /** Le titre de l'onglet du Mode animation (l'écran de l'Animateur). */
