@@ -82,3 +82,26 @@ test.describe('zoom à 200 %', () => {
     expect(dehors, 'le contenu de la fiche déborde de sa fenêtre').toBeLessThanOrEqual(dedans)
   })
 })
+
+test("de la fin d'une partie au Carnet, puis l'entrée de l'accueil", async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: "S'entraîner" }).first().click()
+  for (let n = 1; n <= 10; n++) {
+    await jouerUnDuel(page, n)
+    await page.keyboard.press('Enter')
+  }
+  await expect(page.getByRole('heading', { level: 2, name: 'Partie terminée !' })).toBeVisible()
+  // La carte des nouveaux Gestes, atteinte au clavier, mène au Carnet.
+  await tabulerJusqua(page, /nouveaux gestes dans ton carnet/, 80)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 2, name: 'Carnet des gestes' })).toBeVisible()
+
+  // L'accueil montre désormais l'entrée du Carnet, qui passe à axe-core en clair comme en sombre.
+  await page.goto('/')
+  const entree = page.getByRole('link', { name: /Carnet des gestes/ })
+  await expect(entree).toBeVisible()
+  await verifierAccessibilite(page, "accueil avec l'entrée du Carnet")
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await verifierAccessibilite(page, "accueil avec l'entrée du Carnet (sombre)")
+})
+

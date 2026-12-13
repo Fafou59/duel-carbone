@@ -33,7 +33,7 @@ type Props = {
    */
   onReponse?: (idChoisi: string, duel: DuelDePartie) => void
   /** Ce que l'écran de fin doit savoir du Duel du jour (voir EcranFin) : c'est lui qu'on termine, ou celui qui reste à jouer. */
-  fin?: Pick<PropsFin, 'partieDuJour' | 'duJour' | 'conseil' | 'survie'>
+  fin?: Pick<PropsFin, 'partieDuJour' | 'duJour' | 'conseil' | 'survie' | 'nouveauxGestes'>
   /** Le Taux d'erreur d'un Duel, en pour cent, ou null s'il n'y a rien à afficher (ADR 0006). */
   tauxDErreur?: (duel: DuelDePartie) => number | null
 }
@@ -143,6 +143,7 @@ export function EcranPartie({
         duJour={fin?.duJour}
         conseil={fin?.conseil}
         survie={fin?.survie}
+        nouveauxGestes={fin?.nouveauxGestes}
         tauxDErreur={tauxDErreur}
       />
     )

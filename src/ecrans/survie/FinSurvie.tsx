@@ -6,6 +6,7 @@
  * qui mènent à l'erreur), avec « Voir les 17 Duels ».
  */
 import { useEffect, useRef, useState } from 'react'
+import { NouveauxGestes, type EtatDuCarnet } from '../../composants/CartesDuCarnet.tsx'
 import { CommeToi } from '../../composants/CommeToi.tsx'
 import { Conseil } from '../../composants/Conseil.tsx'
 import { Icone } from '../../composants/Icone.tsx'
@@ -36,6 +37,11 @@ export type PropsFinSurvie = {
   /** Le Conseil de fin, comme à la fin d'une Partie (choisi une fois, puis noté comme vu). */
   conseil?: { choisir: (lignes: LigneRecapitulatif[]) => ConseilAffiche; onVu: (id: string) => void }
   tauxDErreur?: (duel: DuelDePartie) => number | null
+  /**
+   * Les Gestes que cette Survie a fait découvrir pour la première fois, et où en est le Carnet (issue 208) : une carte
+   * après le Conseil et les invitations. Rien si la Partie n'en a fait découvrir aucun.
+   */
+  nouveauxGestes?: { gestes: readonly string[]; carnet: EtatDuCarnet }
   /** Le partage du texte (remplaçable dans les tests) : le menu du téléphone, ou la copie sur ordinateur. */
   onPartager?: (texte: string) => Promise<ResultatPartage>
 }
@@ -46,6 +52,7 @@ export function FinSurvie({
   ancienRecord,
   onRejouer,
   conseil,
+  nouveauxGestes,
   tauxDErreur: tauxDe = () => null,
   onPartager = partager,
 }: PropsFinSurvie) {
@@ -146,6 +153,7 @@ export function FinSurvie({
       {invitationAuCompte.visible && <InvitationCompte ou="survie" onEcarter={invitationAuCompte.ecarter} />}
 
       {conseilAffiche && <Conseil conseil={conseilAffiche} />}
+      {nouveauxGestes && <NouveauxGestes {...nouveauxGestes} />}
 
       <Recapitulatif
         key={replie ? 'replie' : 'deplie'}

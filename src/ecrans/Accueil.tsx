@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Co2e } from '../composants/Co2e.tsx'
 import { RangDuJour } from '../composants/RangDuJour.tsx'
+import { EntreeDuCarnet, type EtatDuCarnet } from '../composants/CartesDuCarnet.tsx'
 import { CompteARebours } from '../composants/CompteARebours.tsx'
 import { Vitrine } from '../composants/Vitrine.tsx'
 import { REPERES_CLIMAT } from '../donnees/index.ts'
@@ -57,6 +58,8 @@ export type PropsAccueil = {
   onPartager?: (texte: string) => Promise<ResultatPartage>
   /** Le Duel du jour était en cours ici, mais le joueur l'a terminé sur un autre appareil : on lui dit pourquoi il s'est arrêté. */
   termineAilleurs?: boolean
+  /** Le Carnet des Gestes (issue 208) : son entrée apparaît dès le premier Geste découvert. */
+  carnet?: EtatDuCarnet
 }
 
 // Espace insécable entre le nombre et l'unité : « 2 t » ne se coupe jamais en fin de ligne.
@@ -146,7 +149,7 @@ function DejaTermineAilleurs() {
 
 /** L'accueil d'un nouveau joueur : la vitrine, qui tient sur un écran de téléphone. */
 function AccueilNouveau(props: PropsAccueil) {
-  const { numero, situation, calendrierPret, record, onJouerDuJour, onPartieLibre, onTutoriel, survie } = props
+  const { numero, situation, calendrierPret, record, onJouerDuJour, onPartieLibre, onTutoriel, survie, carnet } = props
   return (
     <div className="accueil accueil--nouveau">
       {/* Le premier écran : tout ce qu'il faut pour se lancer, sans faire défiler. */}
@@ -178,6 +181,8 @@ function AccueilNouveau(props: PropsAccueil) {
         </div>
         <Record record={record} />
         {survie && <RecordSurvie survie={survie} />}
+        {/* Le Carnet, après le bloc de jeu : il est la suite d'une partie, pas une façon de jouer (issue 208). */}
+        {carnet && <EntreeDuCarnet carnet={carnet} />}
         <SeanceAPlusieurs />
       </section>
     </div>
@@ -361,6 +366,8 @@ function TableauDeBord(props: PropsAccueil) {
         </>
       )}
 
+      {/* Le Carnet, après le bloc de jeu : il est la suite d'une partie, pas une façon de jouer (issue 208). */}
+      {props.carnet && <EntreeDuCarnet carnet={props.carnet} />}
       <SeanceAPlusieurs />
 
       {/* Après la Partie libre : le principe du jeu, comme pour un nouveau joueur. */}

@@ -44,8 +44,8 @@ type Props = {
   /** Appelé une fois, quand l'écran de fin s'affiche. */
   onTerminee?: (score: number) => void
   onRejouer: () => void
-  /** Ce que l'écran de fin doit savoir en plus : le Conseil. */
-  fin?: Pick<PropsFinSurvie, 'conseil'>
+  /** Ce que l'écran de fin doit savoir en plus : le Conseil, et les Gestes découverts pendant la Survie. */
+  fin?: Pick<PropsFinSurvie, 'conseil' | 'nouveauxGestes'>
   tauxDErreur?: (duel: DuelDePartie) => number | null
   /** La phrase de passage de Palier, tirée au hasard (remplaçable dans les tests). */
   hasard?: () => number
@@ -160,6 +160,7 @@ export function EcranSurvie({
         ancienRecord={record}
         onRejouer={onRejouer}
         conseil={fin?.conseil}
+        nouveauxGestes={fin?.nouveauxGestes}
         tauxDErreur={tauxDErreur}
       />
     )
