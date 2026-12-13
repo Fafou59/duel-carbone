@@ -17,6 +17,9 @@ describe("pageDeLAdresse : la page qu'une adresse désigne", () => {
     expect(pageDeLAdresse('/mentions-legales', '')).toBe('mentionsLegales')
     expect(pageDeLAdresse('/classe', '')).toBe('classe')
     expect(pageDeLAdresse('/classe/', '')).toBe('classe')
+    expect(pageDeLAdresse('/groupe', '')).toBe('groupe')
+    expect(pageDeLAdresse('/groupe/', '')).toBe('groupe')
+    expect(pageDeLAdresse('/groupe', '#lecture-distance')).toBe('groupe')
     // Un passage de la page (le sommaire, sans JavaScript) reste sur la page.
     expect(pageDeLAdresse('/en-savoir-plus', '#lecture-chiffres')).toBe('enSavoirPlus')
   })

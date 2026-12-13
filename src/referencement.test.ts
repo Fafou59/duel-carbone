@@ -94,10 +94,11 @@ describe('robots.txt et sitemap.xml', () => {
 })
 
 describe('les pages fixes (src/pages-fixes)', () => {
-  it("ont chacune un fichier, un titre et une description qui tient dans les résultats de Google", () => {
+  it("ont chacune un fichier, un titre et une description qui tiennent dans les résultats de Google", () => {
     expect(new Set(PAGES_FIXES.map((p) => p.fichier)).size).toBe(PAGES_FIXES.length)
     for (const p of PAGES_FIXES) {
       expect(p.titre).toMatch(/Duel Carbone$/)
+      expect(p.titre.length).toBeLessThanOrEqual(60)
       expect(p.description.length).toBeLessThanOrEqual(160)
     }
   })

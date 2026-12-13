@@ -4,7 +4,7 @@ import { ADRESSES } from '../navigateur/adresse.ts'
 import { Carrousel, type VueDuCarrousel } from '../composants/Carrousel.tsx'
 import { PageDeLecture, Renvoi, type PartieDeLecture } from '../composants/PageDeLecture.tsx'
 import { ImageDebat, ImageDuel, ImageEcran, ImageVote } from './animation/images-du-carrousel.tsx'
-import './EcranClasse.css'
+import './PageDePresentation.css'
 
 const { dureeMaxEnHeures, effacementEnHeures } = REGLES.seance
 
@@ -62,7 +62,7 @@ const PARTIES: PartieDeLecture[] = [
     id: 'en-bref',
     titre: "Ce qu'il te faut (pas grand-chose)",
     contenu: (
-      <dl className="classe__bref">
+      <dl className="presentation__bref">
         <dt>Pour qui</dt>
         <dd>
           Une classe de collège ou de lycée. Les gestes viennent du quotidien des élèves, il n'y a rien à savoir avant de
@@ -93,7 +93,7 @@ const PARTIES: PartieDeLecture[] = [
         vues={ETAPES}
         libelle="Les étapes d'une séance en classe"
         niveauDeTitre="h4"
-        className="classe__carrousel"
+        className="presentation__carrousel"
       />
     ),
   },
@@ -120,7 +120,7 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>Les duels sont tirés au hasard. Ces questions marchent avec tous.</p>
-        <ul className="classe__questions">
+        <ul className="presentation__questions">
           <li>Quel duel t'a le plus surpris ? Qu'est-ce qui t'a induit en erreur ?</li>
           <li>Dans les duels joués, qu'est-ce qui émettait le plus : la fabrication, le transport ou l'usage ?</li>
           <li>Lequel de ces gestes serait le plus facile à changer pour toi ? Et le plus difficile ?</li>

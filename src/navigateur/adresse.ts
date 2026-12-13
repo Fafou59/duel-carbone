@@ -2,9 +2,8 @@
  * La navigation entre les pages, sans bibliothèque.
  *
  * Deux sortes d'adresses :
- * - **Les pages à lire ont leur propre chemin** : « /en-savoir-plus », « /mentions-legales », « /classe » (une Page
- *   de présentation). Le serveur envoie pour
- *   chacune un fichier HTML qui contient déjà son texte (fabriqué au build, src/pages-fixes), lisible par un moteur de
+ * - **Les pages à lire ont leur propre chemin** : « /en-savoir-plus », « /mentions-legales », « /classe » et
+ *   « /groupe » (les Pages de présentation). Le serveur envoie pour chacune un fichier HTML qui contient déjà son texte (fabriqué au build, src/pages-fixes), lisible par un moteur de
  *   recherche ou un navigateur sans JavaScript. Une ancre (« #… ») ne le permet pas : elle n'est jamais envoyée au
  *   serveur, et Google la confond avec l'accueil.
  * - **Les autres pages restent des ancres de l'accueil**, car elles n'ont rien à faire dans un moteur de recherche :
@@ -31,6 +30,7 @@ export type Page =
   | 'enSavoirPlus'
   | 'mentionsLegales'
   | 'classe'
+  | 'groupe'
   | 'seance'
   | 'animer'
   | 'rejoindre'
@@ -87,6 +87,7 @@ export function pageDeLAdresse(chemin: string, ancre: string): Page {
   if (propre === CHEMINS.enSavoirPlus) return 'enSavoirPlus'
   if (propre === CHEMINS.mentionsLegales) return 'mentionsLegales'
   if (propre === CHEMINS.classe) return 'classe'
+  if (propre === CHEMINS.groupe) return 'groupe'
   if (!estLAccueil(propre)) return 'introuvable'
   const ancienne = ANCIENNES_ANCRES[ancre]
   if (ancienne) return ancienne === CHEMINS.enSavoirPlus ? 'enSavoirPlus' : 'mentionsLegales'

@@ -20,6 +20,7 @@ import {
   TITRE_CHOIX_SEANCE,
   TITRE_CLASSE,
   TITRE_EN_SAVOIR_PLUS,
+  TITRE_GROUPE,
   TITRE_INTROUVABLE,
   TITRE_MENTIONS_LEGALES,
 } from './referencement.ts'
@@ -224,6 +225,27 @@ describe('Application : la Page de présentation pour la classe', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Faire jouer une classe' }))
     expect(await screen.findByRole('heading', { level: 2, name: 'Faire jouer une classe' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/classe')
+    fireEvent.click(screen.getByRole('link', { name: 'Animer une séance →' }))
+    await waitFor(() => expect(window.location.hash).toBe('#animer'))
+    window.history.replaceState(null, '', '/')
+  })
+})
+
+describe('Application : la Page de présentation pour les groupes', () => {
+  it("s'ouvre directement depuis son adresse (/groupe), avec son titre", () => {
+    window.history.replaceState(null, '', '/groupe')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Animer un groupe' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
+    expect(document.title).toBe(TITRE_GROUPE)
+  })
+
+  it("s'ouvre depuis l'accueil, sans recharger, et mène à l'écran de création d'une séance", async () => {
+    window.history.replaceState(null, '', '/')
+    render(<App />)
+    fireEvent.click(screen.getByRole('link', { name: 'Animer un groupe' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Animer un groupe' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/groupe')
     fireEvent.click(screen.getByRole('link', { name: 'Animer une séance →' }))
     await waitFor(() => expect(window.location.hash).toBe('#animer'))
     window.history.replaceState(null, '', '/')

@@ -109,7 +109,7 @@ const lancerOuReprendre = (survie: PropositionDeSurvie) => (survie.enCours ? 'Re
 
 /**
  * Le Mode animation, juste après la Survie : animer ou rejoindre une Séance, tous en même temps. Dessous, le lien
- * discret vers la Page de présentation pour la classe (celle des groupes la rejoindra sur la même ligne).
+ * discret vers les deux Pages de présentation, la classe et les groupes, sur une seule ligne.
  */
 const SeanceAPlusieurs = () => (
   <div className="accueil__seance">
@@ -119,6 +119,8 @@ const SeanceAPlusieurs = () => (
     <p className="accueil__discret">En simultané, idéalement entre amis, collègues ou en famille.</p>
     <p className="accueil__discret accueil__presentations">
       <a href={ADRESSES.classe}>Faire jouer une classe</a>
+      <span aria-hidden="true"> · </span>
+      <a href={ADRESSES.groupe}>Animer un groupe</a>
     </p>
   </div>
 )

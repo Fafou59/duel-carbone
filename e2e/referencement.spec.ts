@@ -33,6 +33,7 @@ test('robots.txt et sitemap.xml sont servis tels quels', async ({ request }) => 
   expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/</loc>')
   expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/en-savoir-plus</loc>')
   expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/classe</loc>')
+  expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/groupe</loc>')
 })
 
 test('les pages à lire sont servies à leur propre adresse, et une adresse inconnue reçoit la page « introuvable » (404)', async ({
@@ -46,6 +47,11 @@ test('les pages à lire sont servies à leur propre adresse, et une adresse inco
   expect(classe.status()).toBe(200)
   expect(await classe.text()).toContain('<link rel="canonical" href="https://duelcarbone.fr/classe" />')
   expect(await classe.text()).not.toContain('noindex')
+
+  const groupe = await request.get(`${SERVEUR_COMPLET}/groupe`)
+  expect(groupe.status()).toBe(200)
+  expect(await groupe.text()).toContain('<link rel="canonical" href="https://duelcarbone.fr/groupe" />')
+  expect(await groupe.text()).not.toContain('noindex')
 
   const mentions = await request.get(`${SERVEUR_COMPLET}/mentions-legales`)
   expect(mentions.status()).toBe(200)
@@ -103,6 +109,20 @@ test.describe('sans JavaScript, la page pour la classe', () => {
     await page.getByRole('navigation', { name: 'Sommaire' }).getByRole('link', { name: 'De quoi faire parler la classe' }).click()
     await expect(page).toHaveURL(/\/classe#lecture-debat$/)
     await expect(page.getByRole('heading', { name: 'De quoi faire parler la classe' })).toBeInViewport()
+    await expect(page.getByRole('link', { name: 'Animer une séance →' })).toHaveAttribute('href', '/#animer')
+  })
+})
+
+test.describe('sans JavaScript, la page pour les groupes', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("se lit en entier, et mène à la création d'une séance", async ({ page }) => {
+    await page.goto(`${SERVEUR_COMPLET}/groupe`)
+    await expect(page.getByRole('heading', { level: 2, name: 'Animer un groupe' })).toBeVisible()
+    await expect(page.getByText(/Si tu connais Kahoot/)).toBeVisible()
+    await page.getByRole('navigation', { name: 'Sommaire' }).getByRole('link', { name: 'De quoi faire parler le groupe' }).click()
+    await expect(page).toHaveURL(/\/groupe#lecture-discussion$/)
+    await expect(page.getByRole('heading', { name: 'De quoi faire parler le groupe' })).toBeInViewport()
     await expect(page.getByRole('link', { name: 'Animer une séance →' })).toHaveAttribute('href', '/#animer')
   })
 })
@@ -167,5 +187,6 @@ test.describe('avec le service worker (mode hors ligne)', () => {
     expect(copies.some((adresse) => adresse.includes('en-savoir-plus.html'))).toBe(true)
     expect(copies.some((adresse) => adresse.includes('mentions-legales.html'))).toBe(true)
     expect(copies.some((adresse) => adresse.includes('classe.html'))).toBe(true)
+    expect(copies.some((adresse) => adresse.includes('groupe.html'))).toBe(true)
   })
 })
