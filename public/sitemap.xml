@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Le plan du site, pour les moteurs de recherche : une seule page, l'accueil.
-  « En savoir plus » et « Mentions légales et vie privée » sont des ancres (#en-savoir-plus, #mentions-legales) de la même
-  page : les moteurs ne les voient pas comme des pages à part.
+  Le plan du site, pour les moteurs de recherche : les pages à montrer dans leurs résultats. Les Mentions légales et la
+  page « introuvable » n'y sont pas (balise « noindex », src/referencement.ts) ; les écrans de Séance et du Compte sont
+  des ancres de l'accueil, sans rien à chercher.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://duelcarbone.fr/</loc>
+  </url>
+  <url>
+    <loc>https://duelcarbone.fr/en-savoir-plus</loc>
   </url>
 </urlset>

@@ -167,7 +167,7 @@ test.describe('sur iPhone, avec Safari', () => {
     await expect(avertissement).toHaveText("Installer le jeu le sépare de Safari : connecte-toi d'abord pour garder ta progression.")
     await verifierAccessibilite(page, "fin du Duel du jour sur iPhone : avertissement avant d'installer")
     await avertissement.getByRole('link', { name: "connecte-toi d'abord" }).focus()
-    await expect(focus(page)).toHaveAttribute('href', '#compte')
+    await expect(focus(page)).toHaveAttribute('href', '/#compte')
   })
 })
 

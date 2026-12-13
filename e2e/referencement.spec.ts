@@ -6,6 +6,12 @@ import { expect, test } from '@playwright/test'
  * servis, sans JavaScript, et que le service worker (le mode hors ligne) ne les remplace pas par le jeu.
  */
 
+/**
+ * Le serveur complet (wrangler dev, playwright.config.ts) : il sert dist/ comme Cloudflare en production, avec ses
+ * règles (adresses sans « .html », page 404). vite preview, lui, renvoie le jeu pour toute adresse inconnue.
+ */
+const SERVEUR_COMPLET = 'http://localhost:8788'
+
 /** Les dimensions d'une image PNG, lues dans son en-tête (largeur et hauteur aux octets 16 et 20). */
 const dimensionsPng = (octets: Buffer) => ({ largeur: octets.readUInt32BE(16), hauteur: octets.readUInt32BE(20) })
 
@@ -25,6 +31,32 @@ test('robots.txt et sitemap.xml sont servis tels quels', async ({ request }) => 
   expect(plan.status()).toBe(200)
   expect(plan.headers()['content-type']).toMatch(/xml/)
   expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/</loc>')
+  expect(await plan.text()).toContain('<loc>https://duelcarbone.fr/en-savoir-plus</loc>')
+})
+
+test('les pages à lire sont servies à leur propre adresse, et une adresse inconnue reçoit la page « introuvable » (404)', async ({
+  request,
+}) => {
+  const enSavoirPlus = await request.get(`${SERVEUR_COMPLET}/en-savoir-plus`)
+  expect(enSavoirPlus.status()).toBe(200)
+  expect(await enSavoirPlus.text()).toContain('<link rel="canonical" href="https://duelcarbone.fr/en-savoir-plus" />')
+
+  const mentions = await request.get(`${SERVEUR_COMPLET}/mentions-legales`)
+  expect(mentions.status()).toBe(200)
+  expect(await mentions.text()).toContain('<meta name="robots" content="noindex" />')
+
+  // La forme avec une barre finale renvoie vers la forme officielle, sans barre.
+  const avecBarre = await request.get(`${SERVEUR_COMPLET}/en-savoir-plus/`, { maxRedirects: 0 })
+  expect(avecBarre.status()).toBeGreaterThanOrEqual(300)
+  expect(avecBarre.status()).toBeLessThan(400)
+  expect(avecBarre.headers()['location']).toMatch(/\/en-savoir-plus$/)
+
+  const inconnue = await request.get(`${SERVEUR_COMPLET}/classe-verte`)
+  expect(inconnue.status()).toBe(404)
+  // React écrit l'apostrophe sous sa forme HTML (&#x27;) : le navigateur l'affiche pareil.
+  expect(await inconnue.text()).toMatch(/Cette page n(?:'|&#x27;)existe pas/)
+  // Les adresses du serveur gardent leurs propres réponses.
+  expect((await request.get(`${SERVEUR_COMPLET}/api/inconnue`)).headers()['content-type']).toMatch(/json/)
 })
 
 test.describe('sans JavaScript', () => {
@@ -36,7 +68,42 @@ test.describe('sans JavaScript', () => {
     await expect(page.getByText(/Lequel émet le plus/).first()).toBeVisible()
     await expect(page.getByRole('link', { name: /Impact CO2/ })).toHaveAttribute('href', 'https://impactco2.fr')
     await expect(page.getByText(/active JavaScript/)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'En savoir plus sur le jeu et ses chiffres' })).toHaveAttribute(
+      'href',
+      '/en-savoir-plus',
+    )
   })
+
+  test("En savoir plus se lit en entier, et son sommaire mène à chaque partie", async ({ page }) => {
+    await page.goto(`${SERVEUR_COMPLET}/en-savoir-plus`)
+    await expect(page.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: "D'où viennent les chiffres" })).toBeAttached()
+    await page.getByRole('navigation', { name: 'Sommaire' }).getByRole('link', { name: "D'où viennent les chiffres" }).click()
+    await expect(page).toHaveURL(/\/en-savoir-plus#lecture-/)
+    await expect(page.getByRole('heading', { name: "D'où viennent les chiffres" })).toBeInViewport()
+    // Le pied de page mène aux Mentions légales, elles aussi lisibles sans JavaScript.
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Mentions légales' }).click()
+    await expect(page.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeVisible()
+  })
+})
+
+test("les anciennes adresses (#en-savoir-plus, #mentions-legales) mènent à la nouvelle, sans recharger", async ({ page }) => {
+  await page.goto('/#en-savoir-plus')
+  await expect(page.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeVisible()
+  await expect(page).toHaveURL(/\/en-savoir-plus$/)
+  await page.goto('/#mentions-legales')
+  await expect(page).toHaveURL(/\/mentions-legales$/)
+})
+
+test('une Partie reste en place pendant la lecture, et « Retour au jeu » la retrouve', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: "S'entraîner" }).first().click()
+  await expect(page.getByText('Duel 1/10')).toBeVisible()
+  await page.getByRole('contentinfo').getByRole('link', { name: 'En savoir plus' }).click()
+  await expect(page).toHaveURL(/\/en-savoir-plus$/)
+  await expect(page.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeVisible()
+  await page.getByRole('link', { name: '← Retour au jeu' }).click()
+  await expect(page.getByText('Duel 1/10')).toBeVisible()
 })
 
 test('avec JavaScript, la présentation laisse la place au jeu', async ({ page }) => {
@@ -75,5 +142,9 @@ test.describe('avec le service worker (mode hors ligne)', () => {
     await expect(page.locator('#root')).toHaveCount(0)
     const image = await page.goto('/apercu-partage.png')
     expect(image?.headers()['content-type']).toBe('image/png')
+
+    // Les pages fixes sont gardées en copie : le jeu installé les affiche aussi sans réseau.
+    expect(copies.some((adresse) => adresse.includes('en-savoir-plus.html'))).toBe(true)
+    expect(copies.some((adresse) => adresse.includes('mentions-legales.html'))).toBe(true)
   })
 })

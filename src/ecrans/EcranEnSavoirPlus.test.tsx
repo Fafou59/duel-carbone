@@ -21,8 +21,8 @@ describe('Page En savoir plus', () => {
     expect(partie).toHaveTextContent(/Le compte, facultatif, la garde pour toi et te la rend partout/)
     expect(partie).toHaveTextContent(/Pas de mot de passe : tu donnes ton adresse mail et tu reçois un code/)
     expect(partie).toHaveTextContent(/Un joker t'est offert à la création du compte/)
-    expect(within(partie).getByRole('link', { name: 'Mentions légales et vie privée' })).toHaveAttribute('href', '#mentions-legales')
-    expect(within(partie).getByRole('link', { name: 'Retrouver ma progression' })).toHaveAttribute('href', '#compte')
+    expect(within(partie).getByRole('link', { name: 'Mentions légales et vie privée' })).toHaveAttribute('href', '/mentions-legales')
+    expect(within(partie).getByRole('link', { name: 'Retrouver ma progression' })).toHaveAttribute('href', '/#compte')
     // Sur iPhone, le jeu installé ne partage pas la mémoire de Safari.
     expect(screen.getByText(/le jeu installé ne voit pas la mémoire de Safari/)).toBeInTheDocument()
     expect(screen.queryByText(/ni compte ni cookie/)).not.toBeInTheDocument()
@@ -77,7 +77,7 @@ describe('Page En savoir plus', () => {
 
   it("garde un bouton « Retour au jeu » toujours visible en bas de l'écran", () => {
     const { container } = render(<EcranEnSavoirPlus />)
-    expect(screen.getByRole('link', { name: '← Retour au jeu' })).toHaveAttribute('href', '#')
+    expect(screen.getByRole('link', { name: '← Retour au jeu' })).toHaveAttribute('href', '/')
     expect(container.querySelector('.lecture__suite')).toContainElement(screen.getByRole('link', { name: '← Retour au jeu' }))
   })
 
@@ -258,8 +258,8 @@ describe('Page En savoir plus', () => {
     expect(partie).toHaveTextContent(/après deux premiers, on est 3e/)
     expect(partie).toHaveTextContent(/avec toujours un duel ★/)
     expect(partie).toHaveTextContent(/ne compte ni pour ta série, ni pour ton record/)
-    expect(within(partie).getByRole('link', { name: 'Animer une séance' })).toHaveAttribute('href', '#animer')
-    expect(within(partie).getByRole('link', { name: /Mentions légales et vie privée/ })).toHaveAttribute('href', '#mentions-legales')
+    expect(within(partie).getByRole('link', { name: 'Animer une séance' })).toHaveAttribute('href', '/#animer')
+    expect(within(partie).getByRole('link', { name: /Mentions légales et vie privée/ })).toHaveAttribute('href', '/mentions-legales')
   })
 
   it('ne parle plus de vie privée ni de mentions légales, mais renvoie vers leur page', () => {
@@ -268,7 +268,7 @@ describe('Page En savoir plus', () => {
     expect(screen.queryByText(/Éditeur et directeur de la publication/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ce que le jeu garde de toi, et les mentions légales →' })).toHaveAttribute(
       'href',
-      '#mentions-legales',
+      '/mentions-legales',
     )
   })
 })

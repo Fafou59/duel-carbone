@@ -76,7 +76,7 @@ describe("l'écran de création du Mode animation", () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Animer une séance' })).toBeInTheDocument()
     expect(screen.getByText('Projette les duels, chacun répond sur son téléphone.')).toBeInTheDocument()
     expect(screen.getByText(/Pseudos et réponses effacés sous 24 h/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
+    expect(screen.getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '/mentions-legales')
     // Le Classement est systématique (issue 179) : plus rien à choisir.
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
 

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { Racine } from './Racine.tsx'
 import { ancreDuCheminCourt } from './domaine/adresse-courte.ts'
+import { cheminDeLAncienneAncre } from './navigateur/adresse.ts'
 import { capturerInvitationNative } from './navigateur/installation.ts'
 import { chargerMesure, ecouterLesPlantages } from './navigateur/mesure.ts'
 import { enregistrerServiceWorker } from './navigateur/mise-a-jour.ts'
@@ -12,6 +13,12 @@ import { serviceDuRappel } from './navigateur/rappel.ts'
 // worker du jeu installé peut servir la page sans passer par lui. On fait alors le même chemin ici, avant tout le reste.
 const ancreCourte = ancreDuCheminCourt(window.location.pathname)
 if (ancreCourte) window.history.replaceState(null, '', `${import.meta.env.BASE_URL}${window.location.search}${ancreCourte}`)
+
+// Les anciennes adresses d'En savoir plus et des Mentions légales (des ancres : /#en-savoir-plus, /#sources,
+// /#mentions-legales) : elles ont maintenant leur propre chemin. Le serveur ne reçoit jamais l'ancre, c'est donc le jeu
+// qui remplace l'adresse, sans recharger.
+const nouveauChemin = cheminDeLAncienneAncre(window.location.pathname, window.location.hash)
+if (nouveauChemin) window.history.replaceState(null, '', `${nouveauChemin}${window.location.search}`)
 
 // La mesure d'audience (GoatCounter, sans cookie), sur l'adresse publique du jeu seulement.
 chargerMesure()

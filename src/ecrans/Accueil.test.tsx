@@ -206,7 +206,7 @@ describe('Accueil : la Séance à plusieurs', () => {
     ["un joueur qui a joué aujourd'hui", { situation: 'aujourdhui', serie: 3, resultat: { score: 8, bonnes: [] } }],
   ])('mène au choix entre animer et rejoindre, pour %s', (_, props) => {
     afficher(props)
-    expect(screen.getByRole('link', { name: 'Séance à plusieurs' })).toHaveAttribute('href', '#seance')
+    expect(screen.getByRole('link', { name: 'Séance à plusieurs' })).toHaveAttribute('href', '/#seance')
     expect(screen.getByText('En simultané, idéalement entre amis, collègues ou en famille.')).toBeInTheDocument()
   })
 })

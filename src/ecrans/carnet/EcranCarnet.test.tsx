@@ -127,7 +127,7 @@ describe('Le Carnet des Gestes (#carnet)', () => {
       compte: { connecte: false, cleDeSite: null },
     })
     expect(screen.getByText(/ton carnet ne vit que dans ce navigateur/)).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Crée un compte' })).toHaveAttribute('href', '#compte')
+    expect(screen.getByRole('link', { name: 'Crée un compte' })).toHaveAttribute('href', '/#compte')
     // Une information, pas une invitation : pas de « Non merci ».
     expect(screen.queryByRole('button', { name: /Non merci/ })).toBeNull()
     unmount()

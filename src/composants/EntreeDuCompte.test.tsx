@@ -20,7 +20,7 @@ describe("L'entrée du Compte facultatif, en haut à droite (ADR 0009)", () => {
   it('« Retrouver ma progression », un lien vers #compte, avec une icône muette', () => {
     afficher({ connecte: false, cleDeSite: 'cle' })
     const lien = screen.getByRole('link', { name: 'Retrouver ma progression' })
-    expect(lien).toHaveAttribute('href', '#compte')
+    expect(lien).toHaveAttribute('href', '/#compte')
     expect(lien.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     expect(lien).not.toHaveClass('entree-compte--connecte')
   })

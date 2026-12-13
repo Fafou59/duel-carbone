@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { ADRESSES } from '../navigateur/adresse.ts'
+import { ADRESSES, ANCRES } from '../navigateur/adresse.ts'
 import './EcranChoixSeance.css'
 
 /**
@@ -21,7 +21,7 @@ export function EcranChoixSeance() {
   const rejoindre = (evenement: FormEvent) => {
     evenement.preventDefault()
     const propre = code.replace(/[\s-]/g, '')
-    window.location.hash = propre ? `${ADRESSES.rejoindre}/${encodeURIComponent(propre)}` : ADRESSES.rejoindre
+    window.location.hash = propre ? `${ANCRES.rejoindre}/${encodeURIComponent(propre)}` : ANCRES.rejoindre
   }
 
   return (

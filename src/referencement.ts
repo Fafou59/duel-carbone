@@ -1,10 +1,14 @@
 /**
  * Ce que voient les moteurs de recherche et les aperçus de lien (WhatsApp, LinkedIn, Messenger, X…).
  *
- * Ces robots ne lancent pas le JavaScript du jeu : ils lisent seulement index.html, tel qu'il est envoyé.
- * Les balises sont donc écrites à la main dans index.html ; ce fichier réunit les valeurs que le code du jeu
- * doit répéter (le titre de l'onglet), et un test (referencement.test.ts) vérifie que les deux concordent.
+ * Ces robots ne lancent pas le JavaScript du jeu : ils lisent seulement le fichier HTML, tel qu'il est envoyé.
+ * - L'accueil : ses balises sont écrites à la main dans index.html ; ce fichier réunit les valeurs que le code du jeu
+ *   doit répéter (le titre de l'onglet), et un test (referencement.test.ts) vérifie que les deux concordent.
+ * - Les pages fixes (En savoir plus, Mentions légales, la page « introuvable ») : leur fichier HTML est fabriqué au
+ *   build, texte compris (src/pages-fixes), avec les titres, descriptions et adresses de PAGES_FIXES ci-dessous.
  */
+import { CHEMINS } from './chemins.ts'
+
 
 /** L'adresse officielle (canonique) du jeu : celle que les moteurs doivent retenir, quelle que soit l'adresse visitée. */
 export const ADRESSE_CANONIQUE = 'https://duelcarbone.fr/'
@@ -13,7 +17,7 @@ export const ADRESSE_CANONIQUE = 'https://duelcarbone.fr/'
  * Le titre de l'accueil : dans l'onglet, dans les résultats de recherche et en tête des aperçus de lien.
  * Le nom du jeu d'abord (il reste lisible dans un onglet étroit), puis ce qu'on y fait.
  */
-export const TITRE_ACCUEIL = "Duel Carbone : le jeu qui compare l'empreinte carbone des gestes du quotidien"
+export const TITRE_ACCUEIL = "Duel Carbone : le jeu en ligne sur l'empreinte carbone du quotidien"
 
 /** Le titre de l'onglet sur la page En savoir plus. */
 export const TITRE_EN_SAVOIR_PLUS = 'En savoir plus · Duel Carbone'
@@ -21,12 +25,16 @@ export const TITRE_EN_SAVOIR_PLUS = 'En savoir plus · Duel Carbone'
 /** Le titre de l'onglet sur la page Mentions légales et vie privée. */
 export const TITRE_MENTIONS_LEGALES = 'Mentions légales et vie privée · Duel Carbone'
 
-/** Le titre de l'onglet de la page qui mène au Mode animation (animer ou rejoindre une Séance). */
+/** Le titre de l'onglet de la page du Compte. */
 export const TITRE_COMPTE = 'Retrouver ma progression · Duel Carbone'
 
 /** Le titre de l'onglet sur le Carnet des Gestes (#carnet). */
 export const TITRE_CARNET = 'Carnet des gestes · Duel Carbone'
 
+/** Le titre de l'onglet de la page « introuvable » (une adresse que le jeu ne connaît pas). */
+export const TITRE_INTROUVABLE = 'Page introuvable · Duel Carbone'
+
+/** Le titre de l'onglet de la page qui mène au Mode animation (animer ou rejoindre une Séance). */
 export const TITRE_CHOIX_SEANCE = 'Animer ou rejoindre une séance · Duel Carbone'
 
 /** Le titre de l'onglet du Mode animation (l'écran de l'Animateur). */
@@ -37,3 +45,48 @@ export const TITRE_SEANCE_PARTICIPANT = 'Séance · Duel Carbone'
 
 /** L'image des aperçus de lien (npm run image-partage), aux dimensions conseillées par Facebook et LinkedIn. */
 export const IMAGE_PARTAGE = { fichier: 'apercu-partage.png', largeur: 1200, hauteur: 630 } as const
+
+/** Une page fixe : un fichier HTML fabriqué au build (src/pages-fixes), à partir de index.html et d'un écran du jeu. */
+export type PageFixe = {
+  /** L'écran du jeu qu'elle contient. */
+  page: 'enSavoirPlus' | 'mentionsLegales' | 'introuvable'
+  /** Le fichier écrit dans dist/. Cloudflare sert « en-savoir-plus.html » à l'adresse « /en-savoir-plus ». */
+  fichier: string
+  /** Son adresse officielle, ou null pour la page « introuvable », qui n'en a pas. */
+  adresse: string | null
+  titre: string
+  /** Le texte sous le titre dans les résultats de recherche : 160 caractères au plus, au-delà Google le coupe. */
+  description: string
+  /** false : les moteurs de recherche ne la montrent pas (balise « noindex »), et elle n'est pas dans le plan du site. */
+  indexee: boolean
+}
+
+export const PAGES_FIXES: PageFixe[] = [
+  {
+    page: 'enSavoirPlus',
+    fichier: 'en-savoir-plus.html',
+    adresse: `${ADRESSE_CANONIQUE}${CHEMINS.enSavoirPlus.slice(1)}`,
+    titre: TITRE_EN_SAVOIR_PLUS,
+    description:
+      "Les règles de Duel Carbone, d'où viennent ses chiffres (Impact CO2, de l'ADEME), comment on s'en sert, et ce que le jeu lui-même a émis.",
+    indexee: true,
+  },
+  {
+    // Décidé le 12/12/2026 : les Mentions légales restent à leur adresse, mais hors des résultats de recherche.
+    page: 'mentionsLegales',
+    fichier: 'mentions-legales.html',
+    adresse: `${ADRESSE_CANONIQUE}${CHEMINS.mentionsLegales.slice(1)}`,
+    titre: TITRE_MENTIONS_LEGALES,
+    description: "Ce que Duel Carbone garde de toi, où et combien de temps, et qui édite le jeu.",
+    indexee: false,
+  },
+  {
+    // Servie par Cloudflare, avec le code 404, pour toute adresse inconnue (wrangler.jsonc, « not_found_handling »).
+    page: 'introuvable',
+    fichier: '404.html',
+    adresse: null,
+    titre: TITRE_INTROUVABLE,
+    description: "Cette page de Duel Carbone n'existe pas.",
+    indexee: false,
+  },
+]

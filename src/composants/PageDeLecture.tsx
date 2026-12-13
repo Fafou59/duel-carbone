@@ -50,8 +50,8 @@ export function PageDeLecture({ titre, chapo, parties, children }: Props) {
     return () => observateur.disconnect()
   }, [])
 
-  // Les liens du sommaire font défiler la page sans toucher à l'adresse : l'ancre « # » y désigne la page
-  // affichée (navigateur/adresse.ts), et la changer ramènerait au jeu.
+  // Les liens du sommaire font défiler la page sans toucher à l'adresse (pas d'entrée de plus dans l'historique), et
+  // placent le clavier sur la partie. Sans JavaScript (la page fixe, src/pages-fixes), ce sont des ancres ordinaires.
   const versPartie = (id: string) => (evenement: MouseEvent<HTMLAnchorElement>) => {
     evenement.preventDefault()
     allerA(document.getElementById(`lecture-${id}`))

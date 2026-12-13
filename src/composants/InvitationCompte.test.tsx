@@ -80,7 +80,7 @@ describe('La carte « Ne perds pas ta série »', () => {
     expect(screen.getByText(/3 jours d'affilée, bravo ! Ta série n'est gardée que dans ce navigateur/)).toBeInTheDocument()
     expect(screen.getByText("🃏 Un joker t'est offert à la création de ton compte.")).toBeInTheDocument()
     const lien = screen.getByRole('link', { name: 'Créer mon compte' })
-    expect(lien).toHaveAttribute('href', '#compte')
+    expect(lien).toHaveAttribute('href', '/#compte')
     fireEvent.click(lien)
     expect(mesurer).toHaveBeenCalledWith('compte/invitation/acceptee')
   })
@@ -140,7 +140,7 @@ describe("Avant d'installer le jeu sur iPhone", () => {
   it('le dit sur Safari, sans compte, avec un lien vers « Retrouver ma progression »', () => {
     render(avecLeCompte(SANS_COMPTE, <AvertissementIphone situation="safari-ios" />))
     expect(screen.getByText((_, e) => e?.tagName === 'P' && AVERTISSEMENT.test(e.textContent ?? ''))).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: "connecte-toi d'abord" })).toHaveAttribute('href', '#compte')
+    expect(screen.getByRole('link', { name: "connecte-toi d'abord" })).toHaveAttribute('href', '/#compte')
   })
 
   it('sur un autre navigateur d’iPhone, parle de « ton navigateur »', () => {
