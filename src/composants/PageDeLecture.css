@@ -96,6 +96,15 @@
   text-decoration: none;
 }
 
+/* Un bouton qui mène plus loin (« Animer une séance → ») se tient à droite, ↑ à gauche. */
+.lecture__suite-barre--en-avant .lecture__haut {
+  margin-left: 0;
+}
+
+.lecture__suite-barre--en-avant .lecture__action {
+  margin-left: auto;
+}
+
 /* Sur téléphone, un bouton large, facile à atteindre avec le pouce. */
 @media (max-width: 699px) {
   .lecture__suite .bouton:not(.lecture__haut) {

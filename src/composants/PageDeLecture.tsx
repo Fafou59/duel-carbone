@@ -15,7 +15,14 @@ type Props = {
   parties: PartieDeLecture[]
   /** Ce qui suit la dernière partie (un renvoi vers l'autre page). */
   children?: ReactNode
+  /**
+   * Le bouton collé en bas de l'écran : « ← Retour au jeu » par défaut. Une Page de présentation, lue par quelqu'un
+   * qui arrive d'un moteur de recherche et n'a jamais joué, y met plutôt ce qu'elle propose de faire.
+   */
+  action?: { adresse: string; libelle: string }
 }
+
+const RETOUR_AU_JEU = { adresse: ADRESSES.jeu, libelle: '← Retour au jeu' }
 
 /** Descend jusqu'à un élément de la page, et y place le clavier et le lecteur d'écran. */
 function allerA(element: HTMLElement | null) {
@@ -25,11 +32,11 @@ function allerA(element: HTMLElement | null) {
 }
 
 /**
- * Une page à lire, hors du jeu : En savoir plus, et Mentions légales et vie privée. Les deux se présentent de la
- * même façon (titre, chapo, sommaire, parties, « Retour au jeu » collé en bas, bouton ↑) : ce composant le fait une
- * seule fois, et chaque page ne fournit que ses textes.
+ * Une page à lire, hors du jeu : En savoir plus, Mentions légales et vie privée, et les Pages de présentation
+ * (/classe). Toutes se présentent de la même façon (titre, chapo, sommaire, parties, un bouton collé en bas,
+ * bouton ↑) : ce composant le fait une seule fois, et chaque page ne fournit que ses textes.
  */
-export function PageDeLecture({ titre, chapo, parties, children }: Props) {
+export function PageDeLecture({ titre, chapo, parties, children, action = RETOUR_AU_JEU }: Props) {
   const titreDeLaPage = useRef<HTMLHeadingElement>(null)
   const sommaire = useRef<HTMLElement>(null)
   const titreDuSommaire = useRef<HTMLParagraphElement>(null)
@@ -49,6 +56,19 @@ export function PageDeLecture({ titre, chapo, parties, children }: Props) {
     observateur.observe(element)
     return () => observateur.disconnect()
   }, [])
+
+  // Le bouton du bas mène-t-il plus loin (une Page de présentation), ou ramène-t-il au jeu ?
+  const enAvant = action !== RETOUR_AU_JEU
+  const boutonHaut = !sommaireVisible && (
+    <button
+      type="button"
+      className="bouton bouton--secondaire lecture__haut"
+      aria-label="Remonter au sommaire"
+      onClick={() => allerA(titreDuSommaire.current)}
+    >
+      <span aria-hidden="true">↑</span>
+    </button>
+  )
 
   // Les liens du sommaire font défiler la page sans toucher à l'adresse (pas d'entrée de plus dans l'historique), et
   // placent le clavier sur la partie. Sans JavaScript (la page fixe, src/pages-fixes), ce sont des ancres ordinaires.
@@ -90,22 +110,18 @@ export function PageDeLecture({ titre, chapo, parties, children }: Props) {
 
       {children}
 
-      {/* « Retour au jeu » reste collé en bas de l'écran, comme « Duel suivant » : pas besoin de remonter. */}
+      {/*
+        Le bouton reste collé en bas de l'écran, comme « Duel suivant » : pas besoin de remonter. « ← Retour au jeu »
+        est à gauche et ↑ à droite ; un bouton qui mène plus loin (« Animer une séance → ») passe à droite, et ↑ à
+        gauche. L'ordre du code suit celui de l'écran, pour que la touche Tab les parcoure de gauche à droite.
+      */}
       <div className="lecture__suite">
-        <div className="lecture__suite-barre">
-          <a className="bouton" href={ADRESSES.jeu}>
-            ← Retour au jeu
+        <div className={`lecture__suite-barre${enAvant ? ' lecture__suite-barre--en-avant' : ''}`}>
+          {enAvant && boutonHaut}
+          <a className="bouton lecture__action" href={action.adresse}>
+            {action.libelle}
           </a>
-          {!sommaireVisible && (
-            <button
-              type="button"
-              className="bouton bouton--secondaire lecture__haut"
-              aria-label="Remonter au sommaire"
-              onClick={() => allerA(titreDuSommaire.current)}
-            >
-              <span aria-hidden="true">↑</span>
-            </button>
-          )}
+          {!enAvant && boutonHaut}
         </div>
       </div>
     </article>

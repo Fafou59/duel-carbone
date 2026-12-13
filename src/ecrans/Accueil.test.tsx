@@ -209,4 +209,9 @@ describe('Accueil : la Séance à plusieurs', () => {
     expect(screen.getByRole('link', { name: 'Séance à plusieurs' })).toHaveAttribute('href', '/#seance')
     expect(screen.getByText('En simultané, idéalement entre amis, collègues ou en famille.')).toBeInTheDocument()
   })
+
+  it('mène, par un lien discret, à la Page de présentation pour la classe', () => {
+    afficher({})
+    expect(screen.getByRole('link', { name: 'Faire jouer une classe' })).toHaveAttribute('href', '/classe')
+  })
 })
