@@ -25,7 +25,7 @@ Le **responsable du traitement est l'éditeur du jeu** : le Mode animation est u
 - **Faire interroger D1 par chaque téléphone toutes les secondes** : pas de nouvelle brique, mais 100 téléphones × 3 600 appels par heure dépasseraient vite les 100 000 appels quotidiens du Worker gratuit, avec une seconde de retard sur la révélation.
 - **Pas de jeton, on se reconnecte en retapant son pseudo** : aucune donnée sur l'appareil, mais deux « Camille » se confondent et quelqu'un peut prendre la place d'un autre.
 - **Un identifiant durable du téléphone, gardé d'une Séance à l'autre** : il permettrait de reconnaître un Participant d'une fois sur l'autre, donc de le suivre. Rien dans le Mode animation n'en a besoin.
-- **Un compte d'Animateur** : il permettrait de retrouver ses Séances et ses Conseils récents sur un autre ordinateur, au prix d'une adresse e-mail et d'un mot de passe. Il relève de l'offre Environnement, hors de cette décision.
+- **Un compte d'Animateur** : il permettrait de retrouver ses Séances et ses Conseils récents sur un autre ordinateur, au prix d'une adresse e-mail et d'un mot de passe. Il relève d'un lot futur, hors de cette décision.
 - **Laisser le serveur tirer les Duels** : il faudrait lui confier la mémoire des paires récentes de l'Animateur, donc reconnaître l'Animateur d'une Séance à l'autre.
 
 ## Conséquences

@@ -1,6 +1,6 @@
 # PRD — Duel Carbone : le Mode animation
 
-Spécification du Mode animation, issue de la [carte de l'offre Entreprise](https://github.com/Fafou59/duel-carbone/issues/112) : décisions du [ticket 113](https://github.com/Fafou59/duel-carbone/issues/113#issuecomment-7174174049), recherche du [ticket 128](https://github.com/Fafou59/duel-carbone/issues/128) ([note](recherches/durable-objects-seance.md)), prototypes validés le 26/11 (branche `prototype/mode-animateur`, [verdict](https://github.com/Fafou59/duel-carbone/issues/129#issuecomment-7199658599)) et [ADR 0007](adr/0007-seance-durable-object-pseudo-ephemere.md). Améliorations décidées après le premier essai, le 09/12 : [issue 179](https://github.com/Fafou59/duel-carbone/issues/179), en trois PR ; ce document décrit ce que chacune a livré. Le vocabulaire (Mode animation, Séance, Animateur, Participant, Classement) est dans [CONTEXT.md](../CONTEXT.md).
+Spécification du Mode animation : décisions du [ticket 113](https://github.com/Fafou59/duel-carbone/issues/113#issuecomment-7174174049), recherche du [ticket 128](https://github.com/Fafou59/duel-carbone/issues/128) ([note](recherches/durable-objects-seance.md)), prototypes validés le 26/11 (branche `prototype/mode-animateur`, [verdict](https://github.com/Fafou59/duel-carbone/issues/129#issuecomment-7199658599)) et [ADR 0007](adr/0007-seance-durable-object-pseudo-ephemere.md). Améliorations décidées après le premier essai, le 09/12 : [issue 179](https://github.com/Fafou59/duel-carbone/issues/179), en trois PR ; ce document décrit ce que chacune a livré. Le vocabulaire (Mode animation, Séance, Animateur, Participant, Classement) est dans [CONTEXT.md](../CONTEXT.md).
 
 ## 1. Problème
 
@@ -133,7 +133,7 @@ La page **Mentions légales et vie privée** (`#mentions-legales`) explique la S
 
 ## 9. Hors périmètre (lot futur)
 
-Mort subite entre ex aequo, filtre automatique des pseudos en français, téléphone de l'Animateur comme télécommande, choix des Duels par l'Animateur, compte d'Animateur, offre Environnement (instance propre à une organisation).
+Mort subite entre ex aequo, filtre automatique des pseudos en français, téléphone de l'Animateur comme télécommande, choix des Duels par l'Animateur, compte d'Animateur.
 
 ## 10. Lots de construction
 

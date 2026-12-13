@@ -1,6 +1,6 @@
 # Ce que permettent les Durable Objects pour une Séance en direct
 
-Recherche du ticket #128, pour la décision #129 (Mode animation, ticket parent #112). Ce document rapporte des faits sourcés et des calculs d'ordre de grandeur ; il ne tranche rien. Sources consultées le 25 novembre 2026 sur la documentation officielle de Cloudflare et le registre npm : les prix et limites changent, à revérifier au moment de construire. Ce qui est une déduction ou un calcul, et non une citation, est signalé comme tel.
+Recherche du ticket #128, pour la décision #129 (Mode animation). Ce document rapporte des faits sourcés et des calculs d'ordre de grandeur ; il ne tranche rien. Sources consultées le 25 novembre 2026 sur la documentation officielle de Cloudflare et le registre npm : les prix et limites changent, à revérifier au moment de construire. Ce qui est une déduction ou un calcul, et non une citation, est signalé comme tel.
 
 ## La question
 
