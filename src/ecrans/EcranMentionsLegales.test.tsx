@@ -139,8 +139,8 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("renvoie vers En savoir plus, et garde « Retour au jeu » en bas de l'écran", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByRole('link', { name: /Pourquoi ce jeu, ses règles/ })).toHaveAttribute('href', '#en-savoir-plus')
-    expect(screen.getByRole('link', { name: '← Retour au jeu' })).toHaveAttribute('href', '#')
+    expect(screen.getByRole('link', { name: /Pourquoi ce jeu, ses règles/ })).toHaveAttribute('href', '/en-savoir-plus')
+    expect(screen.getByRole('link', { name: '← Retour au jeu' })).toHaveAttribute('href', '/')
   })
 
   it("a son propre sommaire, qui descend à la partie choisie sans changer l'adresse", () => {

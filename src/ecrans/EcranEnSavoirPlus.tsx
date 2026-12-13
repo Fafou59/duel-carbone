@@ -24,6 +24,7 @@ import { DefinitionCo2e } from '../composants/Co2e.tsx'
 import { GuideInstallation } from '../composants/InvitationInstallation.tsx'
 import { ReglageRappel } from '../composants/InvitationRappel.tsx'
 import { PageDeLecture, Renvoi, type PartieDeLecture } from '../composants/PageDeLecture.tsx'
+import { SeulementDansLeNavigateur } from '../composants/SeulementDansLeNavigateur.tsx'
 
 /** Un nombre à la française, jusqu'à deux décimales : « 0,12 », « 1,25 », « 500 ». */
 const nombre = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n)
@@ -390,7 +391,9 @@ const PARTIES: PartieDeLecture[] = [
           notification de ton appareil, sans rien savoir de tes parties : le détail est dans les{' '}
           <a href={ADRESSES.mentionsLegales}>Mentions légales et vie privée</a>.
         </p>
-        <ReglageRappel />
+        <SeulementDansLeNavigateur>
+          <ReglageRappel />
+        </SeulementDansLeNavigateur>
       </>
     ),
   },
@@ -428,7 +431,9 @@ const PARTIES: PartieDeLecture[] = [
           d'applications. Sur iPhone et iPad, le jeu installé ne voit pas la mémoire de Safari : si tu as une
           progression à garder, connecte-toi d'abord à ton compte.
         </p>
-        <GuideInstallation />
+        <SeulementDansLeNavigateur>
+          <GuideInstallation />
+        </SeulementDansLeNavigateur>
       </>
     ),
   },

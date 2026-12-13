@@ -15,7 +15,13 @@ import { creerMemoire, type Stockage } from './navigateur/memoire.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import type { ReponseDeFin } from './navigateur/rang-du-jour.ts'
 import { signalerNouvelleVersion } from './navigateur/mise-a-jour.ts'
-import { TITRE_ACCUEIL, TITRE_CHOIX_SEANCE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
+import {
+  TITRE_ACCUEIL,
+  TITRE_CHOIX_SEANCE,
+  TITRE_EN_SAVOIR_PLUS,
+  TITRE_INTROUVABLE,
+  TITRE_MENTIONS_LEGALES,
+} from './referencement.ts'
 
 /** Le score de l'écran de fin : son texte final, présent dès l'affichage, pendant que le nombre monte par-dessus. */
 const scoreDeFin = () => Number(screen.getByText('/10').parentElement?.firstElementChild?.firstElementChild?.textContent)
@@ -131,8 +137,8 @@ describe('Application : accueil', () => {
   it('mène aux deux pages à lire : En savoir plus, puis Mentions légales', () => {
     render(<App />)
     const pied = screen.getByRole('contentinfo')
-    expect(within(pied).getByRole('link', { name: 'En savoir plus' })).toHaveAttribute('href', '#en-savoir-plus')
-    expect(within(pied).getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
+    expect(within(pied).getByRole('link', { name: 'En savoir plus' })).toHaveAttribute('href', '/en-savoir-plus')
+    expect(within(pied).getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '/mentions-legales')
     expect(pied).toHaveTextContent("Comment ça marche ? · En savoir plus · Mentions légales · Chiffres de l'ADEME")
   })
 
@@ -149,8 +155,8 @@ describe('Application : page En savoir plus', () => {
     window.location.hash = ''
   })
 
-  it("s'ouvre directement depuis son adresse (#en-savoir-plus)", () => {
-    window.location.hash = '#en-savoir-plus'
+  it("s'ouvre directement depuis son adresse (/en-savoir-plus)", () => {
+    window.history.replaceState(null, '', '/en-savoir-plus')
     render(<App />)
     expect(screen.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
@@ -159,10 +165,13 @@ describe('Application : page En savoir plus', () => {
     expect(document.querySelector('.frise')).toBeInTheDocument()
   })
 
-  it("s'ouvre aussi depuis son ancienne adresse (#sources), pour les liens déjà partagés", () => {
-    window.location.hash = '#sources'
-    render(<App />)
-    expect(screen.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
+  it("s'ouvre aussi depuis ses anciennes adresses (#en-savoir-plus, #sources), pour les liens déjà partagés", () => {
+    for (const ancre of ['#en-savoir-plus', '#sources']) {
+      window.location.hash = ancre
+      const { unmount } = render(<App />)
+      expect(screen.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
+      unmount()
+    }
   })
 
   it("s'ouvre d'un clic, puis ramène à l'accueil", async () => {
@@ -191,10 +200,24 @@ describe('Application : page En savoir plus', () => {
   it('garde aussi la Partie quand on revient de la lecture par le bouton « Retour »', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
-    window.location.hash = '#en-savoir-plus'
+    fireEvent.click(screen.getByRole('link', { name: 'En savoir plus' }))
     await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })
+    expect(window.location.pathname).toBe('/en-savoir-plus')
     act(() => window.history.back())
     await waitFor(() => expect(screen.getByText('Duel 1/10')).toBeVisible())
+  })
+})
+
+describe('Application : une adresse inconnue', () => {
+  it("affiche la page « introuvable », qui ramène au jeu", async () => {
+    window.history.replaceState(null, '', '/classe-verte')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 2, name: "Cette page n'existe pas" })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
+    expect(document.title).toBe(TITRE_INTROUVABLE)
+    fireEvent.click(screen.getByRole('link', { name: 'Aller au Duel du jour' }))
+    expect(await screen.findByRole('button', { name: "S'entraîner" })).toBeVisible()
+    expect(window.location.pathname).toBe('/')
   })
 })
 
@@ -203,8 +226,8 @@ describe('Application : page Mentions légales et vie privée', () => {
     window.location.hash = ''
   })
 
-  it("s'ouvre directement depuis son adresse (#mentions-legales), avec la base légale et la CNIL", () => {
-    window.location.hash = '#mentions-legales'
+  it("s'ouvre directement depuis son adresse (/mentions-legales), avec la base légale et la CNIL", () => {
+    window.history.replaceState(null, '', '/mentions-legales')
     render(<App />)
     expect(screen.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Qui est responsable, et sur quelle base' })).toBeInTheDocument()
@@ -246,11 +269,11 @@ describe('Application : animer ou rejoindre une Séance', () => {
   it("s'ouvre depuis l'accueil, avec ses deux chemins", async () => {
     render(<App />)
     const lien = screen.getByRole('link', { name: 'Séance à plusieurs' })
-    expect(lien).toHaveAttribute('href', '#seance')
+    expect(lien).toHaveAttribute('href', '/#seance')
     fireEvent.click(lien)
     expect(await screen.findByRole('heading', { level: 2, name: 'Animer ou rejoindre une séance' })).toHaveFocus()
     expect(document.title).toBe(TITRE_CHOIX_SEANCE)
-    expect(screen.getByRole('link', { name: 'Créer une séance' })).toHaveAttribute('href', '#animer')
+    expect(screen.getByRole('link', { name: 'Créer une séance' })).toHaveAttribute('href', '/#animer')
     expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
   })
 
@@ -1132,7 +1155,7 @@ describe("Application : la Progression du Compte (lot 3 de l'issue 163)", () => 
   it("l'entrée du Compte, en haut à droite de chaque page : la croix prend sa place pendant un Duel", async () => {
     render(<App memoire={creerMemoire(stockage())} aujourdhui={JOUR} serveur={rang()} compte={fauxCompte(() => duCompte())} />)
     const entete = screen.getByRole('banner')
-    expect(await within(entete).findByRole('link', { name: 'Mon compte' })).toHaveAttribute('href', '#compte')
+    expect(await within(entete).findByRole('link', { name: 'Mon compte' })).toHaveAttribute('href', '/#compte')
     fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
     expect(within(entete).queryByRole('link', { name: 'Mon compte' })).not.toBeInTheDocument()
     fireEvent.click(within(entete).getByRole('button', { name: 'Quitter la partie' }))

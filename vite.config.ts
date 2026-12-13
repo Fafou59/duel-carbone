@@ -2,11 +2,14 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { configDefaults } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
+import { pagesFixes } from './scripts/pages-fixes.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    // En savoir plus, Mentions légales et la page « introuvable », avec leur texte, lisibles sans JavaScript.
+    pagesFixes(),
     // L'application installable et jouable hors ligne (ticket #16) : le manifeste et le service worker.
     VitePWA({
       // « prompt » : une nouvelle version attend qu'on l'applique. C'est le jeu qui décide quand (sur l'accueil,

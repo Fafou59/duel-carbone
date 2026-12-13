@@ -123,7 +123,7 @@ Construits au lot 4 (`src/navigateur/mesure.ts`), envoyés comme les autres à G
 - Le lien à partager n'est pas compté : l'événement `partage` est réservé au partage du jeu.
 - `conseil/lien` sur le téléphone, comme en fin de Partie (et depuis l'écran projeté, si l'Animateur suit le lien).
 
-La page **Mentions légales et vie privée** (`#mentions-legales`) explique la Séance juste après « Ta vie privée » : le jeton tiré par le téléphone, le pseudo et les réponses gardés par le serveur, la fermeture à 3 h et l'effacement à 24 h, le responsable (l'éditeur) et l'absence de bandeau. La page **En savoir plus** présente le Mode animation (« Jouer à plusieurs »).
+La page **Mentions légales et vie privée** (`/mentions-legales`) explique la Séance juste après « Ta vie privée » : le jeton tiré par le téléphone, le pseudo et les réponses gardés par le serveur, la fermeture à 3 h et l'effacement à 24 h, le responsable (l'éditeur) et l'absence de bandeau. La page **En savoir plus** présente le Mode animation (« Jouer à plusieurs »).
 
 ## 8. Stratégie de test
 

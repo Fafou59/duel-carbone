@@ -39,4 +39,6 @@ afterEach(() => {
   cleanup()
   // Et on vide la mémoire locale, pour qu'un record d'un test ne s'invite pas dans le suivant.
   if (typeof localStorage !== 'undefined') localStorage.clear()
+  // Et on revient à l'accueil : un test qui a ouvert /en-savoir-plus ne doit pas faire démarrer le suivant sur cette page.
+  if (typeof window !== 'undefined' && window.location.pathname !== '/') window.history.replaceState(null, '', '/')
 })

@@ -98,7 +98,7 @@ describe('« Retrouver ma progression »', () => {
     expect(screen.getByRole('heading', { name: 'Retrouver ma progression' })).toHaveFocus()
     // La phrase d'information, le lien vers les Mentions légales, la ligne pour les moins de 15 ans.
     expect(screen.getByText(/Ton adresse sert seulement à t'envoyer tes codes/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '#mentions-legales')
+    expect(screen.getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '/mentions-legales')
     expect(screen.getByText("Tu as moins de 15 ans ? Parles-en d'abord à un parent.")).toBeInTheDocument()
     await waitFor(() => expect(verification).toHaveBeenCalledWith(expect.any(HTMLElement), 'cle', expect.any(Function), expect.any(Function)))
 

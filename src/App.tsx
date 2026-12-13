@@ -18,10 +18,11 @@ import { doitForcerUnDuelThematique } from './domaine/thematiques.ts'
 import { Accueil, type Situation } from './ecrans/Accueil.tsx'
 import { EcranPartie } from './ecrans/EcranPartie.tsx'
 import { EcranEnSavoirPlus } from './ecrans/EcranEnSavoirPlus.tsx'
+import { EcranIntrouvable } from './ecrans/EcranIntrouvable.tsx'
 import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
 import { EcranSurvie } from './ecrans/survie/EcranSurvie.tsx'
-import { ADRESSES, usePage } from './navigateur/adresse.ts'
+import { ADRESSES, CHANGEMENT_D_ADRESSE, pageActuelle, useLiensSansRechargement, usePage } from './navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
 import { mesurer, scoreDeSurvieMesure } from './navigateur/mesure.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
@@ -33,7 +34,15 @@ import { ContexteDuCompte } from './navigateur/invitation-compte.ts'
 import { EntreeDuCompte } from './composants/EntreeDuCompte.tsx'
 
 import { IMPACT_CO2_DOC } from './liens.ts'
-import { TITRE_ACCUEIL, TITRE_CARNET, TITRE_CHOIX_SEANCE, TITRE_COMPTE, TITRE_EN_SAVOIR_PLUS, TITRE_MENTIONS_LEGALES } from './referencement.ts'
+import {
+  TITRE_ACCUEIL,
+  TITRE_CARNET,
+  TITRE_CHOIX_SEANCE,
+  TITRE_COMPTE,
+  TITRE_EN_SAVOIR_PLUS,
+  TITRE_INTROUVABLE,
+  TITRE_MENTIONS_LEGALES,
+} from './referencement.ts'
 
 // « Retrouver ma progression » (#compte, ADR 0009) : chargée à part, seulement quand on l'ouvre. Un joueur qui ne se
 // sert pas du Compte ne télécharge jamais son code.
@@ -110,12 +119,13 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const [, setActualisation] = useState(0)
   // Le Duel du jour était en cours ici, et la synchronisation a montré qu'il est terminé ailleurs : l'accueil le dit.
   const [termineAilleurs, setTermineAilleurs] = useState(false)
-  // La page demandée par l'adresse : le jeu, En savoir plus (#en-savoir-plus) ou Mentions légales (#mentions-legales).
+  // La page demandée par l'adresse : le jeu, En savoir plus (/en-savoir-plus), Mentions légales (/mentions-legales)…
   const page = usePage()
+  useLiensSansRechargement()
   // Une page à lire, par-dessus le jeu (qui reste en place, caché).
   const enLecture = page === 'enSavoirPlus' || page === 'mentionsLegales'
   // Une page hors du jeu (à lire, ou le choix entre animer et rejoindre une Séance) : le jeu reste en place, caché.
-  const horsDuJeu = enLecture || page === 'seance' || page === 'compte' || page === 'carnet'
+  const horsDuJeu = enLecture || page === 'seance' || page === 'compte' || page === 'carnet' || page === 'introuvable'
   // « Comment ça marche ? » : le tutoriel, ouvert par-dessus l'écran en cours.
   const [tutoriel, setTutoriel] = useState(false)
 
@@ -311,13 +321,14 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       seance: TITRE_CHOIX_SEANCE,
       compte: TITRE_COMPTE,
       carnet: TITRE_CARNET,
+      introuvable: TITRE_INTROUVABLE,
     }
     document.title = titres[page] ?? TITRE_ACCUEIL
     window.scrollTo(0, 0)
   }, [page])
 
   // Le bouton « Retour » pendant une Partie : quand on quitte l'entrée de la Partie pour celle d'avant, on revient à
-  // l'accueil. Pas quand on ouvre une page à lire, ni quand on en revient par « Retour au jeu » (un lien vers « # »,
+  // l'accueil. Pas quand on ouvre une page à lire, ni quand on en revient par « Retour au jeu » (un lien vers « / »,
   // qui ajoute une entrée sans marque) : la Partie reste en place. D'où la marque de l'entrée qu'on vient de quitter.
   const surLaPartieAvant = useRef(false)
   useEffect(() => {
@@ -326,7 +337,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     const auRetour = () => {
       const quitteLaPartie = surLaPartieAvant.current && !surLEntreeDePartie()
       surLaPartieAvant.current = surLEntreeDePartie()
-      if (!quitteLaPartie || (window.location.hash !== '' && window.location.hash !== ADRESSES.jeu)) return
+      if (!quitteLaPartie || pageActuelle() !== 'jeu') return
       setPartie(null)
       setTutoriel(false)
       window.scrollTo(0, 0)
@@ -336,9 +347,11 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     }
     window.addEventListener('popstate', auRetour)
     window.addEventListener('hashchange', auChangementDAncre)
+    window.addEventListener(CHANGEMENT_D_ADRESSE, auChangementDAncre)
     return () => {
       window.removeEventListener('popstate', auRetour)
       window.removeEventListener('hashchange', auChangementDAncre)
+      window.removeEventListener(CHANGEMENT_D_ADRESSE, auChangementDAncre)
     }
   }, [])
 
@@ -589,6 +602,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
         <main>
           {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
           {page === 'mentionsLegales' && <EcranMentionsLegales />}
+          {page === 'introuvable' && <EcranIntrouvable />}
           {page === 'seance' && <EcranChoixSeance />}
           {page === 'compte' && (
             <Suspense fallback={null}>

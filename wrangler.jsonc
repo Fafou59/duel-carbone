@@ -27,7 +27,11 @@
     // Seules les adresses /api/… passent par le serveur ; tout le reste est servi comme avant, sans l'appeler
     // (le serveur gratuit est limité à 100 000 appels par jour, les fichiers ne le sont pas). S'y ajoute l'adresse
     // courte d'une Séance, /rejoindre, que le serveur renvoie vers la page du téléphone (/#rejoindre).
-    "run_worker_first": ["/api/*", "/rejoindre", "/rejoindre/*"]
+    "run_worker_first": ["/api/*", "/rejoindre", "/rejoindre/*"],
+    // Une adresse qui ne correspond à aucun fichier (mal tapée, ou une page qui n'existe plus) : la page « introuvable »
+    // (dist/404.html, fabriquée au build), avec le code 404. Sans ce réglage, c'est le serveur qui répondait, par un
+    // texte technique. Les adresses du serveur (/api/…, /rejoindre) passent avant, par « run_worker_first ».
+    "not_found_handling": "404-page"
   },
   // La base D1 de production, créée dans la juridiction « eu » (les données restent dans l'Union européenne).
   // Le serveur la reçoit sous le nom env.BASE. Ses tables se créent avec les fichiers du dossier migrations/,

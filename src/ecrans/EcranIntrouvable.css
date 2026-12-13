@@ -1,0 +1,27 @@
+/* La page « introuvable » : un titre, une phrase, deux liens. */
+.introuvable {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+  padding: 8px 0;
+}
+
+.introuvable h2 {
+  margin: 8px 0 0;
+  font-size: 26px;
+}
+
+.introuvable h2:focus {
+  outline: none;
+}
+
+.introuvable p {
+  margin: 0;
+}
+
+.introuvable__liens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}

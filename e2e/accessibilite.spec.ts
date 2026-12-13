@@ -34,7 +34,7 @@ for (const theme of ['light', 'dark'] as const) {
       await verifierAccessibilite(page, 'tutoriel')
       await page.keyboard.press('Escape')
 
-      await page.goto('/#en-savoir-plus')
+      await page.goto('/en-savoir-plus')
       await expect(page.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeVisible()
       await verifierAccessibilite(page, 'En savoir plus')
 
@@ -124,9 +124,9 @@ test.describe('zoom à 200 %', () => {
       await page.keyboard.press('Enter')
     }
     await sansDefilementHorizontal(page, 'fin de partie')
-    await page.goto('/#en-savoir-plus')
+    await page.goto('/en-savoir-plus')
     await sansDefilementHorizontal(page, 'En savoir plus')
-    await page.goto('/#mentions-legales')
+    await page.goto('/mentions-legales')
     await sansDefilementHorizontal(page, 'Mentions légales et vie privée')
     await page.goto('/#seance')
     await sansDefilementHorizontal(page, 'Animer ou rejoindre une séance')

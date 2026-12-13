@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
 import robots from '../public/robots.txt?raw'
 import sitemap from '../public/sitemap.xml?raw'
-import { ADRESSE_CANONIQUE, IMAGE_PARTAGE, TITRE_ACCUEIL } from './referencement.ts'
+import { ADRESSE_CANONIQUE, IMAGE_PARTAGE, PAGES_FIXES, TITRE_ACCUEIL } from './referencement.ts'
 
 /**
  * Ce que lisent les robots sans lancer le JavaScript : moteurs de recherche et aperçus de lien.
@@ -84,10 +84,32 @@ describe('robots.txt et sitemap.xml', () => {
     expect(robots).toMatch(/^[\x20-\x7E\n]*$/)
   })
 
-  it("sitemap.xml ne liste que l'accueil (En savoir plus et les Mentions légales sont des ancres, invisibles pour les moteurs)", () => {
+  it("sitemap.xml liste l'accueil et les pages fixes à montrer, pas celles marquées « noindex »", () => {
     const plan = new DOMParser().parseFromString(sitemap, 'application/xml')
     expect(plan.querySelector('parsererror')).toBeNull()
     expect(plan.documentElement.namespaceURI).toBe('http://www.sitemaps.org/schemas/sitemap/0.9')
-    expect([...plan.getElementsByTagName('loc')].map((loc) => loc.textContent?.trim())).toEqual([ADRESSE_CANONIQUE])
+    const indexees = PAGES_FIXES.filter((p) => p.indexee).map((p) => p.adresse)
+    expect([...plan.getElementsByTagName('loc')].map((loc) => loc.textContent?.trim())).toEqual([ADRESSE_CANONIQUE, ...indexees])
+  })
+})
+
+describe('les pages fixes (src/pages-fixes)', () => {
+  it("ont chacune un fichier, un titre et une description qui tient dans les résultats de Google", () => {
+    expect(new Set(PAGES_FIXES.map((p) => p.fichier)).size).toBe(PAGES_FIXES.length)
+    for (const p of PAGES_FIXES) {
+      expect(p.titre).toMatch(/Duel Carbone$/)
+      expect(p.description.length).toBeLessThanOrEqual(160)
+    }
+  })
+
+  it("ont leur adresse officielle sur duelcarbone.fr, sans barre finale, sauf la page « introuvable », qui n'en a pas", () => {
+    for (const p of PAGES_FIXES) {
+      if (p.page === 'introuvable') expect(p.adresse).toBeNull()
+      else expect(p.adresse).toBe(`${ADRESSE_CANONIQUE}${p.fichier.replace(/\.html$/, '')}`)
+    }
+  })
+
+  it('gardent les Mentions légales et la page « introuvable » hors des moteurs de recherche (décidé le 12/12/2026)', () => {
+    expect(PAGES_FIXES.filter((p) => !p.indexee).map((p) => p.page)).toEqual(['mentionsLegales', 'introuvable'])
   })
 })
