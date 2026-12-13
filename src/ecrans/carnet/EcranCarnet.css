@@ -1,0 +1,286 @@
+/* Le Carnet des Gestes (#carnet) : le gabarit des pages hors du jeu (une colonne), puis la grille d'icônes. */
+.carnet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 68ch;
+  padding: 8px 0;
+}
+
+.carnet p {
+  margin: 0;
+}
+
+/* Le titre et, à sa droite, le total (« 47/132 »). */
+.carnet__tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.carnet__tete h2 {
+  margin: 8px 0 0;
+  font-size: 26px;
+}
+
+.carnet__tete h2:focus {
+  outline: none;
+}
+
+.carnet__total {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.carnet__total b {
+  font-size: 28px;
+}
+
+.carnet__chapo {
+  color: var(--discret);
+  font-size: 18px;
+}
+
+/* Une ligne d'information sur le Compte, pas une invitation : pas de carte ni de bouton. */
+.carnet__compte {
+  padding-left: 12px;
+  border-left: 3px solid var(--ligne);
+}
+
+/* La grille : autant de colonnes que la largeur en permet, des tuiles carrées d'au moins 58 px. */
+.carnet__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carnet__tuile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--ligne);
+  border-radius: 14px;
+  background: var(--carte);
+  font-size: 36px;
+  cursor: pointer;
+}
+
+.carnet__tuile:focus-visible {
+  outline: 3px solid var(--marque);
+  outline-offset: 2px;
+}
+
+/* Le point vert : découvert depuis la dernière visite du Carnet sur cet appareil. */
+.carnet__point {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--marque);
+  box-shadow: 0 0 0 2px var(--carte);
+}
+
+/* Un Geste à découvrir : sa silhouette (un fichier noir, public/icones/silhouettes/), à peine marquée. */
+.carnet__tuile--ombre {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+}
+
+.carnet__tuile--ombre img {
+  opacity: 0.18;
+}
+
+@media (prefers-color-scheme: dark) {
+  .carnet__tuile--ombre img {
+    filter: invert(1);
+    opacity: 0.16;
+  }
+}
+
+.carnet__retour {
+  margin-top: 8px !important;
+}
+
+/* La fenêtre de la fiche se tire au doigt : pas de sélection de texte pendant le geste. */
+.carnet__fenetre {
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.carnet__fermer {
+  float: right;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.carnet__fermer:focus-visible {
+  outline: 3px solid var(--marque);
+}
+
+.carnet__navigation {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.carnet__navigation .lien-bouton {
+  min-height: 44px;
+}
+
+.carnet__navigation .lien-bouton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.carnet__rang,
+.carnet__astuce {
+  color: var(--discret);
+}
+
+/* L'astuce du glisser ne sert qu'au doigt. */
+.carnet__astuce {
+  display: none;
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .carnet__astuce {
+    display: block;
+  }
+}
+
+/* ─── La fiche d'un Geste ─── */
+.fiche {
+  display: grid;
+  gap: 12px;
+}
+
+.fiche p {
+  margin: 0;
+}
+
+.fiche__tete {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.fiche__icone {
+  flex: none;
+  font-size: 64px;
+  line-height: 1;
+}
+
+.fiche__thematique {
+  color: var(--discret);
+  font-size: 14px;
+}
+
+.fiche__nouveau {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--marque);
+  color: var(--sur-marque);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.fiche__titre {
+  margin: 2px 0 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.fiche__titre:focus {
+  outline: none;
+}
+
+.fiche__sous-titre,
+.fiche__discret {
+  color: var(--discret);
+}
+
+.fiche__empreinte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--carte);
+}
+
+.fiche__empreinte b {
+  font-size: 28px;
+}
+
+.fiche__repartition h4 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.fiche__repartition table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.fiche__repartition th {
+  width: 40%;
+  padding: 4px 8px 4px 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.fiche__repartition td {
+  padding: 4px 0;
+}
+
+.fiche__barre {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--marque);
+}
+
+/* Une étape négative (le recyclage évite des émissions) : une barre grise. */
+.fiche__barre--evitee {
+  background: var(--discret);
+}
+
+.fiche__valeur {
+  width: 5.5em;
+  padding-left: 8px !important;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fiche__source {
+  font-weight: 700;
+}

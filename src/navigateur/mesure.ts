@@ -51,6 +51,7 @@ export type Evenement =
   | `seance/terminee/${number}`
   | `compte/${'formulaire' | 'code-demande' | 'cree' | 'connecte' | 'deconnecte' | 'plafond' | 'supprime' | 'adresse-changee' | 'telecharge' | 'invitation/vue' | 'invitation/acceptee' | 'invitation/ecartee'}`
   | 'survie/lancee'
+  | 'carnet/ouvert'
   | `survie/terminee/${ScoreDeSurvieMesure}`
 
 /** Le score d'une Survie tel qu'il est envoyé : exact jusqu'à 49 Duels, puis « 50+ » (PRD docs/prd-survie.md). */
