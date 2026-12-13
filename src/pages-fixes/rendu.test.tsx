@@ -40,6 +40,16 @@ describe('rendrePageFixe : le texte des pages fixes, écrit au build', () => {
     expect(page.querySelector('.lecture__suite a.bouton')?.getAttribute('href')).toBe('/#animer')
   })
 
+  it("écrit la Page de présentation pour les groupes, avec son bouton vers la création d'une séance", () => {
+    const page = lire('groupe')
+    expect(page.querySelector('h2')?.textContent).toBe('Animer un groupe')
+    expect(page.textContent).toMatch(/De quoi faire parler le groupe/)
+    expect(page.querySelectorAll('.carrousel__piste li')).toHaveLength(4)
+    // Le lien vers la partie « À distance, ou sans téléphone » mène bien à elle, même sans JavaScript.
+    expect(page.querySelector(page.querySelector('a[href="#lecture-distance"]')!.getAttribute('href')!)).not.toBeNull()
+    expect(page.querySelector('.lecture__suite a.bouton')?.getAttribute('href')).toBe('/#animer')
+  })
+
   it('écrit les Mentions légales et la page « introuvable »', () => {
     expect(lire('mentionsLegales').querySelector('h2')?.textContent).toBe('Mentions légales et vie privée')
     const introuvable = lire('introuvable')

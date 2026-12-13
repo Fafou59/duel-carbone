@@ -1,6 +1,6 @@
 /**
- * Les pages fixes, fabriquées au build (scripts/pages-fixes.ts) : En savoir plus, Mentions légales, la Page de
- * présentation pour la classe et la page « introuvable ». Chacune est le même écran React que dans le jeu, affiché une fois pour toutes dans Node et écrit
+ * Les pages fixes, fabriquées au build (scripts/pages-fixes.ts) : En savoir plus, Mentions légales, les Pages de
+ * présentation (pour la classe, pour les groupes) et la page « introuvable ». Chacune est le même écran React que dans le jeu, affiché une fois pour toutes dans Node et écrit
  * dans un fichier HTML. Le texte n'existe donc qu'à un seul endroit, l'écran.
  *
  * Ce fichier n'est jamais chargé par le navigateur.
@@ -10,6 +10,7 @@ import { renderToString } from 'react-dom/server'
 import { ContexteDuRenduFixe } from '../composants/rendu-fixe.ts'
 import { EcranClasse } from '../ecrans/EcranClasse.tsx'
 import { EcranEnSavoirPlus } from '../ecrans/EcranEnSavoirPlus.tsx'
+import { EcranGroupe } from '../ecrans/EcranGroupe.tsx'
 import { EcranIntrouvable } from '../ecrans/EcranIntrouvable.tsx'
 import { EcranMentionsLegales } from '../ecrans/EcranMentionsLegales.tsx'
 import { PAGES_FIXES, type PageFixe } from '../referencement.ts'
@@ -20,6 +21,7 @@ const ECRANS: Record<PageFixe['page'], () => ReactNode> = {
   enSavoirPlus: () => <EcranEnSavoirPlus />,
   mentionsLegales: () => <EcranMentionsLegales />,
   classe: () => <EcranClasse />,
+  groupe: () => <EcranGroupe />,
   introuvable: () => <EcranIntrouvable />,
 }
 

@@ -8,4 +8,6 @@ export const CHEMINS = {
   mentionsLegales: '/mentions-legales',
   /** La Page de présentation pour la classe. */
   classe: '/classe',
+  /** La Page de présentation pour les groupes d'adultes. */
+  groupe: '/groupe',
 } as const

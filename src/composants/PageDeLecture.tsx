@@ -33,7 +33,7 @@ function allerA(element: HTMLElement | null) {
 
 /**
  * Une page à lire, hors du jeu : En savoir plus, Mentions légales et vie privée, et les Pages de présentation
- * (/classe). Toutes se présentent de la même façon (titre, chapo, sommaire, parties, un bouton collé en bas,
+ * (/classe, /groupe). Toutes se présentent de la même façon (titre, chapo, sommaire, parties, un bouton collé en bas,
  * bouton ↑) : ce composant le fait une seule fois, et chaque page ne fournit que ses textes.
  */
 export function PageDeLecture({ titre, chapo, parties, children, action = RETOUR_AU_JEU }: Props) {

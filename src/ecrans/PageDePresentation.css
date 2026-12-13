@@ -1,27 +1,27 @@
-/* La Page de présentation pour la classe (/classe) : le reste de la mise en page vient de PageDeLecture.css. */
+/* La mise en page commune aux Pages de présentation (/classe, /groupe) : le reste vient de PageDeLecture.css. */
 
 /* « Ce qu'il te faut » : pour qui, durée, matériel. Le nom en gras, sa réponse dessous. */
-.classe__bref {
+.presentation__bref {
   display: grid;
   gap: 2px;
   margin: 0 0 8px;
 }
 
-.classe__bref dt {
+.presentation__bref dt {
   font-weight: 800;
 }
 
-.classe__bref dd {
+.presentation__bref dd {
   margin: 0 0 10px;
 }
 
 /* Le déroulé en carrousel : dans la page, pas dans une fenêtre. Ses boutons restent sous l'image, sans coller au bas
    de l'écran (c'est la place de « Animer une séance »), et l'image garde une taille raisonnable sur ordinateur. */
-.classe__carrousel {
+.presentation__carrousel {
   margin: 4px 0 8px;
 }
 
-.classe__carrousel .diaporama__navigation {
+.presentation__carrousel .diaporama__navigation {
   position: static;
   margin: 0;
   padding: 0;
@@ -29,16 +29,16 @@
   box-shadow: none;
 }
 
-.classe__carrousel .carrousel__image svg {
+.presentation__carrousel .carrousel__image svg {
   max-height: 220px;
 }
 
-.classe__carrousel .carrousel__textes p {
+.presentation__carrousel .carrousel__textes p {
   min-height: 0;
 }
 
 /* Les questions du débat : une carte chacune, toutes visibles d'un coup d'œil, avec le trait de la marque à gauche. */
-.classe__questions {
+.presentation__questions {
   display: grid;
   gap: 10px;
   margin: 0 0 8px;
@@ -46,7 +46,7 @@
   list-style: none;
 }
 
-.classe__questions li {
+.presentation__questions li {
   padding: 12px 16px;
   border-left: 4px solid var(--marque);
   border-radius: 8px;

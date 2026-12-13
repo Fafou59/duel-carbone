@@ -24,7 +24,7 @@ for (const theme of ['light', 'dark'] as const) {
   test.describe(`mode ${theme === 'light' ? 'clair' : 'sombre'}`, () => {
     test.use({ colorScheme: theme })
 
-    test('accueil, tutoriel, En savoir plus, Mentions légales et vie privée, et la page pour la classe', async ({ page }) => {
+    test('accueil, tutoriel, En savoir plus, Mentions légales et vie privée, et les pages pour la classe et les groupes', async ({ page }) => {
       await page.goto('/')
       await expect(page.getByRole('button', { name: /Jouer le Duel du jour/ })).toBeEnabled()
       await verifierAccessibilite(page, 'accueil')
@@ -48,6 +48,12 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('link', { name: 'Faire jouer une classe' }).press('Enter')
       await expect(page.getByRole('heading', { level: 2, name: 'Faire jouer une classe' })).toBeVisible()
       await verifierAccessibilite(page, 'Faire jouer une classe')
+
+      // La Page de présentation pour les groupes, depuis la même ligne de l'accueil, au clavier.
+      await page.goto('/')
+      await page.getByRole('link', { name: 'Animer un groupe' }).press('Enter')
+      await expect(page.getByRole('heading', { level: 2, name: 'Animer un groupe' })).toBeVisible()
+      await verifierAccessibilite(page, 'Animer un groupe')
 
       // Le chemin vers le Mode animation, depuis l'accueil : animer ou rejoindre une Séance.
       await page.goto('/')
@@ -136,6 +142,8 @@ test.describe('zoom à 200 %', () => {
     await sansDefilementHorizontal(page, 'Mentions légales et vie privée')
     await page.goto('/classe')
     await sansDefilementHorizontal(page, 'Faire jouer une classe')
+    await page.goto('/groupe')
+    await sansDefilementHorizontal(page, 'Animer un groupe')
     await page.goto('/#seance')
     await sansDefilementHorizontal(page, 'Animer ou rejoindre une séance')
   })

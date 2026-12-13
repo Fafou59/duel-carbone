@@ -1,7 +1,7 @@
 /**
  * Un carrousel d'images et de textes, à faire défiler soi-même : « Comment ça marche », sur l'écran de création d'une
- * Séance (issue 179), et le déroulé de la Page de présentation pour la classe. Rien ne défile tout seul : chacun avance
- * à son rythme.
+ * Séance (issue 179), et le déroulé des Pages de présentation (/classe, /groupe). Rien ne défile tout seul : chacun
+ * avance à son rythme.
  *
  * Les vues sont côte à côte dans une piste qui défile sur le côté, et le navigateur s'arrête de lui-même sur chacune
  * (« scroll-snap », en CSS). Au doigt ou au pavé tactile, on fait donc glisser la piste, sans code ; à la souris et au

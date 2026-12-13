@@ -285,7 +285,7 @@
   margin: 0;
 }
 
-/* « Faire jouer une classe » : un lien discret, de la couleur du texte autour, avec une cible confortable au doigt
+/* « Faire jouer une classe · Animer un groupe » : deux liens discrets, de la couleur du texte autour, avec une cible confortable au doigt
    (24 px au moins, WCAG 2.5.8). */
 .accueil__presentations a {
   display: inline-block;

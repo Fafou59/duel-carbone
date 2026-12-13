@@ -210,8 +210,12 @@ describe('Accueil : la Séance à plusieurs', () => {
     expect(screen.getByText('En simultané, idéalement entre amis, collègues ou en famille.')).toBeInTheDocument()
   })
 
-  it('mène, par un lien discret, à la Page de présentation pour la classe', () => {
+  it('mène, par une ligne discrète, aux Pages de présentation pour la classe et pour les groupes', () => {
     afficher({})
     expect(screen.getByRole('link', { name: 'Faire jouer une classe' })).toHaveAttribute('href', '/classe')
+    expect(screen.getByRole('link', { name: 'Animer un groupe' })).toHaveAttribute('href', '/groupe')
+    expect(screen.getByRole('link', { name: 'Animer un groupe' }).parentElement).toHaveTextContent(
+      'Faire jouer une classe · Animer un groupe',
+    )
   })
 })
