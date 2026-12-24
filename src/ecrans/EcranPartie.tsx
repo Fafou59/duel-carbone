@@ -10,6 +10,7 @@ import { mouvementReduit } from '../navigateur/mouvement.ts'
 import { AFFILEE_MINIMUM, ALLUMAGE_MS, DERNIER_DUEL_MS } from './animations-partie.ts'
 import { useProtectionDoubleAppui } from './double-appui.ts'
 import { EcranDuel } from './EcranDuel.tsx'
+import { useEntreePourContinuer } from './entree-pour-continuer.ts'
 import { EcranFin, type PropsFin } from './EcranFin.tsx'
 import './EcranPartie.css'
 
@@ -125,22 +126,7 @@ export function EcranPartie({
   }, [etape])
 
   // Raccourci clavier : une fois le choix fait, Entrée passe au Duel suivant (ou au score).
-  useEffect(() => {
-    if (etat.phase !== 'revelation') return
-    const surTouche = (evenement: KeyboardEvent) => {
-      if (evenement.key !== 'Enter' || evenement.repeat || evenement.defaultPrevented) return
-      if (evenement.altKey || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey) return
-      // Sur un lien ou un bouton, Entrée garde son rôle habituel (ouvrir le lien, cliquer le bouton).
-      const cible = evenement.target
-      if (cible instanceof Element && cible.closest('a, button, input, select, textarea, [contenteditable]')) return
-      // On « consomme » la touche : Firefox active un bouton avec Entrée un instant après l'appui (« keypress »).
-      // Sans cela, l'Entrée qui ouvre un Duel thématique cliquait aussitôt « Au Duel ! » et fermait l'annonce.
-      evenement.preventDefault()
-      envoyer({ type: 'suivant' })
-    }
-    window.addEventListener('keydown', surTouche)
-    return () => window.removeEventListener('keydown', surTouche)
-  }, [etat.phase])
+  useEntreePourContinuer(etat.phase === 'revelation', () => envoyer({ type: 'suivant' }))
 
   // L'annonce d'un Duel thématique s'ouvre en arrivant dessus ; on retient le Duel dont elle a été fermée.
   const [annonceFermee, setAnnonceFermee] = useState<number | null>(null)

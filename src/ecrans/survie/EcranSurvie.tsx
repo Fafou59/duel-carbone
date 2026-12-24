@@ -23,6 +23,7 @@ import {
 } from '../../domaine/survie.ts'
 import { phrasesDuPalier } from '../../domaine/survie-phrases.ts'
 import { useProtectionDoubleAppui } from '../double-appui.ts'
+import { useEntreePourContinuer } from '../entree-pour-continuer.ts'
 import { EcranDuel } from '../EcranDuel.tsx'
 import { AnnonceBoss } from './AnnonceBoss.tsx'
 import { FinSurvie, type PropsFinSurvie } from './FinSurvie.tsx'
@@ -113,23 +114,7 @@ export function EcranSurvie({
   }
 
   // Raccourci clavier, comme dans une Partie : une fois le choix fait, Entrée passe à la suite.
-  const suivantAJour = useRef(suivant)
-  useEffect(() => {
-    suivantAJour.current = suivant
-  })
-  useEffect(() => {
-    if (etat.phase !== 'revelation' || passage) return
-    const surTouche = (evenement: KeyboardEvent) => {
-      if (evenement.key !== 'Enter' || evenement.repeat || evenement.defaultPrevented) return
-      if (evenement.altKey || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey) return
-      const cible = evenement.target
-      if (cible instanceof Element && cible.closest('a, button, input, select, textarea, [contenteditable]')) return
-      evenement.preventDefault()
-      suivantAJour.current()
-    }
-    window.addEventListener('keydown', surTouche)
-    return () => window.removeEventListener('keydown', surTouche)
-  }, [etat.phase, passage])
+  useEntreePourContinuer(etat.phase === 'revelation' && !passage, suivant)
 
   // À chaque nouvel écran (Duel, passage de Palier, fin) : en haut de page, le focus sur la position ou le titre.
   const position = useRef<HTMLElement | null>(null)

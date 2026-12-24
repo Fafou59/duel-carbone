@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { mouvementReduit } from '../../navigateur/mouvement.ts'
+import { useEntreePourContinuer } from '../entree-pour-continuer.ts'
 
 type Props = {
   /** Le Palier qui commence. */
@@ -37,20 +38,8 @@ export function PassagePalier({ palier, phrase, onContinuer, refTitre }: Props) 
     return () => window.clearTimeout(minuteur)
   }, [pause])
   // Raccourci clavier, comme sur la révélation : le focus est sur le titre « Palier N », où Entrée ne ferait rien.
-  // Sur un bouton, on laisse faire le bouton (« Attendre » doit rester « Attendre ») ; une touche tenue enfoncée,
-  // celle qui vient de quitter la révélation, ne saute pas l'écran.
-  useEffect(() => {
-    const surTouche = (evenement: KeyboardEvent) => {
-      if (evenement.key !== 'Enter' || evenement.repeat || evenement.defaultPrevented) return
-      if (evenement.altKey || evenement.ctrlKey || evenement.metaKey || evenement.shiftKey) return
-      const cible = evenement.target
-      if (cible instanceof Element && cible.closest('a, button, input, select, textarea, [contenteditable]')) return
-      evenement.preventDefault()
-      continuer.current()
-    }
-    window.addEventListener('keydown', surTouche)
-    return () => window.removeEventListener('keydown', surTouche)
-  }, [])
+  // Sur un bouton, il laisse faire le bouton (« Attendre » doit rester « Attendre »).
+  useEntreePourContinuer(true, onContinuer)
   return (
     <section className="survie__passage" aria-labelledby="survie-passage-titre">
       <p className="survie__passage-battu">
