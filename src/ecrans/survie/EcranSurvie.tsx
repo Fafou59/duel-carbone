@@ -22,6 +22,7 @@ import {
   type EtatSurvie,
 } from '../../domaine/survie.ts'
 import { phrasesDuPalier } from '../../domaine/survie-phrases.ts'
+import { useProtectionDoubleAppui } from '../double-appui.ts'
 import { EcranDuel } from '../EcranDuel.tsx'
 import { AnnonceBoss } from './AnnonceBoss.tsx'
 import { FinSurvie, type PropsFinSurvie } from './FinSurvie.tsx'
@@ -148,6 +149,10 @@ export function EcranSurvie({
 
   // L'annonce du Boss s'ouvre en arrivant sur lui ; on retient le Duel dont elle a été fermée.
   const [annonceFermee, setAnnonceFermee] = useState<number | null>(null)
+
+  // Le second appui d'un double appui (« Duel suivant », « C'est parti → », « Affronter le boss ») ne touche
+  // pas ce qui se trouvait dessous.
+  useProtectionDoubleAppui(`${etape}/${annonceFermee}`)
 
   // Les icônes du Boss se téléchargent pendant le passage de Palier.
   if (passage) prechargerIcones(passage.duel)

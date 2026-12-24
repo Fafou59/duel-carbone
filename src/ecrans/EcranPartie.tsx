@@ -8,6 +8,7 @@ import { recapitulatif } from '../domaine/recapitulatif.ts'
 import { mesurer, useMesureDePartie, type Mode } from '../navigateur/mesure.ts'
 import { mouvementReduit } from '../navigateur/mouvement.ts'
 import { AFFILEE_MINIMUM, ALLUMAGE_MS, DERNIER_DUEL_MS } from './animations-partie.ts'
+import { useProtectionDoubleAppui } from './double-appui.ts'
 import { EcranDuel } from './EcranDuel.tsx'
 import { EcranFin, type PropsFin } from './EcranFin.tsx'
 import './EcranPartie.css'
@@ -124,6 +125,9 @@ export function EcranPartie({
 
   // L'annonce d'un Duel thématique s'ouvre en arrivant dessus ; on retient le Duel dont elle a été fermée.
   const [annonceFermee, setAnnonceFermee] = useState<number | null>(null)
+
+  // Le second appui d'un double appui (« Duel suivant », « Au duel ! ») ne touche pas ce qui se trouvait dessous.
+  useProtectionDoubleAppui(`${etape}/${annonceFermee}`)
 
   // « Référence de rappel » : React nous donne l'élément HTML dès qu'il est affiché.
   const retenir = (element: HTMLElement | null) => {
