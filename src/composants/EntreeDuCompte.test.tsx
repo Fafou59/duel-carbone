@@ -7,7 +7,7 @@ const afficher = (compte: EtatDuCompte | null, relie = false, surLaPage = false)
   render(<EntreeDuCompte compte={compte} relie={relie} surLaPage={surLaPage} />)
 
 describe("L'entrée du Compte facultatif, en haut à droite (ADR 0009)", () => {
-  it("n'apparaît pas tant que le serveur n'a pas dit le Compte ouvert (fermé en production, ou hors ligne)", () => {
+  it("n'apparaît pas tant que le serveur n'a pas dit le Compte ouvert (Compte fermé, ou hors ligne)", () => {
     afficher(null)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })

@@ -118,7 +118,7 @@ describe('À la fin du Duel du jour', () => {
   })
 
   it.each([
-    ['le Compte est fermé (la production)', null, 5],
+    ['le Compte est fermé', null, 5],
     ['cet appareil est déjà connecté', CONNECTE, 5],
     ['la série fait moins de 3 jours', SANS_COMPTE, 2],
   ])('rien quand %s', (_, etat, serie) => {

@@ -4,8 +4,8 @@ import { stockageDuNavigateur, type Stockage } from './memoire.ts'
 
 /**
  * Ce que le jeu sait du Compte, pour les écrans qui en parlent sans en être la page (fins de Partie, installation) :
- * null tant que le serveur n'a pas dit qu'il est ouvert, et pour toujours s'il est fermé (la production, pour
- * l'instant) ou injoignable. App le fournit ; par défaut, null : rien ne parle du Compte.
+ * null tant que le serveur n'a pas dit qu'il est ouvert, et pour toujours s'il est fermé (COMPTE_OUVERT
+ * autre que « oui ») ou injoignable. App le fournit ; par défaut, null : rien ne parle du Compte.
  */
 export const ContexteDuCompte = createContext<EtatDuCompte | null>(null)
 

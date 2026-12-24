@@ -13,8 +13,8 @@ type Props = {
 
 /**
  * L'entrée permanente et discrète du Compte facultatif (ADR 0009), en haut à droite de l'en-tête : une pilule, un
- * lien vers #compte, jamais une fenêtre. Elle est absente si le Compte est fermé (la production, tant que
- * COMPTE_OUVERT n'est pas à « oui ») ou si le serveur ne répond pas… sauf sur un appareil relié à un Compte : hors
+ * lien vers #compte, jamais une fenêtre. Elle est absente si le Compte est fermé (COMPTE_OUVERT
+ * n'est pas à « oui ») ou si le serveur ne répond pas… sauf sur un appareil relié à un Compte : hors
  * ligne, voir disparaître « Mon compte » ferait croire qu'on a été déconnecté. Choisie au prototype de la PR 194.
  *
  * Sur un petit écran, il ne reste que l'icône : le texte, caché à l'œil, reste le nom du lien.

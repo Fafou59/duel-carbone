@@ -192,7 +192,7 @@ export type Memoire = {
   serie: (aujourdhui: string) => SerieDuJoueur
   /**
    * Des Gestes découverts : ceux d'un Duel qui vient d'être révélé (Partie du jour ou Entraînement, jamais une Séance).
-   * Le Carnet n'a pas encore d'écran (issue 109) : il se remplit sans rien afficher.
+   * Ils remplissent le Carnet (issue 109) : ici, on les note seulement ; sa page (#carnet) les montre.
    */
   decouvrirGestes: (ids: readonly string[]) => void
   /**

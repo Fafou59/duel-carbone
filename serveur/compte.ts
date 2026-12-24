@@ -56,7 +56,7 @@ export type EnvoiDEmail = {
 /** Ce que Cloudflare passe au Worker pour le Compte (wrangler.jsonc, secrets). */
 export type EnvironnementDuCompte = {
   BASE?: BaseD1
-  /** « oui » ouvre le Compte (wrangler.jsonc : previews.vars seulement, pour l'instant). */
+  /** « oui » ouvre le Compte (wrangler.jsonc : « vars » et « previews.vars »). */
   COMPTE_OUVERT?: string
   /** « essai » sur les aperçus : le Code ne part qu'aux adresses de COMPTE_ADRESSES_ESSAI. */
   COMPTE_ENVOIS?: string
