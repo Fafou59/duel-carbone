@@ -117,6 +117,11 @@ const PARTIES: PartieDeLecture[] = [
           qui évite aussi les Duels du jour récents.
         </p>
         <p>
+          Une partie est terminée dès ta dernière réponse : ton score compte, même si tu fermes le jeu juste après. Si
+          tu l'as commencée avant minuit, tu as jusqu'à {REGLES.apresMinuit.heureLimite} h du matin pour y revenir, et
+          elle compte pour la veille. Et si tu fermes le jeu en pleine partie, tu la retrouves où tu en étais.
+        </p>
+        <p>
           Une partie, c'est {REGLES.nombreDeDuels} duels, sans chrono, de plus en plus serrés. Au duel 1, l'un des
           deux gestes émet entre {nombre(PREMIERE_TRANCHE.min)} et {nombre(PREMIERE_TRANCHE.max)} fois plus que
           l'autre ; au duel {REGLES.nombreDeDuels}, entre {nombre(DERNIERE_TRANCHE.min)} et{' '}
@@ -152,8 +157,8 @@ const PARTIES: PartieDeLecture[] = [
           Une fois ton Duel du jour joué, le rang du jour te dit où tu te situes : « Tu as fait mieux ou autant que
           x % des joueurs jusqu'ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
           bouge au fil de la journée. Il n'apparaît qu'à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la
-          journée, et seule la première partie du jour de chaque appareil compte, si elle se termine avant minuit. L'entraînement
-          n'a pas de rang.
+          journée, et seule la première partie du jour de chaque appareil compte. Finie après minuit, elle entre
+          dans le rang de la veille jusqu'à {REGLES.apresMinuit.heureLimite} h du matin. L'entraînement n'a pas de rang.
         </p>
         <p>
           Dans le Duel du jour comme à l'entraînement, chaque réponse dévoile aussi la part des réponses identiques à la

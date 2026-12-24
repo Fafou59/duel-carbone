@@ -4,7 +4,8 @@
  *   un Joker et les Jokers en réserve, la meilleure Série d'avant, les records et le Carnet. C'est ce que le Compte
  *   facultatif (ADR 0009) garde pour la retrouver sur tous les appareils du joueur (synchronisation.ts) ;
  * - **ce qui ne quitte pas l'appareil** : la Partie du jour en cours (pour la reprendre ou revoir son résultat), la
- *   Survie en cours (pour la reprendre au même Duel), les paires des dernières Parties libres, les derniers Conseils
+ *   Survie en cours (pour la reprendre au même Duel), la Partie à l'écran (pour y revenir en rouvrant le jeu, avec les
+ *   Duels et les réponses de l'Entraînement en cours), les paires des dernières Parties libres, les derniers Conseils
  *   vus et le tour des Boss thématiques (pour ne pas les redonner trop tôt).
  * Aucune donnée personnelle ici : pas même l'adresse du Compte, seulement un repère tiré au hasard. Sans Compte, seuls
  * les choix de la Partie du jour partent, une fois, au serveur du Rang du jour (rang-du-jour.ts), qui n'en garde que le
@@ -59,6 +60,13 @@ type DuJour = { jour: string; duels?: string[]; reponses: string[]; conseil?: st
 export type SurvieEnCours = { duels: string[]; reponses: string[] }
 
 /**
+ * La Partie à l'écran, pour y ramener le joueur quand il rouvre le jeu : son téléphone a pu fermer la page en
+ * arrière-plan sans qu'il le sache (issue 223). La Partie du jour et la Survie ont déjà leur place (`duJour`, `survie`),
+ * on note seulement que c'était l'une d'elles ; un Entraînement n'est gardé qu'ici, le temps de le finir ou de le quitter.
+ */
+export type PartieALEcran = { mode: 'jour' } | { mode: 'survie' } | { mode: 'libre'; duels: string[]; reponses: string[] }
+
+/**
  * Ce qui est enregistré. Le numéro de version permet de faire évoluer le format sans tout casser, et chaque ancienne
  * version est convertie à la première lecture (`valider`) :
  * - version 1 : le record et les paires récentes ;
@@ -68,7 +76,7 @@ export type SurvieEnCours = { duels: string[]; reponses: string[] }
  * - version 4 (lot 1 du Compte, issue 163) : la Progression rangée à part, avec le score de chaque Partie du jour
  *   terminée et le Carnet des Gestes découverts. La Survie (issue 169) s'y est ajoutée sans changer de version : la
  *   Survie en cours, le tour des Boss et, dans la Progression, le record de Survie, absents d'une mémoire plus ancienne.
- *   Le repère du Compte (lot 3) de même.
+ *   Le repère du Compte (lot 3) et la Partie à l'écran (issue 223) de même.
  */
 type Contenu = {
   version: 4
@@ -94,6 +102,8 @@ type Contenu = {
   survie: SurvieEnCours | null
   /** Le tour des Boss thématiques de la Survie (domaine/survie.ts), d'une Survie à l'autre. */
   tourDesBoss: TourDesBoss
+  /** La Partie à l'écran (null : l'accueil, ou une Partie terminée). */
+  aLEcran: PartieALEcran | null
 }
 
 const VIDE: Contenu = {
@@ -108,6 +118,7 @@ const VIDE: Contenu = {
   carnetDeDepartFait: true,
   survie: null,
   tourDesBoss: {},
+  aLEcran: null,
 }
 
 /** La série vue un jour donné, telle que l'affichent l'accueil et l'écran de fin. */
@@ -128,7 +139,7 @@ export type SerieDuJoueur = {
 export type FinDuJour = {
   /** Un Joker gagné au palier, rien car le joueur en a déjà le maximum, ou pas de palier. */
   joker: JokerDuPalier
-  /** Le premier Joker gagné : l'écran de fin explique à quoi il sert. */
+  /** Un Joker gagné, et l'écran de fin n'a encore jamais expliqué à quoi il sert (`noterJokerExplique`). */
   expliquer: boolean
 }
 
@@ -152,6 +163,8 @@ export type Memoire = {
   partieDuJour: (
     jour: string,
   ) => { duels?: string[]; reponses: string[]; score: number | null; compteAuRang?: true; conseil?: string } | null
+  /** La dernière Partie du jour commencée sur cet appareil, avec son jour (null : aucune). */
+  dernierePartieDuJour: () => { jour: string; duels?: string[]; reponses: string[]; score: number | null } | null
   /** Retient les Duels de la Partie du jour qui commence (sans remplacer ceux d'une Partie déjà commencée). */
   commencerPartieDuJour: (jour: string, duels: string[]) => void
   /** Retient une réponse de la Partie du jour, dès qu'elle est donnée (une Partie de la veille est oubliée). */
@@ -161,6 +174,11 @@ export type Memoire = {
    * dépensés, celui d'un palier est gagné). Rend ce qui a changé aux Jokers, pour l'écran de fin.
    */
   terminerPartieDuJour: (jour: string, score: number) => FinDuJour
+  /**
+   * L'écran de fin vient d'expliquer à quoi sert un Joker : on ne le réexplique plus. À part du gain, car le joueur a pu
+   * fermer le jeu avant l'écran de fin : l'explication vient alors avec le Joker suivant (issue 223).
+   */
+  noterJokerExplique: () => void
   /** Le serveur du Rang du jour a compté le score de la Partie du jour de ce jour-là. */
   noterScoreCompte: (jour: string) => void
   /** Les Conseils vus dans les dernières Parties, à ne pas remontrer tout de suite. */
@@ -198,7 +216,7 @@ export type Memoire = {
   remplacerParLeCompte: (recue: ProgressionDuCompte) => void
   /**
    * À la déconnexion : l'appareil oublie la Progression (et le résultat du Duel du jour, qui en fait partie). Restent
-   * une Partie du jour ou une Survie en cours, et ce qui évite les répétitions (paires, Conseils, Boss récents).
+   * une Partie ou une Survie en cours, et ce qui évite les répétitions (paires, Conseils, Boss récents).
    */
   oublierLaProgression: () => void
   /**
@@ -222,6 +240,12 @@ export type Memoire = {
   recordSurvie: () => number | null
   /** Le tour des Boss thématiques. */
   tourDesBoss: () => TourDesBoss
+  /** La Partie que le joueur avait à l'écran, à rouvrir avec le jeu (null : l'accueil). */
+  partieALEcran: () => PartieALEcran | null
+  /** Retient la Partie qui s'affiche, ou null quand elle est finie ou que le joueur l'a quittée. */
+  noterPartieALEcran: (partie: PartieALEcran | null) => void
+  /** Une réponse de l'Entraînement à l'écran, dès qu'elle est donnée. */
+  enregistrerReponseLibre: (idChoisi: string) => void
 }
 
 /**
@@ -283,6 +307,17 @@ export function creerMemoire(
         ...(duJour.conseil && { conseil: duJour.conseil }),
       }
     },
+    dernierePartieDuJour: () => {
+      const contenu = lire()
+      const { duJour } = contenu
+      if (!duJour) return null
+      return {
+        jour: duJour.jour,
+        ...(duJour.duels && { duels: duJour.duels }),
+        reponses: duJour.reponses,
+        score: terminee(contenu, duJour.jour)?.score ?? null,
+      }
+    },
     commencerPartieDuJour: (jour, duels) => {
       const contenu = lire()
       if (contenu.duJour?.jour === jour && contenu.duJour.duels) return
@@ -310,9 +345,12 @@ export function creerMemoire(
         progression: { ...progression, partiesDuJour, joursProteges: [...faits.joursProteges], jokers: faits.jokers },
         // Le Conseil peut être noté juste avant (l'écran de fin s'affiche dans le même temps) : on le garde.
         duJour: { ...(enCours ?? {}), jour, reponses: enCours?.reponses ?? [] },
-        jokerExplique: contenu.jokerExplique || expliquer,
       })
       return { joker, expliquer }
+    },
+    noterJokerExplique: () => {
+      const contenu = lire()
+      if (!contenu.jokerExplique) ecrire({ ...contenu, jokerExplique: true })
     },
     noterScoreCompte: (jour) => {
       const contenu = lire()
@@ -386,6 +424,17 @@ export function creerMemoire(
     },
     recordSurvie: () => lire().progression.recordSurvie,
     tourDesBoss: () => lire().tourDesBoss,
+    partieALEcran: () => lire().aLEcran,
+    noterPartieALEcran: (partie) => {
+      const contenu = lire()
+      if (partie !== null || contenu.aLEcran !== null) ecrire({ ...contenu, aLEcran: partie })
+    },
+    enregistrerReponseLibre: (idChoisi) => {
+      const contenu = lire()
+      const { aLEcran } = contenu
+      if (aLEcran?.mode !== 'libre' || aLEcran.reponses.length >= aLEcran.duels.length) return
+      ecrire({ ...contenu, aLEcran: { ...aLEcran, reponses: [...aLEcran.reponses, idChoisi] } })
+    },
   }
 }
 
@@ -475,7 +524,17 @@ function valider(brut: unknown, quelJour: () => string): Contenu {
     carnetDeDepartFait: versionActuelle ? brut.carnetDeDepartFait === true : false,
     survie: survieValide ? { duels: s.duels as string[], reponses: s.reponses as string[] } : null,
     tourDesBoss: lireTourDesBoss(brut.tourDesBoss),
+    aLEcran: lirePartieALEcran(brut.aLEcran),
   }
+}
+
+/** La Partie à l'écran relue, ou null si elle n'a pas la forme attendue : le jeu s'ouvre alors sur l'accueil. */
+function lirePartieALEcran(brut: unknown): PartieALEcran | null {
+  if (!estUnObjet(brut)) return null
+  const { mode, duels, reponses } = brut
+  if (mode === 'jour' || mode === 'survie') return { mode }
+  if (mode !== 'libre' || !textes(duels) || !textes(reponses) || reponses.length > duels.length) return null
+  return { mode, duels, reponses }
 }
 
 /** Le tour des Boss relu : pour chaque groupe, une liste de paires ; tout le reste est écarté. */

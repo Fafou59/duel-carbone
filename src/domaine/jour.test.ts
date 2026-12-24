@@ -5,6 +5,7 @@ import {
   joursEntre,
   jourDeParis,
   numeroDuJour,
+  peutSeFinir,
   PREMIER_JOUR,
   secondesAvantMinuitAParis,
 } from './jour.ts'
@@ -47,8 +48,29 @@ describe("Le compte à rebours jusqu'au prochain Duel du jour (minuit à Paris)"
     expect(secondesAvantMinuitAParis(new Date('2026-07-01T21:59:30Z'))).toBe(30)
   })
 
+  it("compte juste les jours de changement d'heure, qui durent 25 h ou 23 h (issue 223)", () => {
+    // Le 25 octobre 2026 à 0 h 30 (heure d'été, UTC + 2) : l'heure de 2 h à 3 h se vivra deux fois, il reste 24 h 30.
+    expect(secondesAvantMinuitAParis(new Date('2026-10-24T22:30:00Z'))).toBe(24.5 * 3600)
+    // Le 28 mars 2027 à 0 h 30 (heure d'hiver, UTC + 1) : on saute de 2 h à 3 h, il ne reste que 22 h 30.
+    expect(secondesAvantMinuitAParis(new Date('2027-03-27T23:30:00Z'))).toBe(22.5 * 3600)
+  })
+
   it("s'affiche en heures, minutes et secondes", () => {
     expect(formaterDuree(7200)).toBe('2 h 00 min 00 s')
     expect(formaterDuree(3 * 3600 + 5 * 60 + 9)).toBe('3 h 05 min 09 s')
+  })
+})
+
+describe('Jusqu\'à quand finir le Duel du jour (issue 223)', () => {
+  it('le jour même, puis jusqu\'à 1 h du matin le lendemain, heure de Paris', () => {
+    expect(peutSeFinir('2026-12-24', new Date('2026-12-24T22:59:59Z'))).toBe(true) // 23 h 59
+    expect(peutSeFinir('2026-12-24', new Date('2026-12-24T23:59:59Z'))).toBe(true) // 0 h 59
+    expect(peutSeFinir('2026-12-24', new Date('2026-12-25T00:00:00Z'))).toBe(false) // 1 h
+  })
+
+  it("jamais celui de l'avant-veille, ni celui du lendemain", () => {
+    const minuitPasse = new Date('2026-12-24T23:10:00Z') // 0 h 10, le 25
+    expect(peutSeFinir('2026-12-23', minuitPasse)).toBe(false)
+    expect(peutSeFinir('2026-12-26', minuitPasse)).toBe(false)
   })
 })

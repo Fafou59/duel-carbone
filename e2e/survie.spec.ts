@@ -86,11 +86,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.keyboard.press('Enter')
     await expect(page.locator('.partie__position')).toHaveText(/^Palier 2,/)
 
-    // Un rechargement en plein Duel : la Survie reprend au même Duel, depuis l'accueil.
+    // Un rechargement en plein Duel : le jeu se rouvre dans la Survie, au même Duel (issue 223).
     const duelAvant = await page.evaluate((cle) => localStorage.getItem(cle), CLE_MEMOIRE)
     await page.reload()
-    await tabulerJusqua(page, /Reprendre ma Survie$/)
-    await page.keyboard.press('Enter')
     await expect(page.locator('.partie__position')).toHaveText(/^Palier 2,/)
     expect(await page.evaluate((cle) => localStorage.getItem(cle), CLE_MEMOIRE)).toBe(duelAvant)
 

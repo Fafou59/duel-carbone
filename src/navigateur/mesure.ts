@@ -193,6 +193,12 @@ export function retenirProvenance(adresse: string = window.location.href): void 
   provenanceDeLaVisite = provenanceSure(new URL(adresse).searchParams.get(PROVENANCE))
 }
 
+/**
+ * Le joueur vient-il de toucher la notification du Rappel du matin (« /?ref=notification », ADR 0008) ? Le jeu s'ouvre
+ * alors toujours sur l'accueil, où l'attend le Duel du jour annoncé, et non dans la Partie quittée la veille.
+ */
+export const arriveParLeRappel = (): boolean => provenanceDeLaVisite === 'notification'
+
 /** La page, pour savoir si elle est visible (passée en paramètre pour que les tests puissent la simuler). */
 type Page = {
   visibilityState: DocumentVisibilityState
@@ -266,8 +272,9 @@ function environnementReel(): Environnement {
 }
 
 /**
- * Les événements d'une Partie : lancée (à l'affichage du premier Duel), terminée (à l'écran de fin), et sa durée
- * (`duree_partie/<mode>/<tranche>`, issue 215). Une visite arrivée par un lien marqué (« ?ref=… ») envoie aussi, à
+ * Les événements d'une Partie : lancée (à l'affichage du premier Duel), terminée (dès la dixième réponse, quand elle
+ * s'enregistre, issue 223), et sa durée, à l'écran de fin (`duree_partie/<mode>/<tranche>`, issue 215). Un joueur qui
+ * ferme le jeu avant l'écran de fin a donc une Partie terminée, sans durée. Une visite arrivée par un lien marqué (« ?ref=… ») envoie aussi, à
  * chaque Partie terminée, `ref/<provenance>/partie_terminee/<mode>`.
  * Au lancement du Duel du jour, aussi la série en cours (`serie` : les jours d'affilée en comptant
  * celui-ci), pour mesurer le retour des joueurs ; et, si des Jokers viennent de protéger la série, le nombre de
@@ -275,7 +282,7 @@ function environnementReel(): Environnement {
  * de retour du PRD, (`partie_lancee/jour` − `serie/1` − `joker/utilise/*`) / `partie_lancee/jour`, retire ainsi
  * chaque retour sauvé par un Joker une fois et une seule.
  *
- * - Une Partie reprise (Partie du jour interrompue) a déjà été comptée au lancement : on ne compte que sa fin,
+ * - Une Partie reprise (interrompue, puis rouverte) a déjà été comptée au lancement : on ne compte que sa fin,
  *   sans sa durée, qui ne serait que celle de la fin de Partie. Sa série non plus n'est pas recomptée.
  * - Une Partie déjà terminée qu'on revoit n'envoie rien.
  */
@@ -283,12 +290,16 @@ export function useMesureDePartie({
   mode,
   reprise,
   terminee,
+  ecranDeFin,
   serie = 1,
   jokersUtilises = 0,
 }: {
   mode: Mode
   reprise: boolean
+  /** Les dix réponses sont données. */
   terminee: boolean
+  /** L'écran de fin est affiché. */
+  ecranDeFin: boolean
   serie?: number
   jokersUtilises?: number
 }) {
@@ -296,6 +307,7 @@ export function useMesureDePartie({
   const dejaTerminee = useRef(terminee)
   const debut = useRef<number | null>(null)
   const comptee = useRef(false)
+  const dureeComptee = useRef(false)
 
   useEffect(() => {
     // La référence évite de compter deux fois (React rejoue les effets une fois de plus en développement).
@@ -312,6 +324,11 @@ export function useMesureDePartie({
     comptee.current = true
     mesurer(`partie_terminee/${mode}`)
     if (provenanceDeLaVisite) mesurer(`ref/${provenanceDeLaVisite}/partie_terminee/${mode}`)
-    if (debut.current !== null) mesurer(`duree_partie/${mode}/${trancheDeDuree(Date.now() - debut.current)}`)
   }, [mode, terminee])
+
+  useEffect(() => {
+    if (!ecranDeFin || debut.current === null || dureeComptee.current) return
+    dureeComptee.current = true
+    mesurer(`duree_partie/${mode}/${trancheDeDuree(Date.now() - debut.current)}`)
+  }, [mode, ecranDeFin])
 }

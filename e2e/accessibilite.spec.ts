@@ -102,6 +102,10 @@ for (const theme of ['light', 'dark'] as const) {
           await page.keyboard.press('Enter')
         }
         const invitation = page.getByRole('region', { name: 'Reviens demain en une touche' })
+        await expect(invitation).toBeVisible()
+        // Un appui dans les 0,4 s qui suivent l'arrivée de l'écran est ignoré (src/ecrans/double-appui.ts) : le robot,
+        // plus rapide qu'un joueur, attend une demi-seconde.
+        await page.waitForTimeout(500)
         await invitation.getByRole('button', { name: "Comment l'installer ?" }).click()
         await expect(invitation.getByRole('listitem')).toHaveCount(3)
         await verifierAccessibilite(page, "fin du Duel du jour, étapes d'installation")

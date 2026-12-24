@@ -71,11 +71,11 @@ Le poids d'un Geste dans le tirage au hasard, calculé par simulation pour que t
 _À éviter_ : poids, bonus, priorité
 
 **Partie** :
-Une suite de 10 Duels au terme de laquelle le joueur obtient un score final.
+Une suite de 10 Duels au terme de laquelle le joueur obtient un score final. Elle est **terminée** dès la dixième réponse, que le joueur regarde ou non son score.
 _À éviter_ : session, run
 
 **Partie du jour** :
-La Partie identique pour tous les joueurs un jour donné, tirée à l'avance dans le calendrier. Elle change à minuit, heure de Paris, ne se joue qu'une fois par appareil (une fois par Compte quand le joueur est connecté) et reprend là où le joueur l'a laissée. À l'écran : « Le Duel Carbone du jour n° N ».
+La Partie identique pour tous les joueurs un jour donné, tirée à l'avance dans le calendrier. Elle change à minuit, heure de Paris ; commencée avant minuit, elle peut se finir jusqu'à 1 h du matin et compte pour la veille. Elle ne se joue qu'une fois par appareil (une fois par Compte quand le joueur est connecté), et reprend là où le joueur l'a laissée. À l'écran : « Le Duel Carbone du jour n° N ».
 _À éviter_ : défi du jour, quotidienne
 
 **Entraînement** :

@@ -21,7 +21,6 @@ import { texteDuRecord } from '../domaine/survie-phrases.ts'
 import { CommeToi } from '../composants/CommeToi.tsx'
 import { fabriquerImageDePartage } from '../navigateur/image-de-partage.ts'
 import { useInvitationAuCompte } from '../navigateur/invitation-compte.ts'
-import { mesurer } from '../navigateur/mesure.ts'
 import { mouvementReduit } from '../navigateur/mouvement.ts'
 import { DEPART_DU_SCORE_MS, MONTEE_DU_SCORE_MS, SCORE_FETE } from './animations-partie.ts'
 import {
@@ -51,6 +50,8 @@ export type PropsFin = {
    */
   partieDuJour?: {
     numero: number
+    /** Fini après minuit (issue 223) : le nouveau Duel du jour est déjà là, il n'y a pas de temps à annoncer. */
+    passe?: boolean
     serie: number
     /** Les Jokers du joueur : l'invitation au Compte ne promet le Joker offert que s'il en a moins que le maximum. */
     jokers?: number
@@ -179,15 +180,6 @@ export function EcranFin({
     if (conseilAffiche) onConseilVu.current?.(conseilAffiche.id)
   }, [conseilAffiche])
 
-  // Un Joker gagné est compté une seule fois, à son apparition (la mesure d'audience, navigateur/mesure.ts).
-  const jokerGagne = partieDuJour?.joker?.palier === 'gagne'
-  const jokerCompte = useRef(false)
-  useEffect(() => {
-    if (!jokerGagne || jokerCompte.current) return
-    jokerCompte.current = true
-    mesurer('joker/gagne')
-  }, [jokerGagne])
-
   // La série atteint 3 jours, et le Compte est ouvert sans que cet appareil y soit connecté : une invitation, une
   // seule fois, qui passe devant le Rappel du matin (ADR 0009, question D). Le Rappel attendra le lendemain.
   const invitationAuCompte = useInvitationAuCompte('duJour', (partieDuJour?.serie ?? 0) >= COMPTE.serieDInvitation)
@@ -231,10 +223,15 @@ export function EcranFin({
       {/* Sous le score, le Rang seulement quand il donne un chiffre : son encouragement redirait le message du score
           (décision de Fabien du 12/12, #157). L'accueil, lui, l'affiche. */}
       {partieDuJour && <RangDuJour rang={partieDuJour.rang?.type === 'encouragement' ? null : (partieDuJour.rang ?? null)} />}
-      {partieDuJour && (
+      {partieDuJour && (partieDuJour.serie > 0 || !partieDuJour.passe) && (
         <p className="fin__complement">
-          {partieDuJour.serie > 0 && <>🔥 Série : {jours(partieDuJour.serie)} d'affilée · </>}
-          Prochain Duel du jour dans <CompteARebours />
+          {partieDuJour.serie > 0 && <>🔥 Série : {jours(partieDuJour.serie)} d'affilée</>}
+          {partieDuJour.serie > 0 && !partieDuJour.passe && ' · '}
+          {!partieDuJour.passe && (
+            <>
+              Prochain Duel du jour dans <CompteARebours />
+            </>
+          )}
         </p>
       )}
       {partieDuJour?.joker && <JokerDuPalier {...partieDuJour.joker} />}

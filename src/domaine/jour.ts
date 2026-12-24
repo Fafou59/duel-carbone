@@ -2,6 +2,7 @@
  * Le jour du Duel Carbone du jour : il change à minuit, heure de Paris, pour tout le monde.
  * Un jour s'écrit « AAAA-MM-JJ » : simple à comparer, à enregistrer et à lire.
  */
+import { REGLES } from './regles.ts'
 
 /**
  * Le Duel Carbone du jour n° 1 : le jour du lancement public (#19), le samedi 14 novembre 2026.
@@ -40,17 +41,33 @@ const heureDeParis = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 })
 
-/**
- * Les secondes qui restent avant minuit à Paris, c'est-à-dire avant le prochain Duel du jour.
- * (La nuit d'un changement d'heure, le compte peut avoir une heure d'écart : sans conséquence ici.)
- */
-export function secondesAvantMinuitAParis(instant: Date): number {
-  const [h, m, s] = heureDeParis.format(instant).split(':').map(Number)
-  return 86_400 - (h * 3600 + m * 60 + s)
+const UNE_HEURE_MS = 3_600_000
+
+/** L'instant où ce jour commence à Paris : minuit, soit 22 h (été) ou 23 h (hiver) la veille en temps universel. */
+function debutDuJourAParis(jour: string): number {
+  const enEte = enUTC(jour) - 2 * UNE_HEURE_MS
+  return jourDeParis(new Date(enEte)) === jour ? enEte : enUTC(jour) - UNE_HEURE_MS
 }
+
+/**
+ * Les secondes qui restent avant minuit à Paris, c'est-à-dire avant le prochain Duel du jour. Comptées jusqu'au vrai
+ * début du lendemain, et non jusqu'à « 24 h » : les jours de changement d'heure durent 25 h ou 23 h (issue 223).
+ */
+export const secondesAvantMinuitAParis = (instant: Date): number =>
+  Math.ceil((debutDuJourAParis(decalerJour(jourDeParis(instant), 1)) - instant.getTime()) / 1000)
 
 /** L'heure qu'il est à Paris à cet instant (de 0 à 23), été comme hiver : 7 pour le Rappel du matin. */
 export const heureAParis = (instant: Date): number => Number(heureDeParis.format(instant).slice(0, 2))
+
+/**
+ * Peut-on encore finir le Duel du jour `jour` à cet instant (issue 223) ? Oui le jour même, puis le lendemain jusqu'à
+ * 1 h du matin, heure de Paris, pour un joueur qui l'avait commencé avant minuit : il compte alors pour son jour à lui
+ * (Série et Rang du jour). Le serveur suit la même règle (serveur/api.ts).
+ */
+export function peutSeFinir(jour: string, instant: Date): boolean {
+  const aujourdhui = jourDeParis(instant)
+  return jour === aujourdhui || (jour === decalerJour(aujourdhui, -1) && heureAParis(instant) < REGLES.apresMinuit.heureLimite)
+}
 
 /** Une durée en secondes, lisible : « 3 h 05 min 09 s ». */
 export function formaterDuree(secondes: number): string {

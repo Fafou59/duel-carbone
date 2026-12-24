@@ -75,6 +75,20 @@ describe('Une Partie de 10 Duels', () => {
     choix.forEach((id: string, i: number) => expect([DUELS[i].a.id, DUELS[i].b.id]).toContain(id))
   })
 
+  it("est terminée dès la dixième réponse, avant « Voir mon score », qui ne fait qu'afficher l'écran de fin (issue 223)", () => {
+    const onTerminee = vi.fn()
+    const onEcranDeFin = vi.fn()
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} onTerminee={onTerminee} onEcranDeFin={onEcranDeFin} />)
+    for (let i = 0; i < 9; i++) jouerDuel(i, true)
+    expect(onTerminee).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: contenant(plusEmetteur(DUELS[9]).titre) }))
+    expect(onTerminee).toHaveBeenCalledExactlyOnceWith(10, DUELS.map((duel) => plusEmetteur(duel).id))
+    expect(onEcranDeFin).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Voir mon score' }))
+    expect(onEcranDeFin).toHaveBeenCalledOnce()
+    expect(onTerminee).toHaveBeenCalledOnce()
+  })
+
   it('propose de rejouer à la fin', () => {
     const onRejouer = vi.fn()
     render(<EcranPartie duels={DUELS} onRejouer={onRejouer} />)
