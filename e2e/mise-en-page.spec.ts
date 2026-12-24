@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { jouerUnDuel } from './outils.ts'
 
 /**
  * La mise en page de l'accueil, sur ordinateur et sur téléphone : ce que les tests unitaires (sans affichage
@@ -37,9 +38,8 @@ test.describe('téléphone : « Duel suivant »', () => {
   test("reste au même endroit de l'écran, et laisse le pied de page accessible", async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: "S'entraîner" }).click()
-    const auDuel = page.getByRole('button', { name: 'Au duel !' })
-    if (await auDuel.isVisible()) await auDuel.click()
-    await page.locator('.duel__cartes .carte').first().click()
+    // Au clavier : après « Au duel ! », un robot toucherait une carte trop vite, comme un double appui (ignoré).
+    await jouerUnDuel(page, 1)
     const suivant = page.getByRole('button', { name: 'Duel suivant →' })
     // Le défilement automatique vers l'explication (1,5 s après le choix) est terminé.
     await expect(page.locator('.duel__resultat')).toBeFocused()

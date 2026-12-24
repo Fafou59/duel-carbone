@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
 import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
 import { moinsEmetteur, plusEmetteur } from '../../domaine/duel.ts'
@@ -7,6 +7,7 @@ import { hasardReproductible } from '../../domaine/hasard.ts'
 import { tirerDuelDeSurvie, type DuelDeSurvie, type TourDesBoss } from '../../domaine/survie.ts'
 import { PHRASES_DE_PALIER } from '../../domaine/survie-phrases.ts'
 import { contenant } from '../../test/texte.ts'
+import { toucher } from '../../test/toucher.ts'
 import { EcranSurvie } from './EcranSurvie.tsx'
 import { DUREE_DU_PASSAGE_MS } from './PassagePalier.tsx'
 
@@ -235,5 +236,48 @@ describe("La Survie à l'écran : la fin à la première erreur", () => {
     jouer(duels[0], false)
     fireEvent.click(screen.getByRole('button', { name: 'Rejouer une Survie' }))
     expect(onRejouer).toHaveBeenCalled()
+  })
+})
+
+describe("La Survie à l'écran : un double appui (issue 222)", () => {
+  // L'heure est arrêtée : chaque toucher arrive exactement au moment dit, compté depuis le dernier changement d'écran.
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("sur « Duel suivant », ne répond pas au Duel d'après", () => {
+    const { duels, tirerSuivant } = survieDeTest()
+    const onReponse = vi.fn()
+    render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onReponse={onReponse} onRejouer={() => {}} />)
+    jouer(duels[0], true)
+    const carte = screen.getByRole('button', { name: contenant(plusEmetteur(duels[1]).titre) })
+    toucher(carte, 120)
+    expect(onReponse).toHaveBeenCalledTimes(1)
+    toucher(carte, 500)
+    expect(onReponse).toHaveBeenCalledTimes(2)
+  })
+
+  it('au passage du Palier : ni le passage, ni le Boss, ni le Duel qui suit ne sont sautés', () => {
+    const { duels, tirerSuivant } = survieDeTest()
+    render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
+    for (let i = 0; i < 5; i++) jouer(duels[i], true)
+    // « Affronter le Boss », puis un second appui sur la carte qui était dessous.
+    vi.advanceTimersByTime(5000)
+    affronterLeBoss()
+    toucher(screen.getByRole('button', { name: contenant(plusEmetteur(duels[5]).titre) }), 120)
+    expect(screen.queryByRole('button', { name: 'Duel suivant →' })).not.toBeInTheDocument()
+    // « Duel suivant » après le Boss, puis un second appui sur « C'est parti → ».
+    jouer(duels[5], true)
+    const parti = screen.getByRole('button', { name: "C'est parti →" })
+    toucher(parti, 120)
+    expect(screen.getByRole('heading', { name: 'Palier 2' })).toBeInTheDocument()
+    // « C'est parti → », puis un second appui sur une carte du Palier 2.
+    toucher(parti, 500)
+    expect(screen.queryByRole('heading', { name: 'Palier 2' })).not.toBeInTheDocument()
+    toucher(screen.getByRole('button', { name: contenant(duels[6].a.titre) }), 120)
+    expect(screen.queryByRole('button', { name: 'Duel suivant →' })).not.toBeInTheDocument()
   })
 })

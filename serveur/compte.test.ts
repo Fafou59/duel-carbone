@@ -675,7 +675,7 @@ describe('supprimer son Compte', () => {
     const telephone = await m.seConnecter('joueur@exemple.fr')
     const ordinateur = await m.seConnecter('joueur@exemple.fr')
     await m.appeler('/progression', { corps: { progression: { carnet: ['pates'] }, repere: null }, cookie: telephone })
-    // Un Code de connexion en cours, et un changement d'adresse commencé (Code et compteur de la nouvelle adresse).
+    // Un Code de connexion en cours, et un changement d'adresse commencé (un Code attend à la nouvelle adresse).
     await m.demander('joueur@exemple.fr')
     await m.appeler('/adresse/code', { corps: { adresse: 'nouvelle@exemple.fr', jeton: BON_JETON }, cookie: telephone })
     const voisin = await m.seConnecter('voisin@exemple.fr')
@@ -686,12 +686,35 @@ describe('supprimer son Compte', () => {
     expect(reponse.status).toBe(200)
     expect(await reponse.json()).toEqual({ supprime: true })
     expect(reponse.headers.get('Set-Cookie')).toContain('Max-Age=0')
-    expect(lignesDu(m.base, numero, ['joueur@exemple.fr', 'nouvelle@exemple.fr'])).toEqual([])
+    // Plus rien du Compte, ni le Code en attente à la nouvelle adresse. Seul reste le compteur de celle-ci : elle
+    // n'a pas été confirmée, il n'est donc pas à lui (le test suivant).
+    expect(lignesDu(m.base, numero, ['joueur@exemple.fr'])).toEqual([])
+    expect(lignesDu(m.base, numero, ['nouvelle@exemple.fr'])).toEqual([{ jour: '2026-12-08', cle: 'nouvelle@exemple.fr', envois: 1 }])
     // L'autre appareil n'est plus connecté ; le voisin, si.
     expect((await lire(await m.appeler('', { cookie: ordinateur }))).connecte).toBe(false)
     expect((await lire(await m.appeler('', { cookie: voisin }))).connecte).toBe(true)
     // Le compteur de tout le jeu reste : il ne dit rien de personne, et protège le plafond du jour.
     expect(m.compteur('*')).toBeGreaterThan(0)
+  })
+
+  it("n'efface que ses propres compteurs : celui d'une adresse qui n'est pas la sienne reste jusqu'au ménage du matin", async () => {
+    const m = monde()
+    const jeton = await m.seConnecter('joueur@exemple.fr')
+    for (let i = 1; i < COMPTE.codesParJourEtParAdresse; i++) await m.demander('autre@exemple.fr')
+    // Un changement d'adresse demandé, mais pas confirmé par le Code : l'autre adresse n'est pas celle du Compte.
+    await m.appeler('/adresse/code', { corps: { adresse: 'autre@exemple.fr', jeton: BON_JETON }, cookie: jeton })
+    expect(m.compteur('autre@exemple.fr')).toBe(COMPTE.codesParJourEtParAdresse)
+
+    expect((await m.appeler('/suppression', { corps: {}, cookie: jeton })).status).toBe(200)
+    expect(m.compteur('joueur@exemple.fr')).toBe(0)
+    expect(m.compteur('autre@exemple.fr')).toBe(COMPTE.codesParJourEtParAdresse)
+    // Sa limite du jour tient toujours : la réponse habituelle, mais aucun mail.
+    const avant = m.emails.length
+    expect(await (await m.demander('autre@exemple.fr')).json()).toEqual({ envoye: true })
+    expect(m.emails).toHaveLength(avant)
+    // Le lendemain matin, le ménage l'efface comme tous les autres.
+    await nettoyerLesComptes(m.env, plus(MIDI, JOUR))
+    expect(m.base.sqlite.prepare('SELECT * FROM envois_de_codes').all()).toEqual([])
   })
 
   it('recréer un Compte avec la même adresse repart de zéro, Joker offert compris (décidé avec Fabien)', async () => {
