@@ -5,7 +5,7 @@ import { GESTES } from '../src/donnees/gestes.ts'
 import instantane from '../src/donnees/instantane.json' with { type: 'json' }
 import type { Instantane } from '../src/donnees/referentiel.ts'
 import { CLE_MEMOIRE } from '../src/navigateur/memoire.ts'
-import { focus, tabulerJusqua, verifierAccessibilite } from './outils.ts'
+import { attendreLaFermeture, focus, tabulerJusqua, verifierAccessibilite } from './outils.ts'
 
 /**
  * La Survie (issue 169), dans un vrai navigateur et au clavier : lancée depuis l'accueil, cinq Duels gagnés,
@@ -70,7 +70,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(focus(page)).toHaveText('Affronter le boss')
     await verifierAccessibilite(page, 'Survie : annonce du boss')
     await page.keyboard.press('Enter')
-    await expect(annonce).toBeHidden()
+    await attendreLaFermeture(page, '.survie__annonce')
     // Le jeu rend le focus à « Palier 1 » : tant qu'il est dans l'annonce, les touches 1 et 2 lui reviennent.
     await expect(focus(page)).toHaveText(/^Palier 1,/)
     await jouerUnDuelDeSurvie(page, true)
@@ -119,7 +119,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.keyboard.press('Escape')
     // La fenêtre fermée, le jeu rend le focus à la case du Duel : avant cela, il le reprendrait au logo, et Entrée
     // rouvrirait le détail au lieu de mener à l'accueil.
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await attendreLaFermeture(page, '.panneau')
     await expect(page.locator('.survie__fin-rate')).toBeFocused()
 
     // Retour à l'accueil par le logo : le record s'affiche à côté du bouton de la Survie.

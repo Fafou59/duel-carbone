@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { focus, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outils.ts'
+import { attendreLaFermeture, focus, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outils.ts'
 
 /**
  * Le parcours principal, sans souris (PRD, histoire 29) : le Duel du jour joué en entier au clavier,
@@ -57,7 +57,7 @@ test('le Duel du jour se joue en entier au clavier', async ({ page }) => {
   }
   await page.emulateMedia({ colorScheme: null })
   await page.keyboard.press('Escape')
-  await expect(fenetreQr).toBeHidden()
+  await attendreLaFermeture(page, '.qr-code')
   await expect(focus(page)).toHaveAccessibleName('Joue sur ton téléphone : afficher un QR code')
 
   // Le Récapitulatif : le détail d'un Duel s'ouvre au clavier, Échap le ferme, et le focus revient sur sa case.
@@ -69,7 +69,7 @@ test('le Duel du jour se joue en entier au clavier', async ({ page }) => {
   await expect(detail).toBeVisible()
   await expect(focus(page)).toHaveAccessibleName('Fermer le détail')
   await page.keyboard.press('Escape')
-  await expect(detail).toBeHidden()
+  await attendreLaFermeture(page, '.panneau')
   await expect(caseDuel1).toBeFocused()
 
   // Retour à l'accueil par le logo : le tableau de bord du jour (score, grille ✓/✗, série) passe l'analyse.

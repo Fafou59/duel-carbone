@@ -305,6 +305,8 @@ test("dernier dépôt impossible : la déconnexion n'oublie rien, et le dit", as
   await fauxServeur(page, { dejaConnecte: true, enPanne: () => panne })
   await page.goto('/#compte')
   await expect(page.getByRole('button', { name: 'Me déconnecter' })).toBeVisible()
+  // La première synchronisation est finie : sinon, la panne arriverait avant que l'appareil soit relié au Compte.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}').repereDuCompte)).toBe('a'.repeat(32))
   panne = true
   await page.getByRole('button', { name: 'Me déconnecter' }).press('Enter')
   await page.getByRole('button', { name: 'Me déconnecter' }).press('Enter')
