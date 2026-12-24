@@ -218,14 +218,13 @@ const CHANGER_D_ADRESSE = 'UPDATE comptes SET adresse = ? WHERE numero = ? RETUR
 
 /**
  * Supprimer un Compte : tout ce qui le concerne, dans un seul lot (D1 le passe en entier ou pas du tout). Dans
- * l'ordre : les compteurs d'envois de son adresse et de l'adresse qu'il voulait prendre (ils se trouvent par les Codes,
- * qu'on efface donc après), ses Codes, sa Progression, les Connexions de tous ses appareils, puis le Compte. Les
- * tables du Rang du jour et du Taux d'erreur ne savent rien de lui (ADR 0005) : il n'y a rien à y chercher.
+ * l'ordre : les compteurs d'envois de son adresse, ses Codes (y compris celui d'un changement d'adresse en attente), sa
+ * Progression, les Connexions de tous ses appareils, puis le Compte. Le compteur d'une adresse qu'il voulait prendre
+ * sans l'avoir confirmée par le Code n'est pas à lui : il reste, et le ménage du matin l'efface (nettoyerLesComptes).
+ * Les tables du Rang du jour et du Taux d'erreur ne savent rien du Compte (ADR 0005) : il n'y a rien à y chercher.
  */
 const effacerLeCompte = (base: BaseD1, numero: number, adresse: string) => [
-  base
-    .prepare('DELETE FROM envois_de_codes WHERE cle = ? OR cle IN (SELECT adresse FROM codes_de_connexion WHERE pour_le_compte = ?)')
-    .bind(adresse, numero),
+  base.prepare('DELETE FROM envois_de_codes WHERE cle = ?').bind(adresse),
   base.prepare('DELETE FROM codes_de_connexion WHERE adresse = ? OR pour_le_compte = ?').bind(adresse, numero),
   base.prepare('DELETE FROM progressions WHERE compte = ?').bind(numero),
   base.prepare('DELETE FROM connexions WHERE compte = ?').bind(numero),
