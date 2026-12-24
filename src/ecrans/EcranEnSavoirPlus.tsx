@@ -117,9 +117,9 @@ const PARTIES: PartieDeLecture[] = [
           qui évite aussi les Duels du jour récents.
         </p>
         <p>
-          Une partie est terminée dès ta dernière réponse : ton score compte, même si tu fermes le jeu juste après. Si
-          tu l'as commencée avant minuit, tu as jusqu'à {REGLES.apresMinuit.heureLimite} h du matin pour y revenir, et
-          elle compte pour la veille. Et si tu fermes le jeu en pleine partie, tu la retrouves où tu en étais.
+          Une partie est terminée dès ta dernière réponse : ton score compte, même si tu fermes le jeu juste après. Un
+          Duel du jour commencé avant minuit peut se finir jusqu'à {REGLES.apresMinuit.heureLimite} h du matin, et il
+          compte pour la veille. Et si tu fermes le jeu en pleine partie, tu la retrouves où tu en étais.
         </p>
         <p>
           Une partie, c'est {REGLES.nombreDeDuels} duels, sans chrono, de plus en plus serrés. Au duel 1, l'un des
