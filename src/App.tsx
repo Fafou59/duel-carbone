@@ -863,13 +863,18 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 reponsesInitiales={partie.reponses}
                 reprise={partie.reprise}
                 onReponse={(idChoisi, duel) => {
-                  memoire.enregistrerReponseDuJour(partie.jour, idChoisi)
+                  memoire.enregistrerReponseDuJour(partie.jour, idChoisi, partie.duels.indexOf(duel))
                   decouvrirLeDuel(duel)
                 }}
-                onTerminee={(score, choix) => {
+                onTerminee={(scoreAffiche, choixAffiches) => {
                   setPartieTerminee(numero)
+                  const enMemoire = memoire.partieDuJour(partie.jour)
                   // Seulement la première fin, pas quand on revoit son résultat.
-                  if (memoire.partieDuJour(partie.jour)?.score != null) return
+                  if (enMemoire?.score != null) return
+                  // Joué aussi dans un autre onglet (issue 227), un Duel garde sa première réponse : le score est celui
+                  // des réponses retenues, pour aller avec la grille. Sans mémoire, celui de cet écran.
+                  const scoreRetenu = enMemoire && scoreDesChoix(partie.duels, enMemoire.reponses)
+                  const [score, choix] = enMemoire && scoreRetenu !== null ? [scoreRetenu, enMemoire.reponses] : [scoreAffiche, choixAffiches]
                   const { joker, expliquer } = memoire.terminerPartieDuJour(partie.jour, score)
                   premiereFin.current = { numero, expliquer }
                   if (joker) setJokerDeFin({ numero, palier: joker, expliquer })

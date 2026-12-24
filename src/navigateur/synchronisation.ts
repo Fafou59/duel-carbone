@@ -7,6 +7,10 @@
  * Un échange raté n'a donc pas besoin d'être rattrapé, le suivant s'en charge.
  *
  * Le jeu n'attend jamais ces échanges, sauf la déconnexion, qui doit être sûre que rien ne sera perdu.
+ *
+ * Une mémoire d'un format plus récent que celui du jeu (issue 227) ne s'échange pas : le jeu n'en lit qu'une partie, et
+ * ne peut rien y ranger. Il pourrait ne pas y reconnaître le repère du Compte, et verser la Progression d'un joueur dans
+ * le Compte d'un autre ; ou annoncer une déconnexion sans avoir rien oublié. L'échange est donc raté, comme sans réseau.
  */
 import { PROGRESSION_VIDE } from '../domaine/progression.ts'
 import type { JokerDuPalier } from '../domaine/serie.ts'
@@ -43,7 +47,7 @@ export function creerSynchronisation(
   serveur: Pick<ServeurDuCompte, 'deposer' | 'seDeconnecter'> & Partial<Pick<ServeurDuCompte, 'supprimer'>>,
   memoire: Pick<
     Memoire,
-    'progression' | 'repereDuCompte' | 'reunirAvecLeCompte' | 'remplacerParLeCompte' | 'oublierLaProgression' | 'oublierLeRepere'
+    'enLectureSeule' | 'progression' | 'repereDuCompte' | 'reunirAvecLeCompte' | 'remplacerParLeCompte' | 'oublierLaProgression' | 'oublierLeRepere'
   >,
 ): Synchronisation {
   // Augmente quand l'appareil oublie sa Progression. Un échange parti avant et revenu après est ignoré : sinon, la
@@ -51,6 +55,7 @@ export function creerSynchronisation(
   let generation = 0
 
   const synchroniser = async (): Promise<ResultatDeSynchro> => {
+    if (memoire.enLectureSeule()) return null
     const depart = generation
     const reponse = await serveur.deposer(memoire.progression(), memoire.repereDuCompte())
     if (depart !== generation) return null
@@ -62,6 +67,7 @@ export function creerSynchronisation(
   return {
     synchroniser,
     remplacer: async () => {
+      if (memoire.enLectureSeule()) return null
       // Une Progression vide ne change rien au Compte : elle sert seulement à demander la sienne.
       const reponse = await serveur.deposer(PROGRESSION_VIDE, null)
       if (reponse === null || typeof reponse === 'string') return reponse
@@ -78,6 +84,7 @@ export function creerSynchronisation(
       return 'fait'
     },
     ajouter: async () => {
+      if (memoire.enLectureSeule()) return null
       const depart = generation
       // Sans repère : pour le serveur, cette Progression n'appartient encore à aucun Compte, elle rejoint celui-ci.
       const reponse = await serveur.deposer(memoire.progression(), null)

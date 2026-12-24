@@ -103,7 +103,7 @@ describe('Mémoire locale : robustesse', () => {
     const memoire = creerMemoire(s)
     memoire.enregistrerScore(5)
     memoire.enregistrerPartie(['a|b'])
-    memoire.enregistrerReponseDuJour('2026-11-20', 'steak-boeuf')
+    memoire.enregistrerReponseDuJour('2026-11-20', 'steak-boeuf', 0)
     memoire.decouvrirGestes(['steak-boeuf', 'avocat'])
     memoire.commencerSurvie('a>b')
     memoire.terminerSurvie(0)
@@ -149,16 +149,16 @@ describe('Mémoire locale : la Partie du jour', () => {
   it('retient les réponses de la Partie du jour au fil du jeu, pour pouvoir la reprendre', () => {
     const memoire = creerMemoire(stockage())
     expect(memoire.partieDuJour(JOUR)).toBeNull()
-    memoire.enregistrerReponseDuJour(JOUR, 'steak-boeuf')
-    memoire.enregistrerReponseDuJour(JOUR, 'tgv-100km')
+    memoire.enregistrerReponseDuJour(JOUR, 'steak-boeuf', 0)
+    memoire.enregistrerReponseDuJour(JOUR, 'tgv-100km', 1)
     expect(memoire.partieDuJour(JOUR)).toEqual({ reponses: ['steak-boeuf', 'tgv-100km'], score: null })
   })
 
   it("oublie une Partie du jour d'hier restée inachevée : elle est perdue à minuit", () => {
     const memoire = creerMemoire(stockage())
-    memoire.enregistrerReponseDuJour('2026-11-19', 'steak-boeuf')
+    memoire.enregistrerReponseDuJour('2026-11-19', 'steak-boeuf', 0)
     expect(memoire.partieDuJour(JOUR)).toBeNull()
-    memoire.enregistrerReponseDuJour(JOUR, 'tgv-100km')
+    memoire.enregistrerReponseDuJour(JOUR, 'tgv-100km', 0)
     expect(memoire.partieDuJour(JOUR)?.reponses).toEqual(['tgv-100km'])
   })
 
@@ -194,7 +194,7 @@ describe('Mémoire locale : la Partie du jour', () => {
     const memoire = creerMemoire(stockage())
     const DUELS = ['steak-boeuf>avocat', 'tgv-100km>voiture-10km']
     memoire.commencerPartieDuJour(JOUR, DUELS)
-    memoire.enregistrerReponseDuJour(JOUR, 'steak-boeuf')
+    memoire.enregistrerReponseDuJour(JOUR, 'steak-boeuf', 0)
     expect(memoire.partieDuJour(JOUR)).toEqual({ duels: DUELS, reponses: ['steak-boeuf'], score: null })
     memoire.terminerPartieDuJour(JOUR, 8)
     expect(memoire.partieDuJour(JOUR)?.duels).toEqual(DUELS)
@@ -224,7 +224,7 @@ describe('Mémoire locale : la Partie du jour', () => {
   it("reste jouable sans stockage : rien n'est retenu, rien ne plante", () => {
     const memoire = creerMemoire(null)
     memoire.commencerPartieDuJour(JOUR, ['steak-boeuf>avocat'])
-    memoire.enregistrerReponseDuJour(JOUR, 'steak-boeuf')
+    memoire.enregistrerReponseDuJour(JOUR, 'steak-boeuf', 0)
     memoire.terminerPartieDuJour(JOUR, 8)
     expect(memoire.partieDuJour(JOUR)).toBeNull()
     expect(memoire.serie(JOUR)).toEqual({ actuelle: 0, meilleure: 0, jokers: 0, joursProteges: [] })
@@ -472,7 +472,7 @@ describe('Mémoire locale : le passage à la Progression en faits (version 4), s
 
   it('ne rejoue pas un Duel du jour terminé avant la conversion, et ne recompte pas la Série', () => {
     const memoire = creerMemoire(depuis(VERSION_3), () => AUJOURDHUI)
-    memoire.enregistrerReponseDuJour(AUJOURDHUI, 'pates')
+    memoire.enregistrerReponseDuJour(AUJOURDHUI, 'pates', 0)
     expect(memoire.terminerPartieDuJour(AUJOURDHUI, 3)).toEqual({ joker: null, expliquer: false })
     expect(memoire.partieDuJour(AUJOURDHUI)).toMatchObject({ reponses: ['steak-boeuf'], score: 8 })
     expect(memoire.serie(AUJOURDHUI).actuelle).toBe(15)
@@ -740,7 +740,7 @@ describe("Mémoire locale : la Progression du Compte (lot 3 de l'issue 163)", ()
   it('joint les réponses à la Partie du jour terminée, jamais à celle en cours', () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerPartieDuJour(JOUR, DUELS)
-    for (const id of CHOIX) memoire.enregistrerReponseDuJour(JOUR, id)
+    CHOIX.forEach((id, position) => memoire.enregistrerReponseDuJour(JOUR, id, position))
     expect(memoire.progression().partiesDuJour).toEqual([])
     memoire.terminerPartieDuJour(JOUR, 8)
     expect(memoire.progression().partiesDuJour).toEqual([{ jour: JOUR, score: 8, compteAuRang: false, reponses: { duels: DUELS, choix: CHOIX } }])
@@ -758,7 +758,7 @@ describe("Mémoire locale : la Progression du Compte (lot 3 de l'issue 163)", ()
   it("sans les réponses, une Partie terminée ailleurs ne laisse pas celles d'une Partie commencée ici", () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerPartieDuJour(JOUR, DUELS)
-    memoire.enregistrerReponseDuJour(JOUR, 'a0')
+    memoire.enregistrerReponseDuJour(JOUR, 'a0', 0)
     memoire.reunirAvecLeCompte(duCompte({ partiesDuJour: [terminee] }))
     expect(memoire.partieDuJour(JOUR)).toEqual({ reponses: [], score: 8, compteAuRang: true })
   })
@@ -766,7 +766,7 @@ describe("Mémoire locale : la Progression du Compte (lot 3 de l'issue 163)", ()
   it("une Partie d'hier terminée ailleurs ne touche pas à celle d'aujourd'hui, en cours ici", () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerPartieDuJour(JOUR, DUELS)
-    memoire.enregistrerReponseDuJour(JOUR, 'a0')
+    memoire.enregistrerReponseDuJour(JOUR, 'a0', 0)
     memoire.reunirAvecLeCompte(duCompte({ partiesDuJour: [{ ...terminee, jour: HIER }] }))
     expect(memoire.partieDuJour(JOUR)).toEqual({ duels: DUELS, reponses: ['a0'], score: null })
     expect(memoire.serie(JOUR).actuelle).toBe(1)
@@ -775,7 +775,7 @@ describe("Mémoire locale : la Progression du Compte (lot 3 de l'issue 163)", ()
   it('garde le Conseil déjà montré quand la même Partie revient du Compte', () => {
     const memoire = creerMemoire(stockage())
     memoire.commencerPartieDuJour(JOUR, DUELS)
-    for (const id of CHOIX) memoire.enregistrerReponseDuJour(JOUR, id)
+    CHOIX.forEach((id, position) => memoire.enregistrerReponseDuJour(JOUR, id, position))
     memoire.terminerPartieDuJour(JOUR, 8)
     memoire.noterConseil('velo', JOUR)
     memoire.reunirAvecLeCompte({ repere: REPERE, progression: memoire.progression() })
@@ -786,7 +786,7 @@ describe("Mémoire locale : la Progression du Compte (lot 3 de l'issue 163)", ()
     const memoire = creerMemoire(stockage())
     memoire.reunirAvecLeCompte(duCompte({ partiesDuJour: [{ ...terminee, jour: HIER }], jokers: 2, recordEntrainement: 9, carnet: ['pates'] }))
     memoire.commencerPartieDuJour(JOUR, DUELS)
-    memoire.enregistrerReponseDuJour(JOUR, 'a0')
+    memoire.enregistrerReponseDuJour(JOUR, 'a0', 0)
     memoire.commencerSurvie('a>b')
     memoire.enregistrerPartie(['a|b'])
     memoire.noterConseil('velo')
@@ -804,5 +804,101 @@ describe("Mémoire locale : la Progression du Compte (lot 3 de l'issue 163)", ()
     memoire.reunirAvecLeCompte(duCompte({ jokers: 1 }))
     memoire.oublierLaProgression()
     expect(memoire.progression()).toEqual(PROGRESSION_VIDE)
+  })
+})
+
+describe('Mémoire locale : un format plus récent que celui du jeu (issue 227)', () => {
+  const JOUR = '2026-12-24'
+  // Ce qu'aurait écrit une version à venir : une partie de ce format-ci, et des choses qu'il ne connaît pas.
+  const FUTURE = JSON.stringify({
+    version: 5,
+    progression: {
+      ...PROGRESSION_VIDE,
+      partiesDuJour: [{ jour: JOUR, score: 8, compteAuRang: true, medaille: 'or' }],
+      recordEntrainement: 7,
+      carnet: ['jean'],
+      collection: ['inconnue'],
+    },
+    repereDuCompte: 'f'.repeat(32),
+    duJour: { jour: JOUR, reponses: [] },
+    reglages: { nouveaute: true },
+  })
+
+  it('lit ce qui est reconnaissable', () => {
+    const memoire = creerMemoire(stockage({ [CLE_MEMOIRE]: FUTURE }), () => JOUR)
+    expect(memoire.enLectureSeule()).toBe(true)
+    expect(memoire.meilleurScore()).toBe(7)
+    expect(memoire.carnet()).toEqual(['jean'])
+    expect(memoire.partieDuJour(JOUR)?.score).toBe(8)
+    expect(memoire.serie(JOUR).actuelle).toBe(1)
+  })
+
+  it("ne la réécrit jamais, ni à la lecture ni en jouant : elle reste telle quelle pour la version qui la connaît", () => {
+    const s = stockage({ [CLE_MEMOIRE]: FUTURE })
+    const memoire = creerMemoire(s, () => '2026-12-25')
+    memoire.meilleurScore()
+    memoire.enregistrerScore(10)
+    memoire.enregistrerPartie(['a|b'])
+    memoire.commencerPartieDuJour('2026-12-25', ['a>b'])
+    memoire.enregistrerReponseDuJour('2026-12-25', 'a', 0)
+    memoire.terminerPartieDuJour('2026-12-25', 1)
+    memoire.decouvrirGestes(['avocat'])
+    memoire.amorcerLeCarnet(() => ['a>b'])
+    memoire.commencerSurvie('a>b')
+    memoire.noterPartieALEcran({ mode: 'jour' })
+    memoire.oublierLaProgression()
+    memoire.oublierLeRepere()
+    expect(s.donnees.get(CLE_MEMOIRE)).toBe(FUTURE)
+  })
+
+  it("s'arrête d'écrire si un autre onglet, déjà mis à jour, vient de passer la mémoire au nouveau format", () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    memoire.enregistrerScore(5)
+    expect(memoire.enLectureSeule()).toBe(false)
+    s.setItem(CLE_MEMOIRE, FUTURE)
+    memoire.enregistrerScore(9)
+    expect(s.donnees.get(CLE_MEMOIRE)).toBe(FUTURE)
+  })
+
+  it.each([['du texte illisible', '{oups'], ['une version qui n\'est pas un nombre', '{"version":"5"}']])(
+    'garde son traitement actuel pour %s : le jeu repart de zéro et peut écrire',
+    (_, brut) => {
+      const memoire = creerMemoire(stockage({ [CLE_MEMOIRE]: brut }))
+      expect(memoire.enLectureSeule()).toBe(false)
+      memoire.enregistrerScore(6)
+      expect(memoire.meilleurScore()).toBe(6)
+    },
+  )
+})
+
+describe('Mémoire locale : le même Duel du jour dans deux onglets (issue 227)', () => {
+  const JOUR = '2026-12-24'
+  const DUELS = Array.from({ length: 10 }, (_, i) => `a${i}>b${i}`)
+
+  it('garde une réponse par Duel : la première donnée, quel que soit l\'onglet', () => {
+    const s = stockage()
+    const [un, deux] = [creerMemoire(s), creerMemoire(s)]
+    un.commencerPartieDuJour(JOUR, DUELS)
+    deux.commencerPartieDuJour(JOUR, DUELS)
+    for (let i = 0; i < 4; i++) un.enregistrerReponseDuJour(JOUR, `a${i}`, i)
+    for (let i = 0; i < 10; i++) deux.enregistrerReponseDuJour(JOUR, `b${i}`, i)
+    expect(un.partieDuJour(JOUR)?.reponses).toEqual(['a0', 'a1', 'a2', 'a3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9'])
+  })
+
+  it('ne range pas une réponse à la place d\'une autre si celles d\'avant manquent (mémoire effacée en cours de Partie)', () => {
+    const memoire = creerMemoire(stockage())
+    memoire.enregistrerReponseDuJour(JOUR, 'a3', 3)
+    expect(memoire.partieDuJour(JOUR)?.reponses ?? []).toEqual([])
+  })
+
+  it("reprend une Partie déjà mélangée par deux onglets : les réponses qui ne vont pas avec leur Duel laissent la place", () => {
+    // Avant ce correctif, le second onglet ajoutait ses réponses à la suite de celles du premier.
+    const melangee = { version: 4, progression: PROGRESSION_VIDE, duJour: { jour: JOUR, duels: DUELS, reponses: ['a0', 'a1', 'b0', 'b1'] } }
+    const memoire = creerMemoire(stockage({ [CLE_MEMOIRE]: JSON.stringify(melangee) }))
+    expect(memoire.partieDuJour(JOUR)?.reponses).toHaveLength(4)
+    // Le jeu la reprend au Duel 3, le premier sans réponse cohérente.
+    memoire.enregistrerReponseDuJour(JOUR, 'a2', 2)
+    expect(memoire.partieDuJour(JOUR)?.reponses).toEqual(['a0', 'a1', 'a2'])
   })
 })

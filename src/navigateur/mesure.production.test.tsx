@@ -256,7 +256,7 @@ describe("La mesure d'audience depuis l'accueil", () => {
   it('ne recompte pas la série quand on reprend un Duel du jour interrompu', async () => {
     const memoire = creerMemoire(stockage())
     memoire.terminerPartieDuJour('2026-11-19', 7)
-    memoire.enregistrerReponseDuJour('2026-11-20', 'inconnu')
+    memoire.enregistrerReponseDuJour('2026-11-20', 'inconnu', 0)
     render(<App memoire={memoire} aujourdhui="2026-11-20" />)
     await lancerLeDuelDuJour()
     expect(recus()).toEqual([])

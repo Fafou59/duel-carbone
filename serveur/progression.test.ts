@@ -56,7 +56,7 @@ function monde() {
     }
     const jouer = (jour: string, score: number, camp: 'a' | 'b' = 'a') => {
       memoire.commencerPartieDuJour(jour, DUELS)
-      for (const id of choix(camp)) memoire.enregistrerReponseDuJour(jour, id)
+      choix(camp).forEach((id, position) => memoire.enregistrerReponseDuJour(jour, id, position))
       memoire.terminerPartieDuJour(jour, score)
     }
     return { memoire, connexion, jouer, ...creerSynchronisation(serveur, memoire) }
@@ -163,7 +163,7 @@ describe('le Duel du jour terminé sur un autre appareil', () => {
     const m = monde()
     const [telephone, ordinateur] = [m.appareil(), m.appareil()]
     ordinateur.memoire.commencerPartieDuJour(MARDI, DUELS)
-    ordinateur.memoire.enregistrerReponseDuJour(MARDI, 'a0')
+    ordinateur.memoire.enregistrerReponseDuJour(MARDI, 'a0', 0)
     telephone.jouer(MARDI, 8, 'b')
     await telephone.synchroniser()
     await ordinateur.synchroniser()
@@ -189,7 +189,7 @@ describe('le Duel du jour terminé sur un autre appareil', () => {
     const m = monde()
     const telephone = m.appareil()
     telephone.memoire.commencerPartieDuJour(MARDI, DUELS)
-    telephone.memoire.enregistrerReponseDuJour(MARDI, 'a0')
+    telephone.memoire.enregistrerReponseDuJour(MARDI, 'a0', 0)
     await telephone.synchroniser()
     // Le repère est tiré au hasard en hexadécimal : il contient « a0 » environ une fois sur neuf. On le retire avant
     // de chercher la réponse, sinon le test échoue par hasard.

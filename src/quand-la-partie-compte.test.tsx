@@ -374,7 +374,7 @@ describe('Une Partie passée qui a ses dix réponses, mais pas de score', () => 
     memoire.terminerPartieDuJour('2026-11-19', 7)
     const duels = [...codesDuCalendrier(await chargerCalendrier(), JOUR)!]
     memoire.commencerPartieDuJour(JOUR, duels)
-    for (const code of duels) memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0])
+    duels.forEach((code, i) => memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0], i))
     const serveur = fauxServeur()
     vi.setSystemTime(aParis(LENDEMAIN, '09:00'))
     ouvrir(s, serveur)
@@ -394,7 +394,7 @@ describe('Une Partie passée qui a ses dix réponses, mais pas de score', () => 
     expect(autre.progression()).toMatchObject({ jokers: 0, joursProteges: [JOUR] })
     const duels = [...codesDuCalendrier(await chargerCalendrier(), JOUR)!]
     memoire.commencerPartieDuJour(JOUR, duels)
-    for (const code of duels) memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0])
+    duels.forEach((code, i) => memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0], i))
     vi.setSystemTime(aParis(LENDEMAIN, '09:00'))
     const compte = {
       etat: vi.fn(async () => ({ connecte: true, adresse: 'joueur@exemple.fr', cleDeSite: 'cle' })),
@@ -410,7 +410,7 @@ describe('Une Partie passée qui a ses dix réponses, mais pas de score', () => 
     const memoire = creerMemoire(s)
     const duels = [...codesDuCalendrier(await chargerCalendrier(), JOUR)!]
     memoire.commencerPartieDuJour(JOUR, duels)
-    for (const code of duels.slice(0, 9)) memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0])
+    duels.slice(0, 9).forEach((code, i) => memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0], i))
     vi.setSystemTime(aParis(LENDEMAIN, '09:00'))
     ouvrir(s)
     expect(creerMemoire(s).partieDuJour(JOUR)?.score).toBeNull()

@@ -411,7 +411,7 @@ describe('Application : le Duel Carbone du jour', () => {
     // Avec ses réponses, comme une vraie Partie : sans elles, il n'y aurait ni grille ni Récapitulatif à revoir.
     const duels = [...codesDuCalendrier(await chargerCalendrier(), JOUR)!]
     memoire.commencerPartieDuJour(JOUR, duels)
-    for (const code of duels) memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0])
+    duels.forEach((code, i) => memoire.enregistrerReponseDuJour(JOUR, code.split('>')[0], i))
     memoire.terminerPartieDuJour(JOUR, 8)
     const jourMeme = render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
     expect(await boutonDuJour()).toHaveTextContent('Revoir mon récapitulatif')
