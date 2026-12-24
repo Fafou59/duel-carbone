@@ -44,8 +44,10 @@ import {
   texteDeLEmail,
   texteDuChangement,
 } from '../src/domaine/compte.ts'
+import { corpsDuRefus } from '../src/domaine/compte-messages.ts'
 import { decalerJour, jourDeParis } from '../src/domaine/jour.ts'
 import type { BaseD1 } from './base.ts'
+import { annonceDuJson, erreur, json, lireJsonOuNull } from './http.ts'
 import { deposer, EFFACER_LES_REPONSES_PASSEES, TAILLE_MAX_DU_DEPOT } from './progression.ts'
 
 /** Le strict nécessaire du binding « send_email » de Cloudflare (envoi structuré), remplacé dans les tests. */
@@ -110,14 +112,6 @@ const EFFACER_LE_COOKIE = `${NOM_DU_COOKIE}=; Max-Age=0; ${ATTRIBUTS}`
 const TAILLE_MAX = 4000
 /** Un jeton de Turnstile fait au plus 2 048 caractères (documentation de Cloudflare). */
 const LONGUEUR_MAX_DU_JETON = 2048
-
-const json = (statut: number, corps: unknown, cookie?: string) => {
-  const headers = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
-  if (cookie) headers.set('Set-Cookie', cookie)
-  return new Response(JSON.stringify(corps), { status: statut, headers })
-}
-
-const erreur = (statut: number, message: string, cookie?: string) => json(statut, { erreur: message }, cookie)
 
 // --- Le hasard et les empreintes ---
 
@@ -371,18 +365,8 @@ async function alerterSiBesoin(env: EnvironnementDuCompte, base: BaseD1, jour: s
 
 // --- Les adresses ---
 
-async function lireJson(requete: Request, tailleMax = TAILLE_MAX): Promise<Record<string, unknown> | null> {
-  // La taille annoncée d'abord : inutile de lire un envoi démesuré. Puis la vraie, car l'annonce peut manquer ou mentir.
-  if (Number(requete.headers.get('Content-Length') ?? 0) > tailleMax * 4) return null
-  const texte = await requete.text()
-  if (texte.length > tailleMax) return null
-  try {
-    const brut: unknown = JSON.parse(texte)
-    return typeof brut === 'object' && brut !== null ? (brut as Record<string, unknown>) : null
-  } catch {
-    return null
-  }
-}
+/** Le corps d'un envoi, ou null. La taille annoncée d'abord : inutile de lire un envoi démesuré. */
+const lireCorps = (requete: Request, tailleMax = TAILLE_MAX) => lireJsonOuNull(requete, { tailleMax, verifierLaTailleAnnoncee: true })
 
 /** La Connexion de cet appareil, si son cookie en désigne une encore valable : le Compte, et l'empreinte du jeton. */
 async function connexionDe(requete: Request, base: BaseD1, jour: string) {
@@ -395,6 +379,9 @@ async function connexionDe(requete: Request, base: BaseD1, jour: string) {
     .all<{ compte: number; adresse: string }>()
   return results.length > 0 ? { ...results[0], jeton, cle } : null
 }
+
+/** La réponse à un appareil qui n'est pas (ou plus) connecté ; `cookie` : de quoi effacer un cookie devenu inutile. */
+const nonConnecte = (cookie?: string) => json(401, corpsDuRefus('non-connecte'), cookie)
 
 /** La réponse, toujours la même, à une demande de Code acceptée (qu'un e-mail parte ou non). */
 const REPONSE_A_LA_DEMANDE = { envoye: true }
@@ -421,7 +408,7 @@ async function demanderUnCode(
 ): Promise<Response> {
   const { TURNSTILE_CLE_SECRETE: secret, SCALEWAY_CLE_SECRETE: cleApi } = env
   if (!secret || !cleApi) return erreur(503, 'compte indisponible')
-  const corps = await lireJson(requete)
+  const corps = await lireCorps(requete)
   if (!corps) return erreur(400, 'JSON illisible ou trop long')
   const adresse = typeof corps.adresse === 'string' ? normaliserAdresse(corps.adresse) : null
   if (!estUneAdresse(adresse)) return erreur(400, 'adresse e-mail illisible')
@@ -495,7 +482,7 @@ const codeRefuse = () => erreur(401, 'code refusé')
 
 /** POST /api/compte/connexion : un Code juste ouvre une Connexion, et crée le Compte s'il n'existait pas. */
 async function seConnecter(requete: Request, base: BaseD1, maintenant: Date): Promise<Response> {
-  const corps = await lireJson(requete)
+  const corps = await lireCorps(requete)
   if (!corps) return erreur(400, 'JSON illisible ou trop long')
   const adresse = typeof corps.adresse === 'string' ? normaliserAdresse(corps.adresse) : null
   const code = lireCode(corps.code)
@@ -527,8 +514,8 @@ async function seConnecter(requete: Request, base: BaseD1, maintenant: Date): Pr
 /** POST /api/compte/progression : dépose la Progression de cet appareil, rend celle du Compte, réunies. */
 async function synchroniser(requete: Request, base: BaseD1, jour: string): Promise<Response> {
   const connexion = await connexionDe(requete, base, jour)
-  if (!connexion) return erreur(401, 'non connecté', jetonDuCookie(requete) ? EFFACER_LE_COOKIE : undefined)
-  const corps = await lireJson(requete, TAILLE_MAX_DU_DEPOT)
+  if (!connexion) return nonConnecte(jetonDuCookie(requete) ? EFFACER_LE_COOKIE : undefined)
+  const corps = await lireCorps(requete, TAILLE_MAX_DU_DEPOT)
   if (!corps || typeof corps.progression !== 'object' || corps.progression === null) return erreur(400, 'Progression illisible ou trop longue')
   const { progression, repere } = corps
   if (repere !== null && (typeof repere !== 'string' || !/^[0-9a-f]{32}$/.test(repere))) return erreur(400, 'repère illisible')
@@ -556,7 +543,7 @@ async function changerDAdresse(
   transport: Transport,
   connexion: ConnexionValable,
 ): Promise<Response> {
-  const corps = await lireJson(requete)
+  const corps = await lireCorps(requete)
   if (!corps) return erreur(400, 'JSON illisible ou trop long')
   const adresse = typeof corps.adresse === 'string' ? normaliserAdresse(corps.adresse) : null
   const code = lireCode(corps.code)
@@ -566,7 +553,10 @@ async function changerDAdresse(
     .prepare(ESSAYER_LE_CHANGEMENT)
     .bind(adresse, COMPTE.essaisParCode, maintenant.getTime(), connexion.compte)
     .all<{ sel: string; empreinte: string }>()
-  if (results.length === 0 || !egalesATempsConstant(await empreinte(results[0].sel + code), results[0].empreinte)) return codeRefuse()
+  if (results.length === 0 || !egalesATempsConstant(await empreinte(results[0].sel + code), results[0].empreinte)) {
+    // 401 aussi quand l'appareil n'est plus connecté : le motif dit au jeu lequel des deux.
+    return json(401, corpsDuRefus('code-refuse'))
+  }
   // Juste : le Code ne sert qu'une fois, quoi qu'il arrive ensuite.
   await base.prepare(EFFACER_LE_CODE).bind(adresse).all()
 
@@ -575,7 +565,7 @@ async function changerDAdresse(
   try {
     const { results: change } = await base.prepare(CHANGER_D_ADRESSE).bind(adresse, connexion.compte).all()
     // Le Compte a disparu entre-temps (supprimé depuis un autre appareil) : plus rien à changer.
-    if (change.length === 0) return erreur(401, 'non connecté', EFFACER_LE_COOKIE)
+    if (change.length === 0) return nonConnecte(EFFACER_LE_COOKIE)
   } catch {
     // La colonne est UNIQUE : un autre Compte vient de prendre cette adresse à la même seconde.
     return erreur(409, 'adresse prise')
@@ -673,7 +663,7 @@ export async function traiterLesComptesInactifs(
  * mois (le Compte est supprimé ; si l'avis n'était pas parti, il part, et rien n'est supprimé).
  */
 async function essayerLInactivite(requete: Request, env: EnvironnementDuCompte, base: BaseD1, maintenant: Date, transport: Transport, connexion: ConnexionValable) {
-  const corps = await lireJson(requete)
+  const corps = await lireCorps(requete)
   const etape = corps?.etape
   if (etape !== 'avis' && etape !== 'suppression') return erreur(400, 'étape inconnue')
   const jour = jourDeParis(maintenant)
@@ -725,7 +715,7 @@ export async function traiterLeCompte(
   if (env.COMPTE_ENVOIS === 'essai') routes.push(`POST ${ADRESSE_DU_COMPTE}/essai/inactivite`)
   if (!routes.includes(route)) return erreur(404, 'adresse inconnue')
   // Comme ailleurs : exiger du JSON empêche un formulaire d'un autre site d'agir à la place du joueur.
-  if (requete.method === 'POST' && !requete.headers.get('Content-Type')?.startsWith('application/json')) {
+  if (requete.method === 'POST' && !annonceDuJson(requete)) {
     return erreur(415, 'JSON attendu')
   }
   const { BASE: base } = env
@@ -766,7 +756,7 @@ export async function traiterLeCompte(
 
     // Toutes les autres adresses demandent d'être connecté.
     const connexion = await connexionDe(requete, base, jour)
-    if (!connexion) return erreur(401, 'non connecté', EFFACER_LE_COOKIE)
+    if (!connexion) return nonConnecte(EFFACER_LE_COOKIE)
 
     if (route === `POST ${ADRESSE_DU_COMPTE}/suppression`) {
       // Tout, tout de suite (ADR 0009). L'appareil, lui, garde sa copie de la Progression.

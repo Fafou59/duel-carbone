@@ -25,6 +25,7 @@ import { scoreDesChoix } from '../src/domaine/rang-du-jour.ts'
 import { estUneCleDePaire, reponsesDeLaPartie, reponsesEnvoyees } from '../src/domaine/taux-d-erreur.ts'
 import { DUELS_THEMATIQUES } from '../src/donnees/duels-thematiques.ts'
 import { compterDesReponses, compterUnePartieDuJour, lireComptes, lireEffectifs, type BaseD1 } from './base.ts'
+import { annonceDuJson, erreur, json, lireJson } from './http.ts'
 
 /** Ce que Cloudflare passe au Worker : la base D1, si wrangler.jsonc la déclare (sinon, l'API répond 503). */
 export type Environnement = { BASE?: BaseD1 }
@@ -33,34 +34,13 @@ export const ADRESSE_DU_RANG = '/api/rang-du-jour'
 export const ADRESSE_DU_TAUX = '/api/taux-d-erreur'
 
 /** Un envoi fait moins d'1 Ko (10 identifiants de Gestes) : au-delà, ce n'est pas le jeu qui écrit. */
-const TAILLE_MAX = 2000
+const LECTURE = { tailleMax: 2000, videSiPasUnObjet: true }
 
 const CALENDRIER = calendrierJson as Calendrier
 
-/** Une réponse en JSON, jamais gardée en copie (le chiffre change à chaque joueur). */
-const json = (statut: number, corps: unknown) =>
-  new Response(JSON.stringify(corps), {
-    status: statut,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-  })
-
-const erreur = (statut: number, message: string) => json(statut, { erreur: message })
-
-/** Le corps JSON d'un envoi du jeu, ou un message d'erreur (trop long, illisible). */
-async function lireJson(requete: Request): Promise<Record<string, unknown> | string> {
-  const texte = await requete.text()
-  if (texte.length > TAILLE_MAX) return 'envoi trop long'
-  try {
-    const brut: unknown = JSON.parse(texte)
-    return typeof brut === 'object' && brut !== null ? (brut as Record<string, unknown>) : {}
-  } catch {
-    return 'JSON illisible'
-  }
-}
-
 /** Lit et vérifie l'envoi du jeu : { numero, choix }, ou un message d'erreur. */
 async function lireEnvoi(requete: Request): Promise<{ numero: number; choix: string[] } | string> {
-  const corps = await lireJson(requete)
+  const corps = await lireJson(requete, LECTURE)
   if (typeof corps === 'string') return corps
   const { numero, choix } = corps
   if (typeof numero !== 'number' || !Number.isInteger(numero)) return 'numéro du Duel du jour manquant'
@@ -87,11 +67,7 @@ export async function traiterRequete(requete: Request, env: Environnement, maint
   const { pathname, searchParams } = new URL(requete.url)
   if (pathname !== ADRESSE_DU_RANG && pathname !== ADRESSE_DU_TAUX) return erreur(404, 'adresse inconnue')
   if (requete.method !== 'GET' && requete.method !== 'POST') return erreur(405, 'méthode non prise en charge')
-  // Un formulaire d'un autre site ne peut envoyer que du texte brut ; exiger du JSON l'empêche de compter un
-  // score ou des réponses à la place d'un joueur (et le navigateur interdit à un autre site de lire nos réponses).
-  if (requete.method === 'POST' && !requete.headers.get('Content-Type')?.startsWith('application/json')) {
-    return erreur(415, 'JSON attendu')
-  }
+  if (requete.method === 'POST' && !annonceDuJson(requete)) return erreur(415, 'JSON attendu')
 
   const jour = jourDeParis(maintenant)
   const numero = numeroDuJour(jour)
@@ -111,7 +87,7 @@ export async function traiterRequete(requete: Request, env: Environnement, maint
       // La fin d'une Partie libre (issue 122, étape 2) : ses 10 Duels (« idA>idB ») et les 10 Gestes choisis ; ou
       // une Survie, par 10 Duels au fil de la Survie, puis le reste à la fin (issue 169). Le serveur vérifie que chaque
       // paire a pu être jouée, recalcule les bonnes réponses, et compte.
-      const corps = await lireJson(requete)
+      const corps = await lireJson(requete, LECTURE)
       if (typeof corps === 'string') return erreur(400, corps)
       const reponses = reponsesEnvoyees(corps.duels, corps.choix, GESTES_CALCULES, DUELS_THEMATIQUES)
       if (reponses === null) return erreur(422, "ces Duels ou ces choix ne viennent pas d'une Partie")

@@ -54,6 +54,17 @@ describe('le serveur du Compte, côté navigateur', () => {
     expect(await serveurDuCompte(fauxFetch(401, { erreur: 'code refusé' })).seConnecter('a@b.fr', '123456')).toBe('refuse')
   })
 
+  it("au changement d'adresse, lit le motif du serveur et non sa phrase", async () => {
+    const rendu = (corps: unknown) => serveurDuCompte(fauxFetch(401, corps)).changerDAdresse('a@b.fr', '123456')
+    // La phrase peut changer : le jeu ne dit pas « déconnecté » à un joueur qui s'est trompé de Code.
+    expect(await rendu({ erreur: 'ce code ne marche pas', motif: 'code-refuse' })).toBe('refuse')
+    expect(await rendu({ erreur: 'connexion expirée', motif: 'non-connecte' })).toBe('deconnecte')
+    expect(await rendu({ erreur: 'code refusé', motif: 'non-connecte' })).toBe('deconnecte')
+    // Une réponse d'avant, sans motif : l'ancienne phrase fait encore foi.
+    expect(await rendu({ erreur: 'code refusé' })).toBe('refuse')
+    expect(await rendu({ erreur: 'non connecté' })).toBe('deconnecte')
+  })
+
   it('dépose la Progression et relit celle du Compte ; un échange raté rend null', async () => {
     const repere = 'f'.repeat(32)
     const faire = fauxFetch(200, { repere, joker: 'gagne', progression: { ...PROGRESSION_VIDE, jokers: 1, carnet: ['pates', 12], intrus: true } })

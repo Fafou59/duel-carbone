@@ -45,12 +45,6 @@ export async function lireEffectifs(base: BaseD1, jour: string): Promise<Effecti
   return enEffectifs(results)
 }
 
-/** Ajoute un joueur dans la case de son score, puis relit les Effectifs du jour (une seule transaction). */
-export async function compterUnJoueur(base: BaseD1, jour: string, score: number): Promise<Effectifs> {
-  const [, lecture] = await base.batch<Ligne>([base.prepare(AJOUTER).bind(jour, score), base.prepare(LIRE).bind(jour)])
-  return enEffectifs(lecture.results)
-}
-
 // --- Le Taux d'erreur (table « reponses », migration 0002, ADR 0006) ---
 
 type LigneDePaire = { paire: string; reponses: number; fausses: number }

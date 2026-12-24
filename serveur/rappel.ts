@@ -22,6 +22,7 @@
 import { decalerJour, heureAParis, jourDeParis, numeroDuJour, secondesAvantMinuitAParis } from '../src/domaine/jour.ts'
 import { HEURE_DU_RAPPEL, JOURS_DE_CONSERVATION } from '../src/domaine/rappel.ts'
 import type { BaseD1 } from './base.ts'
+import { annonceDuJson, erreur, json, lireJsonOuNull } from './http.ts'
 import { depuisBase64Url, importerClePrivee, preparerEnvoi, type ClesVapid } from './web-push.ts'
 
 /** Le nombre d'abonnements d'un lot : 25 envois tiennent dans les 10 ms de calcul d'une exécution. */
@@ -52,14 +53,6 @@ export type Transport = (requete: Request) => Promise<Response>
 
 /** Un abonnement tel que la base le garde. */
 type Abonne = { adresse: string; cle: string; secret: string }
-
-const json = (statut: number, corps: unknown) =>
-  new Response(JSON.stringify(corps), {
-    status: statut,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-  })
-
-const erreur = (statut: number, message: string) => json(statut, { erreur: message })
 
 /** Un abonnement fait environ 400 caractères : au-delà, ce n'est pas le jeu qui écrit. */
 const TAILLE_MAX = 2000
@@ -108,17 +101,6 @@ export function lireAbonnement(brut: unknown): Abonne | null {
   if (!a || !estUneAdresseDePush(a.endpoint)) return null
   if (octets(a.keys?.p256dh) !== 65 || octets(a.keys?.auth) !== 16) return null
   return { adresse: a.endpoint, cle: a.keys!.p256dh as string, secret: a.keys!.auth as string }
-}
-
-async function lireJson(requete: Request): Promise<Record<string, unknown> | null> {
-  const texte = await requete.text()
-  if (texte.length > TAILLE_MAX) return null
-  try {
-    const brut: unknown = JSON.parse(texte)
-    return typeof brut === 'object' && brut !== null ? (brut as Record<string, unknown>) : null
-  } catch {
-    return null
-  }
 }
 
 // « ON CONFLICT … DO UPDATE » : un abonnement déjà connu garde sa ligne (et son numéro, qui sert aux lots) ; on
@@ -345,10 +327,10 @@ export async function traiterLeRappel(
   const ecriture = ['POST /api/rappel/abonnement', 'DELETE /api/rappel/abonnement', 'POST /api/rappel/essai']
   if (!ecriture.includes(route) || (route === 'POST /api/rappel/essai' && !essai)) return erreur(404, 'adresse inconnue')
   // Comme pour le Rang du jour : exiger du JSON empêche un formulaire d'un autre site d'écrire à la place du jeu.
-  if (!requete.headers.get('Content-Type')?.startsWith('application/json')) return erreur(415, 'JSON attendu')
+  if (!annonceDuJson(requete)) return erreur(415, 'JSON attendu')
   const { BASE: base } = env
   if (!base || !cles) return erreur(503, 'Rappel indisponible')
-  const corps = await lireJson(requete)
+  const corps = await lireJsonOuNull(requete, { tailleMax: TAILLE_MAX })
   if (!corps) return erreur(400, 'JSON illisible ou trop long')
 
   try {
