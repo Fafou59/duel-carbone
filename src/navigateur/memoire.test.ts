@@ -130,6 +130,7 @@ describe('Mémoire locale : robustesse', () => {
       carnetDeDepartFait: true,
       survie: { duels: ['steak-boeuf>avocat', 'c>d'], reponses: ['steak-boeuf'] },
       tourDesBoss: { 'moyen-difficile': ['c|d'] },
+      aLEcran: null,
     })
   })
 
@@ -236,13 +237,15 @@ describe('Mémoire locale : les Jokers de la Série', () => {
   const jouerTout = (memoire: ReturnType<typeof creerMemoire>, jours: string[]) =>
     jours.map((jour) => memoire.terminerPartieDuJour(jour, 7))
 
-  it('gagne un Joker au 7e jour, expliqué la première fois seulement', () => {
+  it("gagne un Joker au 7e jour, à expliquer tant que l'écran de fin ne l'a pas fait (issue 223)", () => {
     const memoire = creerMemoire(stockage())
     const fins = jouerTout(memoire, decembre(14))
     expect(fins[6]).toEqual({ joker: 'gagne', expliquer: true })
-    expect(fins[13]).toEqual({ joker: 'gagne', expliquer: false })
+    expect(fins[13]).toEqual({ joker: 'gagne', expliquer: true })
     expect(fins.filter((f) => f.joker !== null)).toHaveLength(2)
     expect(memoire.serie('2026-12-14')).toMatchObject({ actuelle: 14, jokers: 2 })
+    memoire.noterJokerExplique()
+    expect(jouerTout(memoire, decembre(21).slice(14)).at(-1)).toEqual({ joker: 'gagne', expliquer: false })
   })
 
   it('au maximum, un palier ne donne rien', () => {
@@ -679,6 +682,48 @@ describe('Mémoire locale : la Survie', () => {
     memoire.commencerSurvie('a>b')
     memoire.terminerSurvie(3)
     expect(memoire.recordSurvie()).toBeNull()
+  })
+})
+
+describe("Mémoire locale : la Partie à l'écran, pour la rouvrir (issue 223)", () => {
+  it('ne connaît aucune Partie au départ, puis retient celle à l\'écran, et l\'oublie quand le joueur la quitte', () => {
+    const s = stockage()
+    expect(creerMemoire(s).partieALEcran()).toBeNull()
+    creerMemoire(s).noterPartieALEcran({ mode: 'survie' })
+    expect(creerMemoire(s).partieALEcran()).toEqual({ mode: 'survie' })
+    creerMemoire(s).noterPartieALEcran(null)
+    expect(creerMemoire(s).partieALEcran()).toBeNull()
+  })
+
+  it("garde les Duels d'un Entraînement et ses réponses au fil du jeu, une par Duel au plus", () => {
+    const s = stockage()
+    const memoire = creerMemoire(s)
+    memoire.noterPartieALEcran({ mode: 'libre', duels: ['a>b', 'c>d'], reponses: [] })
+    memoire.enregistrerReponseLibre('a')
+    expect(creerMemoire(s).partieALEcran()).toEqual({ mode: 'libre', duels: ['a>b', 'c>d'], reponses: ['a'] })
+    memoire.enregistrerReponseLibre('d')
+    memoire.enregistrerReponseLibre('d')
+    expect(creerMemoire(s).partieALEcran()).toEqual({ mode: 'libre', duels: ['a>b', 'c>d'], reponses: ['a', 'd'] })
+  })
+
+  it("ne retient pas une réponse d'Entraînement si ce n'est pas lui qui est à l'écran", () => {
+    const memoire = creerMemoire(stockage())
+    memoire.noterPartieALEcran({ mode: 'jour' })
+    memoire.enregistrerReponseLibre('a')
+    expect(memoire.partieALEcran()).toEqual({ mode: 'jour' })
+  })
+
+  it.each([
+    ['un mode inconnu', { mode: 'autre' }],
+    ['un Entraînement sans Duels', { mode: 'libre', reponses: [] }],
+    ['plus de réponses que de Duels', { mode: 'libre', duels: ['a>b'], reponses: ['a', 'b'] }],
+    ['un simple texte', 'jour'],
+  ])('ignore une mémoire abîmée : %s', (_, aLEcran) => {
+    const s = stockage()
+    creerMemoire(s).enregistrerScore(5)
+    s.setItem(CLE_MEMOIRE, JSON.stringify({ ...JSON.parse(s.donnees.get(CLE_MEMOIRE)!), aLEcran }))
+    expect(creerMemoire(s).partieALEcran()).toBeNull()
+    expect(creerMemoire(s).meilleurScore()).toBe(5)
   })
 })
 

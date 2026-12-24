@@ -376,6 +376,9 @@ describe('Application : le Duel Carbone du jour', () => {
       fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
       fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
     }
+    // Quittée avec la croix : sinon, le jeu se rouvrirait directement dans la Partie (issue 223).
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter la partie' }))
+    await waitFor(() => expect(screen.queryByText('Duel 3/10')).not.toBeInTheDocument())
     avant.unmount()
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
     const bouton = await boutonDuJour()
@@ -848,7 +851,7 @@ describe('Application : le Rang du jour', () => {
     }
   })
 
-  it("n'envoie pas une Partie du jour finie après minuit : ce n'est plus le Duel du jour", async () => {
+  it("n'envoie pas une Partie du jour finie trop tard, un autre jour : ce n'est plus le Duel du jour", async () => {
     const serveur = fauxServeur(null)
     const memoire = creerMemoire(stockage())
     const { rerender } = render(<App memoire={memoire} aujourdhui={JOUR} serveur={serveur} />)
@@ -951,13 +954,15 @@ describe('Application : la Survie', () => {
     expect(creerMemoire(s).survieEnCours()?.duels).toHaveLength(1)
   })
 
-  it('reprend au même Duel après un rechargement : recharger ne fait pas changer de Duel', () => {
+  it('reprend au même Duel après avoir quitté puis rechargé : recharger ne fait pas changer de Duel', async () => {
     const s = stockage()
     const premier = render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
     fireEvent.click(screen.getByRole('button', { name: 'Lancer une Survie' }))
     repondre(s, true)
     fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
     const garde = duelEnCours(s)
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter la Survie' }))
+    expect(await screen.findByRole('button', { name: 'Reprendre ma Survie' })).toBeInTheDocument()
     premier.unmount()
     render(<App memoire={creerMemoire(s)} aujourdhui="2026-11-20" />)
     fireEvent.click(screen.getByRole('button', { name: 'Reprendre ma Survie' }))

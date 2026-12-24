@@ -8,10 +8,9 @@ import { GESTES_CALCULES } from '../donnees/index.ts'
 import { moinsEmetteur, plusEmetteur } from '../domaine/duel.ts'
 import { cleDePaire, genererPartie } from '../domaine/generateur.ts'
 import { hasardReproductible } from '../domaine/hasard.ts'
+import { decalerJour } from '../domaine/jour.ts'
 import App from '../App.tsx'
 import { EcranPartie } from '../ecrans/EcranPartie.tsx'
-import { EcranFin } from '../ecrans/EcranFin.tsx'
-import { lignesDuRecapitulatif } from '../domaine/recapitulatif.ts'
 import { CLE_MEMOIRE, creerMemoire, type Stockage } from './memoire.ts'
 import { retenirProvenance } from './mesure.ts'
 import { partager, partagerLeLien } from './partager.ts'
@@ -62,11 +61,13 @@ describe("La mesure d'audience d'une Partie", () => {
     expect(recus()).toEqual(['partie_lancee/libre'])
   })
 
-  it("compte la Partie terminée, avec sa durée en tranche, à l'écran de fin", () => {
+  it("compte la Partie terminée dès la dixième réponse, puis sa durée en tranche à l'écran de fin (issue 223)", () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     jouerDuels(0, 9)
+    fireEvent.click(screen.getByRole('button', { name: contenant(plusEmetteur(DUELS[9]).titre) }))
+    expect(recus()).toEqual(['partie_lancee/libre', 'partie_terminee/libre'])
     vi.setSystemTime(minutes(3))
-    jouerDuel(9)
+    fireEvent.click(screen.getByRole('button', { name: 'Voir mon score' }))
     expect(recus()).toEqual(['partie_lancee/libre', 'partie_terminee/libre', 'duree_partie/libre/3m00-3m30'])
   })
 
@@ -125,6 +126,11 @@ describe("La mesure d'audience d'une Partie", () => {
     render(<EcranPartie mode="jour" serie={5} duels={DUELS} reponsesInitiales={dejaDonnees} onRejouer={() => {}} />)
     jouerDuels(4, 10)
     expect(recus()).toEqual(['partie_terminee/jour'])
+  })
+
+  it("ne recompte pas le lancement d'une Partie rouverte avant sa première réponse (issue 223)", () => {
+    render(<EcranPartie mode="jour" serie={5} duels={DUELS} reprise onRejouer={() => {}} />)
+    expect(recus()).toEqual([])
   })
 
   it("n'envoie rien quand on revoit une Partie du jour déjà terminée", () => {
@@ -257,25 +263,40 @@ describe("La mesure d'audience depuis l'accueil", () => {
   })
 })
 
-describe("La mesure d'audience des Jokers à l'écran de fin", () => {
-  const lignes = lignesDuRecapitulatif(
-    DUELS,
-    DUELS.map((duel) => plusEmetteur(duel).id),
-  )
-  const fin = (joker?: { palier: 'gagne' | 'maximum'; expliquer: boolean }) => (
-    <EcranFin lignes={lignes} score={10} total={10} onRejouer={() => {}} partieDuJour={{ numero: 12, serie: 7, joker }} />
-  )
+describe("La mesure d'audience des Jokers gagnés", () => {
+  // L'accueil attend le calendrier (chargé à part) : on garde la vraie horloge pour l'attendre.
+  beforeEach(() => vi.useRealTimers())
 
-  it("compte un Joker gagné, une seule fois même si l'écran se redessine", () => {
-    const { rerender } = render(fin({ palier: 'gagne', expliquer: true }))
-    rerender(fin({ palier: 'gagne', expliquer: true }))
-    expect(recus()).toEqual(['joker/gagne'])
+  /** Joue le Duel du jour du 20/11 jusqu'à sa dixième réponse, après `jours` jours de série. */
+  const jouerApres = async (jours: number) => {
+    const memoire = creerMemoire(stockage())
+    for (let i = jours; i >= 1; i--) memoire.terminerPartieDuJour(decalerJour('2026-11-20', -i), 6)
+    render(<App memoire={memoire} aujourdhui="2026-11-20" />)
+    const bouton = await screen.findByRole('button', { name: /Duel du jour n° 7/ })
+    await waitFor(() => expect(bouton).toBeEnabled())
+    fireEvent.click(bouton)
+    for (let i = 0; i < 10; i++) {
+      if (i > 0) fireEvent.click(screen.getByRole('button', { name: 'Duel suivant →' }))
+      const auDuel = screen.queryByRole('button', { name: 'Au duel !' })
+      if (auDuel) fireEvent.click(auDuel)
+      fireEvent.click(within(screen.getByRole('region', { name: 'Lequel émet le plus ?' })).getAllByRole('button')[0])
+    }
+  }
+  const jokersGagnes = () => recus().filter((evenement) => evenement === 'joker/gagne')
+
+  it("compte un Joker gagné dès la dixième réponse, une seule fois, écran de fin compris (issue 223)", async () => {
+    await jouerApres(6)
+    expect(jokersGagnes()).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Voir mon score' }))
+    expect(screen.getByText('Tu gagnes un joker !')).toBeInTheDocument()
+    expect(jokersGagnes()).toHaveLength(1)
   })
 
-  it('ne compte rien au palier quand le joueur a déjà le maximum de Jokers, ni hors palier', () => {
-    render(fin({ palier: 'maximum', expliquer: false }))
-    render(fin())
-    expect(recus()).toEqual([])
+  it('ne compte rien au palier quand le joueur a déjà le maximum de Jokers', async () => {
+    await jouerApres(27)
+    fireEvent.click(screen.getByRole('button', { name: 'Voir mon score' }))
+    expect(screen.getByText(/Tu as déjà 3 jokers/)).toBeInTheDocument()
+    expect(jokersGagnes()).toEqual([])
   })
 })
 

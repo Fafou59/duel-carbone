@@ -78,14 +78,36 @@ describe('le serveur du Rang du jour', () => {
     // Hier, ou demain : refusé.
     expect((await envoyer({ numero: NUMERO - 1, choix: choixPour(5) }, base)).status).toBe(409)
     expect((await envoyer({ numero: NUMERO + 1, choix: choixPour(5) }, base)).status).toBe(409)
-    // À 0 h 30 à Paris, le 23 (23 h 30 en temps universel, le 22), le Duel n° 9 est celui d'hier.
-    const apresMinuit = new Request(URL_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ numero: NUMERO, choix: choixPour(5) }),
-    })
-    expect((await traiterRequete(apresMinuit, { BASE: base }, new Date('2026-11-22T23:30:00Z'))).status).toBe(409)
     expect(base.sqlite.prepare('SELECT * FROM effectifs').all()).toEqual([])
+  })
+
+  describe("un Duel du jour fini après minuit (issue 223)", () => {
+    const envoyerLe = (instant: string, numero = NUMERO) =>
+      traiterRequete(
+        new Request(URL_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ numero, choix: choixPour(5) }),
+        }),
+        { BASE: base },
+        new Date(instant),
+      )
+
+    it("jusqu'à 1 h, heure de Paris : compte dans le Rang de la veille, pas dans celui du nouveau jour", async () => {
+      // 0 h 30 à Paris, le 23 : le Duel n° 9 est celui d'hier.
+      const reponse = await envoyerLe('2026-11-22T23:30:00Z')
+      expect(reponse.status).toBe(200)
+      expect(await reponse.json()).toMatchObject({ numero: NUMERO, effectifs: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0] })
+      expect(base.sqlite.prepare('SELECT * FROM effectifs').all()).toEqual([{ jour: JOUR, score: 5, joueurs: 1 }])
+      const nouveauJour = await (await lire(base, new Date('2026-11-22T23:31:00Z'))).json()
+      expect(nouveauJour).toEqual({ numero: NUMERO + 1, effectifs: Array(11).fill(0) })
+    })
+
+    it("à partir de 1 h, ou pour l'avant-veille : refusé", async () => {
+      expect((await envoyerLe('2026-11-23T00:00:00Z')).status).toBe(409)
+      expect((await envoyerLe('2026-11-22T23:30:00Z', NUMERO - 1)).status).toBe(409)
+      expect(base.sqlite.prepare('SELECT * FROM effectifs').all()).toEqual([])
+    })
   })
 
   it('refuse des choix qui ne correspondent pas aux Duels du jour', async () => {

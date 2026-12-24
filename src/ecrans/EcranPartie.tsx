@@ -24,10 +24,17 @@ type Props = {
   onRejouer: () => void
   /** Le record d'avant cette Partie, affiché à la fin. */
   ancienRecord?: number | null
-  /** Appelé une fois, à la fin de la Partie, avec le score et les Gestes choisis, dans l'ordre (pour l'enregistrer). */
+  /**
+   * Appelé une fois, dès la dixième réponse, avec le score et les Gestes choisis, dans l'ordre : la Partie est terminée,
+   * c'est là qu'on l'enregistre. Le joueur peut fermer le jeu sans toucher « Voir mon score » (issue 223).
+   */
   onTerminee?: (score: number, choix: string[]) => void
-  /** Les réponses déjà données d'une Partie interrompue (Partie du jour) : on reprend au Duel suivant. */
+  /** Appelé une fois, quand l'écran de fin s'affiche (« Voir mon score »), toujours après `onTerminee`. */
+  onEcranDeFin?: () => void
+  /** Les réponses déjà données d'une Partie interrompue : on reprend au Duel suivant. */
   reponsesInitiales?: string[]
+  /** Une Partie déjà commencée, même sans réponse : son lancement a déjà été compté (mesure d'audience). */
+  reprise?: boolean
   /**
    * Appelé à chaque nouvelle réponse, pour la retenir aussitôt (et pouvoir reprendre la Partie), avec le Duel qu'elle
    * vient de révéler (ses deux Gestes sont alors découverts : le Carnet).
@@ -47,7 +54,9 @@ export function EcranPartie({
   onRejouer: relancer,
   ancienRecord = null,
   onTerminee,
+  onEcranDeFin,
   reponsesInitiales = [],
+  reprise = reponsesInitiales.length > 0,
   onReponse,
   fin,
   tauxDErreur,
@@ -60,7 +69,8 @@ export function EcranPartie({
 
   // Mesure d'audience (navigateur/mesure.ts) : Partie lancée (et la série, pour le Duel du jour), terminée,
   // sa durée, et « Rejouer ».
-  useMesureDePartie({ mode, reprise: reponsesInitiales.length > 0, terminee: etat.phase === 'fin', serie, jokersUtilises })
+  const terminee = etat.reponses.length === duels.length
+  useMesureDePartie({ mode, reprise, terminee, ecranDeFin: etat.phase === 'fin', serie, jokersUtilises })
   const onRejouer = () => {
     mesurer(`rejouer/${mode}`)
     relancer()
@@ -82,14 +92,23 @@ export function EcranPartie({
     preload(iconeDe(suivant.b.id), { as: 'image' })
   }
 
-  // Fin de Partie : on prévient l'application (qui enregistre le score), une seule fois.
+  // La dixième réponse termine la Partie : on prévient l'application (qui enregistre le score), une seule fois, après
+  // lui avoir signalé la réponse elle-même (juste au-dessus : React joue les effets dans l'ordre où ils sont écrits).
   // La référence évite de prévenir à nouveau si l'application nous redonne une autre fonction.
   const prevenue = useRef(false)
   useEffect(() => {
-    if (etat.phase !== 'fin' || prevenue.current) return
+    if (!terminee || prevenue.current) return
     prevenue.current = true
     onTerminee?.(score(etat), etat.reponses.map((r) => r.idChoisi))
-  }, [etat, onTerminee])
+  }, [etat, terminee, onTerminee])
+
+  // Puis l'écran de fin, une seule fois aussi.
+  const finAffichee = useRef(false)
+  useEffect(() => {
+    if (etat.phase !== 'fin' || finAffichee.current) return
+    finAffichee.current = true
+    onEcranDeFin?.()
+  }, [etat.phase, onEcranDeFin])
 
   // À chaque nouveau Duel (et à la fin), on remonte en haut de page et on place le focus
   // sur la position (« Duel 3/10 »), pour que clavier et lecteur d'écran repartent du bon endroit.

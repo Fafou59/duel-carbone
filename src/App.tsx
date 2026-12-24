@@ -9,9 +9,9 @@ import { codesDuCalendrier, duelsDepuisCodes, pairesDesDerniersJours, partieDuJo
 import { choisirConseil, conseilAffiche, valeursDe } from './domaine/conseils.ts'
 import { estBonChoix } from './domaine/duel.ts'
 import { cleDePaire, genererPartie } from './domaine/generateur.ts'
-import { decalerJour, jourDeParis, numeroDuJour, secondesAvantMinuitAParis } from './domaine/jour.ts'
+import { decalerJour, jourDeParis, numeroDuJour, peutSeFinir, secondesAvantMinuitAParis } from './domaine/jour.ts'
 import { NOMBRE_DE_DUELS, type DuelDePartie } from './domaine/partie.ts'
-import { rangDuJour, type Effectifs } from './domaine/rang-du-jour.ts'
+import { rangDuJour, scoreDesChoix, type Effectifs } from './domaine/rang-du-jour.ts'
 import type { LigneRecapitulatif } from './domaine/recapitulatif.ts'
 import { cleDuDuel, tauxDErreur, type ComptesDesPaires } from './domaine/taux-d-erreur.ts'
 import { codeDuDuel, duelsDeSurvieDepuisCodes, envoiDeSurvie, tirerDuelDeSurvie, type DuelDeSurvie } from './domaine/survie.ts'
@@ -26,8 +26,8 @@ import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
 import { EcranSurvie } from './ecrans/survie/EcranSurvie.tsx'
 import { ADRESSES, CHANGEMENT_D_ADRESSE, pageActuelle, useLiensSansRechargement, usePage } from './navigateur/adresse.ts'
-import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
-import { compterPlantage, mesurer, scoreDeSurvieMesure } from './navigateur/mesure.ts'
+import { creerMemoire, type FinDuJour, type Memoire } from './navigateur/memoire.ts'
+import { arriveParLeRappel, compterPlantage, mesurer, scoreDeSurvieMesure } from './navigateur/mesure.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
 import { ecranALaDemande } from './navigateur/ecran-a-la-demande.ts'
 import { appliquerNouvelleVersion, useNouvelleVersion } from './navigateur/mise-a-jour.ts'
@@ -75,13 +75,70 @@ const VALEURS = valeursDe(INSTANTANE)
 /**
  * Ce qui est affiché à la place de l'accueil : une Partie libre, la Partie du jour ou une Survie. Pour la Partie du
  * jour, `serie` est la série en la comptant, et `jokersUtilises` le nombre de jours manqués que des Jokers protègent :
- * tous deux figés au lancement (mesure d'audience). Pour la Survie, ses Duels déjà tirés, ses réponses déjà données
+ * tous deux figés au lancement (mesure d'audience). `reprise` : elle avait déjà commencé, son lancement est déjà compté.
+ * `reponses` : celles déjà données, avant qu'on la reprenne. Pour la Survie, ses Duels déjà tirés, ses réponses déjà données
  * (une Survie reprise) et le record d'avant elle.
  */
 type Partie =
-  | { mode: 'libre'; duels: DuelDePartie[] }
-  | { mode: 'jour'; jour: string; duels: DuelDePartie[]; reponses: string[]; serie: number; jokersUtilises: number }
+  | { mode: 'libre'; duels: DuelDePartie[]; reponses: string[]; reprise: boolean }
+  | { mode: 'jour'; jour: string; duels: DuelDePartie[]; reponses: string[]; reprise: boolean; serie: number; jokersUtilises: number }
   | { mode: 'survie'; duels: DuelDeSurvie[]; reponses: string[]; record: number | null }
+
+/** Des Duels tels que la mémoire les garde (« idA>idB »). */
+const codesDes = (duels: DuelDePartie[]) => duels.map((duel) => `${duel.a.id}>${duel.b.id}`)
+
+/** Le Duel du jour de ce jour-là peut-il encore se finir ? (Dans les tests, un jour fourni n'a pas d'heure.) */
+const encoreJouable = (jour: string, jourFourni?: string) => (jourFourni ? jour === jourFourni : peutSeFinir(jour, new Date()))
+
+/**
+ * La Partie que le joueur avait à l'écran la dernière fois, s'il ne l'a ni finie ni quittée (issue 223) : son téléphone
+ * a pu fermer la page en arrière-plan sans qu'il le sache, et il doit la retrouver où il en était. Un Duel du jour se
+ * rouvre jusqu'à 1 h du matin le lendemain ; un Entraînement ou une Survie, sans limite. null : l'accueil, comme pour
+ * qui vient de toucher le Rappel du matin, ou si un Geste a quitté le catalogue depuis.
+ */
+function partieARouvrir(memoire: Memoire, jourFourni?: string): Partie | null {
+  const aLEcran = memoire.partieALEcran()
+  if (!aLEcran || arriveParLeRappel()) return null
+  try {
+    if (aLEcran.mode === 'libre') {
+      const { duels, reponses } = aLEcran
+      if (duels.length !== NOMBRE_DE_DUELS || reponses.length === duels.length) return null
+      return { mode: 'libre', duels: duelsDepuisCodes(duels, GESTES_CALCULES, DUELS_THEMATIQUES), reponses, reprise: true }
+    }
+    if (aLEcran.mode === 'survie') {
+      const survie = memoire.survieEnCours()
+      if (!survie) return null
+      const duels = duelsDeSurvieDepuisCodes(survie.duels, GESTES_CALCULES, DUELS_THEMATIQUES)
+      return { mode: 'survie', duels, reponses: survie.reponses, record: memoire.recordSurvie() }
+    }
+    const duJour = memoire.dernierePartieDuJour()
+    if (!duJour?.duels || duJour.score !== null || duJour.reponses.length >= NOMBRE_DE_DUELS) return null
+    if (!encoreJouable(duJour.jour, jourFourni)) return null
+    const duels = duelsDepuisCodes(duJour.duels, GESTES_CALCULES, DUELS_THEMATIQUES)
+    // La série et les Jokers ne servent qu'à compter le lancement, qui l'a déjà été.
+    return { mode: 'jour', jour: duJour.jour, duels, reponses: duJour.reponses, reprise: true, serie: 1, jokersUtilises: 0 }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Une Partie du jour passée qui a ses dix réponses, mais pas de score, était terminée : on l'enregistre au lancement,
+ * pour son jour à elle (issue 223), sans Rang du jour. Avant toute synchronisation : si un autre appareil du Compte a
+ * dépensé un Joker pour ce jour-là, la fusion le rend (domaine/progression.ts). Rend le Joker gagné, s'il y en a un, ou
+ * null s'il n'y avait rien à enregistrer.
+ */
+function enregistrerLaPartiePassee(memoire: Memoire, jourFourni?: string): FinDuJour | null {
+  const passee = memoire.dernierePartieDuJour()
+  if (!passee?.duels || passee.score !== null || passee.jour >= (jourFourni ?? jourDeParis(new Date()))) return null
+  try {
+    const score = scoreDesChoix(duelsDepuisCodes(passee.duels, GESTES_CALCULES, DUELS_THEMATIQUES), passee.reponses)
+    return score === null ? null : memoire.terminerPartieDuJour(passee.jour, score)
+  } catch {
+    // Un Geste retiré du catalogue depuis : son score ne se calcule plus.
+    return null
+  }
+}
 
 /**
  * L'entrée de l'historique ajoutée au lancement d'une Partie : le bouton « Retour » du téléphone ramène alors à
@@ -102,14 +159,19 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // Les derniers Effectifs reçus du serveur du Rang du jour, et le jour auquel ils se rapportent.
   // `score` : présent quand ils répondent à l'envoi du score (le joueur y est donc compté, même sans mémoire locale).
   const [effectifs, setEffectifs] = useState<{ jour: string; effectifs: Effectifs; score?: number } | null>(null)
-  // null : on est sur l'accueil ; sinon, la Partie en cours.
-  const [partie, setPartie] = useState<Partie | null>(null)
+  // Avant tout le reste : la Partie du jour passée, terminée mais pas encore enregistrée (null : il n'y en a pas).
+  const [rattrapee] = useState(() => enregistrerLaPartiePassee(memoire, jourFourni))
+  // null : on est sur l'accueil ; sinon, la Partie en cours. À l'ouverture du jeu, celle que le joueur avait à l'écran.
+  const [partie, setPartie] = useState<Partie | null>(() => partieARouvrir(memoire, jourFourni))
   // Numéro de Partie : change à chaque nouvelle Partie, pour repartir d'un écran neuf.
   const [numero, setNumero] = useState(0)
   // Les comptes des paires de la Partie en cours (Taux d'erreur, ADR 0006), et le numéro de cette Partie.
   const [comptes, setComptes] = useState<{ numero: number; paires: ComptesDesPaires } | null>(null)
-  // Le numéro de la dernière Partie terminée : son écran de fin est affiché, ses Duels sont joués.
+  // Le numéro de la dernière Partie terminée (dixième réponse, ou première erreur d'une Survie) : elle est enregistrée,
+  // même si le joueur lit encore le dernier verdict (issue 223).
   const [partieTerminee, setPartieTerminee] = useState<number | null>(null)
+  // Le numéro de la dernière Partie dont l'écran de fin est affiché (« Voir mon score »).
+  const [ecranDeFin, setEcranDeFin] = useState<number | null>(null)
   // Le Joker du palier, à la première fin du Duel du jour (gagné, ou rien car déjà au maximum), et le numéro de cette
   // Partie : on ne l'annonce qu'une fois, pas quand le joueur revoit son Récapitulatif.
   const [jokerDeFin, setJokerDeFin] = useState<{ numero: number; palier: 'gagne' | 'maximum'; expliquer: boolean } | null>(
@@ -117,7 +179,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   )
   // Le record actuel de la Partie libre (affiché sur l'accueil), et celui d'avant la Partie en cours.
   const [record, setRecord] = useState(() => memoire.meilleurScore())
-  const [ancienRecord, setAncienRecord] = useState<number | null>(null)
+  const [ancienRecord, setAncienRecord] = useState(() => memoire.meilleurScore())
   // Le record de Survie (affiché sur l'accueil), relu à la fin de chaque Survie.
   const [recordSurvie, setRecordSurvie] = useState(() => memoire.recordSurvie())
   // Le calendrier des Parties du jour, chargé à part (null tant qu'il arrive).
@@ -144,30 +206,59 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   useEffect(() => {
     const relire = () => {
       if (document.visibilityState !== 'visible') return
-      const jour = jourDeParis(new Date())
-      setJourCourant(jour)
-      // De retour sur l'onglet un autre jour (resté ouvert depuis la veille, ou la semaine dernière) : le Duel du jour
-      // affiché n'est plus celui d'aujourd'hui, on revient à l'accueil, qui propose le nouveau. Pas à minuit pile :
-      // le joueur en pleine Partie peut la finir (elle compte alors pour son jour).
-      setPartie((affichee) => (affichee?.mode === 'jour' && affichee.jour !== jour ? null : affichee))
+      setJourCourant(jourDeParis(new Date()))
+      // De retour sur l'onglet un autre jour (resté ouvert depuis la veille, ou la semaine dernière) : un Duel du jour
+      // commencé avant minuit se finit jusqu'à 1 h du matin, et compte pour son jour (issue 223). Passé cette heure, on
+      // revient à l'accueil, qui propose le nouveau. Seulement au retour : un joueur resté à l'écran n'est jamais coupé.
+      setPartie((affichee) => (affichee?.mode === 'jour' && !encoreJouable(affichee.jour, jourFourni) ? null : affichee))
     }
     document.addEventListener('visibilitychange', relire)
-    // Une seconde après minuit, par prudence (une minuterie peut partir un peu en avance).
-    const aMinuit = setTimeout(() => setJourCourant(jourDeParis(new Date())), (secondesAvantMinuitAParis(new Date()) + 1) * 1000)
+    // Une seconde après minuit, par prudence (une minuterie peut partir un peu en avance) ; et si elle part quand même
+    // trop tôt, elle se relance, pour ne pas garder le jour de la veille.
+    let aMinuit: ReturnType<typeof setTimeout>
+    const attendreMinuit = () => {
+      aMinuit = setTimeout(
+        () => {
+          setJourCourant(jourDeParis(new Date()))
+          attendreMinuit()
+        },
+        (secondesAvantMinuitAParis(new Date()) + 1) * 1000,
+      )
+    }
+    attendreMinuit()
     return () => {
       document.removeEventListener('visibilitychange', relire)
       clearTimeout(aMinuit)
     }
-  }, [jourCourant])
+  }, [jourCourant, jourFourni])
+
+  // La Partie à l'écran, retenue pour y revenir si le jeu est fermé avant sa fin, et oubliée dès qu'elle est terminée
+  // ou que le joueur revient à l'accueil. Les réponses de l'Entraînement s'y ajoutent au fil du jeu.
+  const terminee = partieTerminee === numero
+  useEffect(() => {
+    if (!partie || terminee) memoire.noterPartieALEcran(null)
+    else if (partie.mode === 'libre') {
+      memoire.noterPartieALEcran({ mode: 'libre', duels: codesDes(partie.duels), reponses: partie.reponses })
+    } else memoire.noterPartieALEcran({ mode: partie.mode })
+  }, [memoire, partie, terminee])
+
+  // Une Partie passée enregistrée à l'instant se compte maintenant, une seule fois (mesure d'audience).
+  const rattrapageCompte = useRef(false)
+  useEffect(() => {
+    if (!rattrapee || rattrapageCompte.current) return
+    rattrapageCompte.current = true
+    mesurer('partie_terminee/jour')
+    if (rattrapee.joker === 'gagne') mesurer('joker/gagne')
+  }, [rattrapee])
 
   // --- La synchronisation de la Progression (joueur connecté à son Compte, ADR 0009) ---
   // Au lancement du jeu, au retour sur l'onglet ou du réseau, au lancement du Duel du jour et à la fin de chaque Partie.
   // Toujours en arrière-plan : le jeu n'attend jamais la réponse, et un échange raté repart la fois suivante.
 
   // Ce qui est affiché au moment où une réponse arrive (elle peut arriver bien après le départ de l'échange).
-  const affiche = useRef({ compte, partie, finie: partieTerminee === numero })
+  const affiche = useRef({ compte, partie, finie: terminee })
   useEffect(() => {
-    affiche.current = { compte, partie, finie: partieTerminee === numero }
+    affiche.current = { compte, partie, finie: terminee }
   })
 
   /** La Progression de l'appareil vient de changer sans que le joueur ait joué : on relit tout ce qui en dépend. */
@@ -373,8 +464,13 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // qui ajoute une entrée sans marque) : la Partie reste en place. D'où la marque de l'entrée qu'on vient de quitter.
   const surLaPartieAvant = useRef(false)
   useEffect(() => {
-    // Un rechargement en pleine Partie garde l'entrée de l'historique, mais pas la Partie : on efface la marque.
-    if (surLEntreeDePartie()) window.history.replaceState(null, '')
+    // À l'ouverture du jeu. Une Partie rouverte (issue 223) a besoin de son entrée : un rechargement l'a gardée, un
+    // nouvel onglet non. Sans Partie rouverte, une entrée gardée par un rechargement ne mène plus à rien : on efface
+    // sa marque.
+    if (affiche.current.partie && pageActuelle() === 'jeu') {
+      if (!surLEntreeDePartie()) window.history.pushState({ [ENTREE_DE_PARTIE]: true }, '')
+      surLaPartieAvant.current = true
+    } else if (surLEntreeDePartie()) window.history.replaceState(null, '')
     const auRetour = () => {
       const quitteLaPartie = surLaPartieAvant.current && !surLEntreeDePartie()
       surLaPartieAvant.current = surLEntreeDePartie()
@@ -431,7 +527,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     memoire.enregistrerPartie(duels.map((duel) => cleDePaire(duel.a.id, duel.b.id)))
     setAncienRecord(memoire.meilleurScore())
     entrerDansLaPartie()
-    setPartie({ mode: 'libre', duels })
+    setPartie({ mode: 'libre', duels, reponses: [], reprise: false })
     setNumero((n) => n + 1)
   }
 
@@ -455,13 +551,14 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     const duels = duelsDuJour()
     // Terminé sur un autre appareil, mais sans ses réponses (cas rare) : rien à revoir, et surtout rien à rejouer.
     if (!duels || (duJour?.score != null && duJour.reponses.length < duels.length)) return
-    memoire.commencerPartieDuJour(aujourdhui, duels.map((duel) => `${duel.a.id}>${duel.b.id}`))
+    memoire.commencerPartieDuJour(aujourdhui, codesDes(duels))
     entrerDansLaPartie()
     setPartie({
       mode: 'jour',
       jour: aujourdhui,
       duels,
       reponses: duJour?.reponses ?? [],
+      reprise: duJour !== null,
       serie: serie.actuelle + 1,
       jokersUtilises: serie.joursProteges.length,
     })
@@ -543,6 +640,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     }
     if (bonne) return
     memoire.terminerSurvie(score)
+    setPartieTerminee(numero)
     setRecordSurvie(memoire.recordSurvie())
     void synchroniser()
     mesurer(`survie/terminee/${scoreDeSurvieMesure(score)}`)
@@ -586,12 +684,12 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   // La frise d'icônes qui défile : seulement sur l'écran de fin et dans les pages à lire (En savoir plus, Mentions légales).
   // Ni sur l'accueil (la vitrine y défile déjà : les deux ensemble, c'était chargé), ni pendant les Duels
   // (elle détournait l'attention des cartes).
-  const afficherFrise = enLecture || (partie !== null && partieTerminee === numero)
+  const afficherFrise = enLecture || (partie !== null && ecranDeFin === numero)
   // En pleine Partie, sur le jeu : ni sur l'accueil, ni sur l'écran de fin, ni pendant une lecture.
-  const enDuel = partie !== null && partieTerminee !== numero && !horsDuJeu
+  const enDuel = partie !== null && ecranDeFin !== numero && !horsDuJeu
   // Pour les écrans chargés à part (barrières d'erreur) : recharger la page seulement quand le joueur n'a rien à perdre,
   // comme pour une nouvelle version. L'écran de fin compte comme une Partie : il disparaîtrait aussi.
-  const siLEcranManque = { page, retour: true, partieEnCours: partie !== null && partieTerminee !== numero, peutRecharger: !partie && !tutoriel }
+  const siLEcranManque = { page, retour: true, partieEnCours: partie !== null && ecranDeFin !== numero, peutRecharger: !partie && !tutoriel }
 
   const revenirALAccueil = () => {
     setPartie(null)
@@ -602,7 +700,22 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const terminerPartieLibre = (score: number) => {
     memoire.enregistrerScore(score)
     setRecord(memoire.meilleurScore())
+    setPartieTerminee(numero)
     void synchroniser()
+  }
+
+  /**
+   * L'écran de fin du Duel du jour, la première fois (pas quand on revoit son résultat). Deux choses l'ont attendu, alors
+   * que tout le reste s'enregistre dès la dixième réponse : la demande de ne pas effacer la mémoire du jeu (#160), car
+   * Firefox ouvre une fenêtre qui couvrirait le dernier verdict (jamais au lancement non plus ; le jeu ne change pas,
+   * quelle que soit la réponse) ; et l'explication du premier Joker, notée comme vue seulement maintenant qu'elle l'est.
+   */
+  const premiereFin = useRef<{ numero: number; expliquer: boolean } | null>(null)
+  const afficherLaFinDuJour = () => {
+    setEcranDeFin(numero)
+    if (premiereFin.current?.numero !== numero) return
+    void demanderMemoireDurable()
+    if (premiereFin.current.expliquer) memoire.noterJokerExplique()
   }
 
   return (
@@ -707,18 +820,23 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
               <EcranPartie
                 key={numero}
                 duels={partie.duels}
+                reponsesInitiales={partie.reponses}
+                reprise={partie.reprise}
                 ancienRecord={ancienRecord}
-                onReponse={(_, duel) => decouvrirLeDuel(duel)}
+                onReponse={(idChoisi, duel) => {
+                  memoire.enregistrerReponseLibre(idChoisi)
+                  decouvrirLeDuel(duel)
+                }}
                 onTerminee={(score, choix) => {
                   terminerPartieLibre(score)
-                  setPartieTerminee(numero)
                   // Les 10 Duels et les choix partent au serveur, une seule fois, pour le Taux d'erreur de leurs paires
                   // (issue 122, étape 2). Rien n'est envoyé pour le Rang du jour. S'il ne répond pas, rien ne s'affiche.
                   const numeroDeLaPartie = numero
-                  serveur.envoyerReponses(partie.duels.map((d) => `${d.a.id}>${d.b.id}`), choix).then((paires) => {
+                  serveur.envoyerReponses(codesDes(partie.duels), choix).then((paires) => {
                     if (paires) ajouterComptes(numeroDeLaPartie, paires)
                   })
                 }}
+                onEcranDeFin={() => setEcranDeFin(numero)}
                 onRejouer={lancerPartie}
                 tauxDErreur={tauxDe}
                 // Le Duel du jour, proposé en premier à la fin s'il reste à jouer (une fois le calendrier arrivé).
@@ -743,23 +861,23 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 jokersUtilises={partie.jokersUtilises}
                 duels={partie.duels}
                 reponsesInitiales={partie.reponses}
+                reprise={partie.reprise}
                 onReponse={(idChoisi, duel) => {
                   memoire.enregistrerReponseDuJour(partie.jour, idChoisi)
                   decouvrirLeDuel(duel)
                 }}
                 onTerminee={(score, choix) => {
-                  // La première fin de la Partie du jour (pas quand on la revoit), et le jour même : le score part au
-                  // serveur du Rang du jour, une seule fois, sans nouvel essai. S'il ne répond pas, rien ne s'affiche.
-                  const premiereFin = memoire.partieDuJour(partie.jour)?.score == null
-                  const { joker, expliquer } = memoire.terminerPartieDuJour(partie.jour, score)
-                  if (premiereFin && joker) setJokerDeFin({ numero, palier: joker, expliquer })
-                  setActualisation((n) => n + 1)
                   setPartieTerminee(numero)
-                  // La série vient d'avancer : on demande au navigateur de ne pas effacer la mémoire du jeu (#160).
-                  // Jamais au lancement (Firefox ouvre une fenêtre) ; le jeu ne change pas, quelle que soit la réponse.
-                  if (premiereFin) void demanderMemoireDurable()
-                  if (!premiereFin) return
-                  if (partie.jour !== aujourdhui) return void synchroniser()
+                  // Seulement la première fin, pas quand on revoit son résultat.
+                  if (memoire.partieDuJour(partie.jour)?.score != null) return
+                  const { joker, expliquer } = memoire.terminerPartieDuJour(partie.jour, score)
+                  premiereFin.current = { numero, expliquer }
+                  if (joker) setJokerDeFin({ numero, palier: joker, expliquer })
+                  if (joker === 'gagne') mesurer('joker/gagne')
+                  setActualisation((n) => n + 1)
+                  // Le score part au serveur du Rang du jour, une seule fois, sans nouvel essai : le jour même, ou
+                  // jusqu'à 1 h du matin le lendemain. S'il ne répond pas, rien ne s'affiche.
+                  if (!encoreJouable(partie.jour, jourFourni)) return void synchroniser()
                   const numeroDeLaPartie = numero
                   serveur.envoyer(numeroDuJour(partie.jour), choix).then((recus) => {
                     if (!recus) return void synchroniser()
@@ -773,11 +891,13 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                     if (paires) ajouterComptes(numeroDeLaPartie, paires)
                   })
                 }}
+                onEcranDeFin={afficherLaFinDuJour}
                 onRejouer={lancerPartie}
                 tauxDErreur={tauxDe}
                 fin={{
                   partieDuJour: {
                     numero: numeroDuJour(partie.jour),
+                    passe: partie.jour !== aujourdhui,
                     serie: serie.actuelle,
                     jokers: serie.jokers,
                     rang: rangDu(partie.jour),
@@ -797,7 +917,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 record={partie.record}
                 tirerSuivant={tirerDuelSuivant}
                 onReponse={repondreEnSurvie}
-                onTerminee={() => setPartieTerminee(numero)}
+                onTerminee={() => setEcranDeFin(numero)}
                 onRejouer={lancerSurvie}
                 tauxDErreur={tauxDe}
                 fin={{ conseil: conseilDeFin(), nouveauxGestes }}

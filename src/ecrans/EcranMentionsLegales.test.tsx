@@ -167,10 +167,10 @@ describe('Page Mentions légales et vie privée', () => {
     expect(screen.getByText(/ta partie du jour \(pour la reprendre ou revoir ton résultat\), ta Survie/)).toBeInTheDocument()
   })
 
-  it("dit ce que la Survie garde sur l'appareil", () => {
+  it("dit ce que la Survie et l'Entraînement gardent sur l'appareil", () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton navigateur garde, sur cet appareil, ce dont le jeu a besoin : ton record/)).toHaveTextContent(
-      /ta Survie en cours \(pour la reprendre au même duel\), ton record de Survie et les boss thématiques déjà croisés/,
+      /ta Survie et ton entraînement en cours \(pour les reprendre au même duel\), ton record de Survie et les boss thématiques déjà croisés/,
     )
   })
 

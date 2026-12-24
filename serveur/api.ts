@@ -4,7 +4,7 @@
  * - GET /api/rang-du-jour : les Effectifs du jour (combien de joueurs ont fait 0, 1… 10 au Duel du jour) ;
  * - POST /api/rang-du-jour { numero, choix } : à la première fin de sa Partie du jour, le jeu envoie le numéro du
  *   Duel du jour et les 10 Gestes choisis. Le serveur vérifie que c'est bien le Duel d'aujourd'hui (heure de Paris),
- *   recalcule le score et les bonnes réponses à partir du calendrier (il ne croit jamais un résultat qu'on lui
+ *   ou celui de la veille jusqu'à 1 h du matin (issue 223), recalcule le score et les bonnes réponses à partir du calendrier (il ne croit jamais un résultat qu'on lui
  *   annonce), ajoute 1 dans la case du score et dans les comptes des 10 paires de Gestes, et renvoie les Effectifs du
  *   jour et le Taux d'erreur à jour de ces paires ;
  * - GET /api/taux-d-erreur?paires=… : au lancement d'une Partie, les comptes de ses 10 paires (issue 107) ;
@@ -19,7 +19,7 @@
 import calendrierJson from '../src/donnees/calendrier.json'
 import { GESTES_CALCULES } from '../src/donnees/index.ts'
 import { partieDuJour, type Calendrier } from '../src/domaine/calendrier.ts'
-import { jourDeParis, numeroDuJour } from '../src/domaine/jour.ts'
+import { decalerJour, jourDeParis, numeroDuJour, peutSeFinir } from '../src/domaine/jour.ts'
 import { NOMBRE_DE_DUELS } from '../src/domaine/partie.ts'
 import { scoreDesChoix } from '../src/domaine/rang-du-jour.ts'
 import { estUneCleDePaire, reponsesDeLaPartie, reponsesEnvoyees } from '../src/domaine/taux-d-erreur.ts'
@@ -127,15 +127,17 @@ export async function traiterRequete(requete: Request, env: Environnement, maint
 
     const envoi = await lireEnvoi(requete)
     if (typeof envoi === 'string') return erreur(400, envoi)
-    // Seul le Duel du jour d'aujourd'hui compte : une Partie finie après minuit n'est plus celle du jour.
-    if (envoi.numero !== numero) return erreur(409, `ce n'est pas le Duel du jour n° ${numero}`)
+    // Le Duel du jour d'aujourd'hui ou, jusqu'à 1 h du matin, celui de la veille, pour un joueur qui l'avait commencé
+    // avant minuit (issue 223) : son score entre alors dans les Effectifs de la veille.
+    const jourJoue = [jour, decalerJour(jour, -1)].find((j) => numeroDuJour(j) === envoi.numero && peutSeFinir(j, maintenant))
+    if (!jourJoue) return erreur(409, `ce n'est pas le Duel du jour n° ${numero}`)
     // Les Duels du jour, tels que le calendrier les a tirés (sans les textes des Duels thématiques, inutiles ici).
-    const duels = partieDuJour(CALENDRIER, jour, GESTES_CALCULES, [])
+    const duels = partieDuJour(CALENDRIER, jourJoue, GESTES_CALCULES, [])
     const score = scoreDesChoix(duels, envoi.choix)
     const reponses = reponsesDeLaPartie(duels, envoi.choix)
     if (score === null || reponses === null) return erreur(422, 'ces choix ne correspondent pas aux Duels du jour')
     // Le joueur dans la case de son score, et ses 10 réponses dans le Taux d'erreur de leurs paires (ADR 0006).
-    return json(200, { numero, ...(await compterUnePartieDuJour(base, jour, score, reponses)) })
+    return json(200, { numero: envoi.numero, ...(await compterUnePartieDuJour(base, jourJoue, score, reponses)) })
   } catch (panne) {
     // Quota du jour épuisé, base injoignable… Le jeu n'affiche alors rien, et se joue normalement.
     console.error('Rang du jour : la base D1 ne répond pas.', panne)
