@@ -1,0 +1,32 @@
+/* Le message d'une barrière d'erreur : un titre, une ou deux phrases, un bouton et un lien. */
+.panne {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+  padding: 8px 0;
+}
+
+/* Le focus y arrive tout seul, pour le lecteur d'écran : rien à montrer, le message n'est pas un bouton. */
+.panne:focus {
+  outline: none;
+}
+
+.panne h2 {
+  margin: 8px 0 0;
+  font-size: 26px;
+}
+
+.panne p {
+  margin: 0;
+}
+
+.panne .bouton {
+  text-decoration: none;
+}
+
+.panne__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}

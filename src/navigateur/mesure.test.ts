@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { chargerMesure, compterLaVisite, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, provenanceSure, scoreDeSurvieMesure, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
+import { chargerMesure, compterLaVisite, compterPlantage, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, provenanceSure, scoreDeSurvieMesure, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
 
 const PRODUCTION = 'duelcarbone.fr'
 /** L'ancienne adresse publique chez Cloudflare, et la base des aperçus des branches. */
@@ -145,6 +145,16 @@ describe('Compter les plantages', () => {
     expect(env.goatcounter?.count).toHaveBeenCalledTimes(2)
     expect(env.goatcounter?.count).toHaveBeenNthCalledWith(1, evenement('erreur/script'))
     expect(env.goatcounter?.count).toHaveBeenNthCalledWith(2, evenement('erreur/promesse'))
+  })
+
+  it('compte aussi une erreur que le jeu a rattrapée lui-même, sans la compter deux fois', () => {
+    const page = new EventTarget()
+    const env = environnement()
+    ecouterLesPlantages(page, () => env)
+    compterPlantage('script', env)
+    compterPlantage('script', env)
+    page.dispatchEvent(new Event('error'))
+    expect(env.goatcounter?.count).toHaveBeenCalledExactlyOnceWith(evenement('erreur/script'))
   })
 
   it("n'envoie que le type de plantage, jamais son message (qui pourrait contenir autre chose)", () => {

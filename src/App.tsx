@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CONSEILS } from './donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from './donnees/duels-thematiques.ts'
 import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
+import { BarriereDErreur } from './composants/BarriereDErreur.tsx'
 import { Tutoriel } from './composants/Tutoriel.tsx'
 import { Frise } from './composants/Vitrine.tsx'
 import { codesDuCalendrier, duelsDepuisCodes, pairesDesDerniersJours, partieDuJour, type Calendrier } from './domaine/calendrier.ts'
@@ -26,9 +27,11 @@ import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
 import { EcranSurvie } from './ecrans/survie/EcranSurvie.tsx'
 import { ADRESSES, CHANGEMENT_D_ADRESSE, pageActuelle, useLiensSansRechargement, usePage } from './navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from './navigateur/memoire.ts'
-import { mesurer, scoreDeSurvieMesure } from './navigateur/mesure.ts'
+import { compterPlantage, mesurer, scoreDeSurvieMesure } from './navigateur/mesure.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
+import { ecranALaDemande } from './navigateur/ecran-a-la-demande.ts'
 import { appliquerNouvelleVersion, useNouvelleVersion } from './navigateur/mise-a-jour.ts'
+import { rechargerSiPossible } from './navigateur/rechargement.ts'
 import { serveurDuRang, type ServeurDuRang } from './navigateur/rang-du-jour.ts'
 import { serveurDuCompte, type EtatDuCompte, type ServeurDuCompte } from './navigateur/compte.ts'
 import { creerSynchronisation } from './navigateur/synchronisation.ts'
@@ -50,10 +53,10 @@ import {
 
 // « Retrouver ma progression » (#compte, ADR 0009) : chargée à part, seulement quand on l'ouvre. Un joueur qui ne se
 // sert pas du Compte ne télécharge jamais son code.
-const EcranCompte = lazy(() => import('./ecrans/compte/EcranCompte.tsx').then((m) => ({ default: m.EcranCompte })))
+const EcranCompte = ecranALaDemande(() => import('./ecrans/compte/EcranCompte.tsx').then((m) => m.EcranCompte))
 
 // Le Carnet des Gestes (#carnet, issue 208) : chargé à part, de la même façon.
-const EcranCarnet = lazy(() => import('./ecrans/carnet/EcranCarnet.tsx').then((m) => ({ default: m.EcranCarnet })))
+const EcranCarnet = ecranALaDemande(() => import('./ecrans/carnet/EcranCarnet.tsx').then((m) => m.EcranCarnet))
 
 type Props = {
   /** La mémoire locale (remplaçable dans les tests) : par défaut, le localStorage du navigateur. */
@@ -119,6 +122,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const [recordSurvie, setRecordSurvie] = useState(() => memoire.recordSurvie())
   // Le calendrier des Parties du jour, chargé à part (null tant qu'il arrive).
   const [calendrier, setCalendrier] = useState<Calendrier | null>(null)
+  // Combien de fois il a été demandé sans arriver : au-delà de 0, l'accueil le dit et propose de réessayer.
+  const [calendrierRate, setCalendrierRate] = useState(0)
   // Relu après chaque Partie du jour terminée, et quand la Progression du Compte arrive.
   const [, setActualisation] = useState(0)
   // Le Duel du jour était en cours ici, et la synchronisation a montré qu'il est terminé ailleurs : l'accueil le dit.
@@ -284,13 +289,43 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
     if (nouvelleVersion && !partie && !tutoriel && page === 'jeu') appliquerNouvelleVersion()
   }, [nouvelleVersion, partie, tutoriel, page])
 
+  /** Demande le calendrier. Vrai s'il est arrivé. */
+  const demanderLeCalendrier = useCallback(
+    () =>
+      chargerCalendrier().then(
+        (recu) => {
+          setCalendrier(recu)
+          return true
+        },
+        () => {
+          compterPlantage('promesse')
+          setCalendrierRate((n) => n + 1)
+          return false
+        },
+      ),
+    [],
+  )
+  useEffect(() => void demanderLeCalendrier(), [demanderLeCalendrier])
+
+  // Il n'est pas arrivé : on le redemande dès que le réseau revient, ou que le joueur revient sur l'onglet.
+  const calendrierManque = calendrier === null && calendrierRate > 0
   useEffect(() => {
-    let actif = true
-    chargerCalendrier().then((c) => actif && setCalendrier(c))
-    return () => {
-      actif = false
+    if (!calendrierManque) return
+    const auRetour = () => {
+      if (document.visibilityState === 'visible') void demanderLeCalendrier()
     }
-  }, [])
+    window.addEventListener('online', auRetour)
+    document.addEventListener('visibilitychange', auRetour)
+    return () => {
+      window.removeEventListener('online', auRetour)
+      document.removeEventListener('visibilitychange', auRetour)
+    }
+  }, [calendrierManque, demanderLeCalendrier])
+
+  /** « Réessayer » : s'il manque encore alors que le site répond, son fichier a disparu ; recharger la page le retrouve. */
+  const reessayerLeCalendrier = async () => {
+    if (!(await demanderLeCalendrier())) await rechargerSiPossible(() => affiche.current.partie === null)
+  }
 
   // Le Carnet de départ, une seule fois (lot 1 de l'issue 163) : la mémoire reprend les Gestes des Parties du jour
   // qu'elle connaissait avant d'avoir un Carnet, d'après le calendrier. Rien ne s'affiche.
@@ -554,6 +589,9 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const afficherFrise = enLecture || (partie !== null && partieTerminee === numero)
   // En pleine Partie, sur le jeu : ni sur l'accueil, ni sur l'écran de fin, ni pendant une lecture.
   const enDuel = partie !== null && partieTerminee !== numero && !horsDuJeu
+  // Pour les écrans chargés à part (barrières d'erreur) : recharger la page seulement quand le joueur n'a rien à perdre,
+  // comme pour une nouvelle version. L'écran de fin compte comme une Partie : il disparaîtrait aussi.
+  const siLEcranManque = { page, retour: true, partieEnCours: partie !== null && partieTerminee !== numero, peutRecharger: !partie && !tutoriel }
 
   const revenirALAccueil = () => {
     setPartie(null)
@@ -613,27 +651,31 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
           {page === 'introuvable' && <EcranIntrouvable />}
           {page === 'seance' && <EcranChoixSeance />}
           {page === 'compte' && (
-            <Suspense fallback={null}>
-              <EcranCompte
-                serveur={serveurCompte}
-                synchronisation={synchronisation}
-                relie={memoire.repereDuCompte() !== null}
-                lireLaProgression={memoire.progression}
-                onEtat={setCompte}
-                onProgression={relireLaProgression}
-                onOubliee={() => {
-                  // L'écran de fin encore affiché derrière cette page est celui du joueur qui vient de partir.
-                  if (affiche.current.finie) setPartie(null)
-                  setEffectifs(null)
-                  relireLaProgression()
-                }}
-              />
-            </Suspense>
+            <BarriereDErreur {...siLEcranManque}>
+              <Suspense fallback={null}>
+                <EcranCompte
+                  serveur={serveurCompte}
+                  synchronisation={synchronisation}
+                  relie={memoire.repereDuCompte() !== null}
+                  lireLaProgression={memoire.progression}
+                  onEtat={setCompte}
+                  onProgression={relireLaProgression}
+                  onOubliee={() => {
+                    // L'écran de fin encore affiché derrière cette page est celui du joueur qui vient de partir.
+                    if (affiche.current.finie) setPartie(null)
+                    setEffectifs(null)
+                    relireLaProgression()
+                  }}
+                />
+              </Suspense>
+            </BarriereDErreur>
           )}
           {page === 'carnet' && (
-            <Suspense fallback={null}>
-              <EcranCarnet carnet={memoire.carnet()} />
-            </Suspense>
+            <BarriereDErreur {...siLEcranManque}>
+              <Suspense fallback={null}>
+                <EcranCarnet carnet={memoire.carnet()} />
+              </Suspense>
+            </BarriereDErreur>
           )}
           {/* Le jeu reste en place (simplement caché) pendant la lecture : la Partie en cours n'est pas perdue. */}
           <div hidden={horsDuJeu}>
@@ -650,6 +692,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
                 joursProteges={serie.joursProteges.length}
                 record={record}
                 calendrierPret={calendrier !== null}
+                calendrierRate={calendrierRate}
+                onReessayer={reessayerLeCalendrier}
                 onJouerDuJour={lancerPartieDuJour}
                 onPartieLibre={lancerPartie}
                 onRevoir={lancerPartieDuJour}

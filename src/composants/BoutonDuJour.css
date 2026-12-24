@@ -1,0 +1,27 @@
+/* Le calendrier n'arrive pas : le bouton du Duel du jour s'éteint (pas avant : il clignoterait à chaque ouverture). */
+.bouton:disabled:has(+ .calendrier-rate) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Dessous, la phrase et « Réessayer » à la suite, centrés ou à gauche selon l'accueil. */
+.calendrier-rate p {
+  display: inline;
+}
+
+/* Après un nouvel échec, la phrase réapparaît en fondu : le joueur voit que son appui a compté. */
+.calendrier-rate p {
+  animation: calendrier-rate 0.6s ease-out;
+}
+
+@keyframes calendrier-rate {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendrier-rate p {
+    animation: none;
+  }
+}
