@@ -305,6 +305,47 @@ test("une discussion collective, sans aucun téléphone, jusqu'à la fin", async
 })
 
 /**
+ * Le détail des émissions tient à l'écran quels que soient les titres et la police (issue 232). Le tirage au hasard ne
+ * donne que rarement les Duels qui débordaient : ils sont imposés ici, à la création de la Séance. Chacun débordait avec
+ * une police au moins, d'où les deux passes : celle de la machine, puis une police large, comme sur certains ordinateurs.
+ */
+const DUELS_AU_LONG_DETAIL = ['bouilloire>colis-magasin-voiture', 'bouilloire>livraison-point-relais', 'colis-magasin-velo>nuit-hotel']
+const DUELS_POUR_FINIR = [
+  'four-electrique>colis-magasin-voiture',
+  'lave-linge>colis-magasin-voiture',
+  'micro-ondes>colis-magasin-voiture',
+  'aspirateur>colis-magasin-voiture',
+  'refrigerateur>colis-magasin-voiture',
+  'aspirateur>livraison-point-relais',
+  'micro-ondes>livraison-point-relais',
+]
+const POLICE_LARGE = "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }"
+
+test('le détail des émissions tient à l’écran, même pour les duels aux titres les plus longs', async ({ browser }) => {
+  const ordinateur = await nouveauContexte(browser, 'light', 1280, 720, { reducedMotion: 'reduce' })
+  const animateur = await ordinateur.newPage()
+  await animateur.route('**/api/seance', (route) =>
+    route.continue({ postData: JSON.stringify({ duels: [...DUELS_AU_LONG_DETAIL, ...DUELS_POUR_FINIR] }) }),
+  )
+  await animateur.goto('/#animer')
+  await animateur.getByRole('button', { name: 'Créer la séance' }).press('Enter')
+  await expect(animateur.getByRole('heading', { name: 'Rejoins la séance avec ton téléphone' })).toBeVisible()
+  await espace(animateur, /Révéler la réponse/)
+  const deja: Ecrans = new Set(['Animateur : détail des émissions'])
+  for (const [i, duel] of DUELS_AU_LONG_DETAIL.entries()) {
+    await test.step(duel, async () => {
+      await espace(animateur, new RegExp(`Duel ${i + 2}`))
+      await parcourirLeDetail(animateur, deja)
+      const police = await animateur.addStyleTag({ content: POLICE_LARGE })
+      await parcourirLeDetail(animateur, deja)
+      await police.evaluate((style) => (style as HTMLStyleElement).remove())
+      await espace(animateur, /Révéler la réponse/)
+    })
+  }
+  await ordinateur.close()
+})
+
+/**
  * L'écran de l'Animateur sur un téléphone posé en paysage (issue 179) : pendant un Duel, tout tient sans défiler, et le
  * bouton principal, toujours visible, ne recouvre aucun Geste.
  */
