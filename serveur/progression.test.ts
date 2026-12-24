@@ -415,6 +415,62 @@ describe('se déconnecter', () => {
   })
 })
 
+describe('les réponses en retard, pour les autres actions du Compte', () => {
+  const REPERE_AVANT = 'a'.repeat(32)
+  const REPERE_APRES = 'b'.repeat(32)
+  const rendu = (repere: string, geste: string): Depot => ({ repere, progression: avec({ carnet: [geste] }), joker: null })
+
+  /** Un appareil dont chaque dépôt attend qu'on lui réponde : `depots[n]` répond au n-ième, dans l'ordre qu'on veut. */
+  function appareilQuiAttend() {
+    const depots: ((d: Depot) => void)[] = []
+    const memoire = monde().appareil().memoire
+    const serveur = {
+      deposer: () => new Promise<Depot>((r) => void depots.push(r)),
+      seDeconnecter: async () => true,
+      supprimer: async () => 'fait' as const,
+    }
+    return { depots, memoire, ...creerSynchronisation(serveur, memoire) }
+  }
+
+  it("ajouter : la réponse revenue après la déconnexion ne remet pas la Progression sur l'appareil", async () => {
+    const { depots, memoire, ajouter, seDeconnecter } = appareilQuiAttend()
+    const enRetard = ajouter()
+    const deconnexion = seDeconnecter()
+    depots[1](rendu(REPERE_APRES, 'pates'))
+    expect(await deconnexion).toBe('fait')
+    depots[0](rendu(REPERE_APRES, 'pates'))
+    expect(await enRetard).toBeNull()
+    expect(memoire.carnet()).toEqual([])
+    expect(memoire.repereDuCompte()).toBeNull()
+  })
+
+  it("remplacer : un échange parti avant et revenu après ne mélange pas l'ancienne Progression à la nouvelle", async () => {
+    const { depots, memoire, synchroniser, remplacer } = appareilQuiAttend()
+    const enRetard = synchroniser()
+    const remplacement = remplacer()
+    depots[1](rendu(REPERE_APRES, 'tgv-100km'))
+    expect(await remplacement).toEqual({ joker: null })
+    depots[0](rendu(REPERE_AVANT, 'pates'))
+    expect(await enRetard).toBeNull()
+    expect(memoire.carnet()).toEqual(['tgv-100km'])
+    expect(memoire.repereDuCompte()).toBe(REPERE_APRES)
+  })
+
+  it("supprimer : un échange parti avant et revenu après ne rend pas à l'appareil le repère du Compte supprimé", async () => {
+    const { depots, memoire, synchroniser, supprimer } = appareilQuiAttend()
+    const premier = synchroniser()
+    depots[0](rendu(REPERE_AVANT, 'pates'))
+    await premier
+    expect(memoire.repereDuCompte()).toBe(REPERE_AVANT)
+    const enRetard = synchroniser()
+    expect(await supprimer()).toBe('fait')
+    depots[1](rendu(REPERE_AVANT, 'tgv-100km'))
+    expect(await enRetard).toBeNull()
+    expect(memoire.repereDuCompte()).toBeNull()
+    expect(memoire.carnet()).toEqual(['pates']) // l'appareil garde sa Progression
+  })
+})
+
 describe('ce que le serveur accepte', () => {
   it("écarte les jours impossibles (avant le premier Duel du jour, ou demain) et tout ce qui n'a pas la bonne forme", async () => {
     const m = monde()
