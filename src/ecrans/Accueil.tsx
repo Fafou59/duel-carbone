@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { BoutonDuJour } from '../composants/BoutonDuJour.tsx'
 import { Co2e } from '../composants/Co2e.tsx'
 import { RangDuJour } from '../composants/RangDuJour.tsx'
 import { EntreeDuCarnet, type EtatDuCarnet } from '../composants/CartesDuCarnet.tsx'
@@ -45,6 +46,9 @@ export type PropsAccueil = {
   record: number | null
   /** Faux tant que le calendrier des Duels du jour n'est pas chargé. */
   calendrierPret: boolean
+  /** Combien de fois il a été demandé sans arriver (0 : il est là, ou en route), et comment le redemander. */
+  calendrierRate?: number
+  onReessayer?: () => void
   onJouerDuJour: () => void
   onPartieLibre: () => void
   onRevoir: () => void
@@ -164,9 +168,14 @@ function AccueilNouveau(props: PropsAccueil) {
       <section className="accueil__ecran">
         <Vitrine />
         <Presentation />
-        <button type="button" className="bouton accueil__gros" onClick={onJouerDuJour} disabled={!calendrierPret}>
-          {situation === 'enCours' ? 'Reprendre' : 'Jouer'} le Duel du jour n° {numero}
-        </button>
+        <BoutonDuJour
+          numero={numero}
+          enCours={situation === 'enCours'}
+          calendrierPret={calendrierPret}
+          echecs={props.calendrierRate}
+          onJouer={onJouerDuJour}
+          onReessayer={props.onReessayer}
+        />
         <PrincipeDuJour />
         <button type="button" className="lien-bouton" onClick={onTutoriel}>
           Comment ça marche ?
@@ -332,9 +341,14 @@ function TableauDeBord(props: PropsAccueil) {
           </section>
           <section className="accueil__carte accueil__carte--jour">
             <p className="accueil__etiquette">Aujourd'hui</p>
-            <button type="button" className="bouton accueil__gros" onClick={onJouerDuJour} disabled={!calendrierPret}>
-              {situation === 'enCours' ? 'Reprendre' : 'Jouer'} le Duel du jour n° {numero}
-            </button>
+            <BoutonDuJour
+              numero={numero}
+              enCours={situation === 'enCours'}
+              calendrierPret={calendrierPret}
+              echecs={props.calendrierRate}
+              onJouer={onJouerDuJour}
+              onReessayer={props.onReessayer}
+            />
             <PrincipeDuJour />
             <p className="accueil__ligne">
               {scoreHier !== undefined ? (

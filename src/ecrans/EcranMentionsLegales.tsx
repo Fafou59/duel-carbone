@@ -64,7 +64,8 @@ const PARTIES: PartieDeLecture[] = [
         <p>
           Pour que le jeu marche sans réseau (et s'installe sur ton écran d'accueil), ton navigateur garde aussi une
           copie de ses fichiers, moins d'1 Mo : le code, les icônes et le calendrier des Duels du jour. Une nouvelle
-          version du jeu la remplace d'elle-même, jamais en pleine partie.
+          version du jeu la remplace d'elle-même, jamais en pleine partie. S'il manque un fichier, le jeu recharge la
+          page une seule fois, et ton navigateur retient qu'il l'a fait jusqu'à ce que tu fermes l'onglet.
         </p>
         <p>
           Rien ne part sans toi : quand tu défies tes proches, c'est toi qui choisis où envoyer le texte. Il ne contient

@@ -243,14 +243,22 @@ export function ecouterLesPlantages(
   page: Pick<EventTarget, 'addEventListener'> = window,
   env: () => Environnement = environnementReel,
 ): void {
-  const dejaComptes = new Set<Plantage>()
-  const compter = (plantage: Plantage) => () => {
-    if (dejaComptes.has(plantage)) return
-    dejaComptes.add(plantage)
-    mesurer(`erreur/${plantage}`, env())
-  }
-  page.addEventListener('error', compter('script'))
-  page.addEventListener('unhandledrejection', compter('promesse'))
+  plantagesComptes.clear()
+  page.addEventListener('error', () => compterPlantage('script', env()))
+  page.addEventListener('unhandledrejection', () => compterPlantage('promesse', env()))
+}
+
+/** Les types de plantage déjà comptés pendant cette visite. */
+const plantagesComptes = new Set<Plantage>()
+
+/**
+ * Compte un plantage. Appelé aussi par le jeu quand il rattrape lui-même une erreur pour afficher un message (la
+ * barrière d'erreur, le calendrier qui n'arrive pas) : le navigateur ne la signale alors plus, et elle manquerait.
+ */
+export function compterPlantage(plantage: Plantage, env: Environnement = environnementReel()): void {
+  if (plantagesComptes.has(plantage)) return
+  plantagesComptes.add(plantage)
+  mesurer(`erreur/${plantage}`, env)
 }
 
 function environnementReel(): Environnement {

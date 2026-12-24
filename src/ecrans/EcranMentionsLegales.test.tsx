@@ -190,6 +190,13 @@ describe('Page Mentions légales et vie privée', () => {
     expect(screen.getByText(/jamais le nom des gestes/)).toBeInTheDocument()
   })
 
+  it("dit que le navigateur retient un rechargement automatique, le temps de l'onglet (issue 221)", () => {
+    render(<EcranMentionsLegales />)
+    expect(screen.getByText(/ton navigateur garde aussi une copie de ses fichiers/)).toHaveTextContent(
+      /S'il manque un fichier, le jeu recharge la page une seule fois, et ton navigateur retient qu'il l'a fait jusqu'à ce que tu fermes l'onglet/,
+    )
+  })
+
   it('dit que le jeu garde une copie de ses fichiers pour marcher sans réseau', () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByText(/marche sans réseau/)).toBeInTheDocument()
