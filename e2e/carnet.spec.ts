@@ -83,6 +83,24 @@ test.describe('zoom à 200 %', () => {
   })
 })
 
+test.describe('zoom à 200 %, le geste au titre le plus long', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  test('« visioconférence » se coupe au lieu d’élargir la fiche', async ({ page }) => {
+    await page.addInitScript(() => {
+      const progression = { partiesDuJour: [], joursProteges: [], jokers: 0, meilleureSerieDAvant: 0, recordEntrainement: null, recordSurvie: null, carnet: ['visioconference'] }
+      localStorage.setItem('duel-carbone/memoire', JSON.stringify({ version: 4, progression, repereDuCompte: null, carnetDeDepartFait: true }))
+    })
+    await page.goto('/#carnet/visioconference')
+    // Une police large : le mot dépasse avec celle de Linux, pas avec celle de Windows.
+    await page.addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
+    const fiche = page.getByRole('dialog')
+    await expect(fiche.getByRole('heading', { level: 3 })).toHaveText(/visioconférence/i)
+    const { dedans, dehors } = await fiche.evaluate((d) => ({ dedans: d.clientWidth, dehors: d.scrollWidth }))
+    expect(dehors, 'le contenu de la fiche déborde de sa fenêtre').toBeLessThanOrEqual(dedans)
+  })
+})
+
 test("de la fin d'une partie au Carnet, puis l'entrée de l'accueil", async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: "S'entraîner" }).first().click()

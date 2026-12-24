@@ -185,6 +185,20 @@
   align-items: center;
 }
 
+/* Sur un petit écran, un mot long (« visioconférence ») se coupe au lieu d'élargir la fiche. */
+.fiche__tete > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Avec un trait d'union, si le navigateur sait ne couper que les mots longs. */
+@supports (hyphenate-limit-chars: 14) {
+  .fiche__titre {
+    hyphens: auto;
+    hyphenate-limit-chars: 14;
+  }
+}
+
 .fiche__icone {
   flex: none;
   font-size: 64px;
