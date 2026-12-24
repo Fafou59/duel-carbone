@@ -87,6 +87,8 @@ for (const { appareil, viewport, attendu } of [
         if (await annonce.isVisible()) await annonce.getByRole('button').press('Enter')
         await expect(annonce).toBeHidden()
         await page.locator('.carte').first().press('Enter')
+        // Le robot va plus vite qu'un joueur : sans cette pause, son premier appui suivrait de trop près l'annonce fermée.
+        await page.waitForTimeout(JOUEUR_RAPIDE_MS)
 
         dessous.push(await doubleAppuiSurDuelSuivant(page, ecran))
         // Le temps qu'un appui de trop produise son effet.

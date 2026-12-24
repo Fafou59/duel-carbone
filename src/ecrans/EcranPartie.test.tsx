@@ -371,6 +371,12 @@ describe('Un double appui sur « Duel suivant » (issue 222)', () => {
     expect(toucher(lien, 500)).toBe(true)
   })
 
+  it("ne freine pas l'arrivée dans la Partie : un toucher y répond tout de suite", () => {
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    toucher(carte(0), 0)
+    expect(screen.getByRole('button', { name: 'Duel suivant →' })).toBeInTheDocument()
+  })
+
   it('ne freine jamais le clavier : ni 1 et 2, ni Entrée sur une carte', () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     jouerDuel(0, true)

@@ -38,7 +38,7 @@ test.describe('téléphone : « Duel suivant »', () => {
   test("reste au même endroit de l'écran, et laisse le pied de page accessible", async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: "S'entraîner" }).click()
-    // Au clavier : un robot touche les cartes dès leur arrivée, trop vite pour ne pas passer pour un double appui.
+    // Au clavier : après « Au duel ! », un robot toucherait une carte trop vite, comme un double appui (ignoré).
     await jouerUnDuel(page, 1)
     const suivant = page.getByRole('button', { name: 'Duel suivant →' })
     // Le défilement automatique vers l'explication (1,5 s après le choix) est terminé.

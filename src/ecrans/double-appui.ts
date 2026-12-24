@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 /**
  * Un appui arrivé moins de 0,4 s après un changement d'écran est ignoré (issue 222).
@@ -11,12 +11,15 @@ import { useLayoutEffect } from 'react'
 export const DELAI_APRES_CHANGEMENT_MS = 400
 
 /**
- * Protège toute la page, pied de page compris, pendant DELAI_APRES_CHANGEMENT_MS après chaque changement d'`etape` (et
- * à l'arrivée sur l'écran). Le clavier n'est jamais freiné, et rien ne change à l'écran.
+ * Protège toute la page, pied de page compris, pendant DELAI_APRES_CHANGEMENT_MS après chaque changement d'`etape`,
+ * mais pas à l'arrivée dans la Partie, où un appui rapide peut être voulu (« En savoir plus », par exemple). Le clavier
+ * n'est jamais freiné, et rien ne change à l'écran.
  */
 export function useProtectionDoubleAppui(etape: string): void {
+  const arrivee = useRef(etape)
   // useLayoutEffect : la protection est en place avant que le nouvel écran s'affiche.
   useLayoutEffect(() => {
+    if (etape === arrivee.current) return
     const changeeLe = performance.now()
     const surClic = (evenement: MouseEvent) => {
       // detail compte les appuis du doigt ou de la souris : 0 quand le clic vient du clavier (Entrée sur un bouton).
