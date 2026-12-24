@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MessageDuServeur } from '../domaine/seance-messages.ts'
-import { ADRESSE_DES_SEANCES, serveurDesSeances, type EtatDeConnexion, type Outils } from './seance.ts'
+import { ADRESSE_DES_SEANCES, DELAI_DU_PONG_MS, PING_MS, serveurDesSeances, type EtatDeConnexion, type Outils } from './seance.ts'
 
 const reponse = (corps: unknown, statut = 200) => Promise.resolve(new Response(JSON.stringify(corps), { status: statut }))
 
@@ -160,5 +160,140 @@ describe('la connexion à une Séance', () => {
     sockets[0].couper(1000)
     expect(etats.at(-1)).toBe('arretee')
     expect(attentes).toEqual([])
+  })
+})
+
+describe('une liaison morte sans le dire (issue 224)', () => {
+  // De vraies minuteries, avancées par le test : c'est leur enchaînement que l'on vérifie.
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const PREMIERE_ATTENTE_MS = 500
+  const AVANCER = { type: 'avancer', depuis: { phase: 'duel', index: 0 }, conseil: null } as const
+  const VUE = { type: 'etat', vue: {} }
+
+  function brancher() {
+    const { outils, sockets } = outilsDeTest()
+    const messages: MessageDuServeur[] = []
+    const etats: EtatDeConnexion[] = []
+    const connexion = serveurDesSeances({ ouvrir: outils.ouvrir, adresseDuSite: outils.adresseDuSite }).connecter({
+      code: 'K7RM4P',
+      bonjour: BONJOUR,
+      surMessage: (m) => messages.push(m),
+      surEtat: (e) => etats.push(e),
+    })
+    /** La connexion n° i s'ouvre, et le serveur répond au « bonjour » par l'état de la Séance. */
+    const ouvrir = (i: number) => {
+      sockets[i].ouvrir()
+      sockets[i].recevoir(VUE)
+    }
+    return { connexion, sockets, messages, etats, ouvrir }
+  }
+
+  it('se coupe et se rouvre quand un « ping » reste sans « pong »', () => {
+    const { sockets, etats, ouvrir } = brancher()
+    ouvrir(0)
+    vi.advanceTimersByTime(PING_MS)
+    expect(sockets[0].envoyes.at(-1)).toBe('ping')
+    vi.advanceTimersByTime(DELAI_DU_PONG_MS - 1)
+    expect(etats.at(-1)).toBe('connecte')
+    vi.advanceTimersByTime(1)
+    // On n'attend pas que le navigateur confirme la fermeture : sur une liaison morte, il peut y mettre longtemps.
+    expect(sockets[0].readyState).toBe(3)
+    expect(etats.at(-1)).toBe('reconnexion')
+    vi.advanceTimersByTime(PREMIERE_ATTENTE_MS)
+    ouvrir(1)
+    expect(sockets[1].envoyes).toEqual([JSON.stringify(BONJOUR)])
+    expect(etats.at(-1)).toBe('connecte')
+  })
+
+  it('reste ouverte tant que les « pong » arrivent', () => {
+    const { sockets, etats, ouvrir } = brancher()
+    ouvrir(0)
+    for (let i = 0; i < 10; i++) {
+      vi.advanceTimersByTime(PING_MS)
+      sockets[0].recevoir('pong')
+    }
+    expect(sockets).toHaveLength(1)
+    expect(etats).toEqual(['connexion', 'connecte'])
+  })
+
+  it('se rouvre aussi quand une commande reste sans réponse, sans attendre le prochain « ping »', () => {
+    const { connexion, sockets, etats, ouvrir } = brancher()
+    ouvrir(0)
+    connexion.envoyer(AVANCER)
+    vi.advanceTimersByTime(DELAI_DU_PONG_MS)
+    expect(etats.at(-1)).toBe('reconnexion')
+    vi.advanceTimersByTime(PREMIERE_ATTENTE_MS)
+    ouvrir(1)
+    // Une commande à laquelle le serveur répond ne coupe rien.
+    connexion.envoyer(AVANCER)
+    sockets[1].recevoir(VUE)
+    vi.advanceTimersByTime(DELAI_DU_PONG_MS)
+    expect(sockets).toHaveLength(2)
+    expect(etats.at(-1)).toBe('connecte')
+  })
+
+  it("n'écoute plus l'ancienne liaison, dont la fermeture tardive ne gêne pas la nouvelle", () => {
+    const { sockets, etats, messages, ouvrir } = brancher()
+    ouvrir(0)
+    vi.advanceTimersByTime(PING_MS + DELAI_DU_PONG_MS + PREMIERE_ATTENTE_MS)
+    ouvrir(1)
+    sockets[0].recevoir({ type: 'retire' })
+    sockets[0].couper(1006)
+    expect(messages).toEqual([VUE, VUE])
+    expect(etats.at(-1)).toBe('connecte')
+    // La nouvelle liaison continue d'envoyer ses « ping ».
+    vi.advanceTimersByTime(PING_MS)
+    expect(sockets[1].envoyes.at(-1)).toBe('ping')
+    expect(sockets).toHaveLength(2)
+  })
+
+  it("espace ses essais quand la liaison s'ouvre mais que rien n'en revient jamais", () => {
+    const { sockets } = brancher()
+    const ouvertures: number[] = []
+    // Dix minutes d'un réseau qui accepte la connexion, puis avale tout.
+    for (let secondes = 0; secondes < 600; secondes++) {
+      const derniere = sockets[sockets.length - 1]
+      if (derniere.readyState === 0) {
+        derniere.ouvrir()
+        ouvertures.push(secondes)
+      }
+      vi.advanceTimersByTime(1000)
+    }
+    const ecarts = ouvertures.slice(1).map((s, i) => s - ouvertures[i])
+    expect(ecarts.at(-1)).toBeGreaterThanOrEqual(25)
+  })
+
+  it("ne se rouvre qu'une fois au réveil d'un téléphone resté longtemps en veille", () => {
+    const { sockets, etats, ouvrir } = brancher()
+    ouvrir(0)
+    vi.advanceTimersByTime(PING_MS)
+    // La veille : le téléphone fige tout, puis les minuteries échues partent d'un coup, avant le « pong » en retard.
+    vi.advanceTimersByTime(DELAI_DU_PONG_MS)
+    sockets[0].recevoir('pong')
+    vi.advanceTimersByTime(PREMIERE_ATTENTE_MS)
+    ouvrir(1)
+    for (let i = 0; i < 10; i++) {
+      vi.advanceTimersByTime(PING_MS)
+      sockets[1].recevoir('pong')
+    }
+    expect(sockets).toHaveLength(2)
+    expect(etats.filter((e) => e === 'reconnexion').length).toBeLessThanOrEqual(2)
+  })
+
+  it("n'attend plus rien une fois l'écran quitté", () => {
+    const { connexion, sockets, etats, ouvrir } = brancher()
+    ouvrir(0)
+    connexion.envoyer(AVANCER)
+    connexion.fermer()
+    vi.advanceTimersByTime(PING_MS * 10)
+    expect(sockets).toHaveLength(1)
+    expect(etats.at(-1)).toBe('arretee')
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
