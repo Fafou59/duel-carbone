@@ -64,13 +64,14 @@
   "triggers": { "crons": ["0 5,6 * * *"] },
   // La file du Rappel : la tâche y range des lots de 25 abonnements, et Cloudflare confie chaque lot à une exécution
   // à part (10 ms de calcul chacune sur le plan gratuit ; 25 envois en font environ 8). Un lot par exécution
-  // (max_batch_size 1). Si la base ne répond pas, le lot est réessayé deux fois au plus. Sur le plan gratuit, la
+  // (max_batch_size 1). Si la base ne répond pas, le lot est réessayé deux fois au plus, une minute plus
+  // tard à chaque fois (retry_delay, en secondes) : le temps qu'une panne passagère se termine. Sur le plan gratuit, la
   // file permet 10 000 opérations par jour, environ 3 par lot : de quoi envoyer plus de 80 000 Rappels.
   // La file se crée une fois pour toutes, avant le premier déploiement qui la déclare :
   //   npx wrangler queues create duel-carbone-rappel
   "queues": {
     "producers": [{ "queue": "duel-carbone-rappel", "binding": "FILE_DU_RAPPEL" }],
-    "consumers": [{ "queue": "duel-carbone-rappel", "max_batch_size": 1, "max_retries": 2 }]
+    "consumers": [{ "queue": "duel-carbone-rappel", "max_batch_size": 1, "max_retries": 2, "retry_delay": 60 }]
   },
   // Le Compte facultatif (ADR 0009, issue 163, serveur/compte.ts). La clé de site de Turnstile est publique (le
   // navigateur la reçoit de toute façon) : elle est ici. En local, .dev.vars la remplace par la clé d'essai de

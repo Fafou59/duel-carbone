@@ -13,8 +13,9 @@
  *                                     ne lancent ni la tâche planifiée ni la file).
  *
  * L'envoi du matin, en deux temps, à cause des limites du plan gratuit (10 ms de calcul et 50 envois par exécution) :
- * 1. la tâche planifiée (Cron, en heure UTC) vérifie qu'il est 7 h à Paris, efface les abonnements oubliés depuis
- *    90 jours, puis découpe la liste en lots de 25 abonnements, rangés dans une file (Queue) : `planifierLeRappel` ;
+ * 1. la tâche planifiée (Cron, en heure UTC) vérifie qu'il est 7 h à Paris, découpe la liste en lots de
+ *    25 abonnements, rangés dans une file (Queue), puis efface les abonnements oubliés depuis 90 jours :
+ *    `planifierLeRappel` ;
  * 2. la file confie chaque lot à une exécution à part, qui chiffre et envoie ses 25 Rappels : `envoyerLesLots`.
  *    Un envoi coûte au plus 0,33 ms de calcul (prototype du ticket 144) : 25 envois font environ 8 ms.
  */
@@ -127,8 +128,11 @@ const RANGER = `INSERT INTO abonnements (adresse, cle, secret, derniere_ouvertur
     derniere_ouverture = excluded.derniere_ouverture`
 const EFFACER = 'DELETE FROM abonnements WHERE adresse = ?'
 const OUBLIER = 'DELETE FROM abonnements WHERE derniere_ouverture < ?'
-const NUMEROS = 'SELECT rowid AS numero FROM abonnements ORDER BY rowid'
-const LIRE_UN_LOT = `SELECT adresse, cle, secret FROM abonnements WHERE rowid BETWEEN ? AND ? ORDER BY rowid LIMIT ${ENVOIS_PAR_LOT}`
+// Les deux lectures écartent les abonnements oubliés : le ménage passe après la mise en file, et peut échouer. Sans
+// ce filtre, un oublié recevrait un Rappel de trop, ou prendrait dans son lot la place d'un autre (LIMIT).
+const NUMEROS = 'SELECT rowid AS numero FROM abonnements WHERE derniere_ouverture >= ? ORDER BY rowid'
+const LIRE_UN_LOT = `SELECT adresse, cle, secret FROM abonnements
+  WHERE rowid BETWEEN ? AND ? AND derniere_ouverture >= ? ORDER BY rowid LIMIT ${ENVOIS_PAR_LOT}`
 const LIRE_UN = 'SELECT adresse, cle, secret FROM abonnements WHERE adresse = ?'
 
 /** Le Rappel du jour, tel que décidé dans l'ADR 0008 (le service worker, public/rappel-sw.js, l'affiche tel quel). */
@@ -202,12 +206,48 @@ const resume = (statuts: number[]) => {
   return [...parCode].map(([code, n]) => `${n} × ${code === 0 ? 'injoignable' : code}`).join(', ')
 }
 
+/** Le jour le plus ancien qui compte encore : une dernière ouverture d'avant, et l'abonnement est oublié (ADR 0008). */
+const limiteDOubli = (jour: string) => decalerJour(jour, -JOURS_DE_CONSERVATION)
+
+/** Les pauses avant le 2e et le 3e essai, le matin : une erreur passagère dure rarement plus de quelques secondes. */
+const PAUSES_MS = [2_000, 10_000]
+
+/** Attendre ne coûte pas de calcul (seul le temps de calcul est limité). Remplacé dans les tests. */
+type Attente = (ms: number) => Promise<unknown>
+const patienter: Attente = (ms) => new Promise((fini) => setTimeout(fini, ms))
+
+/** Fait `action`, et la refait après une pause si elle échoue ; au dernier échec, l'erreur remonte. */
+async function reessayer<T>(action: () => Promise<T>, attendre: Attente): Promise<T> {
+  for (const pause of PAUSES_MS) {
+    try {
+      return await action()
+    } catch (panne) {
+      console.error(`Rappel du matin : échec, nouvel essai dans ${pause / 1000} s.`, panne)
+      await attendre(pause)
+    }
+  }
+  return action()
+}
+
+/** Efface les abonnements sans ouverture du jeu depuis plus de 90 jours. Un échec attend demain, sans rien bloquer. */
+async function oublierLesAbsents(base: BaseD1, jour: string): Promise<void> {
+  try {
+    await base.prepare(OUBLIER).bind(limiteDOubli(jour)).all()
+  } catch (panne) {
+    console.error('Rappel du matin : ménage impossible, il sera refait demain.', panne)
+  }
+}
+
 /**
  * La tâche planifiée du matin. Cloudflare compte en heure UTC : elle est lancée à 5 h et à 6 h UTC (wrangler.jsonc),
  * et ne fait quelque chose qu'à celle des deux où il est 7 h à Paris (6 h UTC l'hiver, 5 h UTC l'été).
  * Rend le nombre de lots mis dans la file (null si ce n'était pas l'heure).
  */
-export async function planifierLeRappel(env: EnvironnementDuRappel, maintenant = new Date()): Promise<number | null> {
+export async function planifierLeRappel(
+  env: EnvironnementDuRappel,
+  maintenant = new Date(),
+  attendre: Attente = patienter,
+): Promise<number | null> {
   if (heureAParis(maintenant) !== HEURE_DU_RAPPEL) return null
   const { BASE: base, FILE_DU_RAPPEL: file } = env
   if (!base) {
@@ -215,31 +255,45 @@ export async function planifierLeRappel(env: EnvironnementDuRappel, maintenant =
     return 0
   }
   const jour = jourDeParis(maintenant)
-  // D'abord, les abonnements oubliés : sans ouverture du jeu depuis plus de 90 jours, on les efface (ADR 0008).
-  await base.prepare(OUBLIER).bind(decalerJour(jour, -JOURS_DE_CONSERVATION)).all()
   if (!file || !clesDe(env)) {
     console.error("Rappel du matin : file (FILE_DU_RAPPEL) ou clés VAPID absentes, rien n'est envoyé.")
+    await oublierLesAbsents(base, jour)
     return 0
   }
   // Les numéros de ligne seulement (de petits entiers) : chaque lot dit de quel numéro à quel numéro il va, et
   // l'exécution qui l'envoie relit elle-même ses 25 abonnements. Les abonnements ne quittent donc jamais la base
   // (dans l'Union européenne) pour la file.
-  const { results } = await base.prepare(NUMEROS).all<{ numero: number }>()
+  const { results } = await reessayer(() => base.prepare(NUMEROS).bind(limiteDOubli(jour)).all<{ numero: number }>(), attendre)
   const lots: { body: Lot }[] = []
   for (let i = 0; i < results.length; i += ENVOIS_PAR_LOT) {
     const fin = Math.min(i + ENVOIS_PAR_LOT, results.length) - 1
     lots.push({ body: { jour, de: results[i].numero, a: results[fin].numero } })
   }
-  // Une file accepte au plus 100 messages par envoi groupé.
-  for (let i = 0; i < lots.length; i += 100) await file.sendBatch(lots.slice(i, i + 100))
-  console.log(`Rappel du matin : ${results.length} abonnements, ${lots.length} lots dans la file.`)
-  return lots.length
+  // Une file accepte au plus 100 messages par envoi groupé. Chaque groupe est réessayé à part : ceux que la file a
+  // déjà pris n'y retournent pas, et un groupe refusé jusqu'au bout ne prive pas les suivants de leur Rappel. (Si la
+  // file avait pris un groupe tout en répondant par une erreur, ses Rappels partiraient deux fois, mais le second
+  // remplacerait le premier sur l'appareil : « Topic » à l'envoi, « tag » dans public/rappel-sw.js.)
+  let ranges = 0
+  for (let i = 0; i < lots.length; i += 100) {
+    const groupe = lots.slice(i, i + 100)
+    try {
+      await reessayer(() => file.sendBatch(groupe), attendre)
+      ranges += groupe.length
+    } catch (panne) {
+      console.error(`Rappel du matin : ${groupe.length} lots refusés par la file.`, panne)
+    }
+  }
+  console.log(`Rappel du matin : ${results.length} abonnements, ${ranges} lots sur ${lots.length} dans la file.`)
+  // Le ménage en dernier : s'il échoue, les Rappels sont déjà en route.
+  await oublierLesAbsents(base, jour)
+  return ranges
 }
 
 /**
  * Les lots que la file confie à une exécution (un seul à la fois, wrangler.jsonc) : chacun relit ses abonnements,
  * leur envoie le Rappel et efface ceux que le service push déclare invalides. Un lot arrivé après minuit est
- * abandonné : ce n'est plus le bon Duel. Si la base ne répond pas, l'erreur remonte et la file réessaiera.
+ * abandonné : ce n'est plus le bon Duel. Si la base ne répond pas, l'erreur remonte et la file réessaiera
+ * une minute plus tard (« retry_delay » de wrangler.jsonc).
  */
 export async function envoyerLesLots(
   messages: readonly { body: Lot }[],
@@ -255,7 +309,7 @@ export async function envoyerLesLots(
   }
   for (const { body: lot } of messages) {
     if (lot.jour !== jourDeParis(maintenant)) continue
-    const { results } = await base.prepare(LIRE_UN_LOT).bind(lot.de, lot.a).all<Abonne>()
+    const { results } = await base.prepare(LIRE_UN_LOT).bind(lot.de, lot.a, limiteDOubli(lot.jour)).all<Abonne>()
     const { statuts, invalides } = await envoyerAuxAbonnes(results, cles, maintenant, transport)
     try {
       await effacer(base, invalides)
