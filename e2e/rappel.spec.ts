@@ -61,7 +61,9 @@ test.describe('sur Firefox Android réglé sur « Notifications : Bloqué »', (
   test('la carte dit où changer le réglage', async ({ page }) => {
     await jouerLeDuelDuJour(page)
     const carte = page.getByRole('region', { name: 'Ne rate pas le duel de demain' })
-    await carte.getByRole('button', { name: 'Activer le rappel' }).click()
+    // Au clavier : un clic du robot, dans les 0,4 s qui suivent l'arrivée de l'écran, passerait pour un double appui et
+    // serait ignoré (src/ecrans/double-appui.ts). Un joueur, lui, n'a pas encore lu la carte.
+    await carte.getByRole('button', { name: 'Activer le rappel' }).press('Enter')
     await expect(carte.getByRole('status')).toContainText('⋮ › Paramètres › Permissions des sites › Notifications, et choisis « Demander »')
     await verifierAccessibilite(page, 'fin du Duel du jour, rappel bloqué sur Firefox Android')
   })

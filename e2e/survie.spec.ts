@@ -117,6 +117,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByRole('dialog', { name: /Détail du duel 7/ })).toBeVisible()
     await verifierAccessibilite(page, "Survie : détail du duel qui l'a eu")
     await page.keyboard.press('Escape')
+    // La fenêtre fermée, le jeu rend le focus à la case du Duel : avant cela, il le reprendrait au logo, et Entrée
+    // rouvrirait le détail au lieu de mener à l'accueil.
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.locator('.survie__fin-rate')).toBeFocused()
 
     // Retour à l'accueil par le logo : le record s'affiche à côté du bouton de la Survie.
     await page.getByRole('link', { name: 'Duel Carbone' }).press('Enter')
