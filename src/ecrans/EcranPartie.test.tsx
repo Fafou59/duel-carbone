@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GESTES_CALCULES } from '../donnees/index.ts'
 import { plusEmetteur, moinsEmetteur } from '../domaine/duel.ts'
 import { hasardReproductible } from '../domaine/hasard.ts'
@@ -7,6 +7,7 @@ import { genererPartie } from '../domaine/generateur.ts'
 import { AFFILEE_MINIMUM, ALLUMAGE_MS, DERNIER_DUEL_MS } from './animations-partie.ts'
 import { EcranPartie } from './EcranPartie.tsx'
 import { contenant } from '../test/texte.ts'
+import { toucher } from '../test/toucher.ts'
 
 // Une Partie reproductible : toujours les mêmes 10 Duels, tirés avec la graine 3.
 const DUELS = genererPartie({ gestes: GESTES_CALCULES, hasard: hasardReproductible(3) })
@@ -329,5 +330,66 @@ describe('Les animations de la Partie', () => {
     for (let i = 0; i < 9; i++) jouerDuel(i, true)
     expect(screen.getByText('Duel 10/10')).toBeInTheDocument()
     expect(screen.queryByText('Dernier duel')).not.toBeInTheDocument()
+  })
+})
+
+describe('Un double appui sur « Duel suivant » (issue 222)', () => {
+  // L'heure est arrêtée : chaque toucher arrive exactement au moment dit, compté depuis le dernier changement d'écran.
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const carte = (index: number) => screen.getByRole('button', { name: contenant(DUELS[index].a.titre) })
+
+  it("ne répond pas au Duel d'après, mais laisse passer un toucher voulu une demi-seconde plus tard", () => {
+    const onReponse = vi.fn()
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} onReponse={onReponse} />)
+    jouerDuel(0, true)
+    toucher(carte(1), 120)
+    toucher(carte(1), 250)
+    expect(onReponse).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: 'Duel suivant →' })).not.toBeInTheDocument()
+    toucher(carte(1), 500)
+    expect(onReponse).toHaveBeenCalledTimes(2)
+  })
+
+  it("n'ouvre pas un lien du pied de page", () => {
+    render(
+      <>
+        <EcranPartie duels={DUELS} onRejouer={() => {}} />
+        <footer>
+          <a href="#ademe">Chiffres de l'ADEME</a>
+        </footer>
+      </>,
+    )
+    jouerDuel(0, true)
+    const lien = screen.getByRole('link', { name: "Chiffres de l'ADEME" })
+    expect(toucher(lien, 120)).toBe(false)
+    expect(toucher(lien, 500)).toBe(true)
+  })
+
+  it('ne freine jamais le clavier : ni 1 et 2, ni Entrée sur une carte', () => {
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    jouerDuel(0, true)
+    fireEvent.keyDown(window, { key: '1' })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(screen.getByText('Duel 3/10')).toBeInTheDocument()
+    // Entrée sur une carte : le navigateur envoie un clic sans appui (detail: 0).
+    toucher(carte(2), 0, { detail: 0 })
+    expect(screen.getByRole('button', { name: 'Duel suivant →' })).toBeInTheDocument()
+  })
+
+  it('« Au duel ! » : le second appui ne répond pas au Duel thématique qui était dessous', () => {
+    const duels = DUELS.map((d, i) => (i === 0 ? { ...d, thematique: { titre: 'Un titre', accroche: 'Une accroche', texte: 'Un texte' } } : d))
+    render(<EcranPartie duels={duels} onRejouer={() => {}} />)
+    vi.advanceTimersByTime(5000)
+    fireEvent.click(screen.getByRole('button', { name: 'Au duel !' }))
+    toucher(carte(0), 120)
+    expect(screen.queryByRole('button', { name: 'Duel suivant →' })).not.toBeInTheDocument()
+    toucher(carte(0), 500)
+    expect(screen.getByRole('button', { name: 'Duel suivant →' })).toBeInTheDocument()
   })
 })
