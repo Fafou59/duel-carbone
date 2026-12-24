@@ -113,6 +113,8 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
   const [vue, setVue] = useState<VueAnimateur | null>(null)
   const [connexion, setConnexion] = useState<EtatDeConnexion>('connexion')
   const envoyer = useRef<ConnexionDeSeance['envoyer']>(() => false)
+  // L'étape depuis laquelle un ordre d'avancer est déjà parti sur la connexion en cours.
+  const dejaDemandee = useRef<string | null>(null)
   const petit = useMedia(PETIT_ECRAN)
   const portrait = useMedia(PORTRAIT)
   const telephoneDebout = useMedia(TELEPHONE_DEBOUT)
@@ -135,6 +137,9 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
       surEtat: (etat) => {
         noterEtat(etat)
         setConnexion(etat)
+        // Un ordre parti juste avant une coupure a pu se perdre : on l'oublie, pour que l'Animateur (ou la révélation
+        // automatique) puisse le redonner. S'il était bien arrivé, le serveur ignore le second (avancerSeance).
+        if (etat !== 'connecte') dejaDemandee.current = null
       },
     })
     envoyer.current = ouverte.envoyer
@@ -171,15 +176,14 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
   const anime = animation.enCours
   const racine = `an${petit ? ' an--petit' : ''}${petit && portrait ? ' an--portrait' : ''}${anime ? ' an--anime' : ''}`
 
-  // Le moment où l'écran a changé (une étape, ou la fin de son animation), et l'étape depuis laquelle un ordre
-  // d'avancer est déjà parti.
+  // Le moment où l'écran a changé (une étape, ou la fin de son animation), et si la fin a déjà été comptée.
   const changeeLe = useRef(0)
-  const dejaDemandee = useRef<string | null>(null)
+  const finComptee = useRef(false)
   useEffect(() => {
     changeeLe.current = Date.now()
   }, [etapeAffichee, anime])
 
-  /** Demande au serveur de passer à l'étape suivante, une seule fois par étape. */
+  /** Demande au serveur de passer à l'étape suivante, une seule fois par étape (sauf coupure entre-temps). */
   const avancer = (etat: VueAnimateur, listeDeDuels: DuelDePartie[]) => {
     if (dejaDemandee.current === cleDEtape(etat.etape)) return
     const versLaFin = etat.etape.phase === 'revelation' && etat.etape.index === listeDeDuels.length - 1
@@ -187,9 +191,13 @@ export function EcranSeance({ code, jeton, serveur, memoire, mesurer, onNouvelle
     const envoye = envoyer.current({ type: 'avancer', depuis: etat.etape, conseil })
     if (!envoye) return
     dejaDemandee.current = cleDEtape(etat.etape)
-    // La fin de la Séance est comptée une fois, au clic qui la termine (pas à chaque réaffichage de l'écran de fin),
-    // avec le nombre exact de Participants : 100 au plus, assez peu de valeurs pour les garder toutes.
-    if (versLaFin) mesurer(`seance/terminee/${etat.participants.length}`)
+    // La fin de la Séance est comptée une fois, au clic qui la termine (pas à chaque réaffichage de l'écran de fin, ni
+    // quand l'ordre est redonné après une coupure), avec le nombre exact de Participants : 100 au plus, assez peu de
+    // valeurs pour les garder toutes.
+    if (versLaFin && !finComptee.current) {
+      finComptee.current = true
+      mesurer(`seance/terminee/${etat.participants.length}`)
+    }
   }
 
   const pret = vue !== null && duels !== null && connexion === 'connecte'

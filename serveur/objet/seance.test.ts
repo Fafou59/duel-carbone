@@ -195,6 +195,18 @@ describe('les connexions', () => {
     expect(await anonyme.prochain()).toEqual({ type: 'refus', raison: 'pseudo' })
   })
 
+  it('répondent « pong » à chaque « ping » : sans lui, le navigateur coupe la liaison et la rouvre', async () => {
+    const { code } = await creerUneSeance()
+    const reponse = await appeler(`/api/seance/${code}/connexion`, { headers: { Upgrade: 'websocket' } })
+    const ws = reponse.webSocket
+    if (!ws) throw new Error('pas de WebSocket')
+    ws.accept()
+    const recu = new Promise((resoudre) => ws.addEventListener('message', (e) => resoudre(e.data)))
+    ws.send('ping')
+    expect(await recu).toBe('pong')
+    ws.close()
+  })
+
   it("refusent toute commande avant de s'être présenté", async () => {
     const { code } = await creerUneSeance()
     const ecran = await brancher(code)

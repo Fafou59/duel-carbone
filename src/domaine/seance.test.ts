@@ -136,6 +136,19 @@ describe("les étapes d'une Séance", () => {
     expect(avancerSeance(revele, { phase: 'duel', index: 0 })).toBe(revele)
   })
 
+  it('ignorent un ordre reçu deux fois, à chaque étape : aucun Duel ne peut être sauté', () => {
+    let etat = avecParticipants(creerSeance({ duels: DUELS }), 'Camille', 'Léo')
+    let ordres = 0
+    while (etat.etape.phase !== 'fin') {
+      const depuis = etat.etape
+      etat = avancerSeance(etat, depuis)
+      expect(avancerSeance(etat, depuis)).toBe(etat)
+      ordres += 1
+    }
+    // Le lancement, 10 Duels à révéler, 9 classements à afficher puis à quitter, et la fin.
+    expect(ordres).toBe(1 + 10 + 9 + 9 + 1)
+  })
+
   it('retiennent le Conseil au passage à la fin, et seulement là', () => {
     const debut = avancer(avecParticipants(creerSeance({ duels: DUELS }), 'A', 'B'), 'velo')
     expect(debut.conseil).toBeNull()

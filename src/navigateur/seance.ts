@@ -5,7 +5,8 @@
  * Comme pour le Rang du jour, rien ne lève d'erreur : sans réseau ou sans serveur, ces fonctions rendent null, et
  * l'écran dit simplement que la Séance est injoignable. La connexion, elle, se rétablit d'elle-même : un téléphone
  * qui se met en veille, un ordinateur qui change de Wi-Fi ou une mise à jour des serveurs de Cloudflare la coupent
- * forcément de temps en temps. À chaque retour, l'écran se représente avec son jeton et reçoit l'état complet.
+ * forcément de temps en temps. À chaque retour, l'écran se représente avec son jeton et reçoit l'état complet. Une
+ * liaison peut aussi mourir sans que le navigateur le sache : si le serveur ne répond plus, on la coupe nous-mêmes.
  */
 import { estUnCodeDeSeance } from '../domaine/seance.ts'
 import type { MessageDuClient, MessageDuServeur, RefusDuServeur } from '../domaine/seance-messages.ts'
@@ -16,7 +17,14 @@ export const ADRESSE_DES_SEANCES = '/api/seance'
 const DELAI_MS = 8000
 
 /** Un « ping » de maintien en vie toutes les 25 s : certains réseaux coupent une connexion trop silencieuse. */
-const PING_MS = 25_000
+export const PING_MS = 25_000
+
+/**
+ * Le serveur répond toujours, à un « ping » (« pong ») comme à une commande (l'état de la Séance), d'ordinaire en bien
+ * moins d'une seconde. Après 10 s sans rien recevoir, la liaison est tenue pour morte : on la coupe et on la rouvre.
+ * Assez long pour un Wi-Fi de salle chargé, assez court pour que l'Animateur n'ait pas à recharger la page.
+ */
+export const DELAI_DU_PONG_MS = 10_000
 
 /** OUVERTE : la connexion est ouverte. */
 const OUVERTE = 1
@@ -141,11 +149,35 @@ export function serveurDesSeances(outils: Partial<Outils> = {}, delai = DELAI_MS
       let arretee = false
       let arreterPing = () => {}
       let annulerAttente = () => {}
+      // Tant qu'une réponse du serveur est attendue : de quoi cesser de l'attendre ; sinon null.
+      let cesserDAttendre: (() => void) | null = null
+
+      const reponseRecue = () => {
+        cesserDAttendre?.()
+        cesserDAttendre = null
+      }
+
+      /** Envoie un message, et tient la liaison pour morte si rien n'arrive dans le délai (DELAI_DU_PONG_MS). */
+      const envoyerSur = (courante: WebSocket, texte: string) => {
+        courante.send(texte)
+        // Une réponse est déjà attendue : son délai court toujours, un second envoi ne le repousse pas.
+        cesserDAttendre ??= attendre(() => {
+          cesserDAttendre = null
+          if (ws !== courante) return
+          // On rouvre sans attendre que le navigateur confirme la fermeture : sur une liaison morte, il peut y mettre
+          // longtemps. L'ancienne liaison n'est plus écoutée (`ws` ne la désigne plus).
+          ws = null
+          arreterPing()
+          courante.close()
+          reessayer()
+        }, DELAI_DU_PONG_MS)
+      }
 
       const arreter = () => {
         if (arretee) return
         arretee = true
         arreterPing()
+        reponseRecue()
         annulerAttente()
         window.removeEventListener('online', reessayerTout)
         surEtat('arretee')
@@ -162,20 +194,28 @@ export function serveurDesSeances(outils: Partial<Outils> = {}, delai = DELAI_MS
         }
         ws = courante
         courante.onopen = () => {
-          essais = 0
-          courante.send(JSON.stringify(bonjour))
-          arreterPing = repeter(() => courante.readyState === OUVERTE && courante.send('ping'), PING_MS)
+          if (ws !== courante) return
+          envoyerSur(courante, JSON.stringify(bonjour))
+          arreterPing = repeter(() => {
+            if (courante.readyState === OUVERTE) envoyerSur(courante, 'ping')
+          }, PING_MS)
           surEtat('connecte')
         }
         courante.onmessage = (evenement) => {
+          if (ws !== courante) return
+          reponseRecue()
+          // Seule une réponse prouve que la liaison marche : un réseau qui l'ouvre puis avale tout continue d'espacer
+          // les essais, au lieu de tourner en boucle.
+          essais = 0
           const message = lireMessageDuServeur(evenement.data)
           if (!message) return // « pong », ou message illisible
           if (message.type === 'retire' || (message.type === 'refus' && REFUS_DEFINITIFS.includes(message.raison))) arreter()
           surMessage(message)
         }
         courante.onclose = (evenement) => {
-          arreterPing()
           if (ws !== courante) return
+          arreterPing()
+          reponseRecue()
           ws = null
           if (FERMETURES_DEFINITIVES.has(evenement.code)) arreter()
           else reessayer()
@@ -201,7 +241,7 @@ export function serveurDesSeances(outils: Partial<Outils> = {}, delai = DELAI_MS
       return {
         envoyer: (message) => {
           if (!ws || ws.readyState !== OUVERTE) return false
-          ws.send(JSON.stringify(message))
+          envoyerSur(ws, JSON.stringify(message))
           return true
         },
         fermer: () => {

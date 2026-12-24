@@ -48,7 +48,9 @@ function fauxServeur({ creation = { code: CODE, jetonAnimateur: JETON } as { cod
   /** Le serveur envoie la vue de l'Animateur pour cet état de la Séance. */
   const montrer = (seance: EtatSeance, fermee = false) =>
     act(() => ecouter?.({ type: 'etat', vue: preparerLesVues(seance, { code: CODE, fermee }).animateur }))
-  return { serveur, commandes, montrer, envoyer: (m: MessageDuServeur) => act(() => ecouter?.(m)) }
+  /** La connexion se coupe ('reconnexion'), puis revient ('connecte'). */
+  const connexion = (e: EtatDeConnexion) => act(() => etat?.(e))
+  return { serveur, commandes, montrer, connexion, envoyer: (m: MessageDuServeur) => act(() => ecouter?.(m)) }
 }
 
 /** Un stockage en mémoire, comme le localStorage d'un navigateur neuf. */
@@ -350,6 +352,74 @@ describe("l'écran projeté de la Séance", () => {
     plusTard()
     espace()
     expect(commandes.filter((c) => c.type === 'avancer')).toHaveLength(1)
+  })
+
+  describe("après une coupure au moment de l'appui (issue 224)", () => {
+    const depuisLeDuel = { type: 'avancer', depuis: { phase: 'duel', index: 0 }, conseil: null }
+
+    it("laisse l'Animateur redemander l'étape dont l'ordre s'est perdu, sans recharger la page", async () => {
+      const { montrer, connexion, commandes } = await lancer()
+      const duel = avancer(salle())
+      montrer(duel)
+      fireEvent.click(screen.getByRole('button', { name: /Révéler la réponse/ }))
+      connexion('reconnexion')
+      expect(screen.getByRole('button', { name: /Révéler la réponse/ })).toBeDisabled()
+      // La connexion revient, et la Séance en est toujours au même Duel : l'ordre n'est jamais arrivé.
+      connexion('connecte')
+      montrer(duel)
+      fireEvent.click(screen.getByRole('button', { name: /Révéler la réponse/ }))
+      expect(commandes.filter((c) => c.type === 'avancer')).toEqual([depuisLeDuel, depuisLeDuel])
+      // Le double appui reste ignoré, et la suite se déroule normalement.
+      plusTard()
+      espace()
+      expect(commandes.filter((c) => c.type === 'avancer')).toHaveLength(2)
+      montrer(avancer(duel))
+      finirLAnimation()
+      espace()
+      expect(commandes.at(-1)).toEqual({ type: 'avancer', depuis: { phase: 'revelation', index: 0 }, conseil: null })
+    })
+
+    it("affiche simplement l'étape suivante si l'ordre était arrivé avant la coupure", async () => {
+      const { montrer, connexion, commandes } = await lancer()
+      const duel = avancer(salle())
+      montrer(duel)
+      espace()
+      connexion('reconnexion')
+      connexion('connecte')
+      montrer(avancer(duel))
+      expect(screen.getByRole('button', { name: /Voir le classement/ })).toBeEnabled()
+      expect(commandes.filter((c) => c.type === 'avancer')).toEqual([depuisLeDuel])
+    })
+
+    it('relance la révélation automatique', async () => {
+      const { montrer, connexion, commandes } = await lancer()
+      vi.useFakeTimers()
+      let duel = avancer(salle())
+      for (const numero of [1, 2, 3]) duel = repondre(duel, numero, 0, plusEmetteur(DUELS[0]).id)
+      montrer(duel)
+      act(() => vi.advanceTimersByTime(DELAI_DE_REVELATION_MS + 100))
+      expect(commandes.filter((c) => c.type === 'avancer')).toEqual([depuisLeDuel])
+      connexion('reconnexion')
+      act(() => vi.advanceTimersByTime(DELAI_DE_REVELATION_MS * 2))
+      connexion('connecte')
+      montrer(duel)
+      act(() => vi.advanceTimersByTime(DELAI_DE_REVELATION_MS + 100))
+      expect(commandes.filter((c) => c.type === 'avancer')).toEqual([depuisLeDuel, depuisLeDuel])
+    })
+
+    it("ne compte qu'une fois la fin de la Séance, même redemandée", async () => {
+      const { montrer, connexion, commandes, mesurer } = await lancer()
+      let etat = salle()
+      while (!(etat.etape.phase === 'revelation' && etat.etape.index === 9)) etat = avancer(etat)
+      montrer(etat)
+      espace()
+      connexion('reconnexion')
+      connexion('connecte')
+      montrer(etat)
+      espace()
+      expect(commandes.filter((c) => c.type === 'avancer')).toHaveLength(2)
+      expect(mesurer.mock.calls).toEqual([['seance/terminee/3']])
+    })
   })
 
   it("avance avec Espace, en disant au serveur l'étape qu'il voyait", async () => {
