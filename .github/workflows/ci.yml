@@ -8,10 +8,19 @@ on:
   # …et sur chaque modification arrivée sur main.
   push:
     branches: [main]
+  # …et le 1er de chaque mois, même si rien n'a changé : le calendrier des Duels du jour s'épuise avec le temps.
+  # En cas d'échec, GitHub envoie un e-mail. (Heure UTC ; à 5 h 17, car GitHub retarde souvent les heures rondes.)
+  schedule:
+    - cron: '17 5 1 * *'
+
+# Le robot peut lire le code, rien d'autre : une dépendance piégée ne pourrait pas modifier le dépôt.
+permissions:
+  contents: read
 
 # Si on pousse deux fois de suite sur la même branche, on annule la vérification devenue obsolète.
+# L'événement fait partie du nom : l'exécution mensuelle et une fusion sur main ne s'annulent pas l'une l'autre.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,6 +41,23 @@ jobs:
       - name: Installer les dépendances (exactement celles de package-lock.json)
         run: npm ci
 
+      # Le Duel du jour ne doit jamais changer sous les pieds des joueurs (scripts/verifier-calendrier.ts). Une PR est
+      # comparée à main tel qu'il est maintenant ; une fusion, à main juste avant elle.
+      - name: Comparer le calendrier à celui de main
+        if: github.event_name != 'schedule'
+        env:
+          REFERENCE: ${{ github.event_name == 'push' && github.event.before || 'main' }}
+        run: |
+          git fetch --depth=1 origin "$REFERENCE"
+          git show FETCH_HEAD:src/donnees/calendrier.json > "$RUNNER_TEMP/calendrier-main.json"
+          node scripts/verifier-calendrier.ts --reference "$RUNNER_TEMP/calendrier-main.json"
+
+      # Les tests exigent 30 jours d'avance. D'un mois à l'autre, on pourrait passer de 30 à 0 sans alerte :
+      # l'exécution mensuelle en demande donc 62, pour prévenir au moins un mois avant la fin.
+      - name: Vérifier que le calendrier couvre encore deux mois
+        if: github.event_name == 'schedule'
+        run: node scripts/verifier-calendrier.ts --jours-restants 62
+
       - name: Vérifier les types (TypeScript)
         run: npm run typecheck
 
@@ -48,6 +74,8 @@ jobs:
   # passe l'analyse d'accessibilité (contrastes, noms des boutons, zoom, animations). En parallèle des vérifications.
   bout-en-bout:
     name: Bout en bout (Playwright)
+    # Pas dans l'exécution mensuelle, qui ne surveille que ce que le temps qui passe peut casser.
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
