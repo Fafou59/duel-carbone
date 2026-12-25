@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 /**
  * Les tests de bout en bout (ticket #18) : un robot pilote un vrai navigateur (Chromium), comme un joueur.
+ * Un seul parcours se joue aussi avec WebKit, le moteur de Safari (e2e/iphone.spec.ts, issue 233).
  * Ils jouent sur le site construit (npm run build), servi en local par `vite preview`.
  * Lancement : npm run e2e (le site est construit et servi automatiquement).
  *
@@ -13,6 +14,8 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = 4173
 /** Le port du serveur complet (site + Worker), celui de e2e/seance.spec.ts. */
 const PORT_DU_WORKER = 8788
+/** Le seul fichier joué avec WebKit. */
+const PARCOURS_IPHONE = '**/iphone.spec.ts'
 
 export default defineConfig({
   testDir: './e2e',
@@ -29,11 +32,17 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
-    // Le service worker (mode hors ligne) garderait des copies d'une version à l'autre : on le coupe pendant les tests.
+    // Le service worker (mode hors ligne) garderait des copies d'une version à l'autre : on le coupe pendant les tests,
+    // sauf dans e2e/hors-ligne.spec.ts, qui l'essaie.
     serviceWorkers: 'block',
     // En cas d'échec : une trace (captures, réseau, console) à rejouer avec `npx playwright show-trace`.
     trace: 'retain-on-failure',
   },
+  projects: [
+    { name: 'chromium', testIgnore: PARCOURS_IPHONE },
+    // Safari a ses propres défauts sur iPhone : un seul parcours suffit à les voir, sans doubler toute la suite.
+    { name: 'iphone', testMatch: PARCOURS_IPHONE, use: { ...devices['iPhone 15'] } },
+  ],
   // Les deux serveurs démarrent l'un après l'autre : le second sert le dossier dist/ que le premier vient de construire.
   webServer: [
     {

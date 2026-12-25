@@ -91,8 +91,8 @@ jobs:
       - name: Installer les dépendances (exactement celles de package-lock.json)
         run: npm ci
 
-      - name: Installer le navigateur Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Installer les navigateurs (Chromium, et WebKit pour le parcours sur iPhone)
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Jouer au clavier et analyser chaque écran (le site est construit puis servi en local)
         run: npm run e2e
