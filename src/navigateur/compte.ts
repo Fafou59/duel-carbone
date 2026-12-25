@@ -10,6 +10,7 @@
  * lire. C'est le serveur qui dit si cet appareil est connecté (GET /api/compte), et le navigateur joint le cookie de
  * lui-même à chaque échange avec le même site.
  */
+import { lireMotif } from '../domaine/compte-messages.ts'
 import { lireProgression, type Progression } from '../domaine/progression.ts'
 import type { JokerDuPalier } from '../domaine/serie.ts'
 import type { ProgressionDuCompte } from './memoire.ts'
@@ -143,7 +144,7 @@ export function serveurDuCompte(faireFetch: typeof fetch = (...args) => fetch(..
     },
     changerDAdresse: async (adresse, code) => {
       const r = await appeler('/adresse', { adresse, code })
-      if (r?.statut === 401) return r.corps.erreur === 'code refusé' ? 'refuse' : 'deconnecte'
+      if (r?.statut === 401) return lireMotif(r.corps) === 'code-refuse' ? 'refuse' : 'deconnecte'
       if (r?.statut === 409) return 'prise'
       return r?.statut === 200 && typeof r.corps.adresse === 'string' ? { adresse: r.corps.adresse } : null
     },

@@ -781,6 +781,18 @@ describe("changer d'adresse", () => {
     expect(numeroDe(m, 'nouvelle@exemple.fr')).toBe(numero)
   })
 
+  it("dit au jeu pourquoi il refuse : un motif stable, et l'ancienne phrase pour les versions du jeu encore en cache", async () => {
+    const m = monde()
+    const { jeton, code } = await commencer(m)
+    const corps = { adresse: 'nouvelle@exemple.fr', code: code === '000000' ? '111111' : '000000' }
+    const refuse = await m.appeler('/adresse', { corps, cookie: jeton })
+    expect(refuse.status).toBe(401)
+    expect(await refuse.json()).toEqual({ erreur: 'code refusé', motif: 'code-refuse' })
+    const deconnecte = await m.appeler('/adresse', { corps })
+    expect(deconnecte.status).toBe(401)
+    expect(await deconnecte.json()).toEqual({ erreur: 'non connecté', motif: 'non-connecte' })
+  })
+
   it("vers une adresse qui a déjà un Compte : la demande répond comme d'habitude, le refus ne vient qu'après le Code juste", async () => {
     const m = monde()
     await m.seConnecter('prise@exemple.fr')

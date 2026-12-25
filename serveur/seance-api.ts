@@ -15,6 +15,7 @@ import { duelsDUnePartieLibre } from '../src/domaine/taux-d-erreur.ts'
 import { estUnCodeDeSeance, tirerUnCode } from '../src/domaine/seance.ts'
 import { DUELS_THEMATIQUES } from '../src/donnees/duels-thematiques.ts'
 import { GESTES_CALCULES } from '../src/donnees/index.ts'
+import { annonceDuJson, erreur, json, lireJson } from './http.ts'
 import type { Seance } from './seance.ts'
 
 export const ADRESSE_DES_SEANCES = '/api/seance'
@@ -32,14 +33,6 @@ const TAILLE_MAX = 2000
 /** Combien de codes essayer avant d'abandonner (avec un milliard de codes, le premier est presque toujours libre). */
 const ESSAIS_DE_CODE = 5
 
-const json = (statut: number, corps: unknown) =>
-  new Response(JSON.stringify(corps), {
-    status: statut,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-  })
-
-const erreur = (statut: number, message: string) => json(statut, { erreur: message })
-
 /** Du vrai hasard (et non Math.random) : un code ne doit pas se deviner à partir des précédents. */
 const hasardCryptographique = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32
 
@@ -52,16 +45,9 @@ const objetDeLaSeance = (espace: DurableObjectNamespace<Seance>, code: string, e
  * des appareils, envoient aussi `classement` (vrai ou faux) : on l'ignore, le Classement est systématique (issue 179).
  */
 async function lireUneCreation(requete: Request): Promise<{ duels: string[] } | string> {
-  const texte = await requete.text()
-  if (texte.length > TAILLE_MAX) return 'envoi trop long'
-  let corps: unknown
-  try {
-    corps = JSON.parse(texte)
-  } catch {
-    return 'JSON illisible'
-  }
-  if (typeof corps !== 'object' || corps === null) return 'JSON illisible'
-  const { duels } = corps as Record<string, unknown>
+  const corps = await lireJson(requete, { tailleMax: TAILLE_MAX })
+  if (typeof corps === 'string') return corps
+  const { duels } = corps
   // Le serveur ne croit pas les Duels sur parole : 10 paires jouables, toutes différentes (comme le Taux d'erreur).
   if (!duelsDUnePartieLibre(duels, GESTES_CALCULES, DUELS_THEMATIQUES)) return "ces Duels ne viennent pas d'un tirage"
   return { duels: duels as string[] }
@@ -81,7 +67,7 @@ export async function traiterUneSeance(requete: Request, env: EnvironnementDesSe
   if (pathname === ADRESSE_DES_SEANCES) {
     if (requete.method !== 'POST') return erreur(405, 'méthode non prise en charge')
     // Comme pour le Rang du jour : exiger du JSON empêche un formulaire d'un autre site de créer des Séances.
-    if (!requete.headers.get('Content-Type')?.startsWith('application/json')) return erreur(415, 'JSON attendu')
+    if (!annonceDuJson(requete)) return erreur(415, 'JSON attendu')
     const creation = await lireUneCreation(requete)
     if (typeof creation === 'string') return erreur(400, creation)
     try {
