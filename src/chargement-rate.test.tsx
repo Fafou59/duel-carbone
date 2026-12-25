@@ -2,6 +2,9 @@
  * Quand un morceau du jeu ne se charge pas (issue 221). Les écrans chargés à part manquent ici pour de bon, comme après
  * une nouvelle version publiée pendant que le jeu est ouvert : le joueur doit lire un message avec une issue, et garder
  * sa Partie. Le calendrier, lui, manque puis revient.
+ *
+ * Le focus arrive juste après l'affichage (dans un effet de React) : on l'attend avec waitFor. Le vérifier aussitôt
+ * échouait de temps en temps sur une machine chargée.
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -64,7 +67,7 @@ describe("Un écran chargé à part n'arrive pas", () => {
     await aller(ancre)
     const message = await screen.findByRole('alert')
     expect(within(message).getByRole('heading', { name: PAGE_RATEE })).toBeInTheDocument()
-    expect(message).toHaveFocus()
+    await waitFor(() => expect(message).toHaveFocus())
     expect(within(message).getByRole('button', { name: 'Recharger la page' })).toBeInTheDocument()
     expect(compterPlantage).toHaveBeenCalledExactlyOnceWith('script')
 
@@ -100,7 +103,7 @@ describe('Le jeu lui-même plante', () => {
     fireEvent.click(screen.getByRole('button', { name: /Lancer une Survie/ }))
     const message = await screen.findByRole('alert')
     expect(within(message).getByRole('heading', { name: "Le jeu s'est arrêté" })).toBeInTheDocument()
-    expect(message).toHaveFocus()
+    await waitFor(() => expect(message).toHaveFocus())
     expect(rechargerUneFois).not.toHaveBeenCalled()
     expect(compterPlantage).toHaveBeenCalledExactlyOnceWith('script')
   })
@@ -115,8 +118,10 @@ describe('Le calendrier du Duel du jour manque', () => {
     ["de l'onglet", () => document.dispatchEvent(new Event('visibilitychange'))],
   ])('le redemande au retour %s', async (_, revenir) => {
     rate()
-    render(<App />)
-    expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+    // Le bouton s'affiche un instant avant que le jeu n'écoute le retour du réseau ou de l'onglet : « act » attend les
+    // deux. Sinon, sur une machine chargée, l'événement part trop tôt et personne ne l'entend.
+    await act(async () => void render(<App />))
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
     expect(bouton()).toBeDisabled()
     expect(compterPlantage).toHaveBeenCalledExactlyOnceWith('promesse')
     act(() => void revenir())
@@ -129,7 +134,7 @@ describe('Le calendrier du Duel du jour manque', () => {
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'Réessayer' }))
     await waitFor(() => expect(bouton()).toBeEnabled())
-    expect(bouton()).toHaveFocus()
+    await waitFor(() => expect(bouton()).toHaveFocus())
     expect(rechargerSiPossible).not.toHaveBeenCalled()
   })
 
