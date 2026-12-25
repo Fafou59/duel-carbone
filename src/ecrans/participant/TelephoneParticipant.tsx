@@ -11,7 +11,8 @@
  * animation (issue 179), sauf s'il vient de se reconnecter.
  *
  * Le code, le jeton et le pseudo sont gardés dans la mémoire du navigateur (memoire-seance.ts) : si le téléphone se
- * met en veille ou recharge la page, il retrouve la Séance où elle en est.
+ * met en veille ou recharge la page, il retrouve la Séance où elle en est. Il demande d'abord au serveur si elle existe
+ * encore : une Séance effacée, ou terminée quand l'adresse n'a pas de code, est oubliée (issue 225).
  */
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Frise } from '../../composants/Vitrine.tsx'
@@ -22,7 +23,7 @@ import type { MessageDuServeur, VueParticipant } from '../../domaine/seance-mess
 import { categorieDePlace, phraseDePlace } from '../../domaine/seance-phrases.ts'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
 import { GESTES_CALCULES } from '../../donnees/index.ts'
-import { codeDeLAdresse } from '../../navigateur/adresse.ts'
+import { codeDeLAdresse, inscrireLeCode } from '../../navigateur/adresse.ts'
 import { useAnimation, useEtapeEnDirect } from '../../navigateur/etape-en-direct.ts'
 import { mesurer as mesurerReel, type Evenement } from '../../navigateur/mesure.ts'
 import { creerMemoireDeSeance, tirerUnJeton, type MemoireDeSeance, type SeanceRejointe } from '../../navigateur/memoire-seance.ts'
@@ -87,6 +88,8 @@ export function TelephoneParticipant({
     const code = normaliserCode(codeDeLAdresse())
     return retenue && (!code || code === retenue.code) ? retenue : null
   })
+  // Une Séance retenue peut avoir été effacée depuis : on ne s'y branche qu'après avoir demandé au serveur (issue 225).
+  const [aVerifier, setAVerifier] = useState(seance !== null)
   const [retour, setRetour] = useState<Retour>(() => ({ message: null, code: codeDeLAdresse(), pseudo: '' }))
   const [vue, setVue] = useState<VueParticipant | null>(null)
   const [connexion, setConnexion] = useState<EtatDeConnexion>('connexion')
@@ -104,6 +107,29 @@ export function TelephoneParticipant({
   useEffect(() => {
     document.title = TITRE_SEANCE_PARTICIPANT
   }, [])
+
+  // La Séance retenue existe-t-elle encore ? Le serveur refuse la connexion à une Séance effacée sans que le navigateur
+  // dise pourquoi : sans cette question, le téléphone réessaierait sans fin.
+  const codeAVerifier = aVerifier ? seance?.code : undefined
+  useEffect(() => {
+    if (!codeAVerifier) return
+    let actif = true
+    serveur.lire(codeAVerifier).then((informations) => {
+      if (!actif) return
+      // Terminée (`ouverte` est faux dès le podium) : le code dans l'adresse dit que la page est rechargée, et le
+      // Participant retrouve sa fin de Séance. Sans code, il vient en rejoindre une autre.
+      const terminee = informations !== null && informations !== 'inconnue' && !informations.ouverte
+      if (informations === 'inconnue' || (terminee && !normaliserCode(codeDeLAdresse()))) {
+        memoireSeance.oublierRejointe()
+        setSeance(null)
+      }
+      // Serveur injoignable (null) : on garde la Séance et on tente quand même, la connexion se rétablira d'elle-même.
+      setAVerifier(false)
+    })
+    return () => {
+      actif = false
+    }
+  }, [codeAVerifier, memoireSeance, serveur])
 
   /** On quitte la Séance (refus, retrait, Séance effacée) : le jeton est oublié, retour au formulaire. */
   const quitter = (message: string | null) => {
@@ -143,7 +169,7 @@ export function TelephoneParticipant({
   const jeton = seance?.jeton
   const pseudo = seance?.pseudo ?? null
   useEffect(() => {
-    if (!code || !jeton) return
+    if (!code || !jeton || aVerifier) return
     const ouverte = serveur.connecter({
       code,
       bonjour: { type: 'bonjour', role: 'participant', jeton, pseudo },
@@ -158,7 +184,13 @@ export function TelephoneParticipant({
       envoyer.current = () => false
       ouverte.fermer()
     }
-  }, [code, jeton, pseudo, serveur, tentative, noterEtat])
+  }, [code, jeton, pseudo, aVerifier, serveur, tentative, noterEtat])
+
+  // La Séance a accepté ce téléphone : son code va dans l'adresse, pour la retrouver en rechargeant la page.
+  const codeAccepte = vue?.code
+  useEffect(() => {
+    if (codeAccepte) inscrireLeCode(codeAccepte)
+  }, [codeAccepte])
 
   // Les 10 Duels, rebâtis à partir de leurs codes avec le catalogue du jeu.
   const codes = vue?.duels.join(',') ?? ''

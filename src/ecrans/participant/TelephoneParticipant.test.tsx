@@ -47,12 +47,12 @@ type Connexion = {
   fermee: boolean
 }
 
-function serveurDeTest(informations: Omit<InformationsDeSeance, 'code'> | 'inconnue' = { avecClassement: true, ouverte: true }) {
+function serveurDeTest(informations: Omit<InformationsDeSeance, 'code'> | 'inconnue' | null = { avecClassement: true, ouverte: true }) {
   const envoyes: MessageDuClient[] = []
   const connexions: Connexion[] = []
   const serveur: ServeurDesSeances = {
     creer: async () => null,
-    lire: async (code) => (informations === 'inconnue' ? 'inconnue' : { code, ...informations }),
+    lire: async (code) => (informations === 'inconnue' || informations === null ? informations : { code, ...informations }),
     connecter: ({ bonjour, surMessage, surEtat = () => {} }) => {
       const connexion: Connexion = { bonjour, surMessage, surEtat, ouverte: false, fermee: false }
       connexions.push(connexion)
@@ -110,11 +110,16 @@ function afficher({
   return { ...fauxServeur, memoire, mesurer, unmount }
 }
 
+/** Le téléphone demande d'abord au serveur si la Séance retenue existe encore : on laisse arriver sa réponse. */
+const reponseDuServeur = () => act(async () => {})
+
 /** Le téléphone de Camille, déjà dans la Séance (jeton retenu) : il se connecte sans passer par le formulaire. */
-function dejaDansLaSeance(options: { faux?: ReturnType<typeof serveurDeTest> } = {}) {
+async function dejaDansLaSeance(options: { faux?: ReturnType<typeof serveurDeTest> } = {}) {
   const memoire = creerMemoireDeSeance(stockageDeTest())
   memoire.retenirRejointe({ code: CODE, jeton: JETON, pseudo: 'Camille' })
-  return afficher({ ...options, memoire })
+  const affiche = afficher({ ...options, memoire })
+  await reponseDuServeur()
+  return affiche
 }
 
 const frise = () => screen.queryByRole('button', { name: 'Mettre en pause le défilement des icônes' })
@@ -155,6 +160,7 @@ describe('rejoindre la Séance', () => {
     // La page rechargée (même mémoire) : le téléphone reprend sa place sans être recompté.
     srv.unmount()
     const repris = afficher({ memoire: srv.memoire })
+    await reponseDuServeur()
     repris.pousser(vueDe(avancer(enAttente())))
     expect(repris.mesurer).not.toHaveBeenCalled()
   })
@@ -238,8 +244,8 @@ describe("l'attente", () => {
 describe('un Duel', () => {
   const enDuel = () => avancer(enAttente())
 
-  it('envoie la réponse, marque « Ton choix » et attend la révélation, sans frise', () => {
-    const srv = dejaDansLaSeance()
+  it('envoie la réponse, marque « Ton choix » et attend la révélation, sans frise', async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(enDuel()))
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
     expect(frise()).not.toBeInTheDocument()
@@ -260,15 +266,15 @@ describe('un Duel', () => {
     expect(screen.queryByRole('button', { name: /Duel suivant/ })).not.toBeInTheDocument()
   })
 
-  it('se joue au clavier : 2 choisit la seconde carte', () => {
-    const srv = dejaDansLaSeance()
+  it('se joue au clavier : 2 choisit la seconde carte', async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(enDuel()))
     fireEvent.keyDown(window, { key: '2' })
     expect(srv.envoyes).toEqual([{ type: 'repondre', duel: 0, idChoisi: DUELS[0].b.id }])
   })
 
-  it("dit quand la réponse n'a pas pu partir, et renvoie une réponse non confirmée au retour de la connexion", () => {
-    const srv = dejaDansLaSeance()
+  it("dit quand la réponse n'a pas pu partir, et renvoie une réponse non confirmée au retour de la connexion", async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(enDuel()))
     srv.etat('reconnexion')
     expect(screen.getByText('Connexion perdue : on te reconnecte…')).toBeInTheDocument()
@@ -289,8 +295,8 @@ describe('un Duel', () => {
 })
 
 describe('la révélation', () => {
-  it('fête la bonne réponse comme dans une Partie, avec la part de la salle comme toi, sans bandeau', () => {
-    const srv = dejaDansLaSeance()
+  it('fête la bonne réponse comme dans une Partie, avec la part de la salle comme toi, sans bandeau', async () => {
+    const srv = await dejaDansLaSeance()
     // Camille et Inès ont trouvé, Léo s'est trompé.
     srv.pousser(vueDe(avancer(repondre(repondre(repondre(avancer(enAttente()), 1, 0, bon(0)), 2, 0, faux(0)), 3, 0, bon(0)))))
     expect(screen.getByText('✓ Bonne réponse !')).toBeInTheDocument()
@@ -301,8 +307,8 @@ describe('la révélation', () => {
     expect(screen.getByText('Score : 1')).toBeInTheDocument()
   })
 
-  it("dit au Participant qui n'a pas répondu que ce Duel ne compte pas", () => {
-    const srv = dejaDansLaSeance()
+  it("dit au Participant qui n'a pas répondu que ce Duel ne compte pas", async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(avancer(repondre(avancer(enAttente()), 2, 0, faux(0)))))
     expect(screen.getByText(/Pas de réponse à temps/)).toBeInTheDocument()
     expect(screen.queryByText(/de la salle comme toi/)).not.toBeInTheDocument()
@@ -310,10 +316,11 @@ describe('la révélation', () => {
 })
 
 describe('le classement intermédiaire', () => {
-  it('montre le score, le rang avec ▲▼ et la phrase de ce classement, selon la place', () => {
+  it('montre le score, le rang avec ▲▼ et la phrase de ce classement, selon la place', async () => {
     const memoire = creerMemoireDeSeance(stockageDeTest())
     memoire.retenirRejointe({ code: CODE, jeton: JETON, pseudo: 'Léo' })
     const srv = afficher({ memoire })
+    await reponseDuServeur()
     // Duel 1 : Camille et Inès trouvent, Léo (2) se trompe : deux Participants devant lui, il est 3e et dernier.
     let etat = avancer(repondre(repondre(repondre(avancer(enAttente()), 1, 0, bon(0)), 2, 0, faux(0)), 3, 0, bon(0)))
     etat = avancer(etat)
@@ -332,8 +339,8 @@ describe('le classement intermédiaire', () => {
     expect(screen.getByText(PHRASES_DE_PLACE['en-tete-a-egalite'][1])).toBeInTheDocument()
   })
 
-  it('a une phrase pour son moment : avant le Duel ultime, la dernière de la catégorie', () => {
-    const srv = dejaDansLaSeance()
+  it('a une phrase pour son moment : avant le Duel ultime, la dernière de la catégorie', async () => {
+    const srv = await dejaDansLaSeance()
     let etat = avancer(enAttente())
     for (let duel = 0; duel < 9; duel++) {
       etat = avancer(repondre(etat, 1, duel, bon(duel))) // Camille trouve tout, seule en tête
@@ -359,8 +366,8 @@ describe('la fin de la Séance', () => {
     return avancer(etat, CONSEILS[0].id)
   }
 
-  it('montre score, place et médaille, le Duel du jour, le Conseil et le Récapitulatif', () => {
-    const srv = dejaDansLaSeance()
+  it('montre score, place et médaille, le Duel du jour, le Conseil et le Récapitulatif', async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(seanceJouee()))
     expect(screen.getByRole('heading', { name: 'Séance terminée !' })).toBeInTheDocument()
     expect(screen.getByText('9', { selector: '.fin__score' })).toBeInTheDocument()
@@ -379,8 +386,8 @@ describe('la fin de la Séance', () => {
     expect(screen.getByRole('dialog', { name: 'Détail du duel 1' })).toBeInTheDocument()
   })
 
-  it('seul dans la Séance, ne montre ni place ni médaille, même avec un bon score', () => {
-    const srv = dejaDansLaSeance()
+  it('seul dans la Séance, ne montre ni place ni médaille, même avec un bon score', async () => {
+    const srv = await dejaDansLaSeance()
     let etat = arrivee(creerSeance({ duels: DUELS }), 'Camille')
     while (etat.etape.phase !== 'fin') {
       if (etat.etape.phase === 'duel') etat = repondre(etat, 1, etat.etape.index, bon(etat.etape.index))
@@ -394,8 +401,8 @@ describe('la fin de la Séance', () => {
     expect(screen.queryByRole('img', { name: /médaille/ })).not.toBeInTheDocument()
   })
 
-  it("dit « sans réponse » pour les Duels auxquels le Participant n'a pas répondu", () => {
-    const srv = dejaDansLaSeance()
+  it("dit « sans réponse » pour les Duels auxquels le Participant n'a pas répondu", async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(seanceJouee(), 3))
     const cases = within(screen.getByRole('list', { name: 'Récapitulatif' })).getAllByRole('button')
     expect(cases[1]).toHaveAccessibleName(/^Duel 2\s?\(sans réponse\)/)
@@ -414,8 +421,8 @@ describe("sans devancer l'écran commun (issue 179)", () => {
   const enDuel = () => avancer(enAttente())
   const bienRepondu = () => repondre(repondre(enDuel(), 1, 0, bon(0)), 2, 0, faux(0))
 
-  it('garde le suspense à la révélation, sans rien trahir : ni carte, ni verdict, ni score', () => {
-    const srv = dejaDansLaSeance()
+  it('garde le suspense à la révélation, sans rien trahir : ni carte, ni verdict, ni score', async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(bienRepondu()))
     srv.pousser(vueDe(avancer(bienRepondu())))
     expect(screen.getByText('Et la réponse est…')).toBeInTheDocument()
@@ -430,8 +437,8 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     expect(screen.queryByText('Et la réponse est…')).not.toBeInTheDocument()
   })
 
-  it('pendant le suspense, il est trop tard pour répondre', () => {
-    const srv = dejaDansLaSeance()
+  it('pendant le suspense, il est trop tard pour répondre', async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(enDuel()))
     srv.pousser(vueDe(avancer(enDuel())))
     expect(carte(new RegExp(DUELS[0].a.titre))).toBeDisabled()
@@ -441,8 +448,8 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     expect(screen.getByText(/Pas de réponse à temps/)).toBeInTheDocument()
   })
 
-  it('montre le résultat tout de suite à un téléphone qui se reconnecte après coup', () => {
-    const srv = dejaDansLaSeance()
+  it('montre le résultat tout de suite à un téléphone qui se reconnecte après coup', async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(bienRepondu()))
     srv.etat('reconnexion')
     srv.pousser(vueDe(avancer(bienRepondu())))
@@ -450,8 +457,8 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     expect(screen.queryByText('Et la réponse est…')).not.toBeInTheDocument()
   })
 
-  it('au classement, anime seulement le score et ▲▼ ; le score lu reste le bon', () => {
-    const srv = dejaDansLaSeance()
+  it('au classement, anime seulement le score et ▲▼ ; le score lu reste le bon', async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(avancer(bienRepondu())))
     srv.pousser(vueDe(avancer(avancer(bienRepondu()))))
     const score = document.querySelector('.fin__score')
@@ -461,8 +468,8 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     expect(screen.getByText(/1er sur 3/)).toBeInTheDocument()
   })
 
-  it("à la fin, laisse le podium se dévoiler sur l'écran avant de montrer la place", () => {
-    const srv = dejaDansLaSeance()
+  it("à la fin, laisse le podium se dévoiler sur l'écran avant de montrer la place", async () => {
+    const srv = await dejaDansLaSeance()
     let etat = enDuel()
     while (!(etat.etape.phase === 'revelation' && etat.etape.index === 9)) etat = avancer(etat)
     srv.pousser(vueDe(etat))
@@ -475,8 +482,8 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     expect(screen.getByText(/1er ex aequo sur 3/)).toBeInTheDocument()
   })
 
-  it('seul dans la Séance, pas de podium à attendre', () => {
-    const srv = dejaDansLaSeance()
+  it('seul dans la Séance, pas de podium à attendre', async () => {
+    const srv = await dejaDansLaSeance()
     let etat = arrivee(creerSeance({ duels: DUELS }), 'Camille')
     while (!(etat.etape.phase === 'revelation' && etat.etape.index === 9)) etat = avancer(etat)
     srv.pousser(vueDe(etat))
@@ -484,11 +491,11 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     expect(screen.getByRole('heading', { name: 'Séance terminée !' })).toBeInTheDocument()
   })
 
-  it('annonce un Duel thématique sans retarder la réponse', () => {
+  it('annonce un Duel thématique sans retarder la réponse', async () => {
     const index = DUELS.findIndex((d) => d.thematique)
     let etat = enAttente()
     while (!(etat.etape.phase === 'duel' && etat.etape.index === index)) etat = avancer(etat)
-    const srv = dejaDansLaSeance()
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(enAttente()))
     srv.pousser(vueDe(etat))
     expect(document.querySelector('.telephone__annonce--glisse')).toHaveTextContent(DUELS[index].thematique!.titre)
@@ -500,8 +507,59 @@ describe("sans devancer l'écran commun (issue 179)", () => {
 })
 
 describe('la reconnexion', () => {
-  it('reprend la Séance avec le jeton retenu, sans repasser par le formulaire', () => {
-    const srv = dejaDansLaSeance()
+  it("demande le code quand la Séance retenue a été effacée, au lieu d'attendre sans fin (issue 225)", async () => {
+    window.location.hash = '#rejoindre'
+    const srv = await dejaDansLaSeance({ faux: serveurDeTest('inconnue') })
+    expect(screen.getByRole('heading', { name: 'Rejoindre la séance' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Code de la séance')).toHaveValue('')
+    expect(srv.memoire.rejointe()).toBeNull()
+    expect(srv.connexions).toHaveLength(0)
+  })
+
+  it("ne se branche sur la Séance retenue que si elle existe, même quand son code est dans l'adresse", async () => {
+    const srv = await dejaDansLaSeance({ faux: serveurDeTest('inconnue') })
+    expect(screen.getByLabelText('Code de la séance')).toHaveValue(CODE)
+    expect(await screen.findByText(/Aucune séance avec ce code/)).toBeInTheDocument()
+    expect(srv.memoire.rejointe()).toBeNull()
+    expect(srv.connexions).toHaveLength(0)
+  })
+
+  it('garde la Séance retenue quand le serveur ne répond pas, et tente de la reprendre', async () => {
+    window.location.hash = '#rejoindre'
+    const srv = await dejaDansLaSeance({ faux: serveurDeTest(null) })
+    expect(srv.memoire.rejointe()).toMatchObject({ code: CODE, jeton: JETON })
+    expect(srv.connexions).toHaveLength(1)
+  })
+
+  it('demande le code à qui revient sur /rejoindre après une Séance terminée', async () => {
+    window.location.hash = '#rejoindre'
+    const srv = await dejaDansLaSeance({ faux: serveurDeTest({ avecClassement: true, ouverte: false }) })
+    expect(screen.getByLabelText('Code de la séance')).toHaveValue('')
+    expect(srv.memoire.rejointe()).toBeNull()
+    expect(srv.connexions).toHaveLength(0)
+  })
+
+  it('rend sa fin de Séance à qui recharge la page, même après avoir tapé le code à la main', async () => {
+    window.location.hash = '#rejoindre'
+    const srv = afficher()
+    fireEvent.change(screen.getByLabelText('Code de la séance'), { target: { value: CODE } })
+    fireEvent.change(await screen.findByLabelText('Ton pseudo (affiché au classement)'), { target: { value: 'Camille' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Rejoindre' }))
+    srv.pousser(vueDe(enAttente()))
+    srv.unmount()
+
+    // La page est rechargée une fois la Séance terminée : le serveur ne la dit plus ouverte.
+    const repris = afficher({ memoire: srv.memoire, faux: serveurDeTest({ avecClassement: true, ouverte: false }) })
+    await reponseDuServeur()
+    let etat = enAttente()
+    while (etat.etape.phase !== 'fin') etat = avancer(etat, CONSEILS[0].id)
+    repris.pousser(vueDe(etat))
+    expect(screen.getByRole('heading', { name: 'Séance terminée !' })).toBeInTheDocument()
+    expect(repris.memoire.rejointe()).toMatchObject({ code: CODE, jeton: JETON })
+  })
+
+  it('reprend la Séance avec le jeton retenu, sans repasser par le formulaire', async () => {
+    const srv = await dejaDansLaSeance()
     expect(screen.queryByRole('heading', { name: 'Rejoindre la séance' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Connexion à la séance…' })).toBeInTheDocument()
     expect(srv.connexions[0].bonjour).toEqual({ type: 'bonjour', role: 'participant', jeton: JETON, pseudo: 'Camille' })
@@ -509,24 +567,24 @@ describe('la reconnexion', () => {
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
   })
 
-  it("ignore la Séance retenue quand le QR code d'une autre Séance est scanné", () => {
+  it("ignore la Séance retenue quand le QR code d'une autre Séance est scanné", async () => {
     window.location.hash = '#rejoindre/ABCDEF'
-    const srv = dejaDansLaSeance()
+    const srv = await dejaDansLaSeance()
     expect(screen.getByRole('heading', { name: 'Rejoindre la séance' })).toBeInTheDocument()
     expect(screen.getByLabelText('Code de la séance')).toHaveValue('ABCDEF')
     expect(srv.connexions).toHaveLength(0)
   })
 
-  it("oublie le jeton et revient au formulaire quand l'Animateur retire le Participant", () => {
-    const srv = dejaDansLaSeance()
+  it("oublie le jeton et revient au formulaire quand l'Animateur retire le Participant", async () => {
+    const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(enAttente()))
     srv.recevoir({ type: 'retire' })
     expect(screen.getByRole('alert')).toHaveTextContent("L'animateur t'a retiré de la séance")
     expect(srv.memoire.rejointe()).toBeNull()
   })
 
-  it('propose de réessayer quand la Séance ne répond pas', () => {
-    const srv = dejaDansLaSeance()
+  it('propose de réessayer quand la Séance ne répond pas', async () => {
+    const srv = await dejaDansLaSeance()
     srv.etat('arretee')
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     expect(srv.connexions).toHaveLength(2)

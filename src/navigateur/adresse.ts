@@ -117,6 +117,15 @@ export function codeDeLAdresse(ancre: string = window.location.hash): string {
   }
 }
 
+/**
+ * Inscrit le code de la Séance dans l'adresse de la page ouverte, pour qui l'a tapé à la main : « #rejoindre » devient
+ * « #rejoindre/K7RM4P ». Une page rechargée se distingue ainsi d'une nouvelle visite. L'adresse est remplacée, sans
+ * entrée de plus dans l'historique : le bouton Retour ne change pas.
+ */
+export function inscrireLeCode(code: string): void {
+  window.history.replaceState(window.history.state, '', `${ANCRES.rejoindre}/${code}`)
+}
+
 /** L'ancre de la fiche d'un Geste dans le Carnet : « #carnet/pates ». */
 export const adresseDeFiche = (idGeste: string): string => `${ANCRES.carnet}/${encodeURIComponent(idGeste)}`
 
