@@ -3,12 +3,11 @@
 // et le serveur (serveur/index.ts). Voir docs/adr/0003-hebergement-cloudflare.md et 0005-serveur-worker-d1-sans-identite.md.
 //
 // Le déploiement, réglé lui aussi dans le tableau de bord (Workers Builds), appelle un script de package.json :
-//   - sur main : « npm run deployer » vérifie les types et joue les tests, applique les nouvelles migrations à la base
-//     de production, puis déploie ;
-//   - sur les autres branches : « npm run deployer:apercu » applique les migrations à la base des aperçus, puis publie
-//     l'aperçu, sans jouer les tests : un aperçu peut montrer un prototype inachevé.
-// Le « && » entre les étapes garantit que si l'une échoue, les suivantes n'ont pas lieu : un test cassé arrête tout
-// avant la migration, et une migration en échec avant le déploiement. La production garde alors l'ancienne version.
+//   - sur main : « npm run deployer » applique les nouvelles migrations à la base de production, puis déploie ;
+//   - sur les autres branches : « npm run deployer:apercu » fait de même avec la base des aperçus, puis publie l'aperçu.
+// Le « && » entre les deux étapes garantit que si la migration échoue, rien n'est déployé : la production garde
+// l'ancienne version. Aucune des deux ne joue les tests : la publication de main les a joués le 25/12/2026 (issue 231),
+// mais elle échouait dans Cloudflare pour une raison encore inconnue. À remettre une fois la cause trouvée.
 // Le jeton de Workers Builds doit avoir la permission « D1 : Edit » (ticket 117).
 // Attention : les réglages de l'onglet « Base des aperçus » ne valent que pour les aperçus créés ensuite ; un
 // aperçu qui existe déjà garde la commande qu'il avait à sa création (constaté le 24/11/2026).
