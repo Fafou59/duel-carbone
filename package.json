@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "test": "vitest run && npm run test:objet",
     "test:objet": "vitest run --config vitest.objet.config.ts",
     "test:watch": "vitest",

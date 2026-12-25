@@ -64,7 +64,7 @@ describe("La fin de la Survie : le Duel qui t'a eu", () => {
     const caseRatee = container.querySelector('.survie__fin-rate')!
     // À l'écran : le numéro et l'équation, sans phrase visible.
     expect(caseRatee.querySelector('.visuellement-cache')).toHaveTextContent(`${rate.plus.titre} émet`)
-    expect(caseRatee).toHaveAccessibleName(expect.stringMatching(new RegExp(`Duel 8 *: ${rate.plus.titre} émet .*Revoir l'explication\.$`)))
+    expect(caseRatee).toHaveAccessibleName(expect.stringMatching(new RegExp(`Duel 8 *: ${rate.plus.titre} émet .*Revoir l'explication\\.$`)))
   })
 })
 
