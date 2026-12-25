@@ -41,6 +41,9 @@ export type Stockage = Pick<Storage, 'getItem' | 'setItem'>
 
 export const CLE_MEMOIRE = 'duel-carbone/memoire'
 
+/** Le format que ce jeu connaît (l'histoire des formats est plus bas, avec `Contenu`). */
+const VERSION = 4
+
 /**
  * La dernière Partie du jour commencée sur cet appareil : ses Duels (codes « a>b »), les réponses données (pour la
  * reprise) et le Conseil montré à la fin (pour remontrer le même quand le joueur revoit son résultat). Les Duels sont
@@ -77,9 +80,13 @@ export type PartieALEcran = { mode: 'jour' } | { mode: 'survie' } | { mode: 'lib
  *   terminée et le Carnet des Gestes découverts. La Survie (issue 169) s'y est ajoutée sans changer de version : la
  *   Survie en cours, le tour des Boss et, dans la Progression, le record de Survie, absents d'une mémoire plus ancienne.
  *   Le repère du Compte (lot 3) et la Partie à l'écran (issue 223) de même.
+ *
+ * Une version **plus récente** que celle-ci peut se rencontrer si une mise en ligne est annulée (issue 227). Le jeu en
+ * lit alors ce qu'il reconnaît, mais n'y écrit jamais : il effacerait ce qu'il ne connaît pas. Il se joue comme avec une
+ * mémoire pleine, sans rien retenir, jusqu'au retour de la version qui connaît ce format.
  */
 type Contenu = {
-  version: 4
+  version: typeof VERSION
   progression: Progression
   /**
    * Le repère du Compte auquel appartient cette Progression (un texte au hasard donné par le serveur), ou null si elle
@@ -107,7 +114,7 @@ type Contenu = {
 }
 
 const VIDE: Contenu = {
-  version: 4,
+  version: VERSION,
   progression: PROGRESSION_VIDE,
   repereDuCompte: null,
   duJour: null,
@@ -147,6 +154,8 @@ export type FinDuJour = {
 export type ProgressionDuCompte = { progression: Progression; repere: string }
 
 export type Memoire = {
+  /** La mémoire est d'un format plus récent que celui du jeu : lue pour ce qui est reconnaissable, jamais réécrite. */
+  enLectureSeule: () => boolean
   /** Le record de la Partie libre (l'Entraînement). */
   meilleurScore: () => number | null
   pairesRecentes: () => Set<string>
@@ -167,8 +176,12 @@ export type Memoire = {
   dernierePartieDuJour: () => { jour: string; duels?: string[]; reponses: string[]; score: number | null } | null
   /** Retient les Duels de la Partie du jour qui commence (sans remplacer ceux d'une Partie déjà commencée). */
   commencerPartieDuJour: (jour: string, duels: string[]) => void
-  /** Retient une réponse de la Partie du jour, dès qu'elle est donnée (une Partie de la veille est oubliée). */
-  enregistrerReponseDuJour: (jour: string, idChoisi: string) => void
+  /**
+   * Retient une réponse de la Partie du jour, dès qu'elle est donnée (une Partie de la veille est oubliée), avec la
+   * position de son Duel (0 à 9). Un Duel qui a déjà sa réponse la garde : le même Duel du jour peut être ouvert dans
+   * deux onglets (issue 227).
+   */
+  enregistrerReponseDuJour: (jour: string, idChoisi: string, position: number) => void
   /**
    * La Partie du jour est terminée : son score, et la série qui avance d'un jour (les Jokers qui la sauvent sont
    * dépensés, celui d'un palier est gagné). Rend ce qui a changé aux Jokers, pour l'écran de fin.
@@ -263,13 +276,22 @@ export function creerMemoire(
       const contenu = valider(brut, quelJour)
       // Un ancien format vient d'être converti : on l'écrit aussitôt, pour que la conversion (et les Jokers de la
       // mise en production) n'ait lieu qu'une seule fois.
-      if (estUnObjet(brut) && brut.version !== 4) ecrire(contenu)
+      if (estUnObjet(brut) && brut.version !== VERSION) ecrire(contenu)
       return contenu
     } catch {
       return VIDE
     }
   }
+  /** Regardé à chaque écriture : un autre onglet, déjà mis à jour, a pu convertir la mémoire depuis la lecture. */
+  const enLectureSeule = (): boolean => {
+    try {
+      return estPlusRecente(JSON.parse(stockage?.getItem(CLE_MEMOIRE) ?? 'null'))
+    } catch {
+      return false // illisible : ce n'est pas un format à venir, le jeu repart de zéro
+    }
+  }
   const ecrire = (contenu: Contenu) => {
+    if (enLectureSeule()) return
     try {
       stockage?.setItem(CLE_MEMOIRE, JSON.stringify(contenu))
     } catch {
@@ -280,6 +302,7 @@ export function creerMemoire(
   const terminee = (contenu: Contenu, jour: string) => contenu.progression.partiesDuJour.find((p) => p.jour === jour)
 
   return {
+    enLectureSeule,
     meilleurScore: () => lire().progression.recordEntrainement,
     pairesRecentes: () => new Set(lire().partiesRecentes.flat()),
     partiesRecentes: () => lire().partiesRecentes,
@@ -324,11 +347,15 @@ export function creerMemoire(
       const enCours = contenu.duJour?.jour === jour ? contenu.duJour : { jour, reponses: [] }
       ecrire({ ...contenu, duJour: { ...enCours, duels } })
     },
-    enregistrerReponseDuJour: (jour, idChoisi) => {
+    enregistrerReponseDuJour: (jour, idChoisi, position) => {
       const contenu = lire()
       if (terminee(contenu, jour)) return
-      const enCours = contenu.duJour?.jour === jour ? contenu.duJour : { jour, reponses: [] }
-      ecrire({ ...contenu, duJour: { ...enCours, reponses: [...enCours.reponses, idChoisi] } })
+      const enCours: DuJour = contenu.duJour?.jour === jour ? contenu.duJour : { jour, reponses: [] }
+      const dejaDonnees = reponsesCoherentes(enCours)
+      // Avant : ce Duel a déjà sa réponse. Après : il en manque (mémoire effacée en cours de Partie), et celle-ci
+      // prendrait la place d'une autre.
+      if (position !== dejaDonnees.length) return
+      ecrire({ ...contenu, duJour: { ...enCours, reponses: [...dejaDonnees, idChoisi] } })
     },
     terminerPartieDuJour: (jour, score) => {
       const contenu = lire()
@@ -448,6 +475,17 @@ function progressionADeposer({ progression, duJour }: Contenu): Progression {
   return { ...progression, partiesDuJour: progression.partiesDuJour.map((p) => (p.jour === duJour.jour ? { ...p, reponses } : p)) }
 }
 
+/**
+ * Les réponses d'une Partie du jour, jusqu'à la première qui n'est pas l'un des deux Gestes de son Duel : c'est là que
+ * la Partie reprend (domaine/partie.ts, `reprendrePartie`). Avant l'issue 227, deux onglets ajoutaient leurs réponses
+ * les unes à la suite des autres ; une Partie restée dans cet état se finit ainsi normalement.
+ */
+function reponsesCoherentes({ duels, reponses }: DuJour): string[] {
+  if (!duels) return reponses
+  const premiereFausse = reponses.findIndex((id, i) => !duels[i]?.split('>').includes(id))
+  return premiereFausse === -1 ? reponses : reponses.slice(0, premiereFausse)
+}
+
 /** La mémoire une fois la Progression du Compte réunie à celle de l'appareil. */
 function reunir(contenu: Contenu, { progression: recue, repere }: ProgressionDuCompte): Contenu {
   const fusion = fusionnerProgressions(progressionADeposer(contenu), recue)
@@ -488,6 +526,8 @@ function sansProgression(contenu: Contenu): Contenu {
 
 const estUnObjet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const nombre = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+/** Une mémoire écrite par une version du jeu plus récente que celle-ci. */
+const estPlusRecente = (brut: unknown): boolean => estUnObjet(brut) && nombre(brut.version) && brut.version > VERSION
 const textes = (x: unknown): x is string[] => Array.isArray(x) && x.every((t) => typeof t === 'string')
 
 /**
@@ -509,11 +549,12 @@ function valider(brut: unknown, quelJour: () => string): Contenu {
         ...(typeof j.conseil === 'string' && { conseil: j.conseil }),
       }
     : null
-  const versionActuelle = brut.version === 4
+  // Un format plus récent se lit comme l'actuel : ce qui n'a pas la forme attendue est écarté, comme toujours.
+  const versionActuelle = brut.version === VERSION || estPlusRecente(brut)
   const s = estUnObjet(brut.survie) ? brut.survie : null
   const survieValide = s && textes(s.duels) && textes(s.reponses) && s.duels.length > 0 && s.reponses.length <= s.duels.length
   return {
-    version: 4,
+    version: VERSION,
     progression: versionActuelle ? lireProgression(brut.progression) : progressionDAvant(brut, quelJour()),
     repereDuCompte: typeof brut.repereDuCompte === 'string' ? brut.repereDuCompte : null,
     duJour,
