@@ -1,4 +1,5 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
+import { attendreLaFermeture } from './outils.ts'
 
 /**
  * Un double appui sur « Duel suivant » (issue 222). Le bouton est fixé en bas de l'écran et disparaît au premier
@@ -85,7 +86,7 @@ for (const { appareil, viewport, attendu } of [
         await expect(page.getByText(`Duel ${n}/10`, { exact: true })).toBeVisible()
         // Au clavier, qui n'est jamais freiné.
         if (await annonce.isVisible()) await annonce.getByRole('button').press('Enter')
-        await expect(annonce).toBeHidden()
+        await attendreLaFermeture(page, '.annonce-thematique')
         await page.locator('.carte').first().press('Enter')
         // Le robot va plus vite qu'un joueur : sans cette pause, son premier appui suivrait de trop près l'annonce fermée.
         await page.waitForTimeout(JOUEUR_RAPIDE_MS)

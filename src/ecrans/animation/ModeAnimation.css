@@ -720,10 +720,12 @@ li:hover > .an-retirer,
  * Projeté, le détail doit se lire du fond de la salle (retour de Fabien du 10/12). Le tableau du jeu est en pixels,
  * pensé pour un téléphone : ici, tout suit --taille. Elle vaut la hauteur de la fenêtre partagée entre les lignes du
  * tableau (de 0 à 12 selon le Duel), l'en-tête, le total et les notes : le plus grand texte possible sans défiler.
+ * Ce partage suppose que presque tout tient sur une ligne. Des titres longs ou une police large en prennent davantage :
+ * --reduction, mesurée à l'ouverture de la fenêtre (detail-qui-tient.ts), resserre alors le texte juste ce qu'il faut.
  */
 @media (min-width: 1000px) and (min-height: 500px) {
   .an-fenetre {
-    --taille: min(2.4vw, 4.2vh, calc(83vh / (1.6 * var(--lignes) + 10)));
+    --taille: calc(var(--reduction, 1) * min(2.4vw, 4.2vh, 83vh / (1.6 * var(--lignes) + 10)));
     box-sizing: border-box;
     width: 94vw;
     max-width: none;

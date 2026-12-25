@@ -33,6 +33,16 @@ export async function tabulerJusqua(page: Page, nom: RegExp, maximum = 40): Prom
 /** L'élément qui a le focus, pour vérifier où se trouve le joueur au clavier. */
 export const focus = (page: Page): Locator => page.locator(':focus')
 
+/**
+ * Attend que le jeu ait fini de fermer une fenêtre qu'il retire de la page (détail d'un Duel, annonce, QR code).
+ * À la fermeture, le navigateur cache la fenêtre et rend aussitôt le focus ; le jeu ne l'apprend qu'un instant après,
+ * et place alors le focus à son tour. Une touche entre les deux serait détournée. « Cachée » (toBeHidden, ou un rôle
+ * introuvable) est donc vrai trop tôt : on attend que la balise elle-même ait disparu.
+ */
+export async function attendreLaFermeture(page: Page, balise: '.panneau' | '.annonce-thematique' | '.survie__annonce' | '.qr-code'): Promise<void> {
+  await expect(page.locator(`dialog${balise}`)).toHaveCount(0)
+}
+
 /** Attend la fin des animations d'apparition (pas celles qui tournent en boucle, comme la frise). */
 export async function attendreLesAnimations(page: Page): Promise<void> {
   await page.evaluate(() =>
@@ -71,7 +81,7 @@ export async function jouerUnDuel(page: Page, numero: number, touche: '1' | '2' 
     await expect(annonce).toBeVisible()
     await expect(focus(page)).toHaveText('Au duel !')
     await page.keyboard.press('Enter')
-    await expect(annonce).toBeHidden()
+    await attendreLaFermeture(page, '.annonce-thematique')
     // Le jeu rend le focus à « Duel n/10 » : tant qu'il est encore dans l'annonce, les touches 1 et 2 lui
     // reviennent (et sont ignorées). On attend donc qu'il soit revenu avant de choisir.
     await expect(focus(page)).toHaveText(`Duel ${numero}/10`)

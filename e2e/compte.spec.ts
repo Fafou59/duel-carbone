@@ -200,6 +200,8 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByText(/Cet appareil a maintenant ta progression\./)).toBeVisible()
       expect(compte.progression?.recordEntrainement).toBeNull()
     }
+    // Le message arrive avant le focus, que la page pose sur son titre : un Tab entre les deux serait perdu.
+    await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeFocused()
     await tabulerJusqua(page, /^← Retour au jeu$/)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('link', { name: 'Mon compte' })).toBeVisible()
@@ -303,6 +305,8 @@ test("dernier dépôt impossible : la déconnexion n'oublie rien, et le dit", as
   await fauxServeur(page, { dejaConnecte: true, enPanne: () => panne })
   await page.goto('/#compte')
   await expect(page.getByRole('button', { name: 'Me déconnecter' })).toBeVisible()
+  // La première synchronisation est finie : sinon, la panne arriverait avant que l'appareil soit relié au Compte.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('duel-carbone/memoire') ?? '{}').repereDuCompte)).toBe('a'.repeat(32))
   panne = true
   await page.getByRole('button', { name: 'Me déconnecter' }).press('Enter')
   await page.getByRole('button', { name: 'Me déconnecter' }).press('Enter')
@@ -324,6 +328,8 @@ test("page rouverte sans réseau : « Mon compte » reste, rien n'est perdu, et 
   await verifierAccessibilite(page, 'Mon compte : hors ligne')
   await tabulerJusqua(page, /Retour au jeu/)
   await page.keyboard.press('Enter')
+  // L'accueil est affiché : un Tab donné plus tôt partirait du bas de la page qu'on quitte.
+  await expect(page.getByRole('link', { name: 'Mon compte' })).toBeVisible()
   await tabulerJusqua(page, /^Mon compte$/)
   await page.keyboard.press('Enter')
   await expect(page.getByText(/Rien n'est perdu/)).toBeVisible()
@@ -347,17 +353,22 @@ test.describe('zoom à 200 %', () => {
     await fauxServeur(page, { dejaConnecte: true })
     await page.goto('/#compte')
     const largeur = () => page.evaluate(() => document.documentElement.scrollWidth)
+    /** « Annuler », puis le focus revenu au titre : posé un instant après, il volerait l'Entrée du bouton suivant. */
+    const annuler = async () => {
+      await page.getByRole('button', { name: 'Annuler' }).press('Enter')
+      await expect(page.getByRole('heading', { name: 'Mon compte' })).toBeFocused()
+    }
     await expect(page.getByRole('button', { name: 'Me déconnecter' })).toBeVisible()
     expect(await largeur()).toBeLessThanOrEqual(320)
     await page.getByRole('button', { name: 'Me déconnecter' }).press('Enter')
     await expect(page.getByRole('heading', { name: 'Te déconnecter ?' })).toBeVisible()
     expect(await largeur()).toBeLessThanOrEqual(320)
-    await page.getByRole('button', { name: 'Annuler' }).press('Enter')
+    await annuler()
     await page.getByRole('button', { name: "Changer d'adresse" }).press('Enter')
     await expect(page.getByLabel('Ta nouvelle adresse mail')).toBeVisible()
     expect(await largeur()).toBeLessThanOrEqual(320)
     await verifierAccessibilite(page, "Changer d'adresse, à 320 px")
-    await page.getByRole('button', { name: 'Annuler' }).press('Enter')
+    await annuler()
     await page.getByRole('button', { name: 'Supprimer mon compte' }).press('Enter')
     await expect(page.getByRole('heading', { name: 'Supprimer ton compte ?' })).toBeVisible()
     expect(await largeur()).toBeLessThanOrEqual(320)

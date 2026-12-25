@@ -45,6 +45,7 @@ import { LienDeSeance } from './LienDeSeance.tsx'
 import { QrCode } from './QrCode.tsx'
 import { RapportRevele } from './RapportRevele.tsx'
 import '../EcranPartie.css'
+import { ouvrirLeDetail, useDetailQuiTient } from './detail-qui-tient.ts'
 
 const VALEURS = valeursDe(INSTANTANE)
 
@@ -577,6 +578,7 @@ function Plateau({
   rendreLaMain,
 }: PropsDuPlateau) {
   const fenetre = useRef<HTMLDialogElement>(null)
+  useDetailQuiTient(fenetre)
   const bandeau = useRef<HTMLParagraphElement>(null)
   const gagnant = useRef<HTMLDivElement>(null)
   const n = etape.index
@@ -778,7 +780,7 @@ function Plateau({
     if (revele) {
       detail = (
         <>
-          <button type="button" className="an-bouton-secondaire" onClick={() => fenetre.current?.showModal()}>
+          <button type="button" className="an-bouton-secondaire" onClick={() => ouvrirLeDetail(fenetre.current)}>
             Voir le détail des émissions
           </button>
           {/* À la fermeture, le navigateur rendrait le focus à « Voir le détail » : Espace le rouvrirait, alors que le
