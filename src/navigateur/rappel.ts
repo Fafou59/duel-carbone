@@ -1,7 +1,8 @@
 /**
  * Le Rappel du matin, côté navigateur (ADR 0008, serveur/rappel.ts) : s'abonner, s'arrêter, et renvoyer l'abonnement
  * au serveur à chaque ouverture du jeu (c'est ainsi qu'il sait que l'appareil sert encore, et l'efface après
- * 90 jours sans visite).
+ * 90 jours sans visite). Un abonnement ne vaut que pour la clé du serveur avec laquelle il a été fait : si elle a
+ * changé, le jeu réabonne l'appareil à cette occasion.
  *
  * Comment marche un abonnement push, en bref :
  * 1. le joueur touche « Activer le Rappel » : le jeu demande au navigateur l'autorisation d'afficher des
@@ -32,6 +33,8 @@ const DELAI_DU_NAVIGATEUR_MS = 15_000
 /** Un abonnement push, tel que le navigateur le donne (le strict nécessaire de PushSubscription). */
 export type AbonnementDuNavigateur = {
   endpoint: string
+  /** La clé du serveur avec laquelle l'abonnement a été fait (null si le navigateur ne la dit pas). */
+  options?: { applicationServerKey: ArrayBuffer | null }
   toJSON: () => unknown
   unsubscribe: () => Promise<boolean>
 }
@@ -81,6 +84,22 @@ export function cleEnOctets(base64url: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
 }
 
+/**
+ * L'abonnement a-t-il été fait avec une autre clé que celle du serveur ? Le service push refuserait alors tous les
+ * Rappels, alors que le jeu les dirait actifs. Dans le doute (clé inconnue ou illisible), non : on ne touche à rien.
+ */
+function faitAvecUneAutreCle(abonnement: AbonnementDuNavigateur, cleDuServeur: string): boolean {
+  const sienne = abonnement.options?.applicationServerKey
+  if (!sienne) return false
+  try {
+    const attendue = cleEnOctets(cleDuServeur)
+    const octets = new Uint8Array(sienne)
+    return octets.length !== attendue.length || octets.some((octet, i) => octet !== attendue[i])
+  } catch {
+    return false
+  }
+}
+
 /** Ce que répond le serveur à l'ouverture : sa clé publique, et s'il s'agit d'un aperçu (l'essai y est permis). */
 export type InfosDuServeur = { cle: string; essai: boolean }
 
@@ -95,7 +114,10 @@ export type ServiceDuRappel = {
   sAbonner: (cle: string) => Promise<boolean>
   /** Arrête le Rappel : prévient le serveur, puis désabonne le navigateur (même si le serveur ne répond pas). */
   arreter: () => Promise<void>
-  /** À chaque ouverture du jeu : renvoie l'abonnement, s'il existe, pour noter le jour de la visite. */
+  /**
+   * À chaque ouverture du jeu : renvoie l'abonnement, s'il existe, pour noter le jour de la visite. Si la clé du
+   * serveur a changé depuis, réabonne d'abord l'appareil avec la nouvelle.
+   */
   renvoyer: () => Promise<void>
   /** Aperçus seulement : demande au serveur d'envoyer le Rappel à cet appareil dans 10 s. */
   essayer: () => Promise<boolean>
@@ -122,7 +144,7 @@ export function serviceDuRappel(
   }
   const abonnement = async () => (push ? await push.abonnementActuel().catch(() => null) : null)
 
-  return {
+  const service: ServiceDuRappel = {
     possible: push !== null,
     lireLesInfos: async () => {
       try {
@@ -159,13 +181,24 @@ export function serviceDuRappel(
     renvoyer: async () => {
       if (push?.permission() !== 'granted') return
       const actuel = await abonnement()
-      if (actuel) await appeler(ADRESSE_DE_L_ABONNEMENT, 'POST', actuel.toJSON())
+      if (!actuel) return
+      const infos = await service.lireLesInfos()
+      if (infos && faitAvecUneAutreCle(actuel, infos.cle)) {
+        // Défaire l'ancien d'abord : le navigateur refuse un second abonnement avec une autre clé. L'autorisation est
+        // déjà donnée, donc aucune fenêtre ne s'ouvre. Si le nouveau échoue, le Rappel redevient « inactif », et la
+        // carte le propose de nouveau.
+        await service.arreter()
+        await service.sAbonner(infos.cle)
+        return
+      }
+      await appeler(ADRESSE_DE_L_ABONNEMENT, 'POST', actuel.toJSON())
     },
     essayer: async () => {
       const actuel = await abonnement()
       return actuel !== null && (await appeler(ADRESSE_DE_L_ESSAI, 'POST', { endpoint: actuel.endpoint })) !== null
     },
   }
+  return service
 }
 
 /**

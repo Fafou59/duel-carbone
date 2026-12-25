@@ -16,11 +16,12 @@ import {
 const CLE = 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8'
 const JSON_DE_L_ABONNEMENT = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p', auth: 'a' } }
 
-/** Un faux navigateur : une autorisation, et un abonnement qu'on peut défaire. */
-function fauxPush(permission: NotificationPermission = 'granted', abonne = false) {
+/** Un faux navigateur : une autorisation, et un abonnement (fait avec `cle`, si elle est connue) qu'on peut défaire. */
+function fauxPush(permission: NotificationPermission = 'granted', abonne = false, cle: ArrayBuffer | null = null) {
   let actuel: AbonnementDuNavigateur | null = null
   const nouvel = (): AbonnementDuNavigateur => ({
     endpoint: JSON_DE_L_ABONNEMENT.endpoint,
+    options: { applicationServerKey: cle },
     toJSON: () => JSON_DE_L_ABONNEMENT,
     unsubscribe: vi.fn(async () => {
       actuel = null
@@ -84,13 +85,46 @@ describe('Le Rappel du matin, côté navigateur', () => {
   it("à chaque ouverture, renvoie l'abonnement s'il existe, et rien sinon", async () => {
     const abonne = fauxServeur()
     await serviceDuRappel(fauxPush('granted', true).push, abonne.faireFetch).renvoyer()
-    expect(abonne.appels.map((a) => a.methode)).toEqual(['POST'])
+    expect(abonne.appels.filter((a) => a.methode !== 'GET')).toEqual([
+      { adresse: '/api/rappel/abonnement', methode: 'POST', corps: JSON_DE_L_ABONNEMENT },
+    ])
 
     const sansAbonnement = fauxServeur()
     await serviceDuRappel(fauxPush('granted', false).push, sansAbonnement.faireFetch).renvoyer()
     await serviceDuRappel(fauxPush('denied', true).push, sansAbonnement.faireFetch).renvoyer()
     await serviceDuRappel(null, sansAbonnement.faireFetch).renvoyer()
     expect(sansAbonnement.appels).toEqual([])
+  })
+
+  describe("à l'ouverture, compare la clé de l'abonnement à celle du serveur", () => {
+    const AUTRE_CLE = new Uint8Array(65).fill(4).buffer
+
+    it('réabonne avec la nouvelle clé si elle a changé', async () => {
+      const f = fauxPush('granted', true, AUTRE_CLE)
+      const ancien = f.actuel()!
+      const { appels, faireFetch } = fauxServeur()
+      await serviceDuRappel(f.push, faireFetch).renvoyer()
+      expect(ancien.unsubscribe).toHaveBeenCalledOnce()
+      expect(f.push.sAbonner).toHaveBeenCalledWith(cleEnOctets(CLE))
+      expect(f.actuel()).not.toBe(ancien)
+      // L'ancien abonnement est effacé du serveur, le nouveau lui est confié.
+      expect(appels.map((a) => a.methode)).toEqual(['GET', 'DELETE', 'POST'])
+    })
+
+    it.each([
+      ["c'est la même", cleEnOctets(CLE).buffer, 200, { cle: CLE }],
+      ['le navigateur ne dit pas la sienne', null, 200, { cle: CLE }],
+      ['le serveur ne répond pas', AUTRE_CLE, 503, {}],
+      ['celle du serveur est illisible', AUTRE_CLE, 200, { cle: '!!!' }],
+    ])("garde l'abonnement et le renvoie si %s", async (_, cle, statut, corps) => {
+      const f = fauxPush('granted', true, cle)
+      const ancien = f.actuel()
+      const { appels, faireFetch } = fauxServeur(statut, corps)
+      await serviceDuRappel(f.push, faireFetch).renvoyer()
+      expect(f.actuel()).toBe(ancien)
+      expect(f.push.sAbonner).not.toHaveBeenCalled()
+      expect(appels.map((a) => a.methode)).toEqual(['GET', 'POST'])
+    })
   })
 
   it("n'est actif qu'avec l'autorisation et un abonnement", async () => {

@@ -2,6 +2,7 @@
 // (Le serveur ne tourne pas dans un navigateur : pas besoin de jsdom, et node:sqlite n'existe que dans Node.)
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseDeTest } from './base-de-test.ts'
+import type { BaseD1 } from './base.ts'
 import {
   ENVOIS_PAR_LOT,
   envoyerLesLots,
@@ -190,6 +191,111 @@ describe('Le Rappel du matin, côté serveur (ADR 0008)', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
       expect(await planifierLeRappel({ BASE: base }, HIVER_7H)).toBe(0)
       expect(lignes()).toEqual([])
+    })
+  })
+
+  describe("une erreur passagère, le matin, n'annule pas le Rappel", () => {
+    /** Range `nombre` abonnements d'un coup, sans passer par le jeu (la mise en file ne lit pas leurs clés). */
+    const rangerBeaucoup = (nombre: number) => {
+      const ranger = base.sqlite.prepare('INSERT INTO abonnements (adresse, cle, secret, derniere_ouverture) VALUES (?, ?, ?, ?)')
+      base.sqlite.exec('BEGIN')
+      for (let n = 1; n <= nombre; n++) ranger.run(`https://fcm.googleapis.com/fcm/send/appareil-${n}`, 'cle', 'secret', '2026-12-01')
+      base.sqlite.exec('COMMIT')
+    }
+
+    /** La même base, mais les requêtes qui commencent par `debut` échouent les `fois` premières fois. */
+    const baseEnPanne = (debut: string, fois = Infinity): BaseD1 => {
+      let restantes = fois
+      return {
+        ...base,
+        prepare: (sql) => {
+          if (sql.startsWith(debut) && restantes-- > 0) throw new Error('D1 ne répond pas')
+          return base.prepare(sql)
+        },
+      }
+    }
+
+    /** Les pauses entre deux essais, sans attendre pour de vrai. */
+    const attendre = vi.fn(async () => {})
+
+    beforeEach(() => {
+      attendre.mockClear()
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+    })
+
+    it('met tout le monde dans la file même si le ménage échoue', async () => {
+      rangerBeaucoup(30)
+      expect(await planifierLeRappel({ ...env, BASE: baseEnPanne('DELETE') }, HIVER_7H, attendre)).toBe(2)
+      expect(lots).toEqual([
+        { jour: '2026-12-01', de: 1, a: 25 },
+        { jour: '2026-12-01', de: 26, a: 30 },
+      ])
+    })
+
+    it("n'écrit pas aux abonnés oubliés, même si le ménage n'a pas pu les effacer", async () => {
+      await sAbonner(await abonnement(1), new Date('2026-09-01T10:00:00Z'))
+      for (let n = 2; n <= 26; n++) await sAbonner(await abonnement(n))
+      const enPanne = { ...env, BASE: baseEnPanne('DELETE') }
+      await planifierLeRappel(enPanne, HIVER_7H, attendre)
+      expect(lots).toEqual([{ jour: '2026-12-01', de: 2, a: 26 }])
+      // Un oublié au milieu d'un lot ne prend la place de personne.
+      const { recues, transport } = fauxServicePush()
+      await envoyerLesLots([{ body: { jour: '2026-12-01', de: 1, a: 26 } }], enPanne, HIVER_7H, transport)
+      expect(recues.map((r) => Number(r.url.split('-').pop())).sort((x, y) => x - y)).toEqual(Array.from({ length: 25 }, (_, i) => i + 2))
+    })
+
+    it('au-delà de 100 lots (2 501 abonnés), met tout le monde dans la file, une seule fois', async () => {
+      rangerBeaucoup(2501)
+      const tailles: number[] = []
+      env.FILE_DU_RAPPEL = {
+        sendBatch: async (messages) => {
+          tailles.push(messages.length)
+          lots.push(...messages.map((m) => m.body))
+        },
+      }
+      expect(await planifierLeRappel(env, HIVER_7H, attendre)).toBe(101)
+      expect(tailles).toEqual([100, 1])
+      const numeros = lots.flatMap(({ de, a }) => Array.from({ length: a - de + 1 }, (_, i) => de + i))
+      expect(numeros).toEqual(Array.from({ length: 2501 }, (_, i) => i + 1))
+    })
+
+    it('relit la liste après une panne passagère de la base', async () => {
+      rangerBeaucoup(1)
+      expect(await planifierLeRappel({ ...env, BASE: baseEnPanne('SELECT', 2) }, HIVER_7H, attendre)).toBe(1)
+      expect(lots).toHaveLength(1)
+      expect(attendre).toHaveBeenCalledTimes(2)
+    })
+
+    it('échoue franchement si la base ne répond toujours pas, pour que Cloudflare le signale', async () => {
+      await expect(planifierLeRappel({ ...env, BASE: baseEnPanne('SELECT') }, HIVER_7H, attendre)).rejects.toThrow('D1 ne répond pas')
+      expect(lots).toEqual([])
+    })
+
+    it("ne remet dans la file que le groupe refusé, jamais ceux qu'elle a déjà pris", async () => {
+      rangerBeaucoup(5001)
+      let appel = 0
+      env.FILE_DU_RAPPEL = {
+        sendBatch: async (messages) => {
+          if (++appel === 2) throw new Error('Too Many Requests')
+          lots.push(...messages.map((m) => m.body))
+        },
+      }
+      expect(await planifierLeRappel(env, HIVER_7H, attendre)).toBe(201)
+      expect(appel).toBe(4)
+      expect(new Set(lots.map((l) => l.de)).size).toBe(201)
+      expect(lots).toHaveLength(201)
+    })
+
+    it('un groupe toujours refusé ne prive pas les suivants de leur Rappel', async () => {
+      rangerBeaucoup(2501)
+      env.FILE_DU_RAPPEL = {
+        sendBatch: async (messages) => {
+          if (messages.length === 100) throw new Error('Too Many Requests')
+          lots.push(...messages.map((m) => m.body))
+        },
+      }
+      expect(await planifierLeRappel(env, HIVER_7H, attendre)).toBe(1)
+      expect(lots).toEqual([{ jour: '2026-12-01', de: 2501, a: 2501 }])
     })
   })
 
