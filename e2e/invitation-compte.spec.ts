@@ -11,12 +11,12 @@ import { focus, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outi
  * Les invitations au Compte (ADR 0009, « Les droits et les invitations »), dans un vrai navigateur, au clavier :
  * à la fin du Duel du jour quand la série atteint 3 jours, à la fin d'une Survie qui bat le record, et l'avertissement
  * avant d'installer le jeu sur iPhone. Le site est servi par Vite, sans le Worker : un faux serveur (page.route)
- * répond pour /api/compte, ouvert ou fermé (404, la production pour l'instant).
+ * répond pour /api/compte, ouvert ou fermé (404).
  */
 
 const CLE_DE_SITE = '1x00000000000000000000AA'
 
-/** Le Compte ouvert, cet appareil non connecté ; ou fermé, comme en production. */
+/** Le Compte ouvert, cet appareil non connecté ; ou fermé. */
 async function compte(page: Page, ouvert: boolean): Promise<void> {
   await page.route('**/api/compte**', (route) =>
     ouvert
@@ -105,7 +105,7 @@ test('« Non merci » ferme la carte au clavier, et le focus reste sur la page',
   expect(JSON.parse(retenu ?? '{}')).toEqual({ duJour: true, ecartee: true })
 })
 
-test('Compte fermé (la production pour l’instant) : rien ne parle du compte à la fin du Duel du jour', async ({ page }) => {
+test('Compte fermé : rien ne parle du compte à la fin du Duel du jour', async ({ page }) => {
   await compte(page, false)
   await memoire(page)
   await jouerLeDuelDuJour(page)

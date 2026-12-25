@@ -10,9 +10,11 @@ Steak ou avocat ? Livraison à domicile ou voiture jusqu'au magasin ? À chaque 
 
 | L'accueil | Un Duel | La réponse | La fin de Partie |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/captures/accueil-clair.png" alt="L'accueil : « Lequel émet le plus ? » et le bouton du Duel du jour" width="200"> | <img src="docs/captures/duel-clair.png" alt="Un Duel : acheter un manteau ou manger du poulet ?" width="200"> | <img src="docs/captures/reponse-clair.png" alt="La réponse : le manteau émet 148 fois plus que le poulet" width="200"> | <img src="docs/captures/fin-clair.png" alt="L'écran de fin : le score sur 10, la série et le Récapitulatif" width="200"> |
+| <img src="docs/captures/accueil-clair.png" alt="L'accueil : « Lequel émet le plus ? » et le bouton du Duel du jour" width="200"> | <img src="docs/captures/duel-clair.png" alt="Un Duel : acheter un manteau ou manger du poulet ?" width="200"> | <img src="docs/captures/reponse-clair.png" alt="La réponse : le manteau émet 148 fois plus que le poulet" width="200"> | <img src="docs/captures/fin-clair.png" alt="L'écran de fin : le score sur 10, la série, le partage et un Conseil" width="200"> |
 
 **Chaque jour, un Duel Carbone du jour**, le même pour tous, à partager avec ses proches ; un Entraînement à volonté, des Duels au hasard rejouables autant qu'on veut ; et la Survie, des Duels de plus en plus serrés jusqu'à la première erreur, par Paliers que ferme chacun un Boss. Chaque Duel range ses deux gestes dans le Carnet des Gestes, où l'on revoit la fiche de chacun. Le jeu existe aussi en thème sombre (captures dans [docs/captures/](docs/captures)).
+
+**À plusieurs, le Mode animation** : une personne projette une Séance, les autres la rejoignent sur leur téléphone par un QR code, avec un pseudo et sans inscription, et tout le monde répond aux mêmes Duels en direct. Voir son [cahier des charges](docs/prd-mode-animation.md).
 
 ## Pourquoi ce projet
 
@@ -32,15 +34,30 @@ Les données restent la propriété de l'ADEME et sont réutilisées dans le cad
 |---|---|
 | [CONTEXT.md](CONTEXT.md) | Le glossaire : le vocabulaire commun du projet (Geste, Duel, Rapport, Répartition…) |
 | [docs/prd-v1-duel.md](docs/prd-v1-duel.md) | Le cahier des charges de la v1 : problème, récits utilisateurs, règles du jeu, écrans, tests, indicateurs |
+| [docs/prd-mode-animation.md](docs/prd-mode-animation.md) | Le cahier des charges du Mode animation (la Séance jouée en direct à plusieurs) |
+| [docs/prd-survie.md](docs/prd-survie.md) | Le cahier des charges de la Survie |
 | [docs/lancement.md](docs/lancement.md) | La check-list du lancement : les tests sur téléphone, la dernière PR, le partage, et le suivi après |
 | [docs/accessibilite.md](docs/accessibilite.md) | La liste de vérification de l'accessibilité : ce qui est testé automatiquement, et ce qui se vérifie à la main (lecteur d'écran) |
 | [docs/empreinte-ia.md](docs/empreinte-ia.md) | L'empreinte carbone de la création du jeu par IA : la méthode de l'estimation (`npm run empreinte-ia` recompte les jetons) |
 | [docs/adr/](docs/adr) | Les décisions structurantes et leurs raisons (*Architecture Decision Records*) |
-| [docs/prototypes/](docs/prototypes) | Les enseignements des prototypes. Le code du prototype des écrans est archivé dans la branche [`prototype/duel-ui`](https://github.com/Fafou59/duel-carbone/tree/prototype/duel-ui). |
+| [docs/prototypes/](docs/prototypes) | Les enseignements des prototypes. |
 
 ## Pile technique
 
-React · TypeScript · Vite · application web installable (PWA) · hébergement Cloudflare (Workers) · un petit serveur pour le Rang du jour, avec une base D1 dans l'Union européenne et sans aucune donnée personnelle (ADR 0005), et pour le Rappel du matin, un push à 7 h pour qui le demande (ADR 0008) · mesure d'audience sans cookie (GoatCounter).
+React · TypeScript · Vite · application web installable (PWA) · hébergement Cloudflare (Workers) · un petit serveur dans le même Worker, avec une base D1 dans l'Union européenne ([ADR 0005](docs/adr/0005-serveur-worker-d1-sans-identite.md)) et un Durable Object par Séance ([ADR 0007](docs/adr/0007-seance-durable-object-pseudo-ephemere.md)) · mesure d'audience sans cookie (GoatCounter).
+
+## Ce que le serveur garde
+
+Le jeu se joue sans lui : hors ligne ou serveur en panne, seuls manquent les fonctions qui en dépendent.
+
+| Pour | Ce qui est gardé | Jusqu'à quand |
+|---|---|---|
+| Le Rang du jour et le pourcentage de réponses comme la tienne | Des totaux : joueurs par jour et par score, réponses et réponses fausses par paire de Gestes. Ni identifiant ni adresse IP | Sans limite |
+| Le [Rappel du matin](docs/adr/0008-rappel-du-matin-serveur-aveugle.md), pour qui le demande | L'abonnement push de l'appareil et le jour de la dernière ouverture | Arrêt du Rappel, abonnement devenu invalide, ou 90 jours sans ouvrir le jeu |
+| Le [Compte facultatif](docs/adr/0009-compte-facultatif-code-par-e-mail.md) | L'adresse e-mail, les appareils connectés et la progression | Suppression par le joueur, ou 2 ans sans visite (avec un avis un mois avant) |
+| Une [Séance](docs/adr/0007-seance-durable-object-pseudo-ephemere.md) du Mode animation | Des pseudos, des jetons et des réponses | 24 h après sa création |
+
+Le détail est dans la page [Mentions légales et vie privée](https://duelcarbone.fr/mentions-legales).
 
 ## Lancer le projet en local
 

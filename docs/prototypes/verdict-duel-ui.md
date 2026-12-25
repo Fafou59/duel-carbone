@@ -1,6 +1,6 @@
 # Verdict du prototype : écrans du Duel
 
-> Prototype jetable · 2026-11-08 · Le code du prototype est archivé dans la branche [`prototype/duel-ui`](https://github.com/Fafou59/duel-carbone/tree/prototype/duel-ui) (dossier `prototypes/PROTOTYPE-duel-ui`). Pour le lancer : télécharger `index.html` et l'ouvrir dans un navigateur.
+> Prototype jetable · 2026-11-08 · Le code du prototype n'est plus dans le dépôt.
 
 ## La question
 

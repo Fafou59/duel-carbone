@@ -91,7 +91,7 @@ async function fauxServeur(
   return suivi
 }
 
-test("Compte fermé (la production pour l'instant) : aucune entrée sur l'accueil, et Turnstile jamais chargé", async ({ page }) => {
+test("Compte fermé : aucune entrée sur l'accueil, et Turnstile jamais chargé", async ({ page }) => {
   await fauxServeur(page, { ouvert: false })
   const scripts: string[] = []
   page.on('request', (r) => scripts.push(r.url()))

@@ -32,11 +32,13 @@ for (const theme of ['clair', 'sombre'] as const) {
     await photographier('accueil')
     await jouer.click()
 
+    // Les boutons sont actionnés au clavier : l'horloge figée ferait ignorer les clics par la protection contre le
+    // double appui (issue 222).
     for (let n = 1; n <= 10; n++) {
       await expect(page.getByText(`Duel ${n}/10`, { exact: true })).toBeVisible()
       // Un Duel thématique s'ouvre sur son annonce.
       if ((await page.locator('.partie__entete .difficulte--thematique').count()) > 0) {
-        await page.getByRole('button', { name: 'Au Duel !' }).click()
+        await page.getByRole('button', { name: 'Au Duel !' }).press('Enter')
       }
       if (n === 1) await photographier('duel')
       await page.keyboard.press('1')
@@ -45,7 +47,7 @@ for (const theme of ['clair', 'sombre'] as const) {
         await page.evaluate(() => window.scrollTo(0, 0))
         await photographier('reponse')
       }
-      await page.getByRole('button', { name: n === 10 ? 'Voir mon score' : 'Duel suivant →' }).click()
+      await page.getByRole('button', { name: n === 10 ? 'Voir mon score' : 'Duel suivant →' }).press('Enter')
     }
 
     await expect(page.locator('.fin__score')).toBeVisible()

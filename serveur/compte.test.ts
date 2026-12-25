@@ -148,7 +148,7 @@ describe('les outils du Code', () => {
 })
 
 describe("l'interrupteur COMPTE_OUVERT", () => {
-  it("éteint (la production pour l'instant) : toutes les adresses du Compte répondent 404", async () => {
+  it("éteint : toutes les adresses du Compte répondent 404", async () => {
     const m = monde({ COMPTE_OUVERT: undefined })
     expect((await m.appeler('')).status).toBe(404)
     expect((await m.demander('joueur@exemple.fr')).status).toBe(404)

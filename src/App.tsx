@@ -720,7 +720,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
 
   return (
     // Le Compte, pour les écrans qui en parlent sans être sa page : les invitations des fins de Partie et
-    // l'avertissement avant d'installer le jeu sur iPhone. Compte fermé (la production) : null, ils n'en disent rien.
+    // l'avertissement avant d'installer le jeu sur iPhone. Compte fermé : null, ils n'en disent rien.
     <ContexteDuCompte.Provider value={compte}>
       <div className="page">
         <header className="entete">

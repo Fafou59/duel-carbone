@@ -2,8 +2,8 @@
  * Le Compte facultatif, côté navigateur (serveur/compte.ts, ADR 0009, issue 163) : les échanges avec le serveur.
  * Quand et pourquoi déposer la Progression est l'affaire de synchronisation.ts.
  *
- * Le jeu ne dépend jamais du serveur : hors ligne, serveur lent ou en panne, Compte fermé (production, tant que le
- * lot 4 n'est pas fait), ces fonctions rendent null au bout de quelques secondes, sans erreur. L'accueil
+ * Le jeu ne dépend jamais du serveur : hors ligne, serveur lent ou en panne, Compte fermé (si
+ * COMPTE_OUVERT n'est pas à « oui »), ces fonctions rendent null au bout de quelques secondes, sans erreur. L'accueil
  * n'affiche alors pas « Retrouver ma progression », et on joue comme avant.
  *
  * Le navigateur ne voit jamais le jeton de Connexion : il est dans un cookie HttpOnly, que le JavaScript ne peut pas
