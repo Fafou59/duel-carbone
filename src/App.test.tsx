@@ -794,8 +794,11 @@ describe('Application : le Rang du jour', () => {
       fireEvent.click(screen.getByRole('button', { name: i === 9 ? 'Voir mon score' : 'Duel suivant →' }))
     }
     // À la fin, le joueur compté : 11 réponses dont 8 fausses, soit 73 % ou 27 % comme toi selon la case.
-    await waitFor(() => expect(document.querySelectorAll('.recap__taux .comme-toi')).toHaveLength(10))
-    for (const caseDuRecap of document.querySelectorAll('.recap__taux .comme-toi')) expect(caseDuRecap.textContent).toMatch(/(27|73)\s% comme toi/)
+    await waitFor(() => {
+      const cases = document.querySelectorAll('.recap__taux .comme-toi')
+      expect(cases).toHaveLength(10)
+      for (const caseDuRecap of cases) expect(caseDuRecap.textContent).toMatch(/(27|73)\s% comme toi/)
+    })
   })
 
   it("ne montre aucun Taux d'erreur sous le minimum de réponses, ni sans serveur", async () => {
@@ -829,9 +832,12 @@ describe('Application : le Rang du jour', () => {
     expect(duels).toHaveLength(10)
     expect(duels.every((code) => /^[a-z0-9-]+>[a-z0-9-]+$/.test(code))).toBe(true)
     expect(choix).toHaveLength(10)
-    // Les comptes à jour (11 réponses, dont 8 fausses) s'affichent dans le Récapitulatif.
-    await waitFor(() => expect(document.querySelectorAll('.recap__taux .comme-toi')).toHaveLength(10))
-    for (const caseDuRecap of document.querySelectorAll('.recap__taux .comme-toi')) expect(caseDuRecap.textContent).toMatch(/(27|73)\s% comme toi/)
+    // Les comptes à jour (11 réponses, dont 8 fausses) s'affichent dans le Récapitulatif, à la place de ceux du lancement.
+    await waitFor(() => {
+      const cases = document.querySelectorAll('.recap__taux .comme-toi')
+      expect(cases).toHaveLength(10)
+      for (const caseDuRecap of cases) expect(caseDuRecap.textContent).toMatch(/(27|73)\s% comme toi/)
+    })
   })
 
   it("revient à l'accueil au retour sur l'onglet un autre jour, plutôt que de montrer un ancien Duel du jour", async () => {
@@ -1102,7 +1108,9 @@ describe("Application : la Progression du Compte (lot 3 de l'issue 163)", () => 
     await act(async () => {})
     reponse = rendu // le téléphone termine pendant que cet accueil est affiché
     await lancerLeDuelDuJour()
-    expect(await screen.findByText('Tu as déjà terminé ce Duel du jour sur un autre appareil. Voici ton résultat.')).toHaveFocus()
+    const explication = await screen.findByText('Tu as déjà terminé ce Duel du jour sur un autre appareil. Voici ton résultat.')
+    // Le focus arrive juste après l'affichage (dans un effet de React) : l'attendre, au lieu de le vérifier aussitôt.
+    await waitFor(() => expect(explication).toHaveFocus())
     expect(screen.queryByText('Duel 1/10')).not.toBeInTheDocument()
     expect(serveur.envoyer).not.toHaveBeenCalled()
   })

@@ -57,19 +57,23 @@ async function afficher(
   autres: Partial<ComponentProps<typeof EcranCompte>> = {},
 ) {
   const [onEtat, onProgression, onOubliee] = [vi.fn(), vi.fn(), vi.fn()]
-  render(
-    <EcranCompte
-      serveur={serveur}
-      synchronisation={synchronisation}
-      relie={relie}
-      verification={verification}
-      onEtat={onEtat}
-      onProgression={onProgression}
-      onOubliee={onOubliee}
-      mesurer={mesurer}
-      {...autres}
-    />,
-  )
+  // « act » attend aussi les effets de React : la question posée au serveur, sa réponse, le focus. Sans lui, sur une
+  // machine chargée, le test regardait parfois l'écran avant que le formulaire ne soit là.
+  await act(async () => {
+    render(
+      <EcranCompte
+        serveur={serveur}
+        synchronisation={synchronisation}
+        relie={relie}
+        verification={verification}
+        onEtat={onEtat}
+        onProgression={onProgression}
+        onOubliee={onOubliee}
+        mesurer={mesurer}
+        {...autres}
+      />,
+    )
+  })
   await screen.findByRole('heading', { level: 2 })
   // Le serveur a répondu, puis Turnstile s'est affiché : on laisse passer ces deux étapes.
   await act(async () => {})
