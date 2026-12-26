@@ -15,3 +15,15 @@ export const estBonChoix = (duel: Duel, idChoisi: string): boolean => plusEmette
 
 /** Identifiant d'une paire, indépendant de l'ordre des deux Gestes. */
 export const cleDePaire = (idA: string, idB: string): string => [idA, idB].sort().join('|')
+
+/**
+ * Un Duel en court, « idA>idB », dans l'ordre d'affichage : ce que gardent le calendrier et la mémoire du navigateur,
+ * et ce que le jeu envoie au serveur. Il s'écrit et se lit avec ces trois fonctions.
+ */
+export const codeDuDuel = (duel: Duel): string => `${duel.a.id}>${duel.b.id}`
+
+/** Les identifiants des deux Gestes d'un code « idA>idB », dans l'ordre d'affichage. */
+export const gestesDuCode = (code: string): [idA: string, idB: string] => code.split('>') as [string, string]
+
+/** La paire d'un code « idA>idB », sans son ordre d'affichage. */
+export const cleDuCode = (code: string): string => cleDePaire(...gestesDuCode(code))

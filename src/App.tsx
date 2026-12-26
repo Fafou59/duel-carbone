@@ -5,17 +5,16 @@ import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './don
 import { BarriereDErreur } from './composants/BarriereDErreur.tsx'
 import { Tutoriel } from './composants/Tutoriel.tsx'
 import { Frise } from './composants/Vitrine.tsx'
-import { codesDuCalendrier, duelsDepuisCodes, pairesDesDerniersJours, partieDuJour, type Calendrier } from './domaine/calendrier.ts'
+import { codesDuCalendrier, duelsDepuisCodes, partieDuJour, type Calendrier } from './domaine/calendrier.ts'
 import { choisirConseil, conseilAffiche, valeursDe } from './domaine/conseils.ts'
-import { estBonChoix } from './domaine/duel.ts'
-import { cleDePaire, genererPartie } from './domaine/generateur.ts'
+import { cleDePaire, codeDuDuel, estBonChoix } from './domaine/duel.ts'
 import { decalerJour, jourDeParis, numeroDuJour, peutSeFinir, secondesAvantMinuitAParis } from './domaine/jour.ts'
 import { NOMBRE_DE_DUELS, type DuelDePartie } from './domaine/partie.ts'
 import { rangDuJour, scoreDesChoix, type Effectifs } from './domaine/rang-du-jour.ts'
 import type { LigneRecapitulatif } from './domaine/recapitulatif.ts'
 import { cleDuDuel, tauxDErreur, type ComptesDesPaires } from './domaine/taux-d-erreur.ts'
-import { codeDuDuel, duelsDeSurvieDepuisCodes, envoiDeSurvie, tirerDuelDeSurvie, type DuelDeSurvie } from './domaine/survie.ts'
-import { doitForcerUnDuelThematique } from './domaine/thematiques.ts'
+import { duelsDeSurvieDepuisCodes, envoiDeSurvie, tirerDuelDeSurvie, type DuelDeSurvie } from './domaine/survie.ts'
+import { tirerPartieLibre } from './domaine/tirage-libre.ts'
 import { Accueil, type Situation } from './ecrans/Accueil.tsx'
 import { EcranPartie } from './ecrans/EcranPartie.tsx'
 import { EcranClasse } from './ecrans/EcranClasse.tsx'
@@ -85,7 +84,7 @@ type Partie =
   | { mode: 'survie'; duels: DuelDeSurvie[]; reponses: string[]; record: number | null }
 
 /** Des Duels tels que la mémoire les garde (« idA>idB »). */
-const codesDes = (duels: DuelDePartie[]) => duels.map((duel) => `${duel.a.id}>${duel.b.id}`)
+const codesDes = (duels: DuelDePartie[]) => duels.map(codeDuDuel)
 
 /** Le Duel du jour de ce jour-là peut-il encore se finir ? (Dans les tests, un jour fourni n'a pas d'heure.) */
 const encoreJouable = (jour: string, jourFourni?: string) => (jourFourni ? jour === jourFourni : peutSeFinir(jour, new Date()))
@@ -507,22 +506,14 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   }
 
   const lancerPartie = () => {
-    // Une Partie sur deux contient un Duel thématique (REGLES.probabiliteDuelThematique),
-    // et jamais plus de 3 Parties de suite sans (la garantie, lue dans la mémoire des Parties récentes).
-    // Elle écarte les paires des 10 dernières Parties libres, et aussi celles des Duels du jour des 10 derniers jours
-    // (issue 127) : celles du calendrier, et celles que la mémoire a retenues pour aujourd'hui (le calendrier peut ne pas
-    // être encore arrivé, ou avoir changé depuis).
-    const pairesRecentes = new Set([
-      ...memoire.pairesRecentes(),
-      ...(calendrier ? pairesDesDerniersJours(calendrier, aujourdhui) : []),
-      ...(duJour?.duels ?? []).map((code) => cleDePaire(...(code.split('>') as [string, string]))),
-    ])
-    const duels = genererPartie({
+    const duels = tirerPartieLibre({
       gestes: GESTES_CALCULES,
       thematiques: DUELS_THEMATIQUES,
-      pairesRecentes,
-      forcerThematique: doitForcerUnDuelThematique(memoire.partiesRecentes(), DUELS_THEMATIQUES),
       coefficients: CALIBRAGE.coefficients,
+      partiesRecentes: memoire.partiesRecentes(),
+      calendrier,
+      aujourdhui,
+      duelsDuJour: duJour?.duels,
     })
     memoire.enregistrerPartie(duels.map((duel) => cleDePaire(duel.a.id, duel.b.id)))
     setAncienRecord(memoire.meilleurScore())

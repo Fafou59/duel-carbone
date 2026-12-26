@@ -39,7 +39,7 @@ Un **Mode animation**, inspiré des quiz en direct : l'Animateur projette une **
 | Règle | Valeur |
 | --- | --- |
 | Duels d'une Séance | 10, tirés comme une Partie libre (du facile à l'ultime), **toujours avec un Duel thématique**, placé selon son Rapport. La règle « jamais plus de 3 Parties de suite sans Duel thématique » ne s'applique pas. |
-| Tirage | Par l'appareil de l'Animateur (ordinateur ou téléphone), qui écarte ses paires récentes ; le serveur vérifie que chaque paire est jouable. |
+| Tirage | Par l'appareil de l'Animateur (ordinateur ou téléphone), qui écarte ses paires récentes et, comme l'Entraînement, les Duels du jour des 10 derniers jours, aujourd'hui compris (issue 226) : la fin de la Séance invite à jouer celui du jour. Si le calendrier n'est pas arrivé 2 s après l'appui sur « Créer la séance », la Séance se crée sans lui, et n'écarte alors que le Duel du jour déjà commencé sur cet appareil. Le serveur vérifie que chaque paire est jouable, sans contrôler les Duels du jour. |
 | Rythme | Pas de chrono. L'Animateur lance, révèle, montre le classement, passe au Duel suivant. **Révélation automatique** dès que tous les Participants ont répondu, 1,5 s après la dernière réponse (le temps de voir la jauge pleine) ; l'Animateur peut révéler plus tôt (décidé le 28/11). Un appui moins de 0,8 s après un changement d'étape est ignoré, pour qu'un double-clic ou un rebond de touche ne saute pas une étape (constaté le 28/11). |
 | Réponse | Une seule par Duel, non modifiable. Les réponses se ferment à la révélation : qui n'a pas répondu ne marque pas de point. |
 | Score | Nombre de bonnes réponses, sur les Duels joués. La vitesse ne compte pas. |

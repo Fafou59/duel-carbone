@@ -7,7 +7,7 @@
  * Parce que le catalogue et les règles évoluent : tirée à la volée, la Partie du jour changerait
  * en cours de journée à chaque mise à jour. Ici, le jour en cours et les jours passés ne bougent jamais.
  */
-import { cleDePaire, type Duel } from './duel.ts'
+import { cleDePaire, cleDuCode, codeDuDuel, gestesDuCode, type Duel } from './duel.ts'
 import { genererPartie, type Coefficients } from './generateur.ts'
 import type { GesteCalcule } from './geste.ts'
 import { fnv1a } from './hachage.ts'
@@ -73,15 +73,15 @@ export function prolongerCalendrier(existant: Calendrier | null, aujourdhui: str
       forcerThematique: doitForcerUnDuelThematique(recentes, sources.thematiques, REGLES.duelDuJour.joursMaxSansDuelThematique),
       hasard: hasardReproductible(Number.parseInt(fnv1a(jour), 16)),
     })
-    jours.push(duels.map((d) => `${d.a.id}>${d.b.id}`))
+    jours.push(duels.map(codeDuDuel))
   }
   return { empreinte: sources.empreinte, debut, jours }
 }
 
 /**
- * Les paires des Duels du jour des `n` derniers jours, aujourd'hui compris (issue 127). La Partie libre les écarte :
- * elle ne redonne pas un Duel que le joueur vient de jouer dans le Duel du jour, et ne dévoile pas celui d'aujourd'hui
- * s'il ne l'a pas encore joué. Les jours hors du calendrier sont ignorés.
+ * Les paires des Duels du jour des `n` derniers jours, aujourd'hui compris (issue 127). L'Entraînement et la
+ * Séance les écartent (tirage-libre.ts) : ils ne redonnent pas un Duel que le joueur vient de jouer dans le Duel du jour,
+ * et ne dévoilent pas celui d'aujourd'hui s'il ne l'a pas encore joué. Les jours hors du calendrier sont ignorés.
  */
 export function pairesDesDerniersJours(calendrier: Calendrier, aujourdhui: string, n = MEMOIRE_DU_CALENDRIER): string[] {
   const fin = joursEntre(calendrier.debut, aujourdhui) + 1
@@ -132,11 +132,11 @@ export function duelsDepuisCodes(codes: string[], gestes: GesteCalcule[], themat
     return g
   }
   return codes.map((code) => {
-    const [a, b] = code.split('>').map(geste)
+    const [a, b] = gestesDuCode(code).map(geste)
     const duel: Duel = { a, b }
     const t = parCle.get(cleDePaire(a.id, b.id))
     return t ? { ...duel, thematique: { titre: t.titre, accroche: t.accroche, texte: redigerTexte(t, gestes) } } : duel
   })
 }
 
-const cles = (jour: string[]): string[] => jour.map((code) => cleDePaire(...(code.split('>') as [string, string])))
+const cles = (jour: string[]): string[] => jour.map(cleDuCode)

@@ -3,16 +3,18 @@
  * (EcranSeance). Chargé à part du reste du jeu (main.tsx) : un joueur seul ne le télécharge jamais.
  *
  * L'appareil de l'Animateur tire les 10 Duels lui-même, comme une Partie libre mais toujours avec un Duel thématique,
- * en écartant ses paires récentes (ADR 0007) ; le serveur ne fait que les vérifier. Le code et le jeton de la Séance
+ * en écartant ses paires récentes et les Duels du jour récents (ADR 0007, issue 226) ; le serveur ne fait que les vérifier. Le code et le jeton de la Séance
  * sont gardés dans la mémoire du navigateur : en rouvrant la page, l'Animateur reprend la Séance où elle en était.
  */
 import { useEffect, useState } from 'react'
-import { genererPartie } from '../../domaine/generateur.ts'
-import { cleDePaire } from '../../domaine/duel.ts'
+import type { Calendrier } from '../../domaine/calendrier.ts'
+import { cleDePaire, codeDuDuel } from '../../domaine/duel.ts'
 import type { SourceDeHasard } from '../../domaine/hasard.ts'
+import { jourDeParis } from '../../domaine/jour.ts'
 import { REGLES } from '../../domaine/regles.ts'
+import { tirerPartieLibre } from '../../domaine/tirage-libre.ts'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
-import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
+import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES } from '../../donnees/index.ts'
 import { ADRESSES } from '../../navigateur/adresse.ts'
 import { creerMemoire, type Memoire } from '../../navigateur/memoire.ts'
 import { mesurer as mesurerReel, type Evenement } from '../../navigateur/mesure.ts'
@@ -26,10 +28,15 @@ import './PetitEcran.css'
 import './Animations.css'
 
 type Props = {
-  /** Remplaçables dans les tests : la mémoire du jeu, celle de la Séance, le serveur, le hasard du tirage et la mesure. */
+  /**
+   * Remplaçables dans les tests : la mémoire du jeu, celle de la Séance, le serveur, le calendrier des Duels du jour,
+   * le jour, le hasard du tirage et la mesure.
+   */
   memoire?: Memoire
   memoireSeance?: MemoireDeSeance
   serveur?: ServeurDesSeances
+  calendrier?: () => Promise<Calendrier>
+  aujourdhui?: string
   hasard?: SourceDeHasard
   mesurer?: (evenement: Evenement) => void
 }
@@ -42,10 +49,28 @@ type Etat =
 
 const { effacementEnHeures } = REGLES.seance
 
+/** Au-delà, la Séance se crée sans le calendrier : il évite des Duels déjà vus, il ne doit pas faire attendre une salle. */
+export const DELAI_DU_CALENDRIER_MS = 2000
+
+/** Le calendrier, ou null s'il ne se charge pas, ou pas à temps. */
+function calendrierATemps(demander: () => Promise<Calendrier>): Promise<Calendrier | null> {
+  return new Promise((resoudre) => {
+    const minuteur = setTimeout(() => resoudre(null), DELAI_DU_CALENDRIER_MS)
+    demander()
+      .catch(() => null)
+      .then((recu) => {
+        clearTimeout(minuteur)
+        resoudre(recu)
+      })
+  })
+}
+
 export function ModeAnimation({
   memoire: memoireFournie,
   memoireSeance: memoireSeanceFournie,
   serveur: serveurFourni,
+  calendrier: demanderLeCalendrier = chargerCalendrier,
+  aujourdhui: jourFourni,
   hasard = Math.random,
   mesurer = mesurerReel,
 }: Props) {
@@ -58,6 +83,11 @@ export function ModeAnimation({
     document.title = TITRE_MODE_ANIMATION
     window.scrollTo(0, 0)
   }, [])
+
+  // Le calendrier des Duels du jour est un fichier à part : demandé dès l'ouverture, il est là quand on crée la Séance.
+  useEffect(() => {
+    demanderLeCalendrier().catch(() => {}) // redemandé à la création
+  }, [demanderLeCalendrier])
 
   // Une Séance retenue (onglet fermé par erreur) : on la reprend si elle existe encore.
   useEffect(() => {
@@ -82,16 +112,21 @@ export function ModeAnimation({
 
   const creer = async () => {
     setEtat({ ecran: 'creation', enCreation: true, erreur: null })
-    // Les 10 Duels, tirés ici comme une Partie libre, toujours avec un Duel thématique, loin des paires récentes.
-    const duels = genererPartie({
+    const calendrier = await calendrierATemps(demanderLeCalendrier)
+    const aujourdhui = jourFourni ?? jourDeParis(new Date())
+    // Les 10 Duels, tirés ici comme un Entraînement, mais toujours avec un Duel thématique.
+    const duels = tirerPartieLibre({
       gestes: GESTES_CALCULES,
       thematiques: DUELS_THEMATIQUES,
-      pairesRecentes: memoire.pairesRecentes(),
-      forcerThematique: true,
       coefficients: CALIBRAGE.coefficients,
+      partiesRecentes: memoire.partiesRecentes(),
+      calendrier,
+      aujourdhui,
+      duelsDuJour: memoire.partieDuJour(aujourdhui)?.duels,
+      toujoursUnThematique: true,
       hasard,
     })
-    const creee = await serveur.creer({ duels: duels.map((d) => `${d.a.id}>${d.b.id}`) })
+    const creee = await serveur.creer({ duels: duels.map(codeDuDuel) })
     if (!creee) {
       setEtat({
         ecran: 'creation',
