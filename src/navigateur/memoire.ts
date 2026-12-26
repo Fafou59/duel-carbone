@@ -16,6 +16,7 @@
  * dans tous ces cas, le jeu continue, simplement sans mémoire.
  */
 import { CONSEILS_RECENTS } from '../domaine/conseils.ts'
+import { gestesDuCode } from '../domaine/duel.ts'
 import { decalerJour, jourDeParis, joursEntre, PREMIER_JOUR } from '../domaine/jour.ts'
 import {
   carnetDeDepart,
@@ -482,7 +483,7 @@ function progressionADeposer({ progression, duJour }: Contenu): Progression {
  */
 function reponsesCoherentes({ duels, reponses }: DuJour): string[] {
   if (!duels) return reponses
-  const premiereFausse = reponses.findIndex((id, i) => !duels[i]?.split('>').includes(id))
+  const premiereFausse = reponses.findIndex((id, i) => !duels[i] || !gestesDuCode(duels[i]).includes(id))
   return premiereFausse === -1 ? reponses : reponses.slice(0, premiereFausse)
 }
 

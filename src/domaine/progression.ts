@@ -25,6 +25,7 @@
  * Ce qui désigne un appareil ou un moment, et non le joueur, n'en fait pas partie et reste sur l'appareil : la Partie
  * du jour en cours de jeu, les paires et Conseils récents, le Rappel du matin, le jeton de Séance.
  */
+import { gestesDuCode } from './duel.ts'
 import { REGLES } from './regles.ts'
 import { meilleureSerieDes, type FaitsDeSerie, type JokerDuPalier } from './serie.ts'
 
@@ -176,7 +177,7 @@ export const decouvrir = (progression: Progression, ids: readonly string[]): Pro
 
 /** Les identifiants des Gestes de Duels écrits « idA>idB » (calendrier, mémoire de la Partie du jour). */
 export const gestesDesDuels = (codes: readonly string[]): string[] =>
-  reunir(codes.flatMap((code) => code.split('>')).filter((id) => id !== ''))
+  reunir(codes.flatMap(gestesDuCode).filter((id) => id !== ''))
 
 /**
  * Le Carnet de départ, une seule fois, à partir de ce que la mémoire savait avant d'avoir un Carnet (résolution de

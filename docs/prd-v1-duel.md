@@ -83,7 +83,7 @@ Grand public francophone, à partir d'environ 15 ans, majoritairement sur smartp
 | Combinaisons interdites | un repas n'affronte jamais un aliment dans un Duel tiré au hasard (liste dans `regles.ts`) |
 | Parcours | deux trajets ne s'affrontent que s'ils font le même Parcours (on compare des modes de transport, pas des distances) |
 | Gestes réservés | n'apparaissent que dans un Duel thématique : un Geste d'empreinte nulle ou quasi nulle (l'eau du robinet), un agrégat national (une année d'émissions d'un secteur en France), ou un Geste ajouté pour un Duel thématique (10 recherches sur le web face à 10 e-mails). Dix Gestes ajoutés au départ pour un Duel thématique (le pain au chocolat, le TER…) sont passés au tirage en novembre 2026, en gardant leur Duel |
-| Unicité | jamais la même paire dans une Partie ; on évite les paires des Parties récentes |
+| Unicité | jamais la même paire dans une Partie ; on évite les paires des Parties récentes. L'Entraînement et la Séance évitent aussi les Duels du jour des 10 derniers jours, aujourd'hui compris (issues 127 et 226) |
 | Assouplissement | si la tranche n'a plus de paire jamais vue : 1) la paire jamais vue au Rapport le plus proche ; 2) sinon, une paire récente (de la tranche s'il en reste). Même tirage pondéré à chaque niveau. Jamais sous le plancher, jamais au-delà du plafond |
 | Score | 1 point par bonne réponse, score sur 10, pas de chrono |
 | Fin d'une Partie | **la dixième réponse** (issue 223) : score, record, Série, Jokers et envoi au Rang du jour s'enregistrent à ce moment, sans attendre « Voir mon score », qui ne fait qu'afficher l'écran de fin. De même pour l'Entraînement ; une Survie finit à la première erreur |

@@ -18,7 +18,7 @@ L'adresse IP n'est jamais stockée. La Séance se **ferme 3 heures après sa cr�
 
 Le **responsable du traitement est l'éditeur du jeu** : le Mode animation est un outil public et gratuit, l'Animateur ne fait que s'en servir. Garder les jetons sur l'appareil est **strictement nécessaire au service demandé** (rejoindre ou animer une Séance) : la règle de la CNIL dispense alors de consentement, il n'y a donc pas de bandeau. La page Vie privée l'explique.
 
-**L'appareil de l'Animateur tire les Duels et choisit le Conseil**, avec la mémoire de son navigateur, comme en Partie libre : les paires récentes et les 10 derniers Conseils montrés y sont écartés, si bien qu'un groupe qui enchaîne les Séances ne revoit ni les mêmes Duels ni le même Conseil. Le Durable Object vérifie chaque paire (`estUnePaireJouable`, comme pour le Taux d'erreur), recalcule lui-même les bonnes réponses et ne croit jamais un score annoncé.
+**L'appareil de l'Animateur tire les Duels et choisit le Conseil**, avec la mémoire de son navigateur, comme en Partie libre : les paires récentes, les Duels du jour des 10 derniers jours (issue 226) et les 10 derniers Conseils montrés y sont écartés, si bien qu'un groupe qui enchaîne les Séances ne revoit ni les mêmes Duels ni le même Conseil. Le Durable Object vérifie chaque paire (`estUnePaireJouable`, comme pour le Taux d'erreur), recalcule lui-même les bonnes réponses et ne croit jamais un score annoncé.
 
 ## Options écartées
 

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { prolongerCalendrier } from '../src/domaine/calendrier.ts'
 import { difficulteAttendue } from '../src/domaine/difficulte.ts'
-import { rapport } from '../src/domaine/duel.ts'
+import { cleDuCode, gestesDuCode, rapport } from '../src/domaine/duel.ts'
 import {
   empreinteDuTirage,
   frequencesDApparition,
@@ -140,9 +140,9 @@ const calendrier = prolongerCalendrier(null, '2027-01-01', {
   horizon: JOURS - 1,
 })
 const parCle = new Map(DUELS_THEMATIQUES.map((t) => [cleDePaire(t.a, t.b), t]))
-const gestesDuJour = calendrier.jours.map((jour) => new Set(jour.flatMap((code) => code.split('>'))))
+const gestesDuJour = calendrier.jours.map((jour) => new Set(jour.flatMap(gestesDuCode)))
 const thematiqueDuJour = calendrier.jours.map((jour) =>
-  jour.map((code) => parCle.get(cleDePaire(...(code.split('>') as [string, string])))).find((t) => t !== undefined),
+  jour.map((code) => parCle.get(cleDuCode(code))).find((t) => t !== undefined),
 )
 let dejaVus = 0
 let vus = 0

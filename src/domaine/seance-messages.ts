@@ -10,7 +10,7 @@
  *
  * Fonctions pures : le serveur ne croit jamais un message sans l'avoir relu (lireMessageDuClient).
  */
-import type { DuelDePartie } from './partie.ts'
+import { codeDuDuel } from './duel.ts'
 import {
   classementDeLaSeance,
   classementEnJeu,
@@ -167,8 +167,6 @@ function duelCourant(etape: Etape): number | null {
   return 'index' in etape ? etape.index : null
 }
 
-const enCode = (duel: DuelDePartie) => `${duel.a.id}>${duel.b.id}`
-
 /** Les étapes où le Classement se montre : jamais pendant un Duel ni à sa révélation (surprise du Duel 10). */
 const classementVisible = (etat: EtatSeance) => classementEnJeu(etat) && (etat.etape.phase === 'classement' || etat.etape.phase === 'fin')
 
@@ -192,7 +190,7 @@ export function preparerLesVues(
     avecClassement: etat.classement,
     classementEnJeu: classementEnJeu(etat),
     fermee,
-    duels: etat.duels.map(enCode),
+    duels: etat.duels.map(codeDuDuel),
     etape: etat.etape,
     salle: Array.from({ length: duelsReveles(etat) }, (_, duel) => partDeLaSalle(etat, duel)),
     conseil: etat.conseil,

@@ -13,7 +13,7 @@
  *                                 └─suivant (mauvaise réponse)──▶ fin
  */
 import { difficulteAttendue, type Difficulte } from './difficulte.ts'
-import { cleDePaire, estBonChoix, rapport } from './duel.ts'
+import { cleDePaire, estBonChoix, gestesDuCode, rapport } from './duel.ts'
 import {
   lesPlusProches,
   pairesTirables,
@@ -247,9 +247,6 @@ export function lignesDeSurvie(etat: EtatSurvie): LigneRecapitulatif[] {
   return lignes.map((ligne, i) => ({ ...ligne, difficulte: etat.duels[i].difficulte }))
 }
 
-/** Un Duel tel que la mémoire le garde : « idA>idB », dans l'ordre d'affichage. */
-export const codeDuDuel = (duel: DuelDePartie): string => `${duel.a.id}>${duel.b.id}`
-
 /**
  * Les Duels d'une Survie gardée par la mémoire (codes « idA>idB »). Un Boss dont la paire est celle d'un Duel
  * thématique retrouve ses textes et sa Difficulté ; les autres Duels, la Difficulté de leur place. Un Geste retiré du
@@ -258,7 +255,7 @@ export const codeDuDuel = (duel: DuelDePartie): string => `${duel.a.id}>${duel.b
 export function duelsDeSurvieDepuisCodes(codes: readonly string[], gestes: GesteCalcule[], thematiques: DuelThematique[]): DuelDeSurvie[] {
   const parCle = new Map(thematiques.map((t) => [cleDePaire(t.a, t.b), t]))
   return codes.map((code, index) => {
-    const [a, b] = code.split('>').map((id) => {
+    const [a, b] = gestesDuCode(code).map((id) => {
       const geste = gestes.find((g) => g.id === id)
       if (!geste) throw new Error(`Geste « ${id} » absent du catalogue`)
       return geste

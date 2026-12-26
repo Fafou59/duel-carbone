@@ -1,9 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
+import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES } from '../../donnees/index.ts'
 import { CONSEILS } from '../../donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
-import { moinsEmetteur, plusEmetteur } from '../../domaine/duel.ts'
+import { pairesDesDerniersJours } from '../../domaine/calendrier.ts'
+import { cleDuCode, moinsEmetteur, plusEmetteur } from '../../domaine/duel.ts'
 import { genererPartie } from '../../domaine/generateur.ts'
 import { hasardReproductible } from '../../domaine/hasard.ts'
 import { ajouterParticipant, avancerSeance, creerSeance, repondre, type EtatSeance } from '../../domaine/seance.ts'
@@ -14,7 +15,7 @@ import type { EtatDeConnexion, ServeurDesSeances } from '../../navigateur/seance
 import { lancerEclat } from '../../composants/eclat.ts'
 import { allumage, CARTE_THEMATIQUE_MS, CLASSEMENT_MS, GLISSEMENT_MS, momentsDuPodium, MONTEE_DES_SCORES_MS, PODIUM_MS, REVELATION_MS } from './animations.ts'
 import { DELAI_DE_REVELATION_MS } from './EcranSeance.tsx'
-import { ModeAnimation } from './ModeAnimation.tsx'
+import { DELAI_DU_CALENDRIER_MS, ModeAnimation } from './ModeAnimation.tsx'
 
 // jsdom ne dessine pas : on regarde seulement quand les confettis partent.
 vi.mock('../../composants/eclat.ts', () => ({ lancerEclat: vi.fn(() => () => {}) }))
@@ -93,6 +94,56 @@ describe("l'écran de création du Mode animation", () => {
     // La Séance est retenue (reprise après fermeture de l'onglet), et ses paires comptent parmi les récentes.
     expect(memoireSeance.animee()).toEqual({ code: CODE, jeton: JETON })
     expect(memoire.pairesRecentes().size).toBe(10)
+  })
+
+  describe('les Duels du jour récents (issue 226)', () => {
+    const JOUR = '2027-02-01'
+    /** Crée une Séance et rend les paires envoyées au serveur. */
+    const pairesCreees = async (props: Partial<Parameters<typeof ModeAnimation>[0]>) => {
+      const { serveur } = fauxServeur()
+      const { unmount } = render(<ModeAnimation serveur={serveur} {...memoires()} aujourdhui={JOUR} {...props} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Créer la séance' }))
+      await waitFor(() => expect(serveur.creer).toHaveBeenCalled())
+      unmount()
+      return vi.mocked(serveur.creer).mock.calls[0][0].duels.map(cleDuCode)
+    }
+
+    it("ne contient ni le Duel du jour ni ceux des jours récents, comme l'Entraînement", async () => {
+      const duJour = new Set(pairesDesDerniersJours(await chargerCalendrier(), JOUR))
+      expect(duJour.size).toBe(100)
+      for (let graine = 1; graine <= 12; graine++) {
+        const paires = await pairesCreees({ hasard: hasardReproductible(graine) })
+        expect(paires).toHaveLength(10)
+        expect(paires.filter((cle) => duJour.has(cle))).toEqual([])
+      }
+    })
+
+    it("se crée même si le calendrier ne se charge pas, sans les Duels du jour joués sur l'appareil", async () => {
+      const calendrier = vi.fn(() => Promise.reject(new Error('fichier absent')))
+      const joues = await pairesCreees({ calendrier, hasard: hasardReproductible(1) })
+      expect(joues).toHaveLength(10)
+
+      const { memoire, memoireSeance } = memoires()
+      memoire.commencerPartieDuJour(JOUR, joues.map((cle) => cle.replace('|', '>')))
+      const paires = await pairesCreees({ calendrier, memoire, memoireSeance, hasard: hasardReproductible(1) })
+      expect(paires).toHaveLength(10)
+      expect(paires.filter((cle) => joues.includes(cle))).toEqual([])
+    })
+
+    it("n'attend pas longtemps un calendrier qui n'arrive pas", async () => {
+      vi.useFakeTimers()
+      try {
+        const { serveur } = fauxServeur()
+        render(<ModeAnimation serveur={serveur} {...memoires()} aujourdhui={JOUR} calendrier={() => new Promise(() => {})} />)
+        fireEvent.click(screen.getByRole('button', { name: 'Créer la séance' }))
+        await act(() => vi.advanceTimersByTimeAsync(DELAI_DU_CALENDRIER_MS - 1))
+        expect(serveur.creer).not.toHaveBeenCalled()
+        await act(() => vi.advanceTimersByTimeAsync(1))
+        expect(serveur.creer).toHaveBeenCalledOnce()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 
   it("dit quand la Séance n'a pas pu être créée", async () => {

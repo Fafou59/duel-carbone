@@ -3,9 +3,9 @@ import { CALIBRAGE, GESTES_CALCULES } from '../donnees/index.ts'
 import { DUELS_THEMATIQUES } from '../donnees/duels-thematiques.ts'
 import { genererPartie } from './generateur.ts'
 import { hasardReproductible } from './hasard.ts'
-import { plusEmetteur, moinsEmetteur, type Duel } from './duel.ts'
+import { codeDuDuel, plusEmetteur, moinsEmetteur, type Duel } from './duel.ts'
 import { REGLES } from './regles.ts'
-import { codeDuDuel, envoiDeSurvie, tirerDuelDeSurvie, type DuelDeSurvie, type TourDesBoss } from './survie.ts'
+import { envoiDeSurvie, tirerDuelDeSurvie, type DuelDeSurvie, type TourDesBoss } from './survie.ts'
 import { cleDuDuel, partCommeToi, phraseCommeToi, reponsesDeLaPartie, reponsesEnvoyees, sontDesComptes, tauxDErreur } from './taux-d-erreur.ts'
 
 const geste = (id: string) => {

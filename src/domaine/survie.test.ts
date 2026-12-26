@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GESTES_CALCULES } from '../donnees/index.ts'
 import { DUELS_THEMATIQUES } from '../donnees/duels-thematiques.ts'
-import { cleDePaire, rapport } from './duel.ts'
+import { cleDePaire, codeDuDuel, rapport } from './duel.ts'
 import type { DuelTire } from './generateur.ts'
 import type { GesteCalcule } from './geste.ts'
 import { hasardReproductible } from './hasard.ts'
@@ -9,7 +9,6 @@ import type { DuelDePartie } from './partie.ts'
 import { REGLES } from './regles.ts'
 import {
   avancerSurvie,
-  codeDuDuel,
   demarrerSurvie,
   duelsDeSurvieDepuisCodes,
   envoiDeSurvie,
