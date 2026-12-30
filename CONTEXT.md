@@ -16,6 +16,10 @@ _À éviter_ : base de données, dataset
 Une copie datée du Référentiel, enrichie des libellés et unités, que l'application lit à la place de l'API. Voir l'ADR 0002.
 _À éviter_ : cache, dump, export
 
+**Instantané du jeu** :
+La partie de l'Instantané envoyée aux joueurs : les seuls Équivalents que lisent les Gestes, les Conseils et les repères climat, gardés tels quels. Fabriqué par `npm run reduire`, jamais modifié à la main.
+_À éviter_ : mini-instantané, extrait
+
 **Équivalent** :
 Une entrée du Référentiel : un objet ou un geste, son Empreinte carbone pour une unité de référence propre à sa Thématique (par kg, par km et par passager, par unité…), et sa page de détail ADEME.
 _À éviter_ : item, produit, facteur

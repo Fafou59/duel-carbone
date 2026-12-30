@@ -1,0 +1,3789 @@
+{
+  "source": "ADEME — Impact CO2",
+  "api": "https://impactco2.fr/api/v1",
+  "dateImport": "2026-11-13",
+  "equivalents": [
+    {
+      "slug": "box",
+      "nom": "Box",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 81.22576,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 0.61
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 60.8
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/box",
+      "usage": {
+        "parAn": 3.6371520000000004,
+        "dureeAns": 5,
+        "total": 18.185760000000002
+      },
+      "finDeVie": 1.63
+    },
+    {
+      "slug": "clefusb",
+      "nom": "Clef usb",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 5.217427,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 0.00424
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 5.16
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/clefusb",
+      "usage": {
+        "parAn": 0.0075774,
+        "dureeAns": 5,
+        "total": 0.037887
+      },
+      "finDeVie": 0.015300000000000001
+    },
+    {
+      "slug": "ecran",
+      "nom": "Écran d'ordinateur",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 92.5722,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 1.29
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 64.6
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/ecran",
+      "usage": {
+        "parAn": 3.7886999999999995,
+        "dureeAns": 6,
+        "total": 22.7322
+      },
+      "finDeVie": 3.95
+    },
+    {
+      "slug": "enceintebluetooth",
+      "nom": "Enceinte connectée",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 26.183049999999998,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 0.3
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 19.5
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/enceintebluetooth",
+      "usage": {
+        "parAn": 1.13661,
+        "dureeAns": 5,
+        "total": 5.68305
+      },
+      "finDeVie": 0.7
+    },
+    {
+      "slug": "ordinateurfixeparticulier",
+      "nom": "Ordinateur fixe sans écran (particulier)",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 300.37508,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 2.94
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 259
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/ordinateurfixeparticulier",
+      "usage": {
+        "parAn": 5.304180000000001,
+        "dureeAns": 6,
+        "total": 31.825080000000003
+      },
+      "finDeVie": 6.61
+    },
+    {
+      "slug": "ordinateurportable",
+      "nom": "Ordinateur portable",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 192.62004125,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 12.3
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 170
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/ordinateurportable",
+      "usage": {
+        "parAn": 1.50600825,
+        "dureeAns": 5,
+        "total": 7.53004125
+      },
+      "finDeVie": 2.79
+    },
+    {
+      "slug": "smartphone",
+      "nom": "Smartphone",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 80.15534312499999,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 2.27
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 77
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/smartphone",
+      "usage": {
+        "parAn": 0.25573725,
+        "dureeAns": 2.5,
+        "total": 0.6393431250000001
+      },
+      "finDeVie": 0.246
+    },
+    {
+      "slug": "tabletteclassique",
+      "nom": "Tablette",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 87.13552500000002,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 3.43
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 80.5
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/tabletteclassique",
+      "usage": {
+        "parAn": 0.9471749999999999,
+        "dureeAns": 3,
+        "total": 2.841525
+      },
+      "finDeVie": 0.364
+    },
+    {
+      "slug": "television",
+      "nom": "Télévision",
+      "thematique": "numerique",
+      "unite": "unité",
+      "valeur": 369.71185999999994,
+      "etapes": [
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 3.26
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 325
+        }
+      ],
+      "url": "https://impactco2.fr/outils/numerique/television",
+      "usage": {
+        "parAn": 3.6939825,
+        "dureeAns": 8,
+        "total": 29.55186
+      },
+      "finDeVie": 11.9
+    },
+    {
+      "slug": "baguette",
+      "nom": "Baguette tradition",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 0.7767000000000001,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.387
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.181
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.0486
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.148
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0121
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/baguette"
+    },
+    {
+      "slug": "beurre",
+      "nom": "Beurre",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 7.91333,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 7.285
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0502
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.124
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.407
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0403
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/beurre"
+    },
+    {
+      "slug": "boeuf",
+      "nom": "Boeuf",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 28.009169999999997,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 27.316666666666666
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.08891666666666666
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.217
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.3083333333333333
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.04396666666666666
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.03428666666666667
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/boeuf"
+    },
+    {
+      "slug": "bonbons",
+      "nom": "Bonbons gélifiés",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 1.4869,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.721
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.303
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.231
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.211
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0209
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/bonbons"
+    },
+    {
+      "slug": "burgervegetarien",
+      "nom": "Burger végétarien",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 2.7075,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 1.23
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.394
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.676
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.271
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0418
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0947
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/burgervegetarien"
+    },
+    {
+      "slug": "cabillaud",
+      "nom": "Cabillaud (cru)",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 12.0864877,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 10.3
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0000577
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.469
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 1.27
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0406
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/cabillaud"
+    },
+    {
+      "slug": "canard",
+      "nom": "Canard",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 8.0609,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 6.05
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 1.04
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.472
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.359
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0507
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0892
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/canard"
+    },
+    {
+      "slug": "cheeseburger",
+      "nom": "Cheeseburger",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 18.833399999999997,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 17.4
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.318
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.676
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.303
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0417
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0947
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/cheeseburger"
+    },
+    {
+      "slug": "crevettes",
+      "nom": "Crevettes",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 20.345228,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 17.9
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000128
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.685
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 1.26
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0901
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.41
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/crevettes"
+    },
+    {
+      "slug": "croissant",
+      "nom": "Croissant au beurre",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 2.9431000000000003,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 2.02
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.182
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.536
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.193
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0121
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/croissant"
+    },
+    {
+      "slug": "frites",
+      "nom": "Frites (friteuse)",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 1.4569999999999999,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.398
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.137
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.247
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.389
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.166
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.12
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/frites"
+    },
+    {
+      "slug": "fromagedure",
+      "nom": "Fromage à pâte dure",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 6.27838,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 5.2225
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.35625
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.40975
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.24625
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0368
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/fromagedure"
+    },
+    {
+      "slug": "kebab",
+      "nom": "Kebab",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 12.806530000000002,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 11.2
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.217
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.964
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.377
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0417
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/kebab"
+    },
+    {
+      "slug": "lentilles",
+      "nom": "Lentilles (blondes, vertes, corail)",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 0.5815429999999999,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.141
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000643
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.129
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.244
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0669
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/lentilles"
+    },
+    {
+      "slug": "mozarella",
+      "nom": "Mozarella",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 4.71463,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 3.82
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.249
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.35
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.252
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0368
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/mozarella"
+    },
+    {
+      "slug": "nuggetsvegetaux",
+      "nom": "Nuggets végétaux",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 1.7705,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.555
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.399
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.401
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.286
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0406
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0889
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/nuggetsvegetaux"
+    },
+    {
+      "slug": "oeuf",
+      "nom": "Oeufs",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 1.8780103000000001,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 1.49
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0000803
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.109
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.189
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.00933
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/oeuf"
+    },
+    {
+      "slug": "painauchocolat",
+      "nom": "Pain au chocolat ou chocolatine",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 5.7291,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 4.75
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.212
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.536
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.219
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0121
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/painauchocolat"
+    },
+    {
+      "slug": "pateatartiner",
+      "nom": "Pâte à tartiner à la noisette",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 9.1169,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 8.05
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.261
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.49
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.295
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0209
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/pateatartiner"
+    },
+    {
+      "slug": "pates",
+      "nom": "Pâtes (sèches)",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 1.9795,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.752
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.989
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.0556
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.156
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0269
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/pates"
+    },
+    {
+      "slug": "pizza",
+      "nom": "Pizza quatre fromages",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 3.5994,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 2.67
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.28
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.254
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.259
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0417
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0947
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/pizza"
+    },
+    {
+      "slug": "porc",
+      "nom": "Porc",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 6.67130495,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 6.065
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.00006495
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.2255
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.2875
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.04565
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.04759
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/porc"
+    },
+    {
+      "slug": "poulet",
+      "nom": "Poulet",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 4.56043,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 3
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.83
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.378
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.305
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0406
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/poulet"
+    },
+    {
+      "slug": "repasavecduboeuf",
+      "nom": "Repas avec du boeuf",
+      "thematique": "alimentation",
+      "unite": "repas",
+      "valeur": 4.97,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/alimentation/repasavecduboeuf"
+    },
+    {
+      "slug": "repasavecdupoissongras",
+      "nom": "Repas avec du saumon",
+      "thematique": "alimentation",
+      "unite": "repas",
+      "valeur": 1.46,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/alimentation/repasavecdupoissongras"
+    },
+    {
+      "slug": "repasavecdupoulet",
+      "nom": "Repas avec du poulet",
+      "thematique": "alimentation",
+      "unite": "repas",
+      "valeur": 1.46,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/alimentation/repasavecdupoulet"
+    },
+    {
+      "slug": "repasvegetalien",
+      "nom": "Repas végétalien",
+      "thematique": "alimentation",
+      "unite": "repas",
+      "valeur": 0.54,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/alimentation/repasvegetalien"
+    },
+    {
+      "slug": "repasvegetarien",
+      "nom": "Repas végétarien",
+      "thematique": "alimentation",
+      "unite": "repas",
+      "valeur": 0.85,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/alimentation/repasvegetarien"
+    },
+    {
+      "slug": "riz",
+      "nom": "Riz",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 2.01458575,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 1.61
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.00013575
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.0381
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.346
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.02035
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/riz"
+    },
+    {
+      "slug": "sardines",
+      "nom": "Sardines",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 2.2764877,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.776
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0000577
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.469
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.984
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0406
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/sardines"
+    },
+    {
+      "slug": "saumon",
+      "nom": "Saumon ou truite d'élevage (cru)",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 5.55693,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 4.16
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0275
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.469
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.853
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0406
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/saumon"
+    },
+    {
+      "slug": "sushis",
+      "nom": "Sushis ou makis",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 2.6689999999999996,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 1.65
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0281
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.543
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.388
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0418
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0181
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/sushis"
+    },
+    {
+      "slug": "tofu",
+      "nom": "Tofu nature",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 1.0042999999999997,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.0864
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.146
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.482
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.23
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0418
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0181
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/tofu"
+    },
+    {
+      "slug": "yaourt",
+      "nom": "Yaourt nature ou yaourt à la grecque",
+      "thematique": "alimentation",
+      "unite": "kg",
+      "valeur": 1.8947299999999998,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 1.03
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.152
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.422
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.247
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0369
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/alimentation/yaourt"
+    },
+    {
+      "slug": "biere",
+      "nom": "Bière",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 1.34703,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.0799
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.273
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.621
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.33
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0363
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/biere"
+    },
+    {
+      "slug": "cafe",
+      "nom": "Café",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 0.635463,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.436
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0181
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.129
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.0402
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.000963
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0112
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/cafe"
+    },
+    {
+      "slug": "eaudurobinet",
+      "nom": "Eau du robinet",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 0.000132,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/boisson/eaudurobinet"
+    },
+    {
+      "slug": "eauenbouteille",
+      "nom": "Eau en bouteille",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 0.320735,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.00106
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.187
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.116
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0157
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.000975
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/eauenbouteille"
+    },
+    {
+      "slug": "laitdevache",
+      "nom": "Lait de vache",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 1.1505,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.812
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0124
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.0959
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.214
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0162
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/laitdevache"
+    },
+    {
+      "slug": "soda",
+      "nom": "Soda",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 0.49333000000000005,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.0902
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.013
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.138
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.209
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0363
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/soda"
+    },
+    {
+      "slug": "soja",
+      "nom": "Boisson au soja",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 0.4272,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.0874
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0934
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.0964
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.135
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.015
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/soja"
+    },
+    {
+      "slug": "the",
+      "nom": "Thé",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 0.043587,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.0224
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.00639
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.00313
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.000167
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0115
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/the"
+    },
+    {
+      "slug": "vin",
+      "nom": "Vin",
+      "thematique": "boisson",
+      "unite": "litre",
+      "valeur": 1.2686300000000001,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.301
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0331
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.679
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.233
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0157
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00683
+        }
+      ],
+      "url": "https://impactco2.fr/outils/boisson/vin"
+    },
+    {
+      "slug": "autocar",
+      "nom": "Autocar thermique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.03756,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00442
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.03314
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/autocar"
+    },
+    {
+      "slug": "avion-courtcourrier",
+      "nom": "Avion trajet court",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.224572,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.000372
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.1232
+        },
+        {
+          "id": 7,
+          "libelle": "Traînées de condensation",
+          "valeur": 0.101
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/avion-courtcourrier"
+    },
+    {
+      "slug": "avion-longcourrier",
+      "nom": "Avion trajet long",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.177894,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.000294
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.0976
+        },
+        {
+          "id": 7,
+          "libelle": "Traînées de condensation",
+          "valeur": 0.08
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/avion-longcourrier"
+    },
+    {
+      "slug": "buselectrique",
+      "nom": "Bus électrique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.0217,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.0122
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.0095
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/buselectrique"
+    },
+    {
+      "slug": "busthermique",
+      "nom": "Bus thermique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.12242,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00892
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.1135
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/busthermique"
+    },
+    {
+      "slug": "campingcar",
+      "nom": "Camping-car",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.49383327166930846,
+      "etapes": [
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.3771932716693085
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.11664
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/campingcar"
+    },
+    {
+      "slug": "metro",
+      "nom": "Métro",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.0044399999999999995,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00024
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.0042
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/metro"
+    },
+    {
+      "slug": "scooter",
+      "nom": "Scooter thermique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.0763,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.0159
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.0604
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/scooter"
+    },
+    {
+      "slug": "ter",
+      "nom": "TER",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.02769,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00479
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.0229
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/ter"
+    },
+    {
+      "slug": "tgv",
+      "nom": "TGV",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.00293,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00063
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.0023
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/tgv"
+    },
+    {
+      "slug": "tramway",
+      "nom": "Tramway",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.00428,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00048
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.0038
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/tramway"
+    },
+    {
+      "slug": "trottinette",
+      "nom": "Trottinette à assistance électrique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.0249,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.0229
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.002
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/trottinette"
+    },
+    {
+      "slug": "velo",
+      "nom": "Vélo mécanique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.00017,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00017
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/velo"
+    },
+    {
+      "slug": "veloelectrique",
+      "nom": "Vélo à assistance électrique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.010950000000000001,
+      "etapes": [
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.00872
+        },
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.00223
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/veloelectrique"
+    },
+    {
+      "slug": "voitureelectrique",
+      "nom": "Voiture électrique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.06736526222954337,
+      "etapes": [
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.01208836005563031
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.05527690217391306
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/voitureelectrique"
+    },
+    {
+      "slug": "voiturethermique",
+      "nom": "Voiture thermique",
+      "thematique": "transport",
+      "unite": "km parcouru par passager",
+      "valeur": 0.14225341222954335,
+      "etapes": [
+        {
+          "id": 6,
+          "libelle": "Carburant",
+          "valeur": 0.1105577600556303
+        },
+        {
+          "id": 5,
+          "libelle": "Construction",
+          "valeur": 0.03169565217391306
+        }
+      ],
+      "url": "https://impactco2.fr/outils/transport/voiturethermique"
+    },
+    {
+      "slug": "chaussuresdesport",
+      "nom": "Paire de chaussures de sport",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 20.125551283507104,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 6.1
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.4
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 2.9
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 9.3
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/chaussuresdesport",
+      "usage": {
+        "parAn": 0,
+        "dureeAns": 1,
+        "total": 0
+      },
+      "finDeVie": 1.4255512835071
+    },
+    {
+      "slug": "chemiseencoton",
+      "nom": "Chemise en coton",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 13.23466182713826,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 2.4
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.3
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 6.5
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 2
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/chemiseencoton",
+      "usage": {
+        "parAn": 0.314517279,
+        "dureeAns": 5,
+        "total": 1.5725863949999999
+      },
+      "finDeVie": 0.462075432138259
+    },
+    {
+      "slug": "jeans",
+      "nom": "Jeans",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 25.08872880618721,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 6.7
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.9
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 9.9
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 5.699999999999999
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/jeans",
+      "usage": {
+        "parAn": 0.250618604,
+        "dureeAns": 5,
+        "total": 1.2530930200000001
+      },
+      "finDeVie": 0.63563578618721
+    },
+    {
+      "slug": "manteau",
+      "nom": "Manteau",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 101.42051607966856,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 44.5
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 2.1
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 29.9
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 9.3
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/manteau",
+      "usage": {
+        "parAn": 2.64442279,
+        "dureeAns": 5,
+        "total": 13.22211395
+      },
+      "finDeVie": 2.39840212966855
+    },
+    {
+      "slug": "pullenacrylique",
+      "nom": "Pull en acrylique",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 28.96838102563544,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 13.9
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.7
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 7.3
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 3.6
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/pullenacrylique",
+      "usage": {
+        "parAn": 0.491530186,
+        "dureeAns": 5,
+        "total": 2.45765093
+      },
+      "finDeVie": 1.01073009563544
+    },
+    {
+      "slug": "pullenlaine",
+      "nom": "Pull en laine",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 56.69545613769189,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 39.3
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.9
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 8.6
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 4.1
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/pullenlaine",
+      "usage": {
+        "parAn": 0.503327566,
+        "dureeAns": 5,
+        "total": 2.5166378299999996
+      },
+      "finDeVie": 1.27881830769189
+    },
+    {
+      "slug": "sweatencoton",
+      "nom": "Sweat en coton",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 32.49278107847502,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 9.8
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 1.2
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 11.8
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 4.6
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/sweatencoton",
+      "usage": {
+        "parAn": 0.715343761,
+        "dureeAns": 5,
+        "total": 3.5767188049999996
+      },
+      "finDeVie": 1.51606227347502
+    },
+    {
+      "slug": "tshirtencoton",
+      "nom": "T-shirt en coton",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 6.433790554863734,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 1.7
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.2
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 1.9
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 1.4
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/tshirtencoton",
+      "usage": {
+        "parAn": 0.196677291,
+        "dureeAns": 5,
+        "total": 0.983386455
+      },
+      "finDeVie": 0.250404099863735
+    },
+    {
+      "slug": "tshirtenpolyester",
+      "nom": "T-shirt en polyester",
+      "thematique": "habillement",
+      "unite": "unité",
+      "valeur": 6.211492878123854,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 2.3
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.2
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 1.7
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 1.3
+        }
+      ],
+      "url": "https://impactco2.fr/outils/habillement/tshirtenpolyester",
+      "usage": {
+        "parAn": 0.107837512,
+        "dureeAns": 5,
+        "total": 0.53918756
+      },
+      "finDeVie": 0.172305318123854
+    },
+    {
+      "slug": "aspirateur",
+      "nom": "Aspirateur",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 73.43,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 20.2
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 2.43
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 7.23
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 17.45
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/aspirateur",
+      "usage": {
+        "parAn": 3.7325,
+        "dureeAns": 8,
+        "total": 29.86
+      },
+      "finDeVie": -3.74
+    },
+    {
+      "slug": "bouilloire",
+      "nom": "Bouilloire",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 37.80339914,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 3.93
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.237
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 0.59
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 5.1499999999999995
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/bouilloire",
+      "usage": {
+        "parAn": 5.27273319,
+        "dureeAns": 6,
+        "total": 31.63639914
+      },
+      "finDeVie": -3.74
+    },
+    {
+      "slug": "cafetieredosette",
+      "nom": "Cafetière à dosettes",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 237.95439,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 8.46
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.394
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 1.28
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 12.32
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/cafetieredosette",
+      "usage": {
+        "parAn": 35.160078,
+        "dureeAns": 5,
+        "total": 175.80039
+      },
+      "finDeVie": 39.7
+    },
+    {
+      "slug": "cafetierefiltre",
+      "nom": "Cafetière filtre",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 191.32567550000002,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 16.7
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 0.5
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 1.5
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 13.200000000000001
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/cafetierefiltre",
+      "usage": {
+        "parAn": 27.1831351,
+        "dureeAns": 5,
+        "total": 135.91567550000002
+      },
+      "finDeVie": 23.51
+    },
+    {
+      "slug": "climatiseur",
+      "nom": "Climatiseur",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 421.747903,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 170
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 5.2
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 18.7
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 45
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/climatiseur",
+      "usage": {
+        "parAn": 18.2596505,
+        "dureeAns": 6,
+        "total": 109.557903
+      },
+      "finDeVie": 73.29
+    },
+    {
+      "slug": "fourelectrique",
+      "nom": "Four électrique",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 272.60739995999995,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 133
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 8.19
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 33.6
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 42.8
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/fourelectrique",
+      "usage": {
+        "parAn": 6.29728333,
+        "dureeAns": 12,
+        "total": 75.56739996
+      },
+      "finDeVie": -20.55
+    },
+    {
+      "slug": "lavelinge",
+      "nom": "Lave-linge",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 513.42,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 191
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 12.2
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 47.6
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 90.3
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/lavelinge",
+      "usage": {
+        "parAn": 18.08,
+        "dureeAns": 12,
+        "total": 216.95999999999998
+      },
+      "finDeVie": -44.64
+    },
+    {
+      "slug": "lavevaisselle",
+      "nom": "Lave-vaisselle",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 460.79,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 155
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 9.09
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 40.1
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 67
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/lavevaisselle",
+      "usage": {
+        "parAn": 18.25,
+        "dureeAns": 12,
+        "total": 219
+      },
+      "finDeVie": -29.4
+    },
+    {
+      "slug": "microondes",
+      "nom": "Micro-ondes",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 121.35000000000001,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 58.6
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 3.43
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 6.91
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 29.4
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/microondes",
+      "usage": {
+        "parAn": 2.45,
+        "dureeAns": 12,
+        "total": 29.400000000000002
+      },
+      "finDeVie": -6.39
+    },
+    {
+      "slug": "refrigirateur",
+      "nom": "Réfrigérateur",
+      "thematique": "electromenager",
+      "unite": "unité",
+      "valeur": 338.7140334,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 133
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 13.5
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 28
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 82.8
+        }
+      ],
+      "url": "https://impactco2.fr/outils/electromenager/refrigirateur",
+      "usage": {
+        "parAn": 8.83240334,
+        "dureeAns": 10,
+        "total": 88.3240334
+      },
+      "finDeVie": -6.91
+    },
+    {
+      "slug": "armoire",
+      "nom": "Armoire",
+      "thematique": "mobilier",
+      "unite": "unité",
+      "valeur": 906.88,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 118
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 70.7
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 2.18
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 716
+        }
+      ],
+      "url": "https://impactco2.fr/outils/mobilier/armoire"
+    },
+    {
+      "slug": "canapetextile",
+      "nom": "Canapé en textile",
+      "thematique": "mobilier",
+      "unite": "unité",
+      "valeur": 179.1,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 99.5
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 16.7
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 13.5
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 49.4
+        }
+      ],
+      "url": "https://impactco2.fr/outils/mobilier/canapetextile"
+    },
+    {
+      "slug": "chaiseenbois",
+      "nom": "Chaise en bois",
+      "thematique": "mobilier",
+      "unite": "unité",
+      "valeur": 18.63,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 4.92
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 1.78
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 0.05
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 11.879999999999999
+        }
+      ],
+      "url": "https://impactco2.fr/outils/mobilier/chaiseenbois"
+    },
+    {
+      "slug": "lit",
+      "nom": "Lit",
+      "thematique": "mobilier",
+      "unite": "unité",
+      "valeur": 443.81000000000006,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 303.20000000000005
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 38.28
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 38.43
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 63.900000000000006
+        }
+      ],
+      "url": "https://impactco2.fr/outils/mobilier/lit"
+    },
+    {
+      "slug": "tableenbois",
+      "nom": "Table en bois",
+      "thematique": "mobilier",
+      "unite": "unité",
+      "valeur": 80.22,
+      "etapes": [
+        {
+          "id": 1,
+          "libelle": "Matières premières",
+          "valeur": 23.6
+        },
+        {
+          "id": 2,
+          "libelle": "Approvisionnement",
+          "valeur": 9.39
+        },
+        {
+          "id": 3,
+          "libelle": "Mise en forme",
+          "valeur": 0.13
+        },
+        {
+          "id": 4,
+          "libelle": "Assemblage et distribution",
+          "valeur": 47.1
+        }
+      ],
+      "url": "https://impactco2.fr/outils/mobilier/tableenbois"
+    },
+    {
+      "slug": "chauffagefioul",
+      "nom": "Chaudière au fioul",
+      "thematique": "chauffage",
+      "unite": "m² chauffé pendant 1 an",
+      "valeur": 34.97117557474335,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/chauffage/chauffagefioul"
+    },
+    {
+      "slug": "chauffagegaz",
+      "nom": "Chaudière à gaz",
+      "thematique": "chauffage",
+      "unite": "m² chauffé pendant 1 an",
+      "valeur": 17.837078297821858,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/chauffage/chauffagegaz"
+    },
+    {
+      "slug": "pompeachaleur",
+      "nom": "Pompe à chaleur",
+      "thematique": "chauffage",
+      "unite": "m² chauffé pendant 1 an",
+      "valeur": 1.2087042251822928,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/chauffage/pompeachaleur"
+    },
+    {
+      "slug": "ananas",
+      "nom": "Ananas",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 1.3614345,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.368
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0000345
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.645
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0254
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.323
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/ananas"
+    },
+    {
+      "slug": "avocat",
+      "nom": "Avocat",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 1.5525229999999999,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.878
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000123
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.508
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0284
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.138
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/avocat"
+    },
+    {
+      "slug": "banane",
+      "nom": "Banane",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.908523,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.295
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000123
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.447
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0284
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.138
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/banane"
+    },
+    {
+      "slug": "carotte",
+      "nom": "Carotte",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.3960665,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.0828
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0000665
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.262
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0189
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0323
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/carotte"
+    },
+    {
+      "slug": "cerise",
+      "nom": "Cerise",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 1.7445080000000002,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.64
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000108
+        },
+        {
+          "id": 32,
+          "libelle": "Emballage",
+          "valeur": 0.657
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.342
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0248
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/cerise"
+    },
+    {
+      "slug": "fraise",
+      "nom": "Fraise",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.51107,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.227
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.261
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0131
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.00997
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/fraise"
+    },
+    {
+      "slug": "kiwi",
+      "nom": "Kiwi",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 1.0015,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.479
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0142
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.414
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0137
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/kiwi"
+    },
+    {
+      "slug": "laitue",
+      "nom": "Laitue",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.868145,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.181
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000545
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.397
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0746
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.215
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/laitue"
+    },
+    {
+      "slug": "mangue",
+      "nom": "Mangue (importée par avion)",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 11.655508000000001,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.15
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000108
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 11.4
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0248
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/mangue"
+    },
+    {
+      "slug": "manguebateau",
+      "nom": "Mangue (importée par bateau)",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.727508,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.15
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.000108
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.472
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0248
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/manguebateau"
+    },
+    {
+      "slug": "orange",
+      "nom": "Orange",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.6776838000000001,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.198
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0000838
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.378
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.021
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/orange"
+    },
+    {
+      "slug": "pasteque",
+      "nom": "Pastèque",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.6805,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.239
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.345
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0159
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/pasteque"
+    },
+    {
+      "slug": "pomme",
+      "nom": "Pomme",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.40819489999999997,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.0919
+        },
+        {
+          "id": 31,
+          "libelle": "Transformation",
+          "valeur": 0.0000949
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.262
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.0219
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0323
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/pomme"
+    },
+    {
+      "slug": "tomate",
+      "nom": "Tomate",
+      "thematique": "fruitsetlegumes",
+      "unite": "kg",
+      "valeur": 0.6256,
+      "etapes": [
+        {
+          "id": 30,
+          "libelle": "Agriculture",
+          "valeur": 0.222
+        },
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.298
+        },
+        {
+          "id": 34,
+          "libelle": "Supermarché et distribution",
+          "valeur": 0.025
+        },
+        {
+          "id": 35,
+          "libelle": "Consommation",
+          "valeur": 0.0806
+        }
+      ],
+      "url": "https://impactco2.fr/outils/fruitsetlegumes/tomate"
+    },
+    {
+      "slug": "email",
+      "nom": "Email",
+      "thematique": "usagenumerique",
+      "unite": "email",
+      "valeur": 0.00246181262,
+      "etapes": [
+        {
+          "id": 13,
+          "libelle": "Construction des terminaux",
+          "valeur": 0.001286218
+        },
+        {
+          "id": 14,
+          "libelle": "Usage des terminaux",
+          "valeur": 0.00008684837
+        },
+        {
+          "id": 15,
+          "libelle": "Transmission",
+          "valeur": 0.00003580927
+        },
+        {
+          "id": 16,
+          "libelle": "Construction des data-centers",
+          "valeur": 0.00093525547
+        },
+        {
+          "id": 17,
+          "libelle": "Usage des data-centers",
+          "valeur": 0.00011768151
+        }
+      ],
+      "url": "https://impactco2.fr/outils/usagenumerique/email"
+    },
+    {
+      "slug": "rechercheweb",
+      "nom": "Recherche sur le web",
+      "thematique": "usagenumerique",
+      "unite": "recherche",
+      "valeur": 0.0012300000000000002,
+      "etapes": [
+        {
+          "id": 13,
+          "libelle": "Construction des terminaux",
+          "valeur": 0.000369
+        },
+        {
+          "id": 14,
+          "libelle": "Usage des terminaux",
+          "valeur": 0.000246
+        },
+        {
+          "id": 15,
+          "libelle": "Transmission",
+          "valeur": 0.0000197
+        },
+        {
+          "id": 16,
+          "libelle": "Construction des data-centers",
+          "valeur": 0.0003395
+        },
+        {
+          "id": 17,
+          "libelle": "Usage des data-centers",
+          "valeur": 0.0002263
+        },
+        {
+          "id": 18,
+          "libelle": "Construction des réseaux",
+          "valeur": 0.0000295
+        }
+      ],
+      "url": "https://impactco2.fr/outils/usagenumerique/rechercheweb"
+    },
+    {
+      "slug": "streamingvideo",
+      "nom": "Streaming vidéo",
+      "thematique": "usagenumerique",
+      "unite": "heure",
+      "valeur": 0.06401675291000002,
+      "etapes": [
+        {
+          "id": 13,
+          "libelle": "Construction des terminaux",
+          "valeur": 0.0327361035
+        },
+        {
+          "id": 14,
+          "libelle": "Usage des terminaux",
+          "valeur": 0.002903607
+        },
+        {
+          "id": 15,
+          "libelle": "Transmission",
+          "valeur": 0.02780804
+        },
+        {
+          "id": 16,
+          "libelle": "Construction des data-centers",
+          "valeur": 0.000236636
+        },
+        {
+          "id": 17,
+          "libelle": "Usage des data-centers",
+          "valeur": 0.00033236641
+        }
+      ],
+      "url": "https://impactco2.fr/outils/usagenumerique/streamingvideo"
+    },
+    {
+      "slug": "telechargement",
+      "nom": "Go de données (téléchargement)",
+      "thematique": "usagenumerique",
+      "unite": "Go téléchargé",
+      "valeur": 0.00950468087,
+      "etapes": [
+        {
+          "id": 15,
+          "libelle": "Transmission",
+          "valeur": 0.0092693467
+        },
+        {
+          "id": 16,
+          "libelle": "Construction des data-centers",
+          "valeur": 0.00012454537
+        },
+        {
+          "id": 17,
+          "libelle": "Usage des data-centers",
+          "valeur": 0.0001107888
+        }
+      ],
+      "url": "https://impactco2.fr/outils/usagenumerique/telechargement"
+    },
+    {
+      "slug": "visioconference",
+      "nom": "Visioconférence",
+      "thematique": "usagenumerique",
+      "unite": "heure",
+      "valeur": 0.05706336546216,
+      "etapes": [
+        {
+          "id": 13,
+          "libelle": "Construction des terminaux",
+          "valeur": 0.04100456621
+        },
+        {
+          "id": 14,
+          "libelle": "Usage des terminaux",
+          "valeur": 0.002845
+        },
+        {
+          "id": 15,
+          "libelle": "Transmission",
+          "valeur": 0.0129770857
+        },
+        {
+          "id": 16,
+          "libelle": "Construction des data-centers",
+          "valeur": 0.000236636
+        },
+        {
+          "id": 17,
+          "libelle": "Usage des data-centers",
+          "valeur": 7.755216e-8
+        }
+      ],
+      "url": "https://impactco2.fr/outils/usagenumerique/visioconference"
+    },
+    {
+      "slug": "livraisondomicile",
+      "nom": "Livraison à domicile",
+      "thematique": "livraison",
+      "unite": "colis",
+      "valeur": 0.7220005148152214,
+      "etapes": [
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.3529758858942337
+        },
+        {
+          "id": 54,
+          "libelle": "Commande et préparation",
+          "valeur": 0.35270905003298764
+        },
+        {
+          "id": 55,
+          "libelle": "Stockage et transit",
+          "valeur": 0.01631557888800014
+        }
+      ],
+      "url": "https://impactco2.fr/outils/livraison/livraisondomicile"
+    },
+    {
+      "slug": "magasin",
+      "nom": "Achat en magasin",
+      "thematique": "livraison",
+      "unite": "colis",
+      "valeur": 4.812448737523549,
+      "etapes": [
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.28555639174924774
+        },
+        {
+          "id": 55,
+          "libelle": "Stockage et transit",
+          "valeur": 0.25928997888800026
+        },
+        {
+          "id": 57,
+          "libelle": "Déplacement de 30 km aller-retour",
+          "valeur": 4.267602366886301
+        }
+      ],
+      "url": "https://impactco2.fr/outils/livraison/magasin"
+    },
+    {
+      "slug": "magasindouce",
+      "nom": "Achat en magasin",
+      "thematique": "livraison",
+      "unite": "colis",
+      "valeur": 0.544846370637248,
+      "etapes": [
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.28555639174924774
+        },
+        {
+          "id": 55,
+          "libelle": "Stockage et transit",
+          "valeur": 0.25928997888800026
+        }
+      ],
+      "url": "https://impactco2.fr/outils/livraison/magasindouce"
+    },
+    {
+      "slug": "pointrelais",
+      "nom": "Livraison en point de retrait",
+      "thematique": "livraison",
+      "unite": "colis",
+      "valeur": 1.6518921829893678,
+      "etapes": [
+        {
+          "id": 33,
+          "libelle": "Transport",
+          "valeur": 0.28555639174924774
+        },
+        {
+          "id": 54,
+          "libelle": "Commande et préparation",
+          "valeur": 0.35270905003298764
+        },
+        {
+          "id": 55,
+          "libelle": "Stockage et transit",
+          "valeur": 0.017852855600329006
+        },
+        {
+          "id": 56,
+          "libelle": "Déplacement de 7 km aller-retour",
+          "valeur": 0.9957738856068035
+        }
+      ],
+      "url": "https://impactco2.fr/outils/livraison/pointrelais"
+    },
+    {
+      "slug": "2050",
+      "nom": "Objectif citoyen pour 2050",
+      "thematique": "caspratiques",
+      "unite": "an",
+      "valeur": 2000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/2050"
+    },
+    {
+      "slug": "aviationcivileenfrance",
+      "nom": "Année d’émissions de l’aviation civile en France",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 4380000000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/aviationcivileenfrance"
+    },
+    {
+      "slug": "camping",
+      "nom": "Nuit au camping",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 1.4,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/camping"
+    },
+    {
+      "slug": "chauffageenfrance",
+      "nom": "Année  d’émissions du chauffage domestique en France",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 43320025000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/chauffageenfrance"
+    },
+    {
+      "slug": "francais",
+      "nom": "Empreinte carbone d'un citoyen français",
+      "thematique": "caspratiques",
+      "unite": "an",
+      "valeur": 9100,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/francais"
+    },
+    {
+      "slug": "friends",
+      "nom": "Intégrale de Friends en streaming",
+      "thematique": "caspratiques",
+      "unite": "intégrale",
+      "valeur": 7.86,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/friends"
+    },
+    {
+      "slug": "hotel",
+      "nom": "Nuit dans un hôtel",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 4.3,
+      "etapes": [
+        {
+          "id": 50,
+          "libelle": "Consommation d'énergie",
+          "valeur": 2.1
+        },
+        {
+          "id": 51,
+          "libelle": "Services d'entretien",
+          "valeur": 1.5
+        },
+        {
+          "id": 52,
+          "libelle": "Déplacement du personnel",
+          "valeur": 0.3
+        },
+        {
+          "id": 53,
+          "libelle": "Construction des infrastructures",
+          "valeur": 0.4
+        }
+      ],
+      "url": "https://impactco2.fr/outils/caspratiques/hotel"
+    },
+    {
+      "slug": "numeriqueenfrance",
+      "nom": "Année d’émissions du numérique en France",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 29500000000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/numeriqueenfrance"
+    },
+    {
+      "slug": "parcbovin",
+      "nom": "Année d’émissions du parc bovin en France",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 38032000000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/parcbovin"
+    },
+    {
+      "slug": "ski",
+      "nom": "Journée au ski",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 48.9,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/ski"
+    },
+    {
+      "slug": "trainenfrancejour",
+      "nom": "Jour de circulation des trains en France",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 1178000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/trainenfrancejour"
+    },
+    {
+      "slug": "voiturefrancaisean",
+      "nom": "Année d’émissions des voitures particulières en France",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 70700135000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/voiturefrancaisean"
+    },
+    {
+      "slug": "voiturefrancaisejour",
+      "nom": "Jour de circulation des voitures particulières en France",
+      "thematique": "caspratiques",
+      "unite": "unité",
+      "valeur": 193699000,
+      "etapes": [],
+      "url": "https://impactco2.fr/outils/caspratiques/voiturefrancaisejour"
+    }
+  ]
+}
