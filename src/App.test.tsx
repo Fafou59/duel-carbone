@@ -152,21 +152,21 @@ describe('Application : page En savoir plus', () => {
     window.location.hash = ''
   })
 
-  it("s'ouvre directement depuis son adresse (/en-savoir-plus)", () => {
+  it("s'ouvre directement depuis son adresse (/en-savoir-plus)", async () => {
     window.history.replaceState(null, '', '/en-savoir-plus')
     render(<App />)
-    expect(screen.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
     expect(document.title).toBe(TITRE_EN_SAVOIR_PLUS)
     // La frise d'icônes accompagne la lecture.
     expect(document.querySelector('.frise')).toBeInTheDocument()
   })
 
-  it("s'ouvre aussi depuis ses anciennes adresses (#en-savoir-plus, #sources), pour les liens déjà partagés", () => {
+  it("s'ouvre aussi depuis ses anciennes adresses (#en-savoir-plus, #sources), pour les liens déjà partagés", async () => {
     for (const ancre of ['#en-savoir-plus', '#sources']) {
       window.location.hash = ancre
       const { unmount } = render(<App />)
-      expect(screen.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
       unmount()
     }
   })
@@ -206,10 +206,10 @@ describe('Application : page En savoir plus', () => {
 })
 
 describe('Application : la Page de présentation pour la classe', () => {
-  it("s'ouvre directement depuis son adresse (/classe), avec son titre", () => {
+  it("s'ouvre directement depuis son adresse (/classe), avec son titre", async () => {
     window.history.replaceState(null, '', '/classe')
     render(<App />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Faire jouer une classe' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Faire jouer une classe' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
     expect(document.title).toBe(TITRE_CLASSE)
   })
@@ -227,10 +227,10 @@ describe('Application : la Page de présentation pour la classe', () => {
 })
 
 describe('Application : la Page de présentation pour les groupes', () => {
-  it("s'ouvre directement depuis son adresse (/groupe), avec son titre", () => {
+  it("s'ouvre directement depuis son adresse (/groupe), avec son titre", async () => {
     window.history.replaceState(null, '', '/groupe')
     render(<App />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Animer un groupe' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Animer un groupe' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()
     expect(document.title).toBe(TITRE_GROUPE)
   })
@@ -265,10 +265,10 @@ describe('Application : page Mentions légales et vie privée', () => {
     window.location.hash = ''
   })
 
-  it("s'ouvre directement depuis son adresse (/mentions-legales), avec la base légale et la CNIL", () => {
+  it("s'ouvre directement depuis son adresse (/mentions-legales), avec la base légale et la CNIL", async () => {
     window.history.replaceState(null, '', '/mentions-legales')
     render(<App />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Qui est responsable, et sur quelle base' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'adresser une plainte à la CNIL' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "S'entraîner" })).not.toBeInTheDocument()

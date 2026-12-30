@@ -36,6 +36,13 @@ describe('composerPageFixe : une page lisible sans JavaScript', () => {
     expect(doc.querySelector('script[type="module"]')).not.toBeNull()
   })
 
+  it("demande dès le HTML les styles et le code d'une page chargée à part", () => {
+    const fichiers = { styles: ['/assets/page.css'], codes: ['/assets/page.js'] }
+    const doc = lire(composerPageFixe(gabarit, pageFixe('enSavoirPlus'), '', fichiers))
+    expect(doc.head.querySelector('link[rel="stylesheet"][href="/assets/page.css"]')).not.toBeNull()
+    expect(doc.head.querySelector('link[rel="modulepreload"][href="/assets/page.js"]')).not.toBeNull()
+  })
+
   it('marque les Mentions légales « noindex », à leur propre adresse', () => {
     const page = pageFixe('mentionsLegales')
     const doc = lire(composerPageFixe(gabarit, page, ''))

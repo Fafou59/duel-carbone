@@ -210,6 +210,14 @@ html:has(.duel__suite) {
   }
 }
 
+/* Le même cercle, seul, pendant qu'une page chargée à part arrive (composants/CercleDAttente.tsx). */
+.attente-de-page {
+  display: grid;
+  place-content: center;
+  min-height: 50vh;
+  animation: attente-apparait 1ms 0.3s backwards;
+}
+
 .pied {
   margin-top: 12px;
   font-size: 13px;

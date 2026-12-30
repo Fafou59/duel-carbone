@@ -15,7 +15,7 @@ import { EcranIntrouvable } from '../ecrans/EcranIntrouvable.tsx'
 import { EcranMentionsLegales } from '../ecrans/EcranMentionsLegales.tsx'
 import { PAGES_FIXES, type PageFixe } from '../referencement.ts'
 import { Coquille } from './Coquille.tsx'
-import { composerPageFixe } from './composer.ts'
+import { composerPageFixe, type FichiersDeLaPage } from './composer.ts'
 
 const ECRANS: Record<PageFixe['page'], () => ReactNode> = {
   enSavoirPlus: () => <EcranEnSavoirPlus />,
@@ -34,7 +34,16 @@ export function rendrePageFixe(page: PageFixe['page']): string {
   )
 }
 
-/** Toutes les pages fixes, à partir de index.html tel que Vite l'a construit : le nom du fichier et son contenu. */
-export function fabriquerLesPagesFixes(gabarit: string): { fichier: string; html: string }[] {
-  return PAGES_FIXES.map((page) => ({ fichier: page.fichier, html: composerPageFixe(gabarit, page, rendrePageFixe(page.page)) }))
+/**
+ * Toutes les pages fixes, à partir de index.html tel que Vite l'a construit : le nom du fichier et son contenu.
+ * `fichiers` : pour chaque page chargée à part, ses styles et son code, tels que le build les a nommés.
+ */
+export function fabriquerLesPagesFixes(
+  gabarit: string,
+  fichiers: Partial<Record<PageFixe['page'], FichiersDeLaPage>> = {},
+): { fichier: string; html: string }[] {
+  return PAGES_FIXES.map((page) => ({
+    fichier: page.fichier,
+    html: composerPageFixe(gabarit, page, rendrePageFixe(page.page), fichiers[page.page]),
+  }))
 }

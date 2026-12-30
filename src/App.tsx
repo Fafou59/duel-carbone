@@ -3,6 +3,7 @@ import { CONSEILS } from './donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from './donnees/duels-thematiques.ts'
 import { CALIBRAGE, chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
 import { BarriereDErreur } from './composants/BarriereDErreur.tsx'
+import { CercleDAttente } from './composants/CercleDAttente.tsx'
 import { Tutoriel } from './composants/Tutoriel.tsx'
 import { Frise } from './composants/Vitrine.tsx'
 import { codesDuCalendrier, duelsDepuisCodes, partieDuJour, type Calendrier } from './domaine/calendrier.ts'
@@ -17,11 +18,9 @@ import { duelsDeSurvieDepuisCodes, envoiDeSurvie, tirerDuelDeSurvie, type DuelDe
 import { tirerPartieLibre } from './domaine/tirage-libre.ts'
 import { Accueil, type Situation } from './ecrans/Accueil.tsx'
 import { EcranPartie } from './ecrans/EcranPartie.tsx'
-import { EcranClasse } from './ecrans/EcranClasse.tsx'
-import { EcranGroupe } from './ecrans/EcranGroupe.tsx'
-import { EcranEnSavoirPlus } from './ecrans/EcranEnSavoirPlus.tsx'
 import { EcranIntrouvable } from './ecrans/EcranIntrouvable.tsx'
-import { EcranMentionsLegales } from './ecrans/EcranMentionsLegales.tsx'
+import { PageALire } from './ecrans/PageALire.tsx'
+import { estUnePageALire } from './ecrans/pages-a-lire.ts'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
 import { EcranSurvie } from './ecrans/survie/EcranSurvie.tsx'
 import { ADRESSES, CHANGEMENT_D_ADRESSE, pageActuelle, useLiensSansRechargement, usePage } from './navigateur/adresse.ts'
@@ -747,15 +746,18 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
           )}
         </header>
         <main>
-          {page === 'enSavoirPlus' && <EcranEnSavoirPlus />}
-          {page === 'mentionsLegales' && <EcranMentionsLegales />}
-          {page === 'classe' && <EcranClasse />}
-          {page === 'groupe' && <EcranGroupe />}
+          {estUnePageALire(page) && (
+            <BarriereDErreur {...siLEcranManque}>
+              <Suspense fallback={<CercleDAttente />}>
+                <PageALire page={page} />
+              </Suspense>
+            </BarriereDErreur>
+          )}
           {page === 'introuvable' && <EcranIntrouvable />}
           {page === 'seance' && <EcranChoixSeance />}
           {page === 'compte' && (
             <BarriereDErreur {...siLEcranManque}>
-              <Suspense fallback={null}>
+              <Suspense fallback={<CercleDAttente />}>
                 <EcranCompte
                   serveur={serveurCompte}
                   synchronisation={synchronisation}
@@ -775,7 +777,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
           )}
           {page === 'carnet' && (
             <BarriereDErreur {...siLEcranManque}>
-              <Suspense fallback={null}>
+              <Suspense fallback={<CercleDAttente />}>
                 <EcranCarnet carnet={memoire.carnet()} />
               </Suspense>
             </BarriereDErreur>
