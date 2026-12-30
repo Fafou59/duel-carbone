@@ -35,17 +35,10 @@ import {
   estUneAdresse,
   lireCode,
   normaliserAdresse,
-  OBJET_DE_L_AVIS_D_INACTIVITE,
-  OBJET_DE_L_AVIS_DE_CHANGEMENT,
-  OBJET_DE_L_EMAIL,
-  OBJET_DU_CHANGEMENT,
-  texteDeLAvisDeChangement,
-  texteDeLAvisDInactivite,
-  texteDeLEmail,
-  texteDuChangement,
 } from '../src/domaine/compte.ts'
 import { corpsDuRefus } from '../src/domaine/compte-messages.ts'
 import { decalerJour, jourDeParis } from '../src/domaine/jour.ts'
+import { mailDeLAvisDeChangement, mailDeLAvisDInactivite, mailDuChangement, mailDuCode, type Mail } from '../src/domaine/mails.ts'
 import type { BaseD1 } from './base.ts'
 import { annonceDuJson, erreur, json, lireJsonOuNull } from './http.ts'
 import { deposer, EFFACER_LES_REPONSES_PASSEES, TAILLE_MAX_DU_DEPOT } from './progression.ts'
@@ -278,22 +271,19 @@ function raisonDeScaleway(corps: unknown): string {
   return [typeof type === 'string' ? type : '?', ...precisions].join(' ')
 }
 
-/** Un mail à envoyer : son objet et son texte. */
-type Mail = { objet: string; texte: string }
-
 /**
- * Envoie un mail par l'API de Scaleway, en texte seul (« text », sans « html ») : sans HTML, pas d'image, donc pas de
- * pixel de suivi. Scaleway n'en ajoute pas, contrairement à Brevo, qui transformait nos e-mails en HTML pour y glisser
- * le sien. Rend null si Scaleway l'a accepté, sinon la raison du refus, qui va aussi dans les journaux : jamais
- * l'adresse ni le contenu (un Code, par exemple).
+ * Envoie un mail par l'API de Scaleway, en deux versions : texte seul et HTML (src/domaine/mails.ts). Scaleway les
+ * transmet telles quelles, sans pixel ni lien suivi, contrairement à Brevo, qui ajoutait les siens. Rend null si
+ * Scaleway l'a accepté, sinon la raison du refus, qui va aussi dans les journaux : jamais l'adresse, ni l'objet ou le
+ * contenu (ils portent un Code).
  */
-export async function envoyerUnMail(adresse: string, { objet, texte }: Mail, cleApi: string, transport: Transport): Promise<string | null> {
+export async function envoyerUnMail(adresse: string, { objet, texte, html }: Mail, cleApi: string, transport: Transport): Promise<string | null> {
   try {
     const reponse = await transport(
       new Request(SCALEWAY, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Auth-Token': cleApi },
-        body: JSON.stringify({ project_id: PROJET_SCALEWAY, from: EXPEDITEUR, to: [{ email: adresse }], subject: objet, text: texte }),
+        body: JSON.stringify({ project_id: PROJET_SCALEWAY, from: EXPEDITEUR, to: [{ email: adresse }], subject: objet, text: texte, html }),
       }),
     )
     if (reponse.ok) {
@@ -311,7 +301,7 @@ export async function envoyerUnMail(adresse: string, { objet, texte }: Mail, cle
 
 /** Le mail du Code de connexion. */
 export const envoyerLeCode = (adresse: string, code: string, cleApi: string, transport: Transport) =>
-  envoyerUnMail(adresse, { objet: OBJET_DE_L_EMAIL, texte: texteDeLEmail(code) }, cleApi, transport)
+  envoyerUnMail(adresse, mailDuCode(code), cleApi, transport)
 
 /**
  * Sur un aperçu (COMPTE_ENVOIS « essai »), les mails ne partent qu'aux adresses d'essai : les aperçus partagent les
@@ -453,9 +443,7 @@ async function demanderUnCode(
   // 5. Répondre d'abord, envoyer ensuite : l'e-mail part pendant que le joueur lit déjà la réponse. Le temps de
   //    réponse ne dépend donc pas de l'envoi (un chronomètre ne peut rien en déduire).
   const surUnApercu = env.COMPTE_ENVOIS === 'essai'
-  const mail: Mail = pour
-    ? { objet: OBJET_DU_CHANGEMENT, texte: texteDuChangement(code) }
-    : { objet: OBJET_DE_L_EMAIL, texte: texteDeLEmail(code) }
+  const mail = pour ? mailDuChangement(code) : mailDuCode(code)
   const envoi = async (): Promise<string | null> => {
     let refus = horsDeLEssai(env, adresse)
     if (refus !== null) console.log("Compte (aperçu) : adresse hors de la liste d'essai, aucun e-mail envoyé.")
@@ -577,7 +565,7 @@ async function changerDAdresse(
   const avis = async () => {
     const { SCALEWAY_CLE_SECRETE: cleApi } = env
     if (!cleApi || horsDeLEssai(env, ancienne) !== null) return
-    const refus = await envoyerUnMail(ancienne, { objet: OBJET_DE_L_AVIS_DE_CHANGEMENT, texte: texteDeLAvisDeChangement(adresse) }, cleApi, transport)
+    const refus = await envoyerUnMail(ancienne, mailDeLAvisDeChangement(adresse), cleApi, transport)
     if (refus === null) console.log("Compte : l'avis de changement d'adresse est parti.")
   }
   if (env.COMPTE_ENVOIS === 'essai') await avis()
@@ -629,7 +617,7 @@ export async function traiterLesComptesInactifs(
     if (retenu.length === 0) continue // une autre tâche s'en occupe, ou le joueur vient de revenir
     // La date annoncée : 2 ans après la dernière visite, et jamais moins d'un mois après l'avis.
     const suppression = [decalerJour(compte.derniere_connexion, COMPTE.joursAvantSuppression), decalerJour(jour, COMPTE.joursDAvis)].sort()[1]
-    const refus = await envoyerUnMail(compte.adresse, { objet: OBJET_DE_L_AVIS_D_INACTIVITE, texte: texteDeLAvisDInactivite(suppression) }, cleApi!, transport)
+    const refus = await envoyerUnMail(compte.adresse, mailDeLAvisDInactivite(suppression), cleApi!, transport)
     await base
       .prepare('UPDATE comptes SET avis_d_inactivite = ? WHERE numero = ? AND avis_d_inactivite = ?')
       .bind(refus === null ? jour : null, compte.numero, retenue)

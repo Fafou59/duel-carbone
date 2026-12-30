@@ -1,7 +1,8 @@
 // @vitest-environment node
 // (Le serveur ne tourne pas dans un navigateur : pas besoin de jsdom, et node:sqlite n'existe que dans Node.)
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { COMPTE, OBJET_DE_L_AVIS_D_INACTIVITE, OBJET_DE_L_AVIS_DE_CHANGEMENT, OBJET_DE_L_EMAIL, OBJET_DU_CHANGEMENT } from '../src/domaine/compte.ts'
+import { COMPTE } from '../src/domaine/compte.ts'
+import { mailDeLAvisDeChangement, mailDeLAvisDInactivite, mailDuChangement, mailDuCode } from '../src/domaine/mails.ts'
 import { baseDeTest } from './base-de-test.ts'
 import {
   egalesATempsConstant,
@@ -23,6 +24,10 @@ const MINUTE = 60_000
 const JOUR = 24 * 60 * MINUTE
 
 const BON_JETON = 'jeton-turnstile-valide'
+
+/** Les objets des deux avis : ils ne dépendent ni de l'adresse, ni de la date. */
+const OBJET_DE_L_AVIS_DE_CHANGEMENT = mailDeLAvisDeChangement('a@b.fr').objet
+const OBJET_DE_L_AVIS_D_INACTIVITE = mailDeLAvisDInactivite('2028-12-14').objet
 
 /**
  * Un petit monde de test : une base SQLite en mémoire avec les vraies migrations, de faux Turnstile et Scaleway (qui
@@ -48,8 +53,8 @@ function monde(reglages: Partial<EnvironnementDuCompte> = {}) {
     if (scalewayEnAttente) await scalewayEnAttente
     if (scalewayEnPanne) return Response.json({ type: 'internal_error' }, { status: 500 })
     const destinataire = (corps.to as { email: string }[])[0].email
-    const code = /(\d{3}) (\d{3})/.exec(corps.text as string)
-    emails.push({ adresse: destinataire, code: code ? code[1] + code[2] : '', objet: corps.subject as string, corps })
+    const code = /(?<!\d)\d{6}(?!\d)/.exec(corps.text as string)
+    emails.push({ adresse: destinataire, code: code ? code[0] : '', objet: corps.subject as string, corps })
     return Response.json({ emails: [{ id: '1', status: 'new' }] })
   })
 
@@ -185,7 +190,7 @@ describe('demander un Code', () => {
     expect((await traiterLeCompte(requete, m.env, undefined, MIDI, m.transport))!.status).toBe(415)
   })
 
-  it("envoie par Scaleway un e-mail en texte seul, sans HTML, avec la phrase contre l'escroquerie", async () => {
+  it("envoie par Scaleway le mail du Code, en texte et en HTML, sans rien d'autre qu'une adresse et un expéditeur", async () => {
     const m = monde()
     const reponse = await m.demander('  Joueur@Exemple.FR ')
     expect(reponse.status).toBe(200)
@@ -194,10 +199,10 @@ describe('demander un Code', () => {
     const { adresse, code, corps } = m.emails[0]
     expect(adresse).toBe('joueur@exemple.fr') // normalisée
     expect(corps.from).toEqual(EXPEDITEUR)
-    expect(corps.subject).toBe(OBJET_DE_L_EMAIL)
-    expect(corps).not.toHaveProperty('html')
-    expect(corps.text).toContain('Ne donne ce code à personne. Duel Carbone ne te le demandera jamais.')
-    expect(corps.text).not.toMatch(/https?:/)
+    // Les deux versions du même mail, avec le même Code (leur contenu est vérifié dans src/domaine/mails.test.ts).
+    const mail = mailDuCode(code)
+    expect(corps).toMatchObject({ subject: mail.objet, text: mail.texte, html: mail.html })
+    expect(Object.keys(corps).sort()).toEqual(['from', 'html', 'project_id', 'subject', 'text', 'to'])
     // Dans la base : l'empreinte du Code, jamais le Code lui-même.
     const ligne = m.base.sqlite.prepare('SELECT * FROM codes_de_connexion').get() as Record<string, unknown>
     expect(JSON.stringify(ligne)).not.toContain(code)
@@ -762,7 +767,7 @@ describe("changer d'adresse", () => {
     const m = monde()
     const { jeton, demande, code } = await commencer(m)
     expect(await demande.json()).toEqual({ envoye: true })
-    expect(m.emails.at(-1)).toMatchObject({ adresse: 'nouvelle@exemple.fr', objet: OBJET_DU_CHANGEMENT })
+    expect(m.emails.at(-1)).toMatchObject({ adresse: 'nouvelle@exemple.fr', objet: mailDuChangement(code).objet })
     const numero = numeroDe(m, 'ancienne@exemple.fr')
 
     const reponse = await m.appeler('/adresse', { corps: { adresse: 'Nouvelle@Exemple.fr', code }, cookie: jeton })
@@ -777,6 +782,7 @@ describe("changer d'adresse", () => {
     expect(avis).toMatchObject({ adresse: 'ancienne@exemple.fr', objet: OBJET_DE_L_AVIS_DE_CHANGEMENT, code: '' })
     expect(avis.corps.text).toContain('n•••@exemple.fr')
     expect(avis.corps.text).not.toContain('nouvelle@')
+    expect(avis.corps.html).not.toContain('nouvelle@')
     // Les Codes partent désormais à la nouvelle adresse, et l'ancienne ne retrouve plus ce Compte.
     expect(numeroDe(m, 'nouvelle@exemple.fr')).toBe(numero)
   })

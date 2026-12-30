@@ -25,8 +25,9 @@ const { dureeMaxEnHeures, effacementEnHeures, longueurMaxDuPseudo } = REGLES.sea
  * (goatcounter.com/help/privacy, /help/sessions : données chez Hetzner en Finlande et en Allemagne, adresse IP jamais
  * enregistrée) et Cloudflare (cloudflare.com/privacypolicy, /cloudflare-customer-dpa : sous-traitant, Data Privacy
  * Framework et clauses contractuelles types, pas de durée de conservation publiée). Pour le compte, vérifiés le
- * 11/12/2026 : Scaleway (scaleway.com/en/docs/transactional-email/reference-content/data-privacy : en France, sans
- * pixel ni lien suivi, contenu effacé à la remise, adresse et objet gardés tant que le domaine est actif), Turnstile
+ * 11/12/2026, et le 30/12/2026 pour Scaleway : Scaleway (scaleway.com/en/docs/transactional-email/reference-content/
+ * data-privacy : en France, sans pixel ni lien suivi, contenu effacé à la remise, adresse et objet gardés tant que le
+ * domaine est actif, sans suppression possible même sur demande ; durée plus courte annoncée pour 2027), Turnstile
  * (cloudflare.com/turnstile-privacy-policy : sous-traitant pour la vérification, responsable de l'amélioration de sa
  * détection) et les copies de sécurité de la base D1 (30 jours au plus). À revoir s'ils changent.
  */
@@ -189,13 +190,15 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Ces mails (le code, l'avis de changement d'adresse et celui qui précède la suppression d'un compte inactif)
-          sont envoyés par Scaleway, une société française, depuis la France et pour notre compte. Ce n'est que du
-          texte : aucune image cachée pour savoir si tu l'as ouvert, aucun lien suivi. Scaleway efface leur contenu dès
+          sont envoyés par Scaleway, une société française, depuis la France et pour notre compte. Ils ne
+          contiennent aucune image, même cachée pour savoir si tu les as ouverts, et leurs liens mènent au jeu sans te
+          suivre. Scaleway efface leur contenu dès
           que ta messagerie l'a accepté, ou au plus tard 15 jours après s'il n'a pas pu être remis (ses copies de
           sécurité, chiffrées, durent 7 jours de plus). Il garde en
-          revanche un historique des envois, avec ton adresse, l'objet du mail, sa date et s'il est bien arrivé, aussi
-          longtemps que le jeu se sert de ce service. Supprimer ton compte n'efface pas cet historique : écris-nous
-          (<Contact />), et nous demanderons à Scaleway de t'en retirer.
+          revanche un historique des envois, avec ton adresse, l'objet du mail (où figure le code, qui ne sert plus à
+          rien après {COMPTE.minutesDuCode} minutes), sa date et s'il est bien arrivé, aussi longtemps que le jeu se
+          sert de ce service. Supprimer ton compte n'efface pas cet historique, et Scaleway ne permet pas pour
+          l'instant d'en retirer une adresse, même sur demande. Une question sur ces données ? Écris-nous (<Contact />).
         </p>
         <p>
           Quand tu ouvres le formulaire de connexion ou de changement d'adresse, et seulement là, Turnstile, un outil
