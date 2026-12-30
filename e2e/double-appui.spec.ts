@@ -64,16 +64,14 @@ async function doubleAppuiSurDuelSuivant(page: Page, ecran: CDPSession): Promise
 
 for (const { appareil, viewport, attendu } of [
   { appareil: 'petit téléphone', viewport: { width: 375, height: 553 }, attendu: 'carte' },
-  { appareil: 'téléphone moyen', viewport: { width: 390, height: 664 }, attendu: 'pied de page' },
+  { appareil: 'téléphone moyen', viewport: { width: 390, height: 612 }, attendu: 'pied de page' },
 ]) {
   test.describe(`${appareil} (${viewport.width}×${viewport.height})`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true })
 
     test(`un double appui sur « Duel suivant » laisse le duel d'après intact (dessous : ${attendu})`, async ({ page, context }) => {
-      // Un lien du pied de page mène chez l'ADEME, dans un nouvel onglet : le test ne sort pas de la machine.
+      // Le test ne sort pas de la machine.
       await context.route((adresse) => adresse.hostname !== 'localhost', (route) => route.abort())
-      const onglets: string[] = []
-      context.on('page', (onglet) => onglets.push(onglet.url()))
 
       await noterLesTouchers(page)
       const ecran = await context.newCDPSession(page)
@@ -97,7 +95,9 @@ for (const { appareil, viewport, attendu } of [
         await expect(page.getByText(`Duel ${n + 1}/10`, { exact: true })).toBeVisible()
         await expect(page.locator('.duel__verdict'), `Duel ${n + 1} déjà répondu (dessous : ${dessous.at(-1)})`).toHaveCount(0)
         if (dessous.at(-1) === 'annonce') await expect(annonce).toBeVisible()
-        expect(onglets, 'un lien du pied de page s’est ouvert').toEqual([])
+        // Le pied de page mène à une page à lire, ou ouvre « Comment ça marche ? » par-dessus le Duel.
+        await expect(page, 'un lien du pied de page s’est ouvert').toHaveURL('/')
+        await expect(page.getByRole('dialog', { name: 'Comment ça marche ?' })).toHaveCount(0)
       }
       // Sans cela, le test passerait sans rien vérifier le jour où la mise en page change.
       expect(dessous).toContain(attendu)

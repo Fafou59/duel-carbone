@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { IMPACT_CO2_DOC } from '../liens.ts'
 import { ADRESSES } from '../navigateur/adresse.ts'
 
 /**
@@ -20,8 +19,7 @@ export function Coquille({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer className="pied">
         <p>
-          <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a> ·{' '}
-          <a href={IMPACT_CO2_DOC}>Chiffres de l'ADEME</a>
+          <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a>
         </p>
       </footer>
     </div>
