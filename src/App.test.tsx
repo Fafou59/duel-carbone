@@ -55,11 +55,6 @@ describe('Application', () => {
     expect(document.title).toBe(TITRE_ACCUEIL)
   })
 
-  it("cite l'ADEME comme source des données", () => {
-    render(<App />)
-    expect(screen.getByRole('link', { name: /ADEME/ })).toHaveAttribute('href', 'https://impactco2.fr/doc')
-  })
-
   it("lance une Partie libre depuis l'accueil, en un clic", () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
@@ -141,12 +136,12 @@ describe('Application : accueil', () => {
     const pied = screen.getByRole('contentinfo')
     expect(within(pied).getByRole('link', { name: 'En savoir plus' })).toHaveAttribute('href', '/en-savoir-plus')
     expect(within(pied).getByRole('link', { name: 'Mentions légales' })).toHaveAttribute('href', '/mentions-legales')
-    expect(pied).toHaveTextContent("Comment ça marche ? · En savoir plus · Mentions légales · Chiffres de l'ADEME")
+    expect(pied.textContent).toBe('Comment ça marche ? · En savoir plus · Mentions légales')
   })
 
-  it("renvoie « Chiffres de l'ADEME » vers la documentation d'Impact CO2, et garde GitHub pour En savoir plus", () => {
+  it("garde les liens vers l'ADEME et vers GitHub pour les pages à lire", () => {
     render(<App />)
-    expect(screen.getByRole('link', { name: "Chiffres de l'ADEME" })).toHaveAttribute('href', 'https://impactco2.fr/doc')
+    expect(screen.queryByRole('link', { name: /ADEME/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /GitHub/ })).not.toBeInTheDocument()
   })
 })

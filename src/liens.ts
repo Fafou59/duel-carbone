@@ -9,7 +9,7 @@ export const DEPOT = 'https://github.com/Fafou59/duel-carbone'
 /** Impact CO2, le site de l'ADEME d'où viennent toutes les valeurs. */
 export const IMPACT_CO2 = 'https://impactco2.fr'
 
-/** La documentation d'Impact CO2 : ses méthodes de calcul et ses sources (le lien « Chiffres de l'ADEME »). */
+/** La documentation d'Impact CO2 : ses méthodes de calcul et ses sources (« chiffres de l'ADEME », dans les Mentions légales). */
 export const IMPACT_CO2_DOC = 'https://impactco2.fr/doc'
 
 /**
