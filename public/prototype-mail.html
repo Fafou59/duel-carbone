@@ -1,0 +1,181 @@
+<!doctype html>
+<!--
+  PROTOTYPE, à jeter : ne jamais fusionner dans main.
+  Question : à quoi doit ressembler le mail du code de connexion ? Les trois autres mails du compte reprendront sa forme.
+  Quatre variantes, plus le mail d'aujourd'hui pour comparer, choisies par ?variant= (0, A, B, C, D).
+  Rien n'est envoyé : chaque mail est dessiné dans un cadre, avec un faux code. Les phrases sont celles du vrai mail.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PROTOTYPE : le mail du code</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 12px 190px; background: #cfd4d1; color: #1d2320; font: 15px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif; }
+  main { margin: 0 auto; max-width: 640px; }
+  main.telephone { max-width: 375px; }
+  .etiquette { margin: 14px 4px 4px; font-size: 12px; font-weight: 700; color: #47504b; }
+  .bloc { background: #fff; border-radius: 12px; overflow: hidden; }
+  .liste { display: flex; gap: 12px; padding: 12px 14px; }
+  .liste > div:last-child { min-width: 0; }
+  .rond { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #7a5ea8; color: #fff; display: grid; place-items: center; font-size: 18px; }
+  .liste p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .liste .extrait { color: #5d665f; }
+  .objet { margin: 0; padding: 14px 16px; font-size: 19px; border-bottom: 1px solid #ddd; }
+  iframe { display: block; width: 100%; border: 0; }
+  .note { margin: 10px 4px; font-size: 14px; }
+  .sombre .bloc { background: #1b1b1b; color: #eee; }
+  .sombre .liste .extrait { color: #aaa; }
+  .sombre .objet { border-color: #333; }
+  .barre { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(440px, calc(100vw - 16px)); padding: 8px; border-radius: 18px; background: #111; color: #fff; box-shadow: 0 6px 24px #0006; }
+  .barre div { display: flex; gap: 6px; align-items: center; }
+  .barre div + div { margin-top: 6px; }
+  .barre button { min-height: 44px; border: 0; border-radius: 12px; background: #333; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  .barre button:focus-visible { outline: 3px solid #ffd54a; }
+  .barre .fleche { width: 52px; font-size: 20px; }
+  .barre .reglage { flex: 1; }
+  .barre [aria-pressed=true] { background: #ffd54a; color: #111; }
+  #nom { flex: 1; text-align: center; font-weight: 700; }
+</style>
+</head>
+<body>
+<main id="scene">
+  <p class="etiquette">Dans la liste des mails (et la notification)</p>
+  <div class="bloc liste">
+    <div class="rond">D</div>
+    <div><p><strong>Duel Carbone</strong></p><p>Ton code de connexion Duel Carbone</p><p class="extrait" id="extrait"></p></div>
+  </div>
+  <p class="etiquette">Le mail ouvert</p>
+  <div class="bloc"><h1 class="objet">Ton code de connexion Duel Carbone</h1><iframe id="mail" title="Le mail"></iframe></div>
+  <p class="note" id="note"></p>
+</main>
+<nav class="barre" aria-label="Choix de la variante">
+  <div><button class="fleche" id="avant" aria-label="Variante précédente">←</button><span id="nom" aria-live="polite"></span><button class="fleche" id="apres" aria-label="Variante suivante">→</button></div>
+  <div><button class="reglage" id="telephone">Téléphone</button><button class="reglage" id="sombre">Sombre</button><button class="reglage" id="bloquees">Images bloquées</button></div>
+</nav>
+<script>
+const CODE = ['482', '913']
+const POLICE = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;"
+
+// Les phrases du vrai mail (src/domaine/compte.ts), sans rien y changer.
+const INTRO = 'Ton code de connexion Duel Carbone :'
+const DUREE = 'Recopie-le dans le jeu. Il est valable 10 minutes.'
+const GARDE = 'Ne donne ce code à personne. Duel Carbone ne te le demandera jamais.'
+const RIEN = "Tu n'as rien demandé ? Ignore ce mail : sans ce code, personne ne peut se connecter à ta place."
+const SIGNATURE = 'Duel Carbone, le jeu des gestes du quotidien et de leur empreinte carbone'
+const lien = (couleur = '#1f6f50') => `<a class="lien" href="https://duelcarbone.fr" style="color:${couleur}">duelcarbone.fr</a>`
+
+// L'enveloppe d'un mail : styles écrits sur chaque élément, tableau pour la largeur (Outlook), mode sombre en plus.
+const enveloppe = (fond, contenu) => `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><meta name="format-detection" content="telephone=no">
+<style>@media (prefers-color-scheme: dark){
+.fond{background:#141816!important}.carte{background:#1e2421!important;border-color:#333b36!important}
+.encre{color:#ecefe9!important}.discret{color:#a7b0a8!important}.lien{color:#4fbf8c!important}.code{color:#ecefe9!important}
+.case{background:#141816!important}.ligne{border-color:#333b36!important}}</style></head>
+<body class="fond" style="margin:0;background:${fond}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="fond" align="center" style="background:${fond};padding:20px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">${contenu}</table></td></tr></table></body></html>`
+
+const p = (texte, style = '', classe = 'encre') => `<p class="${classe}" style="margin:0 0 14px;${POLICE}font-size:16px;line-height:1.5;color:${classe === 'discret' ? '#5d665f' : '#1d2320'};${style}">${texte}</p>`
+const pied = (style = '') => p(`${SIGNATURE}<br>${lien()}`, `margin:0;font-size:13px;${style}`, 'discret')
+
+const VARIANTES = {
+  0: {
+    nom: "Aujourd'hui (texte seul)",
+    note: "Le mail tel qu'il part en ce moment.",
+    html: () => `<!doctype html><html lang="fr"><head><style>@media (prefers-color-scheme: dark){body{background:#1b1b1b!important;color:#eee!important}}</style></head><body style="margin:0;padding:16px;background:#fff;color:#222;${POLICE}font-size:15px;line-height:1.5">${[`${INTRO} ${CODE.join(' ')}`, DUREE, GARDE, RIEN, `${SIGNATURE} (duelcarbone.fr)`].map((t) => `<p>${t}</p>`).join('')}</body></html>`,
+  },
+  A: {
+    nom: 'Le bandeau',
+    note: "Sans fichier image : le steak et l'avocat sont des émojis, leur dessin change donc un peu d'une messagerie à l'autre.",
+    html: () => enveloppe('#f6f4ee', `
+<tr><td style="border-radius:14px 14px 0 0;overflow:hidden"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td bgcolor="#1f6f50" align="right" width="50%" style="background:#1f6f50;border-radius:14px 0 0 0;padding:16px 5px 16px 0;${POLICE}font-size:21px;font-weight:800;color:#ffffff;white-space:nowrap">🥩 Duel</td>
+<td bgcolor="#d93a2b" align="left" width="50%" style="background:#d93a2b;border-radius:0 14px 0 0;padding:16px 0 16px 5px;${POLICE}font-size:21px;font-weight:800;color:#ffffff;white-space:nowrap">Carbone 🥑</td>
+</tr></table></td></tr>
+<tr><td class="carte" style="background:#ffffff;border-radius:0 0 14px 14px;padding:26px 22px 22px">
+${p(INTRO, 'text-align:center;margin-bottom:10px')}
+<p class="case code" style="margin:0 0 20px;padding:14px 0;border-radius:10px;background:#f6f4ee;text-align:center;${POLICE}font-size:38px;line-height:1.2;font-weight:800;letter-spacing:3px;color:#1d2320">${CODE.join(' ')}</p>
+${p(DUREE)}${p(`<strong>${GARDE}</strong>`)}${p(RIEN, 'margin-bottom:0', 'discret')}</td></tr>
+<tr><td align="center" style="padding:18px 10px 4px">${pied('text-align:center')}</td></tr>`),
+  },
+  B: {
+    nom: 'Le duel',
+    note: "Sans fichier image. Le code lui-même devient le logo : trois chiffres côté steak, trois côté avocat. Il se copie quand même d'un seul bloc.",
+    html: () => {
+      const camp = (chiffres, fond) => `<span style="display:inline-block;background:${fond};border-radius:14px;padding:20px 0;width:46%;color:#ffffff">${chiffres}</span>`
+      return enveloppe('#ffffff', `
+<tr><td>${p(INTRO, 'text-align:center;font-size:18px;font-weight:700')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%" align="center" style="font-size:40px;line-height:1.3">🥩</td><td width="50%" align="center" style="font-size:40px;line-height:1.3">🥑</td></tr></table>
+<p style="margin:4px 0 22px;text-align:center;white-space:nowrap;${POLICE}font-size:42px;line-height:1.1;font-weight:800;letter-spacing:2px">${camp(CODE[0], '#1f6f50')} ${camp(CODE[1], '#d93a2b')}</p>
+${p(DUREE, 'text-align:center')}${p(`<strong>${GARDE}</strong>`, 'text-align:center')}${p(RIEN, 'text-align:center;margin-bottom:22px', 'discret')}</td></tr>
+<tr><td class="ligne" style="border-top:1px solid #d9d6cc;padding-top:16px">${pied('text-align:center')}</td></tr>`)
+    },
+  },
+  C: {
+    nom: 'La signature',
+    note: "Sans fichier image. Le mail reste une lettre : le code d'abord, la marque seulement en bas. C'est la plus proche du mail actuel.",
+    html: () => enveloppe('#ffffff', `
+<tr><td>${p(INTRO, 'margin-bottom:2px')}
+<p class="code" style="margin:0 0 18px;${POLICE}font-size:34px;line-height:1.25;font-weight:800;letter-spacing:2px;color:#1d2320">${CODE.join(' ')}</p>
+${p(DUREE)}${p(GARDE)}${p(RIEN, 'margin-bottom:26px')}</td></tr>
+<tr><td><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td width="5" bgcolor="#1f6f50" style="background:#1f6f50;font-size:0">&nbsp;</td><td width="5" bgcolor="#d93a2b" style="background:#d93a2b;font-size:0">&nbsp;</td>
+<td style="padding:2px 0 2px 14px">${p('Duel Carbone 🥩🥑', 'margin:0;font-weight:800')}${p(`Le jeu des gestes du quotidien et de leur empreinte carbone<br>${lien()}`, 'margin:0;font-size:13px', 'discret')}</td>
+</tr></table></td></tr>`),
+  },
+  D: {
+    nom: 'Le vrai logo',
+    note: "Avec un fichier image, chargé depuis duelcarbone.fr à l'ouverture. Essaie « Images bloquées » : c'est ce que voient une partie des joueurs. Il faudrait l'expliquer dans les Mentions légales.",
+    html: (bloquees) => enveloppe('#f6f4ee', `
+<tr><td align="center" style="padding:6px 0 18px;${POLICE}font-size:22px;font-weight:800;color:#1f6f50" class="lien"><img ${bloquees ? '' : 'src="/application/icone-192.png"'} width="76" height="76" alt="Duel Carbone" style="${bloquees ? 'display:inline-block;width:auto;height:auto;' : 'width:76px;height:76px;'}border-radius:18px"></td></tr>
+<tr><td class="carte" align="center" style="background:#ffffff;border:1px solid #d9d6cc;border-radius:14px;padding:26px 22px 22px">
+${p(INTRO, 'margin-bottom:8px')}
+<p class="lien" style="margin:0 0 14px;${POLICE}font-size:42px;line-height:1.2;font-weight:800;letter-spacing:3px;color:#1f6f50">${CODE.join(' ')}</p>
+${p(DUREE)}${p(`<strong>${GARDE}</strong>`, 'margin-bottom:0')}</td></tr>
+<tr><td align="center" style="padding:18px 10px 4px">${p(RIEN, 'font-size:14px', 'discret')}${pied()}</td></tr>`),
+  },
+}
+
+const cles = Object.keys(VARIANTES).sort()
+const adresse = new URL(location.href)
+const lire = () => (VARIANTES[adresse.searchParams.get('variant')] ? adresse.searchParams.get('variant') : 'A')
+const reglages = { telephone: innerWidth < 700, sombre: false, bloquees: false }
+const $ = (id) => document.getElementById(id)
+
+function dessiner() {
+  const cle = lire()
+  const variante = VARIANTES[cle]
+  $('nom').textContent = `${cle} · ${variante.nom}`
+  $('note').textContent = variante.note
+  $('scene').className = `${reglages.telephone ? 'telephone' : ''} ${reglages.sombre ? 'sombre' : ''}`
+  for (const nom of Object.keys(reglages)) $(nom).setAttribute('aria-pressed', reglages[nom])
+  $('bloquees').hidden = cle !== 'D' // les autres n'ont pas d'image
+  // Le mode sombre de la messagerie est simulé : la condition du mail est remplacée par « toujours » ou « jamais ».
+  const html = variante.html(reglages.bloquees).replaceAll('(prefers-color-scheme: dark)', reglages.sombre ? 'all' : 'not all')
+  $('mail').srcdoc = html
+  // L'extrait que montre la messagerie : les premiers mots visibles du mail.
+  const corps = new DOMParser().parseFromString(html, 'text/html').body
+  $('extrait').textContent = [...corps.querySelectorAll('p, td')].filter((e) => !e.querySelector('p, td')).map((e) => e.textContent.trim()).join(' ').replace(/\s+/g, ' ').trim().slice(0, 140)
+}
+const ajuster = () => { const d = $('mail').contentDocument; if (d?.body) { $('mail').style.height = '0'; $('mail').style.height = `${d.documentElement.scrollHeight}px` } }
+$('mail').addEventListener('load', ajuster)
+addEventListener('resize', ajuster)
+
+function changer(pas) {
+  adresse.searchParams.set('variant', cles[(cles.indexOf(lire()) + pas + cles.length) % cles.length])
+  history.replaceState(null, '', adresse)
+  dessiner()
+}
+$('avant').onclick = () => changer(-1)
+$('apres').onclick = () => changer(1)
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') changer(-1); if (e.key === 'ArrowRight') changer(1) })
+for (const nom of Object.keys(reglages)) $(nom).onclick = () => { reglages[nom] = !reglages[nom]; dessiner() }
+
+// Garde-fou : si cette page partait un jour en production par erreur, elle n'y montrerait rien.
+if (/(^|\.)duelcarbone\.fr$/.test(location.hostname)) document.body.textContent = ''
+else dessiner()
+</script>
+</body>
+</html>
