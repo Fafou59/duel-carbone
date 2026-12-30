@@ -70,6 +70,11 @@ jobs:
       - name: Construire le site (Vite)
         run: npm run build
 
+      # Le code chargé d'emblée a une limite de poids (scripts/verifier-budget.ts, ticket #118). Au-dessus, on allège, ou
+      # on relève la limite exprès dans la même Pull Request.
+      - name: Peser le premier chargement
+        run: npm run budget
+
   # Le test de bout en bout (ticket #18) : un vrai navigateur joue des Parties entières au clavier, et chaque écran
   # passe l'analyse d'accessibilité (contrastes, noms des boutons, zoom, animations). En parallèle des vérifications.
   bout-en-bout:
