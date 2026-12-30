@@ -29,6 +29,8 @@ describe('composerPageFixe : une page lisible sans JavaScript', () => {
     const doc = lire(composerPageFixe(gabarit, pageFixe('enSavoirPlus'), '<h2>En savoir plus</h2>'))
     expect(doc.getElementById('root')?.innerHTML).toBe('<h2>En savoir plus</h2>')
     expect(doc.querySelector('noscript')).toBeNull()
+    // Ni l'écran d'attente de l'accueil : le texte est déjà là.
+    expect(doc.querySelector('.attente')).toBeNull()
     expect(composerPageFixe(gabarit, pageFixe('enSavoirPlus'), '')).not.toMatch(/cette présentation le\s+remplace/)
     // Le jeu se charge ensuite comme sur l'accueil.
     expect(doc.querySelector('script[type="module"]')).not.toBeNull()
@@ -58,5 +60,7 @@ describe('composerPageFixe : une page lisible sans JavaScript', () => {
   it("arrête le build si index.html a changé de forme (une balise attendue n'y est plus)", () => {
     const sansTitre = gabarit.replace(/<title>[^<]*<\/title>/, '')
     expect(() => composerPageFixe(sansTitre, pageFixe('enSavoirPlus'), '')).toThrow(/title/)
+    const sansAttente = gabarit.replace("<!-- Fin de l'écran d'attente -->", '')
+    expect(() => composerPageFixe(sansAttente, pageFixe('enSavoirPlus'), '')).toThrow(/écran d'attente/)
   })
 })

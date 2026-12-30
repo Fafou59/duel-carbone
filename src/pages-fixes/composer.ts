@@ -53,5 +53,7 @@ export function composerPageFixe(gabarit: string, page: PageFixe, contenu: strin
   // La présentation de l'accueil pour les navigateurs sans JavaScript, et le commentaire qui l'annonce : ici, le texte
   // de la page la remplace.
   html = remplacerUneFois(html, /(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<noscript>[\s\S]*?<\/noscript>\s*/, '', 'noscript')
-  return remplacerUneFois(html, /<div id="root"><\/div>/, `<div id="root">${contenu}</div>`, 'root')
+  // L'écran d'attente de l'accueil : ici, la page a déjà son texte, il n'y a rien à attendre.
+  const attente = /<div id="root">\s*<!--(?:(?!-->)[\s\S])*-->\s*<div class="page attente">[\s\S]*?<!-- Fin de l'écran d'attente -->\s*<\/div>/
+  return remplacerUneFois(html, attente, `<div id="root">${contenu}</div>`, "écran d'attente")
 }

@@ -56,8 +56,27 @@ describe("index.html : l'aperçu d'un lien partagé (Open Graph et carte X)", ()
   })
 })
 
+describe("index.html : l'écran d'attente, avant l'arrivée du code du jeu (#118)", () => {
+  const attente = page.querySelector('#root > .attente')!
+
+  it('montre le logo, le nom du jeu et dit que le jeu arrive', () => {
+    expect(attente.querySelector('header h1')?.textContent?.trim()).toBe('Duel Carbone')
+    expect(attente.querySelector('header img')?.getAttribute('src')).toBe('/favicon.svg')
+    expect(attente.querySelector('main')?.textContent).toMatch(/Le jeu arrive…/)
+  })
+
+  it("ne contient ni chiffre ni lien : la même page sert tous les joueurs, tous les jours, à toutes les adresses", () => {
+    expect(attente.textContent).not.toMatch(/\d/)
+    expect(attente.querySelector('a')).toBeNull()
+  })
+
+  it("s'efface sans JavaScript, où le jeu n'arrivera jamais", () => {
+    expect(page.querySelector('noscript style')?.textContent).toMatch(/\.attente\s*\{\s*display: none;/)
+  })
+})
+
 describe('index.html : une présentation lisible sans JavaScript', () => {
-  // Le jeu est dessiné par React, dans le navigateur : sans JavaScript, la page serait vide.
+  // Le jeu est dessiné par React, dans le navigateur : sans JavaScript, la page ne montrerait pas le jeu.
   const presentation = page.querySelector('noscript')?.textContent ?? ''
 
   it('présente le jeu et cite la source des chiffres', () => {
