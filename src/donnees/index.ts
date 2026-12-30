@@ -5,9 +5,14 @@ import { calculerGeste, type GesteCalcule } from '../domaine/geste.ts'
 import coefficientsJson from './coefficients.json'
 import { GESTE_CREATION_IA } from './geste-ia.ts'
 import { GESTES } from './gestes.ts'
-import instantaneJson from './instantane.json'
+import instantaneJson from './instantane-du-jeu.json'
 import type { Instantane } from './referentiel.ts'
+import { EQUIVALENTS_DES_REPERES } from './reperes.ts'
 
+/**
+ * L'Instantané du jeu : les seuls Équivalents ADEME que lisent les Gestes, les Conseils et les repères, fabriqué par
+ * npm run reduire à partir de l'Instantané entier (instantane.json). Ne pas modifier à la main.
+ */
 export const INSTANTANE = instantaneJson as Instantane
 
 /** Coefficients d'équilibrage des Gestes, calculés par npm run calibrer (ne pas modifier à la main). */
@@ -22,7 +27,10 @@ const valeurAdeme = (slug: string) => {
   if (!equivalent) throw new Error(`Équivalent « ${slug} » absent de l'Instantané.`)
   return equivalent.valeur
 }
-export const REPERES_CLIMAT = { francais: valeurAdeme('francais'), objectif2050: valeurAdeme('2050') }
+export const REPERES_CLIMAT = {
+  francais: valeurAdeme(EQUIVALENTS_DES_REPERES.francais),
+  objectif2050: valeurAdeme(EQUIVALENTS_DES_REPERES.objectif2050),
+}
 
 /** Tous les Gestes du jeu, calculés une fois pour toutes : le catalogue ADEME, et l'Easter Egg (estimé hors ADEME). */
 export const GESTES_CALCULES: GesteCalcule[] = [...GESTES.map((g) => calculerGeste(g, INSTANTANE)), GESTE_CREATION_IA]

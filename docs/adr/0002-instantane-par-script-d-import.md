@@ -15,5 +15,6 @@ L'API Impact CO2 n'offre aucune garantie de disponibilité (l'ADEME peut l'inter
 ## Conséquences
 
 - Les valeurs ne changent que lorsqu'on relance le script ; chaque mise à jour devient un commit lisible.
+- Depuis le 30/12/2026 (#118), le jeu ne télécharge que l'Instantané du jeu (`instantane-du-jeu.json`) : les Équivalents qu'il lit, gardés tels quels. L'Instantané entier reste dans le dépôt, pour l'import, le calibrage et les vérifications du catalogue. Un test compare les deux.
 - La page « Sources et méthode » affiche la date de l'Instantané, comme l'exigent les conditions de réutilisation de l'ADEME.
 - Les paramètres de l'API restent toujours à leurs valeurs par défaut (forçage radiatif inclus, taux de remplissage ADEME).
