@@ -66,10 +66,11 @@ describe('Page Mentions légales et vie privée', () => {
     expect(partie).toHaveTextContent(/un code valable 10 minutes/)
     expect(partie).toHaveTextContent(/\(5 au plus\)/)
     expect(partie).toHaveTextContent(/le code part à la nouvelle, et un avis à l'ancienne/)
-    // Vérifié le 11/12/2026 dans la page de confidentialité de Scaleway (voir EcranMentionsLegales.tsx).
+    // Vérifié le 30/12/2026 dans la page de confidentialité de Scaleway (voir EcranMentionsLegales.tsx).
     expect(partie).toHaveTextContent(/envoyés par Scaleway, une société française, depuis la France et pour notre compte/)
-    expect(partie).toHaveTextContent(/aucune image cachée pour savoir si tu l'as ouvert/)
-    expect(partie).toHaveTextContent(/Supprimer ton compte n'efface pas cet historique/)
+    expect(partie).toHaveTextContent(/aucune image, même cachée pour savoir si tu les as ouverts, et leurs liens mènent au jeu sans te suivre/)
+    expect(partie).toHaveTextContent(/l'objet du mail \(où figure le code, qui ne sert plus à rien après 10 minutes\)/)
+    expect(partie).toHaveTextContent(/Supprimer ton compte n'efface pas cet historique, et Scaleway ne permet pas pour l'instant d'en retirer une adresse/)
     expect(within(partie).getByRole('link', { name: 'ses explications, en anglais' })).toHaveAttribute(
       'href',
       'https://www.cloudflare.com/turnstile-privacy-policy/',
