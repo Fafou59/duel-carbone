@@ -140,6 +140,76 @@ html:has(.duel__suite) {
   color: var(--marque);
 }
 
+/*
+ * L'écran d'attente (#118), écrit dans index.html : ce que voit le joueur à sa première visite, pendant que le code du
+ * jeu arrive. React le remplace ensuite par le jeu.
+ * - La page est écrite au build, la même pour toutes les adresses du jeu et tous les jours : ne rien y mettre qui dépende
+ *   du joueur ou de la date, ni rien qui se touche (sauf « Recharger la page », qui marche sans le code du jeu).
+ * - L'en-tête est celui du jeu : le logo ne bouge pas quand le jeu arrive.
+ * - Sans JavaScript, le jeu n'arrivera pas : le <noscript> d'index.html cache cet écran.
+ * Tout s'anime en CSS, puisqu'aucun JavaScript n'est encore là. « backwards » garde l'élément caché pendant le délai de
+ * son animation.
+ */
+.attente {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Un joueur qui revient a le jeu dans son téléphone : le cercle attend un peu, pour ne pas clignoter à chaque visite. */
+.attente__milieu {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--discret);
+  animation: attente-apparait 1ms 0.3s backwards;
+}
+
+.attente__milieu p {
+  margin: 0;
+}
+
+.attente__cercle {
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--ligne);
+  border-top-color: var(--marque);
+  border-radius: 50%;
+  animation: attente-tourne 1s linear infinite;
+}
+
+/* Le jeu n'arrive pas (réseau coupé, fichier disparu) : sans ce message, le cercle tournerait sans fin. */
+.attente__secours {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 20rem;
+  animation: attente-apparait 1ms 10s backwards;
+}
+
+@keyframes attente-apparait {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes attente-tourne {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Animations réduites : le cercle reste immobile, le texte suffit. */
+@media (prefers-reduced-motion: reduce) {
+  .attente__cercle {
+    animation: none;
+  }
+}
+
 .pied {
   margin-top: 12px;
   font-size: 13px;
