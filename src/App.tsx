@@ -37,7 +37,6 @@ import { creerSynchronisation } from './navigateur/synchronisation.ts'
 import { ContexteDuCompte } from './navigateur/invitation-compte.ts'
 import { EntreeDuCompte } from './composants/EntreeDuCompte.tsx'
 
-import { IMPACT_CO2_DOC } from './liens.ts'
 import {
   TITRE_ACCUEIL,
   TITRE_CARNET,
@@ -927,8 +926,7 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
             <button type="button" className="lien-bouton pied__lien-bouton" onClick={() => setTutoriel(true)}>
               Comment ça marche ?
             </button>{' '}
-            · <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a> ·{' '}
-            <a href={IMPACT_CO2_DOC}>Chiffres de l'ADEME</a>
+            · <a href={ADRESSES.enSavoirPlus}>En savoir plus</a> · <a href={ADRESSES.mentionsLegales}>Mentions légales</a>
           </p>
         </footer>
         <Tutoriel ouvert={tutoriel} onFermer={() => setTutoriel(false)} onJouer={lancerPartieDuJour} />

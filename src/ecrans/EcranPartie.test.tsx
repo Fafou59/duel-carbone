@@ -375,12 +375,12 @@ describe('Un double appui sur « Duel suivant » (issue 222)', () => {
       <>
         <EcranPartie duels={DUELS} onRejouer={() => {}} />
         <footer>
-          <a href="#ademe">Chiffres de l'ADEME</a>
+          <a href="#en-savoir-plus">En savoir plus</a>
         </footer>
       </>,
     )
     jouerDuel(0, true)
-    const lien = screen.getByRole('link', { name: "Chiffres de l'ADEME" })
+    const lien = screen.getByRole('link', { name: 'En savoir plus' })
     expect(toucher(lien, 120)).toBe(false)
     expect(toucher(lien, 500)).toBe(true)
   })
