@@ -28,6 +28,11 @@ describe.each(MAILS)('%s', (_, mail) => {
     expect(mail.html).not.toMatch(/url\(|@import|@font-face|display:\s*none|visibility:\s*hidden|font-size:\s*0/i)
   })
 
+  it("n'a que des fonds blancs ou verts : une application qui les assombrit elle-même garde leur teinte (le beige du jeu y devenait marron)", () => {
+    const fonds = [...lire(mail).querySelectorAll('[style*="background"]')].map((e) => /background:(#[\da-f]{6})/.exec(e.getAttribute('style')!)?.[1])
+    for (const fond of fonds) expect(['#ffffff', '#ecf7f1', '#1f6f50']).toContain(fond)
+  })
+
   it('ne mène que vers duelcarbone.fr, en HTTPS, sans marque de suivi', () => {
     const liens = [...lire(mail).querySelectorAll('a')].map((a) => new URL(a.getAttribute('href')!))
     expect(liens.length).toBeGreaterThan(0)

@@ -58,13 +58,21 @@ const POLICE = "font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans
 const VERT = '#1f6f50'
 const ENCRE = '#1d2320'
 const DISCRET = '#5d665f'
-const FOND = '#f6f4ee'
+/**
+ * Les fonds : blanc, et un vert très pâle sous le Code. Pas le beige du jeu : en mode sombre, des applications (Proton
+ * Mail sur téléphone, vu le 30/12/2026) ignorent MODE_SOMBRE et assombrissent elles-mêmes nos couleurs claires en
+ * gardant leur teinte. Le beige y devenait marron ; le blanc prend le fond de l'application, et le vert reste vert.
+ */
+const FOND = '#ffffff'
+const FOND_DU_CODE = '#ecf7f1'
+/** Le filet qui dessine la carte, puisqu'elle est du même blanc que le fond. */
+const FILET = '#cfdcd5'
 
 /** Le mode sombre, pour les messageries qui le comprennent ; les autres gardent les couleurs claires ou les adaptent. */
 const MODE_SOMBRE = [
   '@media (prefers-color-scheme: dark){',
   '.fond,.case{background:#141816!important}',
-  '.carte{background:#1e2421!important}',
+  '.carte{background:#1e2421!important;border-color:#1e2421!important}',
   '.encre{color:#ecefe9!important}',
   '.discret{color:#a7b0a8!important}',
   '.lien{color:#4fbf8c!important}',
@@ -87,7 +95,7 @@ function blocEnHtml(bloc: Bloc): string {
       // que du style (letter-spacing) ; text-indent rend à gauche celui qui suit le dernier chiffre, pour le centrer.
       return (
         paragraphe(echapper(bloc.intro), { style: 'text-align:center;margin-bottom:10px' }) +
-        `<p class="case encre" style="margin:0 0 20px;padding:14px 0;border-radius:10px;background:${FOND};text-align:center;${POLICE};font-size:38px;line-height:1.2;font-weight:800;letter-spacing:6px;text-indent:6px;color:${ENCRE}">${echapper(bloc.code)}</p>`
+        `<p class="case encre" style="margin:0 0 20px;padding:14px 0;border-radius:10px;background:${FOND_DU_CODE};text-align:center;${POLICE};font-size:38px;line-height:1.2;font-weight:800;letter-spacing:6px;text-indent:6px;color:${ENCRE}">${echapper(bloc.code)}</p>`
       )
     case 'bouton':
       // Un tableau d'une case plutôt qu'un simple lien : Outlook ne sait colorer que la case.
@@ -118,7 +126,7 @@ const enHtml = (blocs: Bloc[]) =>
     `<td class="fond" align="center" bgcolor="${FOND}" style="background:${FOND};padding:20px 12px">`,
     '<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="width:100%;max-width:480px">',
     `<tr><td align="center" bgcolor="${VERT}" style="background:${VERT};border-radius:14px 14px 0 0;padding:16px;${POLICE};font-size:21px;font-weight:800;color:#ffffff">Duel Carbone</td></tr>`,
-    '<tr><td class="carte" bgcolor="#ffffff" style="background:#ffffff;border-radius:0 0 14px 14px;padding:26px 22px 10px">',
+    `<tr><td class="carte" bgcolor="${FOND}" style="background:${FOND};border:1px solid ${FILET};border-top:0;border-radius:0 0 14px 14px;padding:26px 21px 10px">`,
     ...blocs.map(blocEnHtml),
     '</td></tr><tr><td align="center" style="padding:18px 10px 4px">',
     paragraphe(`${SIGNATURE}<br><a class="lien" href="${SITE}" style="color:${VERT}">${NOM_DU_SITE}</a>`, {
