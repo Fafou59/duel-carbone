@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { Racine } from './Racine.tsx'
 import { ancreDuCheminCourt } from './domaine/adresse-courte.ts'
-import { cheminDeLAncienneAncre } from './navigateur/adresse.ts'
+import { preparerLaPage } from './ecrans/pages-a-lire.ts'
+import { cheminDeLAncienneAncre, pageActuelle } from './navigateur/adresse.ts'
 import { capturerInvitationNative } from './navigateur/installation.ts'
 import { chargerMesure, ecouterLesPlantages } from './navigateur/mesure.ts'
 import { enregistrerServiceWorker } from './navigateur/mise-a-jour.ts'
@@ -35,8 +36,11 @@ void enregistrerServiceWorker()
 // serveur note le jour de la visite (rien d'autre), et efface l'abonnement après 90 jours sans visite.
 void serviceDuRappel().renvoyer()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Racine />
-  </StrictMode>,
+// Ouvert sur une page à lire, le jeu attend son fichier pour démarrer : son texte, déjà affiché, ne disparaît pas (#118).
+void preparerLaPage(pageActuelle()).then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Racine />
+    </StrictMode>,
+  ),
 )

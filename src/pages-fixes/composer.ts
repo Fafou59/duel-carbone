@@ -24,7 +24,20 @@ function remplacerUneFois(html: string, motif: RegExp, remplacement: string, nom
 /** Une balise <meta> (par son attribut name ou property), avec son contenu, quelle que soit sa mise en forme. */
 const balise = (attribut: 'name' | 'property', cle: string) => new RegExp(`<meta ${attribut}="${cle}" content="[^"]*"\\s*/?>`)
 
-export function composerPageFixe(gabarit: string, page: PageFixe, contenu: string): string {
+/** Ce qu'une page chargée à part (#118) ajoute à index.html : ses styles, et les fichiers de code à demander. */
+export type FichiersDeLaPage = { styles: string[]; codes: string[] }
+
+/**
+ * Les fichiers d'une page chargée à part, demandés dès le HTML. Les styles : sans eux, le texte écrit d'avance
+ * s'afficherait sans sa mise en forme. Le code : il arrive en même temps que celui du jeu, au lieu d'attendre derrière.
+ */
+const demander = ({ styles, codes }: FichiersDeLaPage) =>
+  [
+    ...codes.map((adresse) => `<link rel="modulepreload" crossorigin href="${echapper(adresse)}">`),
+    ...styles.map((adresse) => `<link rel="stylesheet" crossorigin href="${echapper(adresse)}">`),
+  ].join('\n    ')
+
+export function composerPageFixe(gabarit: string, page: PageFixe, contenu: string, fichiers?: FichiersDeLaPage): string {
   const titre = echapper(page.titre)
   const description = echapper(page.description)
   let html = gabarit
@@ -50,6 +63,7 @@ export function composerPageFixe(gabarit: string, page: PageFixe, contenu: strin
   }
   // Hors des résultats de recherche (Mentions légales, page « introuvable »).
   if (!page.indexee) html = remplacerUneFois(html, /<\/head>/, '<meta name="robots" content="noindex" />\n  </head>', '</head>')
+  if (fichiers) html = remplacerUneFois(html, /<\/head>/, `${demander(fichiers)}\n  </head>`, '</head>')
   // La présentation de l'accueil pour les navigateurs sans JavaScript, et le commentaire qui l'annonce : ici, le texte
   // de la page la remplace.
   html = remplacerUneFois(html, /(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<noscript>[\s\S]*?<\/noscript>\s*/, '', 'noscript')
