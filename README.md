@@ -69,6 +69,8 @@ npm run dev      # lance le site en local, avec rechargement automatique
 npm test         # lance les tests
 npm run e2e      # joue des Parties au clavier dans un vrai navigateur et analyse l'accessibilité (Playwright)
 npm run build    # construit la version de production dans dist/
+npm run budget   # après build : pèse le code chargé d'emblée, et échoue au-dessus de la limite (scripts/verifier-budget.ts)
+npm run carte    # dessine de quoi est fait ce code, pour trouver quoi alléger
 npm run import   # met à jour l'Instantané des données ADEME (src/donnees/instantane.json)
 npm run reduire  # refait la partie de l'Instantané envoyée aux joueurs, après un changement de Geste ou de Conseil
 npm run icones   # refait les icônes des Gestes (public/icones/), après l'ajout d'un Geste

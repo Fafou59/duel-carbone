@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "carte": "vite build --config vite.config.carte.ts",
+    "budget": "node scripts/verifier-budget.ts",
     "typecheck": "tsc -b",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run && npm run test:objet",
