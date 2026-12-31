@@ -28,7 +28,7 @@ import {
   type EtatSeance,
   type Etape,
 } from '../src/domaine/seance.ts'
-import { lireMessageDuClient, preparerLesVues, type MessageDuServeur, type RefusDuServeur } from '../src/domaine/seance-messages.ts'
+import { lireMessageDuClient, preparerLesVues, type MessageDuClient, type MessageDuServeur, type RefusDuServeur } from '../src/domaine/seance-messages.ts'
 import { CONSEILS } from '../src/donnees/conseils.ts'
 import { DUELS_THEMATIQUES } from '../src/donnees/duels-thematiques.ts'
 import { GESTES_CALCULES } from '../src/donnees/index.ts'
@@ -39,6 +39,8 @@ export type EnvironnementDeLaSeance = { BASE?: BaseD1 }
 
 /** La fiche attachée à chaque connexion (elle survit à la mise en veille) : qui parle. */
 type Fiche = { role: 'animateur' } | { role: 'participant'; numero: number }
+
+type Bonjour = Extract<MessageDuClient, { type: 'bonjour' }>
 
 /** Ce que l'objet garde en mémoire tant qu'il est éveillé (relu dans la base au réveil). */
 type Memoire = {
@@ -161,6 +163,9 @@ export class Seance extends DurableObject<EnvironnementDeLaSeance> {
     if (!message) return this.refuser(ws, 'message', !fiche)
 
     if (message.type === 'bonjour') {
+      // Une connexion garde son identité jusqu'au bout : un écran qui revient en ouvre toujours une nouvelle. Une
+      // connexion ne fait donc entrer qu'un seul Participant.
+      if (fiche && !this.estLeMeme(fiche, message, memoire)) return this.refuser(ws, 'message', true)
       if (message.role === 'animateur') {
         if (message.jeton !== memoire.jetonAnimateur) return this.refuser(ws, 'jeton', true)
         ws.serializeAttachment({ role: 'animateur' } satisfies Fiche)
@@ -294,6 +299,12 @@ export class Seance extends DurableObject<EnvironnementDeLaSeance> {
 
   private estFermee(memoire: Memoire): boolean {
     return memoire.fermee || estFermee(memoire.creeeLe, Date.now())
+  }
+
+  /** L'écran qui se présente à nouveau est-il celui que cette connexion connaît déjà ? */
+  private estLeMeme(fiche: Fiche, bonjour: Bonjour, memoire: Memoire): boolean {
+    if (fiche.role === 'animateur') return bonjour.role === 'animateur'
+    return bonjour.role === 'participant' && memoire.jetons.get(bonjour.jeton) === fiche.numero
   }
 
   /** Un téléphone se présente : il revient (jeton connu), ou il arrive (nouveau jeton, avec un pseudo s'il le faut). */
