@@ -13,6 +13,9 @@ import { mouvementReduit } from '../../navigateur/mouvement.ts'
 import { DELAI_DEFILEMENT_MS } from '../EcranDuel.tsx'
 import '../../composants/CommeToi.css'
 
+const REGARDE_L_ECRAN = "Regarde l'écran : la réponse va être révélée."
+const ENVOI_EN_COURS = 'Envoi de ta réponse…'
+
 type Props = {
   duels: DuelDePartie[]
   /** La position du Duel (0 à 9). */
@@ -156,6 +159,14 @@ export function DuelDeSeance({
     }
   }
 
+  // Ce que le bandeau annonce aux lecteurs d'écran. Le nombre de réponses n'y est pas : il change à chaque réponse de la
+  // salle, et tout le bandeau serait relu à chaque fois (#236). On peut toujours aller le lire dans le bandeau.
+  const annonce = revele
+    ? ''
+    : suspense
+      ? 'Et la réponse est…'
+      : (erreur ?? (!envoye ? '' : confirme ? `Réponse envoyée. ${REGARDE_L_ECRAN}` : ENVOI_EN_COURS))
+
   return (
     <div className="partie">
       <div className="partie__entete">
@@ -224,9 +235,14 @@ export function DuelDeSeance({
         </div>
       </section>
 
+      {/* La zone existe dès l'arrivée du Duel, vide : un lecteur d'écran n'annonce que ce qui change dedans. */}
+      <p className="visuellement-cache" role="status">
+        {annonce}
+      </p>
+
       {/* Le bandeau, à la place de « Duel suivant » : la réponse est partie, la suite se passe sur l'écran. */}
       {!revele && (fige || erreur) && (
-        <div className="telephone__bandeau" role="status">
+        <div className="telephone__bandeau">
           {suspense ? (
             <p className="telephone__suspense">Et la réponse est…</p>
           ) : erreur ? (
@@ -237,11 +253,12 @@ export function DuelDeSeance({
                 <span aria-hidden="true">✓ </span>Réponse envoyée · <strong>{repondus}</strong>/{participants} ont répondu
               </p>
               <p className="telephone__bandeau-discret">
-                <span aria-hidden="true">👀 </span>Regarde l'écran : la réponse va être révélée.
+                <span aria-hidden="true">👀 </span>
+                {REGARDE_L_ECRAN}
               </p>
             </>
           ) : (
-            <p>Envoi de ta réponse…</p>
+            <p>{ENVOI_EN_COURS}</p>
           )}
         </div>
       )}

@@ -58,7 +58,8 @@
 
 .carte__etiquette--mauvais {
   background: var(--mauvais);
-  color: #fff;
+  /* Comme l'étiquette verte : blanc en mode clair, sombre sur le rose du mode sombre (contraste de 4,5 au moins, #236). */
+  color: var(--fond);
 }
 
 .carte__etiquette--envoyee {

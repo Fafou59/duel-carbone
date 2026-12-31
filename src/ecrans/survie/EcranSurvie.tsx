@@ -25,6 +25,7 @@ import { phrasesDuPalier } from '../../domaine/survie-phrases.ts'
 import { useProtectionDoubleAppui } from '../double-appui.ts'
 import { useEntreePourContinuer } from '../entree-pour-continuer.ts'
 import { EcranDuel } from '../EcranDuel.tsx'
+import { useRepartirDuHaut } from '../repartir-du-haut.ts'
 import { AnnonceBoss } from './AnnonceBoss.tsx'
 import { FinSurvie, type PropsFinSurvie } from './FinSurvie.tsx'
 import { PassagePalier } from './PassagePalier.tsx'
@@ -122,15 +123,7 @@ export function EcranSurvie({
     position.current = element
   }
   const etape = etat.phase === 'fin' ? 'fin' : passage ? `passage-${index}` : index
-  const premierAffichage = useRef(true)
-  useEffect(() => {
-    if (premierAffichage.current) {
-      premierAffichage.current = false
-      return
-    }
-    window.scrollTo({ top: 0 })
-    position.current?.focus()
-  }, [etape])
+  useRepartirDuHaut(etape, position)
 
   // L'annonce du Boss s'ouvre en arrivant sur lui ; on retient le Duel dont elle a été fermée.
   const [annonceFermee, setAnnonceFermee] = useState<number | null>(null)

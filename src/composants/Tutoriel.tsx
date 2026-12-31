@@ -126,11 +126,11 @@ function Diaporama({ onJouer, onSources }: { onJouer: () => void; onSources: () 
   const derniere = etape === etapes.length - 1
   return (
     <div className="diaporama">
-      {/* Les points ne sont qu'un dessin : un texte caché dit l'étape aux lecteurs d'écran
-          (un aria-label sur un paragraphe serait ignoré). */}
+      {/* Les points ne sont qu'un dessin : un texte caché annonce l'étape aux lecteurs d'écran à chaque changement,
+          comme dans le carrousel du Mode animation (un aria-label sur un paragraphe serait ignoré). */}
       <p className="diaporama__points">
-        <span className="visuellement-cache">
-          Étape {etape + 1} sur {etapes.length}
+        <span className="visuellement-cache" aria-live="polite">
+          Étape {etape + 1} sur {etapes.length} : {titre}
         </span>
         {etapes.map((_, i) => (
           <span key={i} className={`diaporama__point${i === etape ? ' actif' : ''}`} aria-hidden="true" />

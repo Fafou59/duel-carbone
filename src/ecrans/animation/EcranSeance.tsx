@@ -808,9 +808,22 @@ function Plateau({
     }
   }
 
+  // La révélation, pour un lecteur d'écran (#236) : la même phrase que dans l'explication d'un Duel, et la part de bonnes
+  // réponses. Dite une fois l'animation finie, pour ne pas devancer l'écran.
+  const part = partDeBonnes(vue.salle[n])
+  const annonce =
+    revele && !anime
+      ? `${plusEmetteur(duel).titre} émet ${formaterMultiple(rapport(duel))} fois plus ${queDevant(moinsEmetteur(duel).titre)}.` +
+        (part === null ? '' : ` ${pourcent(part)} de bonnes réponses dans la salle.`)
+      : ''
+
   return (
     <div className="an-scene" style={{ '--allumage': `${allumageMs}ms` } as CSSProperties}>
       <main className="an-plateau">
+        {/* Toujours là, vide avant la révélation : un lecteur d'écran n'annonce que ce qui change dedans. */}
+        <p className="visuellement-cache" role="status">
+          {annonce}
+        </p>
         {haut}
         {plateau}
         <div className="an-pied">

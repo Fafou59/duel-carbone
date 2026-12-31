@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GESTES_CALCULES } from '../donnees/index.ts'
 import { plusEmetteur, moinsEmetteur } from '../domaine/duel.ts'
@@ -130,6 +130,11 @@ describe('Une Partie de 10 Duels', () => {
     fireEvent.keyDown(screen.getAllByRole('link')[0], { key: 'Enter' })
     fireEvent.keyDown(document.body, { key: 'Enter', repeat: true })
     expect(screen.getByText('Duel 1/10')).toBeInTheDocument()
+  })
+
+  it('place le focus sur « Duel 1/10 » dès le lancement (#236)', async () => {
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    await waitFor(() => expect(screen.getByText('Duel 1/10')).toHaveFocus())
   })
 
   it('remonte en haut de page et place le focus sur la position à chaque nouveau Duel', () => {
