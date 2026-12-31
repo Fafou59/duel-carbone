@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ADRESSES } from '../navigateur/adresse.ts'
+import { laPageEtaitDejaLa } from '../navigateur/lecture-en-cours.ts'
 import './EcranIntrouvable.css'
 
 /**
@@ -10,8 +11,11 @@ import './EcranIntrouvable.css'
 export function EcranIntrouvable() {
   const titre = useRef<HTMLHeadingElement>(null)
 
-  // À l'ouverture de la page, le lecteur d'écran (et le clavier) partent de son titre.
-  useEffect(() => titre.current?.focus(), [])
+  // À l'ouverture de la page, le lecteur d'écran (et le clavier) partent de son titre, sauf si le texte était déjà affiché
+  // avant le jeu (#240).
+  useEffect(() => {
+    if (!laPageEtaitDejaLa()) titre.current?.focus()
+  }, [])
 
   return (
     <article className="introuvable" aria-labelledby="introuvable-titre">
