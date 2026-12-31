@@ -29,16 +29,19 @@ export const estUnePageALire = (page: Page): page is NomDePageALire => Object.ha
  * À attendre avant de démarrer le jeu. Une page à lire ouverte par son adresse montre déjà son texte, écrit d'avance
  * dans son fichier HTML (src/pages-fixes) : démarrer sans elle remplacerait ce texte par un écran vide, le temps
  * qu'elle arrive. Pour une page du jeu, il n'y a rien à attendre. N'échoue jamais : si le fichier manque, le jeu démarre
- * quand même, et la barrière d'erreur prend le relais.
+ * quand même, et la barrière d'erreur prend le relais. Rend faux dans ce cas seulement : le texte déjà affiché va
+ * disparaître.
  *
  * Seule cette fonction change `ECRANS_A_LIRE`, donc avant le premier affichage : changer de composant en cours de
  * lecture ferait repartir la page du début.
  */
-export async function preparerLaPage(page: Page): Promise<void> {
-  if (!estUnePageALire(page)) return
+export async function preparerLaPage(page: Page): Promise<boolean> {
+  if (!estUnePageALire(page)) return true
   try {
     ECRANS_A_LIRE[page] = await CHARGER[page]()
+    return true
   } catch {
     // Le jeu redemandera le fichier en affichant la page.
+    return false
   }
 }
