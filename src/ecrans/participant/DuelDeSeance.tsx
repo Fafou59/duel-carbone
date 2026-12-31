@@ -13,7 +13,8 @@ import { mouvementReduit } from '../../navigateur/mouvement.ts'
 import { DELAI_DEFILEMENT_MS } from '../EcranDuel.tsx'
 import '../../composants/CommeToi.css'
 
-const REGARDE_L_ECRAN = "Regarde l'écran : la réponse va être révélée."
+// Dit aux seuls lecteurs d'écran : « Regarde l'écran », affiché dans le bandeau, n'aurait pas de sens pour eux.
+const REPONSE_ENVOYEE = 'Réponse envoyée. La réponse va bientôt être révélée.'
 const ENVOI_EN_COURS = 'Envoi de ta réponse…'
 
 type Props = {
@@ -165,7 +166,7 @@ export function DuelDeSeance({
     ? ''
     : suspense
       ? 'Et la réponse est…'
-      : (erreur ?? (!envoye ? '' : confirme ? `Réponse envoyée. ${REGARDE_L_ECRAN}` : ENVOI_EN_COURS))
+      : (erreur ?? (!envoye ? '' : confirme ? REPONSE_ENVOYEE : ENVOI_EN_COURS))
 
   return (
     <div className="partie">
@@ -254,7 +255,7 @@ export function DuelDeSeance({
               </p>
               <p className="telephone__bandeau-discret">
                 <span aria-hidden="true">👀 </span>
-                {REGARDE_L_ECRAN}
+                Regarde l'écran : la réponse va être révélée.
               </p>
             </>
           ) : (

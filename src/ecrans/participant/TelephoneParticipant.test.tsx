@@ -278,7 +278,7 @@ describe('un Duel', () => {
 
     const moi = repondre(enDuel(), 1, 0, DUELS[0].a.id)
     srv.pousser(vueDe(moi))
-    const annonce = "Réponse envoyée. Regarde l'écran : la réponse va être révélée."
+    const annonce = 'Réponse envoyée. La réponse va bientôt être révélée.'
     expect(zone).toHaveTextContent(annonce)
     srv.pousser(vueDe(repondre(moi, 2, 0, faux(0))))
     expect(bandeau().getByText(/2\/3|ont répondu/)).toBeInTheDocument()
