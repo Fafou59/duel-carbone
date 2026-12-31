@@ -304,6 +304,41 @@ describe('demander un Code', () => {
     expect(m.emails).toHaveLength(7)
   })
 
+  it("les adresses en « + » d'une même boîte partagent ses 5 Codes du jour, et chaque mail part à l'adresse demandée", async () => {
+    const m = monde()
+    const demandees = ['lea@exemple.fr', 'lea+jeux@exemple.fr', 'Lea+Test@exemple.fr', 'lea+a+b@exemple.fr', 'lea+jeux@exemple.fr']
+    for (const adresse of demandees) expect((await m.demander(adresse)).status).toBe(200)
+    expect(m.emails.map((e) => e.adresse)).toEqual(demandees.map((a) => a.toLowerCase()))
+    expect(m.compteur('lea@exemple.fr')).toBe(5)
+    const sixieme = await m.demander('lea+encore@exemple.fr')
+    expect(sixieme.status).toBe(200)
+    expect(await sixieme.json()).toEqual({ envoye: true })
+    expect(m.emails).toHaveLength(5)
+    // Une autre boîte n'est pas gênée, ni le même nom chez un autre hébergeur.
+    await m.demander('leane@exemple.fr')
+    await m.demander('lea+jeux@ailleurs.fr')
+    expect(m.emails).toHaveLength(7)
+  })
+
+  it("les adresses en « + » gardent chacune leur Compte et leur Code", async () => {
+    const m = monde()
+    await m.seConnecter('lea@exemple.fr')
+    await m.demander('lea+jeux@exemple.fr')
+    const { code } = m.emails.at(-1)!
+    expect((await m.essayer('lea@exemple.fr', code)).status).toBe(401)
+    const reponse = await m.essayer('lea+jeux@exemple.fr', code)
+    expect(await reponse.json()).toMatchObject({ connecte: true, nouveau: true, adresse: 'lea+jeux@exemple.fr' })
+    expect(numeroDe(m, 'lea+jeux@exemple.fr')).not.toBe(numeroDe(m, 'lea@exemple.fr'))
+  })
+
+  it("plafond atteint : le Code est rendu à la boîte, même demandé pour une adresse en « + »", async () => {
+    const m = monde()
+    await m.demander('lea@exemple.fr')
+    m.base.sqlite.prepare("UPDATE envois_de_codes SET envois = 250 WHERE cle = '*'").run()
+    expect((await m.demander('lea+jeux@exemple.fr')).status).toBe(429)
+    expect(m.compteur('lea@exemple.fr')).toBe(1)
+  })
+
   it("plafond de 250 envois par jour pour tout le jeu, sans prendre de Code à l'adresse refusée", async () => {
     const m = monde()
     m.base.sqlite.prepare("INSERT INTO envois_de_codes (jour, cle, envois) VALUES ('2026-12-08', '*', 249)").run()
@@ -700,6 +735,15 @@ describe('supprimer son Compte', () => {
     expect((await lire(await m.appeler('', { cookie: voisin }))).connecte).toBe(true)
     // Le compteur de tout le jeu reste : il ne dit rien de personne, et protège le plafond du jour.
     expect(m.compteur('*')).toBeGreaterThan(0)
+  })
+
+  it("efface aussi le compteur de sa boîte quand son adresse porte un « + »", async () => {
+    const m = monde()
+    const jeton = await m.seConnecter('lea+jeux@exemple.fr')
+    expect(m.compteur('lea@exemple.fr')).toBe(1)
+    await m.appeler('/suppression', { corps: {}, cookie: jeton })
+    // Aucune ligne ne cite plus sa boîte : seul reste le compteur de tout le jeu.
+    expect(m.base.sqlite.prepare('SELECT cle FROM envois_de_codes').all()).toEqual([{ cle: '*' }])
   })
 
   it("n'efface que ses propres compteurs : celui d'une adresse qui n'est pas la sienne reste jusqu'au ménage du matin", async () => {

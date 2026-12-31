@@ -129,14 +129,14 @@ for (const theme of ['light', 'dark'] as const) {
     await page.keyboard.press('Enter')
     const champDuCode = page.getByLabel('Le code reçu par mail')
     await expect(champDuCode).toBeFocused()
-    await expect(page.getByText(/un code vient d'y partir/)).toContainText('joueur@exemple.fr')
+    await expect(page.getByText(/Un code vient de partir/)).toContainText('joueur@exemple.fr')
     expect(serveur.demandes).toEqual([{ adresse: 'joueur@exemple.fr', jeton: 'XXXX.DUMMY.TOKEN.XXXX' }])
     await verifierAccessibilite(page, 'Retrouver ma progression : le Code')
 
     // Un Code faux, puis le bon.
     await page.keyboard.type('000000')
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('alert')).toContainText("Ce code n'est pas le bon, ou il a expiré.")
+    await expect(page.getByRole('alert')).toContainText("Ce code n'est pas le bon, ou il n'est plus valable.")
     await champDuCode.fill('')
     await champDuCode.focus()
     await page.keyboard.type('123 456')
