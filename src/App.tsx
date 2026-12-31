@@ -24,6 +24,7 @@ import { estUnePageALire } from './ecrans/pages-a-lire.ts'
 import { EcranChoixSeance } from './ecrans/EcranChoixSeance.tsx'
 import { EcranSurvie } from './ecrans/survie/EcranSurvie.tsx'
 import { ADRESSES, CHANGEMENT_D_ADRESSE, pageActuelle, useLiensSansRechargement, usePage } from './navigateur/adresse.ts'
+import { laPageEtaitDejaLa } from './navigateur/lecture-en-cours.ts'
 import { creerMemoire, type FinDuJour, type Memoire } from './navigateur/memoire.ts'
 import { arriveParLeRappel, compterPlantage, mesurer, scoreDeSurvieMesure } from './navigateur/mesure.ts'
 import { demanderMemoireDurable } from './navigateur/memoire-durable.ts'
@@ -453,7 +454,8 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       introuvable: TITRE_INTROUVABLE,
     }
     document.title = titres[page] ?? TITRE_ACCUEIL
-    window.scrollTo(0, 0)
+    // Une page à lire déjà affichée avant le jeu reste là où on en était (#240).
+    if (!laPageEtaitDejaLa()) window.scrollTo(0, 0)
   }, [page])
 
   // Le bouton « Retour » pendant une Partie : quand on quitte l'entrée de la Partie pour celle d'avant, on revient à

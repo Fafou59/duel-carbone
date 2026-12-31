@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { Racine } from './Racine.tsx'
@@ -6,6 +7,7 @@ import { ancreDuCheminCourt } from './domaine/adresse-courte.ts'
 import { preparerLaPage } from './ecrans/pages-a-lire.ts'
 import { cheminDeLAncienneAncre, pageActuelle } from './navigateur/adresse.ts'
 import { capturerInvitationNative } from './navigateur/installation.ts'
+import { remplacerSansDeranger } from './navigateur/lecture-en-cours.ts'
 import { chargerMesure, ecouterLesPlantages } from './navigateur/mesure.ts'
 import { enregistrerServiceWorker } from './navigateur/mise-a-jour.ts'
 import { serviceDuRappel } from './navigateur/rappel.ts'
@@ -37,10 +39,16 @@ void enregistrerServiceWorker()
 void serviceDuRappel().renvoyer()
 
 // Ouvert sur une page à lire, le jeu attend son fichier pour démarrer : son texte, déjà affiché, ne disparaît pas (#118).
-void preparerLaPage(pageActuelle()).then(() =>
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <Racine />
-    </StrictMode>,
-  ),
-)
+void preparerLaPage(pageActuelle()).then((prete) => {
+  const racine = document.getElementById('root')!
+  const demarrer = () =>
+    createRoot(racine).render(
+      <StrictMode>
+        <Racine />
+      </StrictMode>,
+    )
+  // Le texte est déjà là, et peut-être déjà lu à moitié : le jeu prend sa place sans faire bouger la page (#240).
+  // flushSync : la page est remplacée d'un coup, avant que le navigateur ne la redessine.
+  if (prete && racine.querySelector('.lecture, .introuvable')) remplacerSansDeranger(racine, () => flushSync(demarrer))
+  else demarrer()
+})

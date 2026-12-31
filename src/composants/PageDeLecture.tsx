@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { ADRESSES } from '../navigateur/adresse.ts'
+import { laPageEtaitDejaLa } from '../navigateur/lecture-en-cours.ts'
 import { mouvementReduit } from '../navigateur/mouvement.ts'
 import './PageDeLecture.css'
 
@@ -43,8 +44,11 @@ export function PageDeLecture({ titre, chapo, parties, children, action = RETOUR
   // Le bouton « ↑ » n'apparaît qu'une fois le sommaire sorti de l'écran (toujours, sans IntersectionObserver).
   const [sommaireVisible, setSommaireVisible] = useState(true)
 
-  // À l'ouverture de la page, le lecteur d'écran (et le clavier) partent de son titre.
-  useEffect(() => titreDeLaPage.current?.focus(), [])
+  // À l'ouverture de la page, le lecteur d'écran (et le clavier) partent de son titre. Sauf si son texte était déjà
+  // affiché avant le jeu : la lecture a pu commencer, on n'y touche pas (#240).
+  useEffect(() => {
+    if (!laPageEtaitDejaLa()) titreDeLaPage.current?.focus()
+  }, [])
 
   useEffect(() => {
     const element = sommaire.current
