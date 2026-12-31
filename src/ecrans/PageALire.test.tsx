@@ -29,6 +29,6 @@ describe('PageALire : les pages à lire, chargées à part (#118)', () => {
 
   it("n'a rien à préparer pour une page du jeu", async () => {
     expect(estUnePageALire('jeu')).toBe(false)
-    await expect(preparerLaPage('jeu')).resolves.toBeUndefined()
+    await expect(preparerLaPage('jeu')).resolves.toBe(true)
   })
 })

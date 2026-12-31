@@ -34,6 +34,13 @@ const miseEnForme = (page: Page) =>
     return { padding, border, borderRadius, backgroundColor }
   })
 
+/** Le bouton « Comment ça marche ? » : absent du texte écrit d'avance, il dit que le jeu a pris la suite. */
+const jeuDemarre = (page: Page) => page.getByRole('contentinfo').getByRole('button', { name: 'Comment ça marche ?' })
+
+/** La hauteur à l'écran du dernier titre de la page. */
+const hauteurDuDernierTitre = (page: Page) =>
+  page.evaluate(() => [...document.querySelectorAll('.lecture h3')].at(-1)!.getBoundingClientRect().top)
+
 for (const { chemin, ecran, titre } of PAGES) {
   test(`${chemin}, ouverte par son adresse : le texte ne disparaît jamais, et il est mis en forme`, async ({ page }) => {
     // Regarde, à chaque image affichée, si la page a du texte ; note quand elle en a eu, puis n'en a plus.
@@ -59,12 +66,57 @@ for (const { chemin, ecran, titre } of PAGES) {
     const avant = await miseEnForme(page)
 
     laisserPasser()
-    // Le jeu a démarré : il place le lecteur d'écran sur le titre.
-    await expect(page.getByRole('heading', { level: 2, name: titre })).toBeFocused()
+    await expect(jeuDemarre(page)).toBeVisible()
+    // Le lecteur a pu commencer à lire : le jeu ne le ramène pas au titre.
+    await expect(page.getByRole('heading', { level: 2, name: titre })).not.toBeFocused()
     expect(await miseEnForme(page)).toEqual(avant)
     expect(await page.evaluate(() => (window as unknown as { trous: number }).trous)).toBe(0)
   })
 }
+
+for (const { chemin, ecran } of PAGES) {
+  test(`${chemin}, déjà lue à moitié quand le jeu démarre : la lecture reste au même endroit (#240)`, async ({ page }) => {
+    const laisserPasser = await retenir(page, ecran)
+    const jeuArrive = page.waitForResponse(/\/assets\/index-.*\.js/).then((reponse) => reponse.finished())
+    await page.goto(`${SERVEUR_COMPLET}${chemin}`, { waitUntil: 'commit' })
+    await expect(page.locator('.lecture__suite')).toBeAttached()
+    await jeuArrive
+    await page.waitForTimeout(500) // le temps que le texte écrit d'avance finisse de se mettre en forme
+    // Au dernier titre de la page : sur En savoir plus, le réglage du Rappel et le guide d'installation, que le texte
+    // écrit d'avance n'a pas, s'ajoutent au-dessus.
+    await page.evaluate(() => [...document.querySelectorAll('.lecture h3')].at(-1)!.scrollIntoView({ block: 'start' }))
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+    const avant = await hauteurDuDernierTitre(page)
+
+    laisserPasser()
+    await expect(jeuDemarre(page)).toBeAttached()
+    await page.waitForTimeout(500) // le temps que les réglages propres à l'appareil s'affichent
+    const apres = await hauteurDuDernierTitre(page)
+    expect(Math.abs(apres - avant)).toBeLessThanOrEqual(2)
+  })
+}
+
+test('un lien vers une partie ouvre sur elle, et y reste quand le jeu démarre (#240)', async ({ page }) => {
+  for (const [adresse, titre] of [
+    ['/en-savoir-plus#lecture-projet', 'Suivre le projet'],
+    ['/groupe#lecture-distance', 'À distance, ou sans téléphone'],
+  ]) {
+    await page.goto(`${SERVEUR_COMPLET}${adresse}`)
+    await expect(jeuDemarre(page)).toBeAttached()
+    await page.waitForTimeout(500)
+    await expect(page.getByRole('heading', { level: 3, name: titre })).toBeInViewport()
+  }
+})
+
+test("après l'arrivée du jeu, changer de page repart du haut, sur le titre", async ({ page }) => {
+  await page.goto(`${SERVEUR_COMPLET}/en-savoir-plus`)
+  await expect(jeuDemarre(page)).toBeAttached()
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Mentions légales' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Mentions légales et vie privée' })).toBeFocused()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 2, name: 'En savoir plus' })).toBeFocused()
+})
 
 for (const theme of ['light', 'dark'] as const) {
   test(`mode ${theme === 'light' ? 'clair' : 'sombre'}, ouverte d'un clic : le cercle seul, puis la page`, async ({ page }) => {

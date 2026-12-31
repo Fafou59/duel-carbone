@@ -21,6 +21,14 @@ describe('rendrePageFixe : le texte des pages fixes, écrit au build', () => {
     expect(page.querySelector('footer a[href="/mentions-legales"]')).not.toBeNull()
   })
 
+  it('mène aux deux Pages de présentation depuis le pied de page de chaque page', () => {
+    for (const nom of ['enSavoirPlus', 'mentionsLegales', 'classe', 'groupe', 'introuvable'] as const) {
+      const pied = lire(nom).querySelector('footer')!
+      expect(pied.querySelector('a[href="/classe"]')?.textContent).toBe('Faire jouer une classe')
+      expect(pied.querySelector('a[href="/groupe"]')?.textContent).toBe('Animer un groupe')
+    }
+  })
+
   it("laisse de côté ce qui dépend de l'appareil : le réglage du Rappel et le guide d'installation", () => {
     const page = lire('enSavoirPlus')
     // Leur texte d'explication est là…

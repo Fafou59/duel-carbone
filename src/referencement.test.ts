@@ -84,7 +84,12 @@ describe('index.html : une présentation lisible sans JavaScript', () => {
     expect(presentation).toMatch(/Lequel émet le plus/)
     expect(presentation).toMatch(/ADEME/)
     // DOMParser lit le contenu de <noscript> comme du HTML (il ne lance pas de JavaScript) : on y trouve le lien.
-    expect(page.querySelector('noscript a')?.getAttribute('href')).toBe('https://impactco2.fr')
+    expect(page.querySelector('noscript a[href="https://impactco2.fr"]')).not.toBeNull()
+  })
+
+  it('mène aux pages à lire que les moteurs de recherche gardent', () => {
+    const liens = [...page.querySelectorAll('noscript a')].map((lien) => lien.getAttribute('href'))
+    expect(liens).toEqual(expect.arrayContaining(['/en-savoir-plus', '/classe', '/groupe']))
   })
 
   it('dit comment jouer', () => {
