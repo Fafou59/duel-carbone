@@ -26,7 +26,7 @@ describe("L'Easter Egg : le Geste « Créer Duel Carbone (assisté par IA) »", 
   it("n'est jamais tiré au hasard : on ne le croise que dans ses deux Duels thématiques", () => {
     expect(GESTE_CREATION_IA.seulementEnDuelThematique).toBe(true)
     const siens = DUELS_THEMATIQUES.filter((t) => [t.a, t.b].includes(GESTE_CREATION_IA.id))
-    expect(siens.map((t) => [t.a, t.b].find((id) => id !== GESTE_CREATION_IA.id)).sort()).toEqual(['jean', 'steak-boeuf'])
+    expect(siens.map((t) => [t.a, t.b].find((id) => id !== GESTE_CREATION_IA.id)).sort()).toEqual(['manteau', 'steak-boeuf'])
   })
 
   it('fait partie des Gestes du jeu', () => {
@@ -39,7 +39,17 @@ describe("L'Easter Egg : le Geste « Créer Duel Carbone (assisté par IA) »", 
     expect(fichiers).toContain(`../../public/icones/${GESTE_CREATION_IA.id}.svg`)
   })
 
-  it('reste au-dessus du plancher face au steak, son adversaire le plus proche', () => {
+  it('reste au-dessus du plancher face au steak et au manteau', () => {
+    // L'estimation grandit à chaque décompte : le jean, trop proche, a laissé sa place au manteau (issue 235).
+    // Si ce test échoue, il faut un autre adversaire dans donnees/duels-thematiques.ts.
     expect(GESTE_CREATION_IA.empreinte / gesteCalcule('steak-boeuf').empreinte).toBeGreaterThanOrEqual(REGLES.plancher)
+    expect(gesteCalcule('manteau').empreinte / GESTE_CREATION_IA.empreinte).toBeGreaterThanOrEqual(REGLES.plancher)
+  })
+
+  it("reste proche du jean, à qui En savoir plus le compare (« à peu près autant qu'un jean »)", () => {
+    // Si ce test échoue, il faut une autre comparaison dans EcranEnSavoirPlus.tsx (partie « L'empreinte de ce jeu »).
+    const rapport = GESTE_CREATION_IA.empreinte / gesteCalcule('jean').empreinte
+    expect(rapport).toBeGreaterThan(1 / REGLES.plancher)
+    expect(rapport).toBeLessThan(REGLES.plancher)
   })
 })

@@ -17,8 +17,8 @@ explicite qu'elle ne vient pas de l'ADEME, à deux endroits seulement :
 
 - la page « En savoir plus » ;
 - **l'Easter Egg** (décidé le 12 novembre 2026, #63) : un Geste « Créer Duel Carbone, assisté par IA », qui vaut
-  l'hypothèse centrale, **réservé à deux Duels thématiques** (face au steak de bœuf et au jean, environ 3 % des
-  Parties). Jamais tiré au hasard : les Duels ordinaires restent 100 % ADEME. Sa révélation dit « estimation de
+  l'hypothèse centrale, **réservé à deux Duels thématiques** (face au steak de bœuf et à un vêtement, le manteau
+  depuis le 31 décembre 2026, le jean avant, environ 3 % des Parties). Jamais tiré au hasard : les Duels ordinaires restent 100 % ADEME. Sa révélation dit « estimation de
   Duel Carbone, hors ADEME » et renvoie vers la méthode.
 
 ## Options écartées

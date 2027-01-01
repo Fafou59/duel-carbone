@@ -43,11 +43,22 @@ describe('Page En savoir plus', () => {
     const kg = (h: keyof typeof HYPOTHESES) => Math.round(empreinteDeLaCreation(JETONS, HYPOTHESES[h]).kgCo2e)
     expect(estimation).toHaveTextContent(new RegExp(`environ ${kg('centrale')} kg CO2e`))
     expect(estimation).toHaveTextContent(new RegExp(`entre ${kg('basse')} et ${kg('haute')} kg`))
-    expect(estimation).toHaveTextContent(/regarder l'intégrale de Friends en streaming \(236 épisodes de 20 min\)/)
+    expect(estimation).toHaveTextContent(/à peu près autant qu'un jean acheté et porté 5 ans : 25,1\skg CO2e selon l'ADEME/)
     expect(screen.getByRole('link', { name: /méthode détaillée/ })).toHaveAttribute(
       'href',
       'https://github.com/Fafou59/duel-carbone/blob/main/docs/empreinte-ia.md',
     )
+  })
+
+  it("dit qu'une Partie du jour compte une fois par appareil, ou par Compte, et où sont gardés Série et record (issue 235)", () => {
+    render(<EcranEnSavoirPlus />)
+    expect(screen.getByText(/Une fois ton Duel du jour joué, le rang du jour/)).toHaveTextContent(
+      /Seule ta première partie du jour compte : une par appareil, ou une pour tous tes appareils si tu es connecté à ton compte\./,
+    )
+    expect(screen.getByText(/Chaque Duel du jour terminé fait grandir ta série/)).toHaveTextContent(
+      /gardés dans ton navigateur, et dans ton compte si tu en as un/,
+    )
+    expect(screen.getByText(/Si tu fermes le jeu, ta Survie t'attend/)).toHaveTextContent(/gardé au même endroit que ta série/)
   })
 
   it("glisse un indice sur l'Easter Egg, sans dire où il se cache", () => {

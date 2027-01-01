@@ -1,6 +1,71 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { Evenement } from '../navigateur/mesure.ts'
 import { EcranMentionsLegales } from './EcranMentionsLegales.tsx'
+
+/** Le nom d'un événement sans sa partie variable : « seance/terminee/12 » → « seance/terminee ». */
+type SansNombre<E extends string> = E extends `${infer Debut}/${infer Suite}`
+  ? Suite extends `${string}/${string}`
+    ? `${Debut}/${SansNombre<Suite>}`
+    : {} extends Record<Suite, 1>
+      ? Debut
+      : `${Debut}/${Suite}`
+  : E
+/** Les liens marqués ont leur propre paragraphe, hors de la liste : ils sont vérifiés à part. */
+type Moment = SansNombre<Exclude<Evenement, `ref/${string}`>>
+
+/**
+ * Où la page Mentions parle de chaque événement mesuré. Le type Record oblige à tous les citer : un événement ajouté à
+ * `Evenement` (mesure.ts) sans sa ligne ici fait échouer `npm run typecheck`, et une ligne absente de la page fait
+ * échouer le test plus bas. Il faut alors ajouter le moment à la liste de la page (texte à valider par Fabien).
+ */
+const PHRASE_DU_MOMENT: Record<Moment, RegExp> = {
+  'partie_lancee/jour': /les parties lancées/,
+  'partie_lancee/libre': /les parties lancées/,
+  'partie_terminee/jour': /les parties lancées et terminées/,
+  'partie_terminee/libre': /les parties lancées et terminées/,
+  'duree_partie/jour': /leur durée approximative/,
+  'duree_partie/libre': /leur durée approximative/,
+  'rejouer/jour': /« Rejouer »/,
+  'rejouer/libre': /« Rejouer »/,
+  serie: /la longueur de ta série/,
+  'serie/30+': /la longueur de ta série/,
+  'joker/gagne': /les jokers gagnés/,
+  'joker/utilise': /le nombre de jours qu'ils ont protégés/,
+  'survie/lancee': /les Survies lancées/,
+  'survie/terminee': /les Survies lancées et terminées, avec le nombre de duels gagnés/,
+  'survie/terminee/50+': /les Survies lancées et terminées, avec le nombre de duels gagnés/,
+  'carnet/ouvert': /l'ouverture du carnet/,
+  partage: /les partages, en texte/,
+  'partage/image': /les partages, en texte ou en image/,
+  'conseil/lien': /le lien « En savoir plus » d'un conseil/,
+  'installation/proposee': /les invitations à installer le jeu/,
+  'installation/guide': /les invitations à installer le jeu/,
+  'installation/acceptee': /les invitations à installer le jeu.*la réponse donnée/,
+  'installation/refusee': /les invitations à installer le jeu.*la réponse donnée/,
+  'installation/qr': /l'ouverture du QR code sur ordinateur/,
+  'notifications/proposees': /les invitations .*à activer le rappel du matin/,
+  'notifications/acceptees': /à activer le rappel du matin.*la réponse donnée/,
+  'notifications/refusees': /à activer le rappel du matin.*la réponse donnée/,
+  'notifications/bloquees': /pour le rappel, aussi le blocage par le navigateur/,
+  'compte/invitation/vue': /les invitations .*à créer un compte/,
+  'compte/invitation/acceptee': /à créer un compte, et la réponse donnée/,
+  'compte/invitation/ecartee': /à créer un compte, et la réponse donnée/,
+  'compte/formulaire': /les étapes du compte : formulaire affiché/,
+  'compte/code-demande': /les étapes du compte.*code demandé/,
+  'compte/plafond': /les étapes du compte.*limite d'envois du jour atteinte/,
+  'compte/cree': /les étapes du compte.*création/,
+  'compte/connecte': /les étapes du compte.* connexion/,
+  'compte/deconnecte': /les étapes du compte.*déconnexion/,
+  'compte/adresse-changee': /les étapes du compte.*changement d'adresse/,
+  'compte/telecharge': /les étapes du compte.*téléchargement/,
+  'compte/supprime': /les étapes du compte.*suppression/,
+  'seance/creee': /les séances du mode animation créées/,
+  'seance/rejointe': /les séances du mode animation créées, rejointes/,
+  'seance/terminee': /les séances du mode animation .*terminées, avec leur nombre de participants/,
+  'erreur/script': /les plantages du jeu/,
+  'erreur/promesse': /les plantages du jeu/,
+}
 
 describe('Page Mentions légales et vie privée', () => {
   it("a son titre, et suit l'ordre décidé : la vie privée d'abord, puis la base légale, les droits et l'éditeur", () => {
@@ -27,6 +92,9 @@ describe('Page Mentions légales et vie privée', () => {
     expect(partie).toHaveTextContent(/le pseudo que tu choisis en entrant \(20 caractères au plus\)/)
     expect(partie).toHaveTextContent(/l'animateur peut le retirer d'un clic/)
     expect(partie).toHaveTextContent(/Jamais ton adresse IP/)
+    // Pas « le seul moment » : le Rappel et le Compte gardent aussi des données (issue 235).
+    expect(partie).toHaveTextContent(/garde alors quelques données qui te concernent, pour 24 heures au plus/)
+    expect(partie).not.toHaveTextContent(/seul moment/)
     // Les durées sont lues dans les règles (REGLES.seance), jamais écrites à la main.
     expect(partie).toHaveTextContent(/La séance se ferme 3 heures après sa création, et tout est effacé au bout de 24 heures/)
     expect(partie).toHaveTextContent(/dans l'Union européenne/)
@@ -46,7 +114,7 @@ describe('Page Mentions légales et vie privée', () => {
     // La durée est lue dans src/domaine/rappel.ts, comme le serveur.
     expect(partie).toHaveTextContent(/au plus tard 90 jours après ta dernière ouverture du jeu/)
     expect(partie).toHaveTextContent(/ton accord \(article 6\.1\.a du RGPD\)/)
-    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/la proposition du rappel du matin et sa réponse/)
+    expect(screen.getByRole('list', { name: 'Les moments comptés' })).toHaveTextContent(/les invitations .*à activer le rappel du matin.*la réponse donnée/)
     expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton navigateur garde, sur cet appareil, ce dont le jeu a besoin : ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu, au rappel du matin ou à créer un compte/)
   })
 
@@ -92,7 +160,7 @@ describe('Page Mentions légales et vie privée', () => {
 
   it("compte les Séances dans la mesure d'audience, et les nomme dans la base légale", () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(
+    expect(screen.getByRole('list', { name: 'Les moments comptés' })).toHaveTextContent(
       /les séances du mode animation créées, rejointes et terminées, avec leur nombre de participants/,
     )
     const base = screen.getByRole('region', { name: 'Qui est responsable, et sur quelle base' })
@@ -179,12 +247,12 @@ describe('Page Mentions légales et vie privée', () => {
   it("dit ce que l'invitation à installer garde et compte", () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByText(/Sans cookie, sauf celui du compte si tu en crées un \(voir plus bas\)\. Ton navigateur garde, sur cet appareil, ce dont le jeu a besoin : ton record/)).toHaveTextContent(/« Non merci » à l'invitation à installer le jeu/)
-    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur,/)
+    expect(screen.getByRole('list', { name: 'Les moments comptés' })).toHaveTextContent(/les invitations à installer le jeu.* et la réponse donnée.*l'ouverture du QR code sur ordinateur/)
   })
 
   it('dit que les plantages du jeu sont comptés, sans leur détail', () => {
     render(<EcranMentionsLegales />)
-    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/les plantages du jeu, sans leur détail/)
+    expect(screen.getByRole('list', { name: 'Les moments comptés' })).toHaveTextContent(/les plantages du jeu, sans leur détail/)
   })
 
   it("dit ce que contient le texte partagé, et ce qu'il ne contient pas", () => {
@@ -223,17 +291,30 @@ describe('Page Mentions légales et vie privée', () => {
   it("explique la mesure d'audience : GoatCounter, sans cookie, des chiffres agrégés", () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByRole('link', { name: 'GoatCounter' })).toHaveAttribute('href', 'https://www.goatcounter.com')
-    const paragraphe = screen.getByText(/Pour savoir si le jeu plaît/)
-    expect(paragraphe).toHaveTextContent(/sans cookie/)
-    expect(paragraphe).toHaveTextContent(/chiffres agrégés/)
-    expect(paragraphe).toHaveTextContent(/ni le score de tes parties ni tes réponses/)
+    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(/sans cookie/)
+    const paragraphe = screen.getByText(/GoatCounter ne donne que des chiffres agrégés/)
+    // Une Survie envoie son nombre de Duels gagnés (survie/terminee/<score>) : la page doit le dire.
+    expect(paragraphe).toHaveTextContent(/ni ton adresse mail, ni tes réponses, ni ton score, sauf celui d'une Survie/)
+  })
+
+  it('cite dans la liste chaque événement mesuré par le jeu (issue 235)', () => {
+    render(<EcranMentionsLegales />)
+    const lignes = within(screen.getByRole('list', { name: 'Les moments comptés' })).getAllByRole('listitem').map((ligne) => ligne.textContent)
+    for (const [moment, phrase] of Object.entries(PHRASE_DU_MOMENT)) {
+      expect(lignes.some((ligne) => phrase.test(ligne)), `« ${moment} » n'est pas dans la liste des moments comptés`).toBe(true)
+    }
+  })
+
+  it("dit que la provenance d'un lien marqué est comptée (ref/<provenance>/partie_terminee)", () => {
+    render(<EcranMentionsLegales />)
+    expect(screen.getByText(/Si tu arrives par un lien marqué/)).toHaveTextContent(/compté avec chaque partie que tu termines/)
   })
 
   it("dit ce que la Survie envoie : ses réponses par 10 pour le Taux d'erreur, et son score à la mesure", () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByText(/La Survie aussi/)).toHaveTextContent(/ses duels et tes choix par 10, et le reste à la fin/)
-    expect(screen.getByText(/Pour savoir si le jeu plaît/)).toHaveTextContent(
-      /une Survie lancée et terminée, avec son nombre de duels gagnés d'affilée/,
+    expect(screen.getByRole('list', { name: 'Les moments comptés' })).toHaveTextContent(
+      /les Survies lancées et terminées, avec le nombre de duels gagnés d'affilée/,
     )
     expect(screen.getByText(/Rien ne part sans toi/)).toHaveTextContent(/pour une Survie, le nombre de duels gagnés/)
   })
