@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { verifierAccessibilite } from './outils.ts'
 
 /**
@@ -24,6 +25,8 @@ const angle = (page: Page) => cercle(page).evaluate((element) => getComputedStyl
 for (const theme of ['light', 'dark'] as const) {
   test(`mode ${theme === 'light' ? 'clair' : 'sombre'} : le logo et le cercle, puis le jeu, sans que le logo bouge`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })
+    // Sans le Compte (ouvert sur un aperçu) : son bouton, plus haut que le logo, le décale d'une fraction de pixel.
+    await page.route('**/api/compte', (route) => route.fulfill({ status: 503, json: {} }))
     const laisserPasser = await retenirLeJeu(page)
     await page.goto('/', { waitUntil: 'commit' })
     await expect(page.getByText('Le jeu arrive…')).toBeVisible()

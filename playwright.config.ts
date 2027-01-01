@@ -14,6 +14,12 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = 4173
 /** Le port du serveur complet (site + Worker), celui de e2e/seance.spec.ts. */
 const PORT_DU_WORKER = 8788
+/**
+ * APERCU=https://<branche>-duel-carbone… npx playwright test : les mêmes parcours sur un site déjà en ligne, avec le vrai
+ * Cloudflare, sans rien construire ni servir ici (docs/en-tetes-de-securite.md). Jamais sur la production : une Séance
+ * d'essai compterait dans ses totaux.
+ */
+const APERCU = process.env.APERCU
 /** Le seul fichier joué avec WebKit. */
 const PARCOURS_IPHONE = '**/iphone.spec.ts'
 
@@ -26,9 +32,11 @@ export default defineConfig({
   // Chaque vérification attend jusqu'à 15 s (5 s par défaut) : sous charge, le calendrier peut tarder à arriver.
   expect: { timeout: 15_000 },
   forbidOnly: !!process.env.CI,
+  // Sur un aperçu, tout passe par la connexion de la machine : à plus de deux, les téléchargements se gênent.
+  workers: APERCU ? 2 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: APERCU ?? `http://localhost:${PORT}`,
     ...devices['Desktop Chrome'],
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
@@ -44,7 +52,7 @@ export default defineConfig({
     { name: 'iphone', testMatch: PARCOURS_IPHONE, use: { ...devices['iPhone 15'] } },
   ],
   // Les deux serveurs démarrent l'un après l'autre : le second sert le dossier dist/ que le premier vient de construire.
-  webServer: [
+  webServer: APERCU ? undefined : [
     {
       command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
       url: `http://localhost:${PORT}`,

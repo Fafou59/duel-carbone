@@ -8,6 +8,7 @@ import { createExecutionContext, createMessageBatch, createScheduledController }
 import { env } from 'cloudflare:workers'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jourDeParis } from '../../src/domaine/jour.ts'
+import { ENTETES_COMMUNS } from '../en-tetes.ts'
 import worker from '../index.ts'
 import type { Lot } from '../rappel.ts'
 import { versBase64Url } from '../web-push.ts'
@@ -57,6 +58,14 @@ describe("les adresses, par le point d'entrée", () => {
     const reponse = await demander('/rejoindre/K7RM4P')
     expect(reponse.status).toBe(302)
     expect(reponse.headers.get('Location')).toBe(`${ORIGINE}/#rejoindre/K7RM4P`)
+  })
+
+  it('chaque réponse porte ses en-têtes de sécurité, que public/_headers ne donne pas au serveur', async () => {
+    for (const chemin of ['/rejoindre', '/api/rappel/cle', '/api/compte', '/api/seance/K7RM4P', '/api/inconnue']) {
+      const { headers } = await demander(chemin)
+      for (const [nom, valeur] of Object.entries(ENTETES_COMMUNS)) expect(headers.get(nom), `${chemin} ${nom}`).toBe(valeur)
+      expect(headers.get('Content-Security-Policy'), chemin).toBe("default-src 'none'; frame-ancestors 'none'")
+    }
   })
 
   // Une réponse que seul le bon fichier peut donner : débranchée, l'adresse finirait en « adresse inconnue ».

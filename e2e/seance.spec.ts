@@ -1,5 +1,6 @@
-import { expect, test, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from '@playwright/test'
-import { focus, tabulerJusqua, verifierAccessibilite } from './outils.ts'
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
+import { focus, imposerUnePoliceLarge, SERVEUR_COMPLET, tabulerJusqua, verifierAccessibilite } from './outils.ts'
 
 /**
  * Une Séance du Mode animation entière, de bout en bout (PRD du Mode animation, section 8) : un Animateur sur un
@@ -13,7 +14,6 @@ import { focus, tabulerJusqua, verifierAccessibilite } from './outils.ts'
  * Ici, pas de faux serveur : la Séance vit dans son vrai Durable Object, servi en local par `wrangler dev`
  * (le second serveur de playwright.config.ts), avec ses WebSockets.
  */
-const SERVEUR_COMPLET = 'http://localhost:8788'
 
 /** Les écrans déjà passés à axe-core : chacun ne l'est qu'une fois par thème (l'analyse prend quelques secondes). */
 type Ecrans = Set<string>
@@ -319,7 +319,6 @@ const DUELS_POUR_FINIR = [
   'aspirateur>livraison-point-relais',
   'micro-ondes>livraison-point-relais',
 ]
-const POLICE_LARGE = "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }"
 
 test('le détail des émissions tient à l’écran, même pour les duels aux titres les plus longs', async ({ browser }) => {
   const ordinateur = await nouveauContexte(browser, 'light', 1280, 720, { reducedMotion: 'reduce' })
@@ -336,9 +335,9 @@ test('le détail des émissions tient à l’écran, même pour les duels aux ti
     await test.step(duel, async () => {
       await espace(animateur, new RegExp(`Duel ${i + 2}`))
       await parcourirLeDetail(animateur, deja)
-      const police = await animateur.addStyleTag({ content: POLICE_LARGE })
+      await imposerUnePoliceLarge(animateur)
       await parcourirLeDetail(animateur, deja)
-      await police.evaluate((style) => (style as HTMLStyleElement).remove())
+      await imposerUnePoliceLarge(animateur, false)
       await espace(animateur, /Révéler la réponse/)
     })
   }

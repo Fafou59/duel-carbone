@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
-import { attendreLesAnimations, focus, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outils.ts'
+import type { Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
+import { attendreLesAnimations, focus, imposerUnePoliceLarge, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outils.ts'
 
 /**
  * Le Carnet des Gestes (#carnet, issue 208) : après un Duel révélé, ses deux Gestes y sont découverts. On le
@@ -93,7 +94,7 @@ test.describe('zoom à 200 %, le geste au titre le plus long', () => {
     })
     await page.goto('/#carnet/visioconference')
     // Une police large : le mot dépasse avec celle de Linux, pas avec celle de Windows.
-    await page.addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
+    await imposerUnePoliceLarge(page)
     const fiche = page.getByRole('dialog')
     await expect(fiche.getByRole('heading', { level: 3 })).toHaveText(/visioconférence/i)
     const { dedans, dehors } = await fiche.evaluate((d) => ({ dedans: d.clientWidth, dehors: d.scrollWidth }))

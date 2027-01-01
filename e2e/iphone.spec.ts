@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { attendreLaFermeture } from './outils.ts'
 
 /** Un toucher moins de 0,4 s après le précédent est pris pour un double appui et ignoré (src/ecrans/double-appui.ts). */

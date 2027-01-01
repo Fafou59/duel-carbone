@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { jouerUnDuel } from './outils.ts'
 
 /**
@@ -14,7 +15,7 @@ async function ouvrirEtAttendreLaCopie(page: Page): Promise<void> {
   await expect
     .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state ?? 'absent'), {
       message: 'la copie hors ligne du jeu est prête',
-      timeout: 30_000,
+      timeout: 60_000,
     })
     .toBe('activated')
 }
