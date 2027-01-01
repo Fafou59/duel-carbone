@@ -101,8 +101,8 @@ describe('Page En savoir plus', () => {
 
   it("renvoie vers Impact CO2 et vers ses conditions de réutilisation", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getAllByRole('link', { name: /Impact C O 2/ })[0]).toHaveAttribute('href', 'https://impactco2.fr')
-    expect(screen.getByRole('link', { name: /mentions légales d'Impact C O 2/i })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: /Impact CO2/ })[0]).toHaveAttribute('href', 'https://impactco2.fr')
+    expect(screen.getByRole('link', { name: /mentions légales d'Impact CO2/i })).toHaveAttribute(
       'href',
       'https://impactco2.fr/mentions-legales',
     )
@@ -112,7 +112,7 @@ describe('Page En savoir plus', () => {
   it("mentionne la galerie des exemples d'Impact CO2, en texte seul et sans parler de partenariat", () => {
     const { container } = render(<EcranEnSavoirPlus />)
     // La vue filtrée sur les associations : la vue par défaut de la galerie ne montre pas Duel Carbone.
-    expect(screen.getByRole('link', { name: "galerie des exemples d'Impact C O 2" })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: "galerie des exemples d'Impact CO2" })).toHaveAttribute(
       'href',
       'https://impactco2.fr/doc/exemples?activity=Association&tool=all',
     )
@@ -135,8 +135,8 @@ describe('Page En savoir plus', () => {
 
   it("définit le CO2e, comme la fenêtre de l'accueil", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByRole('heading', { name: "L'unité : le C O 2 équivalent" })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 4, name: "Le C O 2 équivalent, c'est quoi ?" })).toBeInTheDocument()
+    expect(texteVu(screen.getByRole('heading', { name: /^L'unité/ }))).toBe("L'unité : le CO2e")
+    expect(texteVu(screen.getByRole('heading', { level: 4, name: /c'est quoi/ }))).toBe("Le CO2e, c'est quoi ?")
     expect(texteVu(screen.getByText(/1 kg de méthane réchauffe/))).toContain("autant qu'environ 30 kg de CO2 : il compte pour 30 kg CO2e.")
   })
 

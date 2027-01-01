@@ -200,7 +200,7 @@ describe('Page Mentions légales et vie privée', () => {
   it("reprend les conditions de réutilisation des données de l'ADEME, et précise qu'elles valent pour la France", () => {
     render(<EcranMentionsLegales />)
     expect(screen.getByRole('link', { name: "chiffres de l'ADEME" })).toHaveAttribute('href', 'https://impactco2.fr/doc')
-    expect(screen.getByRole('link', { name: /mentions légales d'Impact C O 2/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /mentions légales d'Impact CO2/i })).toHaveAttribute(
       'href',
       'https://impactco2.fr/mentions-legales',
     )

@@ -53,7 +53,7 @@ describe('Page de présentation pour la classe (/classe)', () => {
     render(<EcranClasse />)
     expect(within(screen.getByRole('region', { name: 'De quoi faire parler la classe' })).getAllByRole('listitem')).toHaveLength(4)
     expect(screen.getByText(/Qu'est-ce qui t'a induit en erreur/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Impact C O 2' })).toHaveAttribute('href', 'https://impactco2.fr')
+    expect(screen.getByRole('link', { name: 'Impact CO2' })).toHaveAttribute('href', 'https://impactco2.fr')
     expect(screen.getByRole('link', { name: /dans En savoir plus/ })).toHaveAttribute('href', '/en-savoir-plus')
   })
 

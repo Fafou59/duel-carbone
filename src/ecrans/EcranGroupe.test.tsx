@@ -68,7 +68,7 @@ describe('Page de présentation pour les groupes (/groupe)', () => {
     render(<EcranGroupe />)
     expect(within(screen.getByRole('region', { name: 'De quoi faire parler le groupe' })).getAllByRole('listitem')).toHaveLength(4)
     expect(screen.getByText(/Sur quoi tu t'es appuyé pour répondre/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Impact C O 2' })).toHaveAttribute('href', 'https://impactco2.fr')
+    expect(screen.getByRole('link', { name: 'Impact CO2' })).toHaveAttribute('href', 'https://impactco2.fr')
     expect(screen.getByRole('link', { name: /dans En savoir plus/ })).toHaveAttribute('href', '/en-savoir-plus')
   })
 

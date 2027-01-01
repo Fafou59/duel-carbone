@@ -1,4 +1,4 @@
-import { CO2, CO2e, Sigle } from './SigleCo2.tsx'
+import { CO2, CO2e } from './SigleCo2.tsx'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useGlisserPourFermer } from '../navigateur/glisser.ts'
@@ -45,7 +45,7 @@ export function Co2e() {
     <>
       {/* « CO2e » et sa pastille restent sur la même ligne. */}
       <span className="co2e">
-        <Sigle sigle="CO2e" infobulle="équivalent CO2" />
+        <CO2e />
         <button type="button" className="co2e__pastille" aria-label="Qu'est-ce que le C O 2 équivalent ?" onClick={() => fenetre.current?.showModal()}>
           i
         </button>
