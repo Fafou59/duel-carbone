@@ -31,12 +31,13 @@ describe('Le calendrier des Parties du jour', () => {
     expect(prolongerCalendrier(null, AUJOURDHUI, { ...sources, horizon: 20 })).toEqual(cal)
   })
 
-  it('ne change jamais le jour en cours ni les jours passés, même relancé avec un autre catalogue', () => {
+  it('ne change jamais les jours passés, le jour en cours ni le lendemain, même relancé avec un autre catalogue', () => {
     const demain = decalerJour(AUJOURDHUI, 1)
     const autreCatalogue = { ...sources, coefficients: {}, empreinte: 'autre' }
     const relance = prolongerCalendrier(cal, demain, { ...autreCatalogue, horizon: 20 })
-    expect(relance.jours.slice(0, 2)).toEqual(cal.jours.slice(0, 2))
-    expect(relance.jours.slice(2)).not.toEqual(cal.jours.slice(2, relance.jours.length))
+    // Relancé au deuxième jour du calendrier : le premier est passé, le deuxième en cours, le troisième est le lendemain.
+    expect(relance.jours.slice(0, 3)).toEqual(cal.jours.slice(0, 3))
+    expect(relance.jours[3]).not.toEqual(cal.jours[3])
     expect(relance.empreinte).toBe('autre')
     expect(joursRestants(relance, demain)).toBe(20)
   })

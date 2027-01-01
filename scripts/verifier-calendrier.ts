@@ -5,14 +5,14 @@
  *                          joué, celui d'aujourd'hui ou celui de demain a changé ;
  *   --jours-restants <n>   échoue si le calendrier couvre moins de n jours après aujourd'hui (l'exécution mensuelle).
  *
- * Pourquoi, alors que « npm run calendrier » garde déjà le passé et le jour en cours ? Parce qu'il les garde à la date
+ * Pourquoi, alors que « npm run calendrier » garde déjà les mêmes jours ? Parce qu'il les garde à la date
  * où on le lance, pas à celle où sa PR est fusionnée. Une PR qui attend trois jours contient de nouveaux Duels pour des
  * jours arrivés entre-temps. Demain est compris : une PR vérifiée le soir peut être publiée après minuit.
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { codesDuCalendrier, joursRestants, type Calendrier } from '../src/domaine/calendrier.ts'
+import { codesDuCalendrier, dernierJourFixe, joursRestants, type Calendrier } from '../src/domaine/calendrier.ts'
 import { decalerJour, jourDeParis, joursEntre } from '../src/domaine/jour.ts'
 
 /**
@@ -22,10 +22,10 @@ import { decalerJour, jourDeParis, joursEntre } from '../src/domaine/jour.ts'
  * et qui a disparu en est un.
  */
 export function joursModifies(reference: Calendrier, propose: Calendrier, aujourdhui: string): string[] {
-  const demain = decalerJour(aujourdhui, 1)
+  const dernier = dernierJourFixe(aujourdhui)
   return reference.jours
     .map((_, i) => decalerJour(reference.debut, i))
-    .filter((jour) => joursEntre(jour, demain) >= 0)
+    .filter((jour) => joursEntre(jour, dernier) >= 0)
     .filter((jour) => JSON.stringify(codesDuCalendrier(reference, jour)) !== JSON.stringify(codesDuCalendrier(propose, jour)))
 }
 
