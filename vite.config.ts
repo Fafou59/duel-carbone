@@ -36,7 +36,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Tout le jeu est gardé en copie à la première visite (environ 1 Mo) : le code, les styles, le calendrier
+        // Tout le jeu est gardé en copie à la première visite (environ 1,5 Mo) : le code, les styles, le calendrier
         // des Duels du jour et les icônes. Une Partie se joue ensuite sans réseau.
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         // Sauf l'image des aperçus de lien (50 Ko) : elle ne sert qu'aux réseaux sociaux, jamais pendant le jeu.

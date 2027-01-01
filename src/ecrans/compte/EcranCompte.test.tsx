@@ -108,7 +108,13 @@ describe('« Retrouver ma progression »', () => {
 
     await taper(screen.getByLabelText('Ton adresse mail'), ' Joueur@Exemple.fr')
     expect(serveur.demanderUnCode).toHaveBeenCalledWith('joueur@exemple.fr', 'jeton-turnstile')
-    expect(await screen.findByText(/un code vient d'y partir/)).toHaveTextContent("Si l'adresse joueur@exemple.fr est juste")
+    expect(await screen.findByText(/Un code vient de partir/)).toHaveTextContent(
+      "Un code vient de partir à l'adresse joueur@exemple.fr. Il est valable 10 minutes.",
+    )
+    // La limite du jour est dite à tout le monde, et reliée au champ pour les lecteurs d'écran.
+    expect(screen.getByLabelText('Le code reçu par mail')).toHaveAccessibleDescription(
+      "Rien reçu ? Vérifie l'adresse et regarde dans les indésirables. Attention, tu ne peux recevoir que 5 codes par jour. Passé cette limite, il faudra attendre le lendemain.",
+    )
     const champ = screen.getByLabelText('Le code reçu par mail')
     expect(champ).toHaveFocus()
     expect(champ).toHaveAttribute('autocomplete', 'one-time-code')
@@ -204,7 +210,9 @@ describe('« Retrouver ma progression »', () => {
     await afficher(serveur)
     await taper(screen.getByLabelText('Ton adresse mail'), 'joueur@exemple.fr')
     await taper(await screen.findByLabelText('Le code reçu par mail'), '000000')
-    expect(await screen.findByRole('alert')).toHaveTextContent("Ce code n'est pas le bon, ou il a expiré.")
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Ce code n'est pas le bon, ou il n'est plus valable. Vérifie que c'est bien le dernier reçu, ou demandes-en un nouveau. Après 5 essais, un code ne marche plus.",
+    )
     await cliquer(screen.getByRole('button', { name: "Changer d'adresse ou redemander un code" }))
     expect(screen.getByLabelText('Ton adresse mail')).toHaveFocus()
     expect(screen.getByLabelText('Ton adresse mail')).toHaveValue('joueur@exemple.fr')

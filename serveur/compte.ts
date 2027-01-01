@@ -24,13 +24,14 @@
  *   l'empreinte : si elle fuyait, on n'y trouverait aucun ticket utilisable ;
  * - la demande de Code répond toujours la même chose, que l'adresse ait un Compte ou non (on ne regarde même pas), et
  *   l'e-mail part après la réponse (ctx.waitUntil) : ni la phrase ni le temps de réponse ne trahissent qui joue ;
- * - 5 Codes par jour et par adresse, 250 envois par jour pour tout le jeu, comptés exactement dans la base ; aucune
- *   limite par adresse IP (une salle entière partage la même) ;
+ * - 5 Codes par jour et par boîte mail (les adresses en « + » ensemble), 250 envois par jour pour tout le jeu, comptés
+ *   exactement dans la base ; aucune limite par adresse IP (une salle entière partage la même) ;
  * - Turnstile écarte les robots, sur la seule demande de Code ;
  * - le cookie de Connexion est « __Host- », HttpOnly, Secure, SameSite=Strict ;
  * - aucune adresse e-mail, aucun Code, aucun jeton n'est écrit dans les journaux du Worker.
  */
 import {
+  boiteDe,
   COMPTE,
   estUneAdresse,
   lireCode,
@@ -162,9 +163,9 @@ export function jetonDuCookie(requete: Request): string | null {
 
 // --- Les requêtes SQL ---
 
-// Une ligne par jour et par adresse, plus la ligne « * » de tout le jeu. « … DO UPDATE … WHERE envois < ? » : la
-// ligne n'est augmentée que sous la limite, d'un seul coup, dans la base. Deux demandes à la même seconde ne peuvent
-// donc pas dépasser la limite ensemble. « RETURNING » rend le nouveau total, ou rien si la limite était atteinte.
+// Une ligne par jour et par boîte mail (boiteDe), plus la ligne « * » de tout le jeu. « … DO UPDATE … WHERE envois
+// < ? » : la ligne n'est augmentée que sous la limite, d'un seul coup, dans la base. Deux demandes à la même seconde ne
+// peuvent donc pas dépasser la limite ensemble. « RETURNING » rend le nouveau total, ou rien si la limite était atteinte.
 const RESERVER = `INSERT INTO envois_de_codes (jour, cle, envois) VALUES (?, ?, 1)
   ON CONFLICT (jour, cle) DO UPDATE SET envois = envois + 1 WHERE envois < ? RETURNING envois`
 const RENDRE = 'UPDATE envois_de_codes SET envois = envois - 1 WHERE jour = ? AND cle = ? AND envois > 0'
@@ -205,13 +206,13 @@ const CHANGER_D_ADRESSE = 'UPDATE comptes SET adresse = ? WHERE numero = ? RETUR
 
 /**
  * Supprimer un Compte : tout ce qui le concerne, dans un seul lot (D1 le passe en entier ou pas du tout). Dans
- * l'ordre : les compteurs d'envois de son adresse, ses Codes (y compris celui d'un changement d'adresse en attente), sa
+ * l'ordre : les compteurs d'envois de sa boîte mail, ses Codes (y compris celui d'un changement d'adresse en attente), sa
  * Progression, les Connexions de tous ses appareils, puis le Compte. Le compteur d'une adresse qu'il voulait prendre
  * sans l'avoir confirmée par le Code n'est pas à lui : il reste, et le ménage du matin l'efface (nettoyerLesComptes).
  * Les tables du Rang du jour et du Taux d'erreur ne savent rien du Compte (ADR 0005) : il n'y a rien à y chercher.
  */
 const effacerLeCompte = (base: BaseD1, numero: number, adresse: string) => [
-  base.prepare('DELETE FROM envois_de_codes WHERE cle = ?').bind(adresse),
+  base.prepare('DELETE FROM envois_de_codes WHERE cle = ?').bind(boiteDe(adresse)),
   base.prepare('DELETE FROM codes_de_connexion WHERE adresse = ? OR pour_le_compte = ?').bind(adresse, numero),
   base.prepare('DELETE FROM progressions WHERE compte = ?').bind(numero),
   base.prepare('DELETE FROM connexions WHERE compte = ?').bind(numero),
@@ -385,7 +386,7 @@ type PourLeCompte = { compte: number; adresse: string } | null
 /**
  * POST /api/compte/code : la demande d'un Code de connexion. POST /api/compte/adresse/code : celle d'un Code envoyé à
  * la nouvelle adresse d'un Compte (changer d'adresse). Les mêmes protections pour les deux : Turnstile, 5 Codes par
- * jour et par adresse, 250 envois par jour pour tout le jeu, et toujours la même réponse.
+ * jour et par boîte mail, 250 envois par jour pour tout le jeu, et toujours la même réponse.
  */
 async function demanderUnCode(
   requete: Request,
@@ -416,20 +417,22 @@ async function demanderUnCode(
   }
 
   const jour = jourDeParis(maintenant)
-  // 2. La limite de l'adresse : 5 Codes par jour. Au-delà, la même réponse que d'habitude, mais rien ne part. On ne
-  //    dit pas « limite atteinte » : ce serait dire à un curieux qu'on a déjà demandé des Codes pour cette adresse.
+  // 2. La limite de la boîte mail : 5 Codes par jour, adresses en « + » comprises. Au-delà, la même réponse que
+  //    d'habitude, mais rien ne part. Le jeu rappelle la limite à tout le monde (EcranCompte.tsx) ; ici, on ne dit
+  //    pas « limite atteinte » : ce serait dire à un curieux qu'on a déjà demandé des Codes pour cette adresse.
   //    Pour un changement d'adresse, on ne dit pas non plus ici si la nouvelle adresse a déjà un Compte : seulement
   //    après le Code juste, quand le joueur a prouvé qu'il lit cette boîte (changerDAdresse).
-  const pourLAdresse = await base.prepare(RESERVER).bind(jour, adresse, COMPTE.codesParJourEtParAdresse).all()
-  if (pourLAdresse.results.length === 0) {
+  const boite = boiteDe(adresse)
+  const pourLaBoite = await base.prepare(RESERVER).bind(jour, boite, COMPTE.codesParJourEtParAdresse).all()
+  if (pourLaBoite.results.length === 0) {
     console.log("Compte : limite de Codes du jour atteinte pour une adresse, rien n'est envoyé.")
     return json(200, REPONSE_A_LA_DEMANDE)
   }
   // 3. Le plafond du jeu : 250 envois par jour. Lui se dit : il ne concerne aucune adresse en particulier.
   const pourLeJeu = await base.prepare(RESERVER).bind(jour, TOUT_LE_JEU, COMPTE.envoisParJour).all<{ envois: number }>()
   if (pourLeJeu.results.length === 0) {
-    // Ce Code ne partira pas : on le rend à l'adresse, pour qu'elle garde ses 5 Codes de la journée.
-    await base.prepare(RENDRE).bind(jour, adresse).all()
+    // Ce Code ne partira pas : on le rend à la boîte, pour qu'elle garde ses 5 Codes de la journée.
+    await base.prepare(RENDRE).bind(jour, boite).all()
     return erreur(429, 'plafond')
   }
   const envoisDuJour = pourLeJeu.results[0].envois

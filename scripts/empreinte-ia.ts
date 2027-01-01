@@ -4,7 +4,8 @@
  *
  * Claude Code garde un journal de chaque session (un fichier .jsonl par session) dans ~/.claude/projects/,
  * dans un dossier par répertoire de travail. On lit ceux du projet (le dépôt et ses worktrees). Chaque réponse
- * du modèle y note les jetons lus, mis en mémoire, relus depuis la mémoire et écrits.
+ * du modèle y note les jetons lus, mis en mémoire, relus depuis la mémoire et écrits. Les sous-agents (une IA à qui la
+ * session confie une recherche) ont leur propre journal, dans un sous-dossier de la session : on les lit aussi.
  * Le script ne modifie rien : il affiche les chiffres à reporter dans src/donnees/empreinte-ia.ts.
  */
 import { createReadStream, readdirSync } from 'node:fs'
@@ -17,7 +18,7 @@ import { HYPOTHESES } from '../src/donnees/empreinte-ia.ts'
 const racine = join(homedir(), '.claude', 'projects')
 const dossiers = readdirSync(racine).filter((nom) => /Duel-Carbone/i.test(nom))
 const fichiers = dossiers.flatMap((dossier) =>
-  readdirSync(join(racine, dossier))
+  readdirSync(join(racine, dossier), { recursive: true, encoding: 'utf8' })
     .filter((nom) => nom.endsWith('.jsonl'))
     .map((nom) => join(racine, dossier, nom)),
 )
@@ -50,7 +51,7 @@ for (const fichier of fichiers) {
   }
 }
 
-console.log(`${fichiers.length} journaux de session, ${appels} appels au modèle depuis le ${premier.slice(0, 10)}.`)
+console.log(`${fichiers.length} journaux (sessions et sous-agents), ${appels} appels au modèle depuis le ${premier.slice(0, 10)}.`)
 console.log('Jetons :', jetons)
 for (const [nom, hypothese] of Object.entries(HYPOTHESES)) {
   const { energieKwh, kgCo2e } = empreinteDeLaCreation(jetons, hypothese)

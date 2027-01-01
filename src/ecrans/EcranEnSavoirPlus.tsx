@@ -1,7 +1,7 @@
 import { CONSEILS } from '../donnees/conseils.ts'
 import { CONSEILS_RECENTS } from '../domaine/conseils.ts'
 import { GESTES_CALCULES, gesteCalcule, INSTANTANE } from '../donnees/index.ts'
-import { enMinuscule, formaterDate, formaterEmpreinte } from '../domaine/format.ts'
+import { formaterDate, formaterEmpreinte } from '../domaine/format.ts'
 import { REGLES } from '../domaine/regles.ts'
 import { HEURE_DU_RAPPEL } from '../domaine/rappel.ts'
 import { MEMOIRE_DU_CALENDRIER } from '../domaine/calendrier.ts'
@@ -60,7 +60,8 @@ const PART_DES_TRAINEES = trainees ? Math.round((trainees.valeur / NEW_YORK.empr
 
 // L'empreinte de la création du jeu par IA (domaine/empreinte-ia.ts), arrondie au kilo : c'est une estimation.
 const kgIa = (h: keyof typeof HYPOTHESES) => Math.round(empreinteDeLaCreation(JETONS, HYPOTHESES[h]).kgCo2e)
-const FRIENDS = gesteCalcule('friends')
+// Un Geste de l'ADEME qui émet presque autant, pour la situer (geste-ia.test.ts prévient si l'écart grandit).
+const JEAN = gesteCalcule('jean')
 
 // L'exemple de calcul d'un Conseil : 2 repas au bœuf par semaine devenus végétariens, avec les valeurs de l'Instantané.
 const REPAS_BOEUF = gesteCalcule('repas-boeuf')
@@ -151,13 +152,14 @@ const PARTIES: PartieDeLecture[] = [
           un par jour manqué, et seulement s'il sauve ta série : si tu manques plus de jours que tu n'as de jokers, elle
           repart de zéro et tes jokers restent pour la suivante. Un jour protégé ne casse pas la série, mais ne la fait
           pas avancer : 10 jours joués, un jour protégé puis un jour joué, cela fait 11. Ta série et tes jokers sont
-          gardés dans ton navigateur, sur cet appareil.
+          gardés dans ton navigateur, et dans ton compte si tu en as un.
         </p>
         <p>
           Une fois ton Duel du jour joué, le rang du jour te dit où tu te situes : « Tu as fait mieux ou autant que
           x % des joueurs jusqu'ici ». Il compare ton score à celui des autres joueurs du jour, sans toi, et
           bouge au fil de la journée. Il n'apparaît qu'à partir de {REGLES.rangDuJour.joueursMinimum} joueurs dans la
-          journée, et seule la première partie du jour de chaque appareil compte. Finie après minuit, elle entre
+          journée. Seule ta première partie du jour compte : une par appareil, ou une pour tous tes appareils si tu es
+          connecté à ton compte. Finie après minuit, elle entre
           dans le rang de la veille jusqu'à {REGLES.apresMinuit.heureLimite} h du matin. L'entraînement n'a pas de rang.
         </p>
         <p>
@@ -191,7 +193,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Si tu fermes le jeu, ta Survie t'attend : elle reprend au même duel. Ton record, en duels d'affilée, est
-          gardé dans ton navigateur, sur cet appareil. La Survie ne compte ni pour ta série ni pour le rang du jour, mais
+          gardé au même endroit que ta série. La Survie ne compte ni pour ta série ni pour le rang du jour, mais
           ses réponses s'ajoutent à la part des réponses de chaque paire de gestes, comme celles de l'entraînement.
         </p>
       </>
@@ -213,7 +215,7 @@ const PARTIES: PartieDeLecture[] = [
           duels, pour ne jamais les contredire. Seules les hypothèses sont notre choix (2 repas par semaine, 10 km
           pour aller au travail, 220 jours de travail par an…), et elles sont écrites dans le texte. Par exemple :
         </p>
-        <p className="savoir__formule">
+        <p className="lecture__formule">
           2 repas × 52 semaines × ({formaterEmpreinte(REPAS_BOEUF.empreinte)} pour un repas avec du bœuf −{' '}
           {formaterEmpreinte(REPAS_VEGETARIEN.empreinte)} pour un repas végétarien) ={' '}
           {formaterEmpreinte(ECONOMIE_VEGETARIENNE)} de moins par an
@@ -301,7 +303,7 @@ const PARTIES: PartieDeLecture[] = [
           Le jeu en garde une copie datée, mise à jour à la main : {NOMBRE_DE_GESTES} gestes (dont {NOMBRE_DE_RESERVES}{' '}
           réservés aux duels ★), construits à partir de {NOMBRE_DE_FICHES} fiches de l'ADEME.
         </p>
-        <p className="savoir__citation">Source : ADEME, Impact CO2, données du {DATE_INSTANTANE}.</p>
+        <p className="lecture__citation">Source : ADEME, Impact CO2, données du {DATE_INSTANTANE}.</p>
         <p>
           L'ADEME autorise la réutilisation non commerciale et pédagogique de ses informations, à condition d'en
           respecter le sens et d'en citer l'origine et la date (<a href={MENTIONS_LEGALES_ADEME}>mentions légales
@@ -327,7 +329,7 @@ const PARTIES: PartieDeLecture[] = [
           objet pour un appareil. Pour comparer des choses parlantes, le jeu multiplie cette valeur par une quantité
           réaliste. Par exemple :
         </p>
-        <p className="savoir__formule">
+        <p className="lecture__formule">
           {STEAK.titre} ({STEAK.sousTitre}) = {nombre(STEAK.quantite)} {UNITE_DU_STEAK} ×{' '}
           {formaterEmpreinte(STEAK.equivalent.valeur)} par {UNITE_DU_STEAK} = {formaterEmpreinte(STEAK.empreinte)}
         </p>
@@ -451,10 +453,10 @@ const PARTIES: PartieDeLecture[] = [
           Ce jeu a été codé avec l'aide d'une IA, Claude (d'Anthropic) : un humain pilote et valide, l'IA écrit le code
           et l'explique. Cela consomme de l'électricité, dans les data-centers qui font tourner le modèle.
         </p>
-        <p className="savoir__citation">
+        <p className="lecture__citation">
           Estimation au {formaterDate(DATE_DU_DECOMPTE)} : environ {kgIa('centrale')} kg CO2e, entre{' '}
-          {kgIa('basse')} et {kgIa('haute')} kg selon les hypothèses. Du même ordre que{' '}
-          {enMinuscule(FRIENDS.titre)} ({FRIENDS.sousTitre}) : {formaterEmpreinte(FRIENDS.empreinte)} selon l'ADEME.
+          {kgIa('basse')} et {kgIa('haute')} kg selon les hypothèses. C'est à peu près autant qu'un jean acheté et porté{' '}
+          {JEAN.usage?.dureeAns} ans : {formaterEmpreinte(JEAN.empreinte)} selon l'ADEME.
         </p>
         <p>
           Ce chiffre-là ne vient pas de l'ADEME : aucune source publique ne donne l'énergie consommée par ce modèle.

@@ -356,7 +356,8 @@ function Connexion({
   )
 }
 
-const CODE_REFUSE = "Ce code n'est pas le bon, ou il a expiré. Vérifie-le, ou demande-en un nouveau."
+// La même phrase dans tous les cas (faux, expiré, remplacé par un plus récent, 5 essais faits) : le serveur ne dit pas lequel.
+const CODE_REFUSE = `Ce code n'est pas le bon, ou il n'est plus valable. Vérifie que c'est bien le dernier reçu, ou demandes-en un nouveau. Après ${COMPTE.essaisParCode} essais, un code ne marche plus.`
 
 /** Ce qui change d'un formulaire à Code à l'autre : les textes, et ce qui est compté. */
 const VARIANTES = {
@@ -492,7 +493,7 @@ function FormulaireACode({
       ) : (
         <form className="compte__carte" onSubmit={verifier} noValidate>
           <p role="status">
-            Si l'adresse <b>{adresse}</b> est juste, un code vient d'y partir. Il est valable {COMPTE.minutesDuCode} minutes.
+            Un code vient de partir à l'adresse <b>{adresse}</b>. Il est valable {COMPTE.minutesDuCode} minutes.
           </p>
           <label htmlFor={`${id}-code`}>Le code reçu par mail</label>
           <div className="compte__ligne">
@@ -513,8 +514,9 @@ function FormulaireACode({
             </button>
           </div>
           <p id={`${id}-aide`} className="compte__aide">
-            Rien reçu ? Regarde dans les indésirables. Au plus {COMPTE.codesParJourEtParAdresse} codes par jour pour une
-            même adresse.
+            {/* Dite à tout le monde : la limite atteinte, le serveur répond comme d'habitude (ADR 0009). */}
+            Rien reçu ? Vérifie l'adresse et regarde dans les indésirables. Attention, tu ne peux recevoir que{' '}
+            {COMPTE.codesParJourEtParAdresse} codes par jour. Passé cette limite, il faudra attendre le lendemain.
           </p>
           <button
             type="button"

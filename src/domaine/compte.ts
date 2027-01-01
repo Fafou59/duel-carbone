@@ -8,7 +8,7 @@
  * Pourquoi ces chiffres (cours apprentissage/comptes, leçon 2 « Attaques et parades ») :
  * - 6 chiffres, 10 minutes, 5 essais : les repères du NIST (SP 800-63B). Un tricheur a 5 chances sur un million
  *   par Code ;
- * - 5 Codes par jour et par adresse : sans cette limite, chaque nouveau Code rouvrirait 5 chances. Avec elle, il
+ * - 5 Codes par jour et par boîte mail : sans cette limite, chaque nouveau Code rouvrirait 5 chances. Avec elle, il
  *   lui faudrait un an pour atteindre une chance sur cent, et la victime verrait arriver des Codes non demandés ;
  * - 250 envois par jour pour tout le jeu, aperçus compris : si un robot passait Turnstile, il ne pourrait ni inonder
  *   des boîtes e-mail, ni coûter plus de 2 € HT par mois (Scaleway offre 300 e-mails par mois, puis facture 0,25 € HT
@@ -22,7 +22,7 @@ export const COMPTE = {
   minutesDuCode: 10,
   /** Les essais permis pour un Code ; au-delà, il faut en demander un autre. */
   essaisParCode: 5,
-  /** Les Codes envoyés au plus à une même adresse, par jour (heure de Paris). */
+  /** Les Codes envoyés au plus à une même boîte mail (boiteDe), par jour (heure de Paris). */
   codesParJourEtParAdresse: 5,
   /** Les e-mails de Code envoyés au plus par jour, pour tout le jeu (heure de Paris). */
   envoisParJour: 250,
@@ -54,6 +54,13 @@ const LONGUEUR_MAX = 254
  * « fabien.lesage@exemple.fr  » désignent le même Compte, et comptent ensemble dans la limite de 5 Codes par jour.
  */
 export const normaliserAdresse = (brute: string): string => brute.replace(/\s+/g, '').toLowerCase()
+
+/**
+ * La boîte mail derrière une adresse (déjà normalisée) : l'adresse sans ce qui suit un « + ». Chez Gmail, Proton ou
+ * Outlook, « lea+jeux@exemple.fr » arrive dans la boîte de « lea@exemple.fr ». La limite de 5 Codes par jour se compte
+ * par boîte (décidé avec Fabien, ADR 0009) ; le Compte, lui, garde l'adresse exacte, et le Code part à celle-ci.
+ */
+export const boiteDe = (adresse: string): string => adresse.replace(/^([^+@]+)\+[^@]*@/, '$1@')
 
 /**
  * Vrai si l'adresse (déjà normalisée) a la forme d'une adresse e-mail : quelque chose, une arobase, un nom de
