@@ -1,3 +1,4 @@
+import { direCo2 } from './dire-co2.tsx'
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { ADRESSES } from '../navigateur/adresse.ts'
 import { laPageEtaitDejaLa } from '../navigateur/lecture-en-cours.ts'
@@ -86,7 +87,7 @@ export function PageDeLecture({ titre, chapo, parties, children, action = RETOUR
       <h2 id="lecture-titre" ref={titreDeLaPage} tabIndex={-1}>
         {titre}
       </h2>
-      <p className="lecture__chapo">{chapo}</p>
+      <p className="lecture__chapo">{typeof chapo === 'string' ? direCo2(chapo) : chapo}</p>
 
       <nav ref={sommaire} className="lecture__sommaire" aria-labelledby="lecture-sommaire">
         <p id="lecture-sommaire" ref={titreDuSommaire} className="lecture__sommaire-titre" tabIndex={-1}>
@@ -96,7 +97,7 @@ export function PageDeLecture({ titre, chapo, parties, children, action = RETOUR
           {parties.map(({ id, titre }) => (
             <li key={id}>
               <a href={`#lecture-${id}`} onClick={versPartie(id)}>
-                {titre}
+                {direCo2(titre)}
               </a>
             </li>
           ))}
@@ -106,7 +107,7 @@ export function PageDeLecture({ titre, chapo, parties, children, action = RETOUR
       {parties.map(({ id, titre, contenu }) => (
         <section key={id} className="lecture__partie" aria-labelledby={`lecture-${id}`}>
           <h3 id={`lecture-${id}`} tabIndex={-1}>
-            {titre}
+            {direCo2(titre)}
           </h3>
           {contenu}
         </section>

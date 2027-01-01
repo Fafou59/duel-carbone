@@ -33,6 +33,10 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Comment ça marche ?' }).first().click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await verifierAccessibilite(page, 'tutoriel')
+      // Le mauvais choix, à coup sûr : le TGV émet moins que le jean.
+      await page.getByRole('dialog').getByRole('button', { name: /Paris–Marseille/ }).click()
+      await expect(page.getByText('✗ Ton choix')).toBeVisible()
+      await verifierAccessibilite(page, 'tutoriel (réponse)')
       await page.keyboard.press('Escape')
 
       await page.goto('/en-savoir-plus')

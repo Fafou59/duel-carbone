@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { REPERES_CLIMAT } from '../donnees/index.ts'
 import { formaterEmpreinte } from '../domaine/format.ts'
 import { Accueil, type PropsAccueil } from './Accueil.tsx'
+import { texteVu } from '../test/texte.ts'
 
 const actions = () => ({
   onJouerDuJour: vi.fn(),
@@ -53,9 +54,9 @@ describe('Accueil : le nouveau joueur (la vitrine)', () => {
 
   it('explique le CO2e dans une fenêtre, ouverte par la pastille « i »', () => {
     afficher()
-    fireEvent.click(screen.getByRole('button', { name: "Qu'est-ce que le CO2e ?" }))
-    const fenetre = screen.getByRole('dialog', { name: 'Définition du CO2e' })
-    expect(within(fenetre).getByRole('heading', { name: "Le CO2e, c'est quoi ?" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: "Qu'est-ce que le C O 2 équivalent ?" }))
+    const fenetre = screen.getByRole('dialog', { name: 'Définition du C O 2 équivalent' })
+    expect(texteVu(within(fenetre).getByRole('heading', { name: /c'est quoi/ }))).toBe("Le CO2e, c'est quoi ?")
     expect(within(fenetre).getByRole('heading', { name: 'Par exemple' })).toBeInTheDocument()
   })
 })

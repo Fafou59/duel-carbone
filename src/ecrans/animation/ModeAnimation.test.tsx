@@ -630,7 +630,11 @@ describe("l'écran projeté de la Séance", () => {
     ])
     expect(screen.queryByText(/de la salle/)).not.toBeInTheDocument()
 
+    // La zone annoncée aux lecteurs d'écran est déjà là, vide : sinon, ils ne diraient pas la révélation (#236).
+    const zone = document.querySelector('.an-plateau > [role="status"]')!
+    expect(zone).toBeEmptyDOMElement()
     montrer(avancer(etat))
+    expect(document.querySelector('.an-plateau > [role="status"]')).toBe(zone)
     expect(screen.getAllByText(/de la salle/)).toHaveLength(2)
     expect(screen.getByRole('button', { name: /Voir le classement/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Voir le détail des émissions' }))
@@ -810,13 +814,17 @@ describe("l'écran projeté de la Séance", () => {
     it("fait défiler le rapport jusqu'à sa valeur, que les lecteurs d'écran lisent tout de suite", async () => {
       await voirArriver(jusqua('revelation', 0))
       const rapport = () => document.querySelector('.an-rapport')
+      const zone = document.querySelector('.an-plateau > [role="status"]')
       const final = document.querySelector('.an-rapport .visuellement-cache')?.textContent
       expect(final).toMatch(/^×/)
       passer(50)
+      // La phrase annoncée, elle, attend la fin de l'animation : elle ne devance pas l'écran.
+      expect(zone).toBeEmptyDOMElement()
       expect(rapport()?.querySelector('b')).toHaveTextContent('×1')
       expect(rapport()?.querySelector('b')).toHaveAttribute('aria-hidden', 'true')
       passer(REVELATION_MS)
       expect(enCours()).toBe(false)
+      expect(zone).toHaveTextContent(new RegExp(`^${plusEmetteur(DUELS[0]).titre} émet .* fois plus .* 33 % de bonnes réponses dans la salle\\.$`))
       expect(rapport()?.querySelector('b')?.textContent).toBe(final)
       expect(rapport()?.querySelector('.visuellement-cache')).toBeNull()
     })

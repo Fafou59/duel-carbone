@@ -241,6 +241,9 @@ describe("l'attente", () => {
   })
 })
 
+/** Le bandeau du bas de l'écran (son texte est aussi dans la zone annoncée aux lecteurs d'écran). */
+const bandeau = () => within(document.querySelector<HTMLElement>('.telephone__bandeau')!)
+
 describe('un Duel', () => {
   const enDuel = () => avancer(enAttente())
 
@@ -252,18 +255,35 @@ describe('un Duel', () => {
 
     fireEvent.click(carte(new RegExp(DUELS[0].a.titre)))
     expect(srv.envoyes).toEqual([{ type: 'repondre', duel: 0, idChoisi: DUELS[0].a.id }])
-    expect(screen.getByText('Envoi de ta réponse…')).toBeInTheDocument()
+    expect(bandeau().getByText('Envoi de ta réponse…')).toBeInTheDocument()
 
     // Le serveur confirme : Camille et Léo ont répondu.
     srv.pousser(vueDe(repondre(repondre(enDuel(), 1, 0, DUELS[0].a.id), 2, 0, faux(0))))
     const choisie = carte(new RegExp(DUELS[0].a.titre))
     expect(within(choisie).getByText('Ton choix')).toBeInTheDocument()
-    expect(choisie).toBeDisabled()
+    expect(choisie).toHaveAttribute('aria-disabled', 'true')
     expect(carte(new RegExp(DUELS[0].b.titre))).toHaveClass('carte--ecartee')
-    expect(screen.getByText(/Réponse envoyée/).textContent).toBe('✓ Réponse envoyée · 2/3 ont répondu')
-    expect(screen.getByText(/Regarde l'écran : la réponse va être révélée/)).toBeInTheDocument()
+    expect(bandeau().getByText(/Réponse envoyée/).textContent).toBe('✓ Réponse envoyée · 2/3 ont répondu')
+    expect(bandeau().getByText(/Regarde l'écran : la réponse va être révélée/)).toBeInTheDocument()
     // Pas de « Duel suivant » : c'est l'Animateur qui fait avancer.
     expect(screen.queryByRole('button', { name: /Duel suivant/ })).not.toBeInTheDocument()
+  })
+
+  it("annonce une seule fois que la réponse est partie : le nombre de réponses de la salle n'est pas relu (#236)", async () => {
+    const srv = await dejaDansLaSeance()
+    srv.pousser(vueDe(enDuel()))
+    // La zone est là avant l'annonce, sinon un lecteur d'écran ne la dirait pas.
+    const zone = document.querySelector('p[role="status"]')!
+    expect(zone).toBeEmptyDOMElement()
+
+    const moi = repondre(enDuel(), 1, 0, DUELS[0].a.id)
+    srv.pousser(vueDe(moi))
+    const annonce = 'Réponse envoyée. La réponse va bientôt être révélée.'
+    expect(zone).toHaveTextContent(annonce)
+    srv.pousser(vueDe(repondre(moi, 2, 0, faux(0))))
+    expect(bandeau().getByText(/2\/3|ont répondu/)).toBeInTheDocument()
+    expect(document.querySelector('p[role="status"]')).toBe(zone)
+    expect(zone).toHaveTextContent(annonce)
   })
 
   it('se joue au clavier : 2 choisit la seconde carte', async () => {
@@ -279,7 +299,7 @@ describe('un Duel', () => {
     srv.etat('reconnexion')
     expect(screen.getByText('Connexion perdue : on te reconnecte…')).toBeInTheDocument()
     fireEvent.click(carte(new RegExp(DUELS[0].a.titre)))
-    expect(screen.getByText(/ta réponse n'est pas partie/)).toBeInTheDocument()
+    expect(bandeau().getByText(/ta réponse n'est pas partie/)).toBeInTheDocument()
     expect(srv.envoyes).toEqual([])
 
     // La connexion revient ; Camille répond, mais la confirmation se perd dans une nouvelle coupure.
@@ -425,7 +445,7 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(bienRepondu()))
     srv.pousser(vueDe(avancer(bienRepondu())))
-    expect(screen.getByText('Et la réponse est…')).toBeInTheDocument()
+    expect(bandeau().getByText('Et la réponse est…')).toBeInTheDocument()
     expect(screen.getByText('Score : 0')).toBeInTheDocument()
     expect(screen.queryByText(/Bonne réponse/)).not.toBeInTheDocument()
     expect(document.querySelector('.carte--plus-emetteur')).toBeNull()
@@ -441,7 +461,7 @@ describe("sans devancer l'écran commun (issue 179)", () => {
     const srv = await dejaDansLaSeance()
     srv.pousser(vueDe(enDuel()))
     srv.pousser(vueDe(avancer(enDuel())))
-    expect(carte(new RegExp(DUELS[0].a.titre))).toBeDisabled()
+    expect(carte(new RegExp(DUELS[0].a.titre))).toHaveAttribute('aria-disabled', 'true')
     fireEvent.keyDown(window, { key: '1' })
     expect(srv.envoyes).toEqual([])
     passer(SUSPENSE_REVELATION_MS)

@@ -9,6 +9,8 @@
  * un appui pendant ce temps l'amène à sa fin, sans changer d'étape. Toutes les commandes marchent au clavier : Espace
  * pour le bouton principal, Tab pour le reste.
  */
+import { CO2e } from '../../composants/SigleCo2.tsx'
+import { direCo2 } from '../../composants/dire-co2.tsx'
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Conseil } from '../../composants/Conseil.tsx'
 import { Icone } from '../../composants/Icone.tsx'
@@ -471,7 +473,7 @@ function LigneGeste({ geste, revele, children }: { geste: GesteCalcule; revele: 
         <span className="an-geste__sous-titre">{geste.sousTitre}</span>
         {children}
       </span>
-      {revele && <span className="an-geste__empreinte">{formaterEmpreinte(geste.empreinte)}</span>}
+      {revele && <span className="an-geste__empreinte">{direCo2(formaterEmpreinte(geste.empreinte))}</span>}
     </div>
   )
 }
@@ -750,7 +752,7 @@ function Plateau({
       <>
         {thematique && !revele && (
           <p ref={bandeau} className={`an-annonce${anime ? ' an-annonce--attend' : ''}`}>
-            <strong>★ {thematique.titre}</strong> {thematique.accroche}
+            <strong>★ {thematique.titre}</strong> {direCo2(thematique.accroche)}
           </p>
         )}
         {!petit && titre}
@@ -771,7 +773,7 @@ function Plateau({
         {revele && thematique && (
           <div className="an-explication-duel">
             <p className="an-explication-duel__titre">★ {thematique.titre}</p>
-            <p>{thematique.texte}</p>
+            <p>{direCo2(thematique.texte)}</p>
           </div>
         )}
         {thematique && !revele && <CarteThematique key={n} duel={duel} ouverte={anime} bandeau={bandeau} onRanger={finirLAnimation} />}
@@ -796,7 +798,9 @@ function Plateau({
           >
             <div className="an-fenetre__tete">
               <h2 id="an-detail-titre">Le détail des émissions</h2>
-              <span className="an-fenetre__unite">en CO2e</span>
+              <span className="an-fenetre__unite">
+                en <CO2e />
+              </span>
               <button type="button" className="an-bouton-secondaire" onClick={() => fenetre.current?.close()}>
                 Fermer
               </button>
@@ -808,9 +812,22 @@ function Plateau({
     }
   }
 
+  // La révélation, pour un lecteur d'écran (#236) : la même phrase que dans l'explication d'un Duel, et la part de bonnes
+  // réponses. Dite une fois l'animation finie, pour ne pas devancer l'écran.
+  const part = partDeBonnes(vue.salle[n])
+  const annonce =
+    revele && !anime
+      ? `${plusEmetteur(duel).titre} émet ${formaterMultiple(rapport(duel))} fois plus ${queDevant(moinsEmetteur(duel).titre)}.` +
+        (part === null ? '' : ` ${pourcent(part)} de bonnes réponses dans la salle.`)
+      : ''
+
   return (
     <div className="an-scene" style={{ '--allumage': `${allumageMs}ms` } as CSSProperties}>
       <main className="an-plateau">
+        {/* Toujours là, vide avant la révélation : un lecteur d'écran n'annonce que ce qui change dedans. */}
+        <p className="visuellement-cache" role="status">
+          {annonce}
+        </p>
         {haut}
         {plateau}
         <div className="an-pied">

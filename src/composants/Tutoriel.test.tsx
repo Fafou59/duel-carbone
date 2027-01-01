@@ -29,9 +29,9 @@ describe('« Comment ça marche ? » : le diaporama en 5 étapes', () => {
 
   it("dit à un lecteur d'écran à quelle étape on en est (les points ne sont qu'un dessin)", () => {
     const { fenetre } = ouvrir()
-    expect(within(fenetre).getByText('Étape 1 sur 5')).toBeInTheDocument()
+    expect(within(fenetre).getByText("Étape 1 sur 5 : Deux gestes s'affrontent")).toHaveAttribute('aria-live', 'polite')
     fireEvent.click(within(fenetre).getByRole('button', { name: 'Suivant →' }))
-    expect(within(fenetre).getByText('Étape 2 sur 5')).toBeInTheDocument()
+    expect(within(fenetre).getByText('Étape 2 sur 5 : La réponse tombe')).toBeInTheDocument()
   })
 
   it('passe directement à la réponse si le joueur touche une carte dès la première étape', () => {

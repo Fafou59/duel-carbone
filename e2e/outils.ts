@@ -61,12 +61,23 @@ export async function attendreLesAnimations(page: Page): Promise<void> {
 /**
  * Analyse automatique de l'accessibilité de l'écran affiché (axe-core) : contrastes, noms des boutons,
  * structure des tableaux, rôles ARIA… selon les règles WCAG 2.2 niveaux A et AA.
+ *
+ * axe-core ne regarde pas le contraste d'un bouton désactivé (aria-disabled). Or les cartes révélées le sont toutes, et c'est là que
+ * s'affichent le résultat et « ✗ Ton choix » : on les réactive le temps de l'analyse (#236).
  */
 export async function verifierAccessibilite(page: Page, ecran: string): Promise<void> {
   await attendreLesAnimations(page)
+  const cartes = await page.evaluateHandle(() => {
+    const revelees = [...document.querySelectorAll(".carte[aria-disabled='true']")]
+    for (const carte of revelees) carte.removeAttribute('aria-disabled')
+    return revelees
+  })
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
     .analyze()
+  await cartes.evaluate((revelees) => {
+    for (const carte of revelees) carte.setAttribute('aria-disabled', 'true')
+  })
   const resume = violations.map((v) => `${v.id} (${v.impact}) : ${v.help}\n    ${v.nodes.map((n) => n.target.join(' ')).join('\n    ')}`)
   expect(resume, `Défauts d'accessibilité sur l'écran « ${ecran} »`).toEqual([])
 }

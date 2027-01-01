@@ -1,3 +1,4 @@
+import { CO2, CO2e } from './SigleCo2.tsx'
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useGlisserPourFermer } from '../navigateur/glisser.ts'
@@ -11,15 +12,15 @@ export function DefinitionCo2e({ niveau: Titre = 'h3' }: { niveau?: 'h3' | 'h4' 
   return (
     <div className="definition-co2e">
       <section>
-        <Titre>Le CO2e, c'est quoi ?</Titre>
+        <Titre>Le <CO2e />, c'est quoi ?</Titre>
         <p>
-          L'« équivalent CO2 » : l'unité qui additionne tous les gaz à effet de serre (CO2, méthane, protoxyde d'azote…)
+          L'« équivalent <CO2 /> » : l'unité qui additionne tous les gaz à effet de serre (<CO2 />, méthane, protoxyde d'azote…)
           selon leur effet sur le climat.
         </p>
       </section>
       <section>
         <Titre>Par exemple</Titre>
-        <p>Sur 100 ans, 1 kg de méthane réchauffe autant qu'environ 30 kg de CO2 : il compte pour 30 kg CO2e.</p>
+        <p>Sur 100 ans, 1 kg de méthane réchauffe autant qu'environ 30 kg de <CO2 /> : il compte pour 30 kg <CO2e />.</p>
       </section>
       {/* Une autre idée que l'exemple : ce que couvrent les chiffres du jeu. */}
       <section>
@@ -44,13 +45,13 @@ export function Co2e() {
     <>
       {/* « CO2e » et sa pastille restent sur la même ligne. */}
       <span className="co2e">
-        <abbr title="équivalent CO2">CO2e</abbr>
-        <button type="button" className="co2e__pastille" aria-label="Qu'est-ce que le CO2e ?" onClick={() => fenetre.current?.showModal()}>
+        <CO2e />
+        <button type="button" className="co2e__pastille" aria-label="Qu'est-ce que le C O 2 équivalent ?" onClick={() => fenetre.current?.showModal()}>
           i
         </button>
       </span>
       {createPortal(
-        <dialog ref={fenetre} className="fenetre co2e__fenetre" aria-label="Définition du CO2e">
+        <dialog ref={fenetre} className="fenetre co2e__fenetre" aria-label="Définition du C O 2 équivalent">
           <DefinitionCo2e />
           <button type="button" className="bouton" onClick={() => fenetre.current?.close()}>
             Compris

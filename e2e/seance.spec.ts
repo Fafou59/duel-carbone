@@ -114,7 +114,7 @@ async function parcourirLeCarrousel(page: Page, deja: Ecrans) {
 async function repondre(page: Page, numero: number, touche: '1' | '2') {
   await expect(page.getByText(`Duel ${numero}/10`, { exact: true })).toBeVisible()
   await page.keyboard.press(touche)
-  await expect(page.getByText(/Réponse envoyée/)).toBeVisible()
+  await expect(page.locator('.telephone__bandeau').getByText(/Réponse envoyée/)).toBeVisible()
 }
 
 async function nouveauContexte(
@@ -206,7 +206,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(boutonPrincipal(animateur)).toHaveText(n < 10 ? /^Voir le classement\b(?! final)/ : /Voir le classement final/, {
         timeout: 15_000,
       })
-      if (n === 1) await expect(camille.getByText('Et la réponse est…')).toBeVisible()
+      if (n === 1) await expect(camille.locator('.telephone__suspense')).toHaveText('Et la réponse est…')
       for (const telephone of [camille, leo]) {
         await expect(telephone.getByRole('region', { name: 'Explication' })).toBeVisible()
         await expect(telephone.getByText(/de la salle comme toi/)).toBeVisible()

@@ -1,3 +1,4 @@
+import { CO2e } from './SigleCo2.tsx'
 import { Icone } from './Icone.tsx'
 import type { Duel } from '../domaine/duel.ts'
 import { tableauComparatif } from '../domaine/explication.ts'
@@ -33,7 +34,7 @@ export function TableauRepartition({ duel }: Props) {
     <div className="repartition">
       <table className="repartition__tableau">
         <caption>
-          D'où viennent ces émissions ? <span className="repartition__unite">(en CO2e)</span>
+          D'où viennent ces émissions ? <span className="repartition__unite">(en <CO2e />)</span>
         </caption>
         <thead>
           <tr>

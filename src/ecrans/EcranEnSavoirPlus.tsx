@@ -1,3 +1,5 @@
+import { CO2, CO2e } from '../composants/SigleCo2.tsx'
+import { direCo2 } from '../composants/dire-co2.tsx'
 import { CONSEILS } from '../donnees/conseils.ts'
 import { CONSEILS_RECENTS } from '../domaine/conseils.ts'
 import { GESTES_CALCULES, gesteCalcule, INSTANTANE } from '../donnees/index.ts'
@@ -216,14 +218,14 @@ const PARTIES: PartieDeLecture[] = [
           pour aller au travail, 220 jours de travail par an…), et elles sont écrites dans le texte. Par exemple :
         </p>
         <p className="lecture__formule">
-          2 repas × 52 semaines × ({formaterEmpreinte(REPAS_BOEUF.empreinte)} pour un repas avec du bœuf −{' '}
-          {formaterEmpreinte(REPAS_VEGETARIEN.empreinte)} pour un repas végétarien) ={' '}
-          {formaterEmpreinte(ECONOMIE_VEGETARIENNE)} de moins par an
+          2 repas × 52 semaines × ({direCo2(formaterEmpreinte(REPAS_BOEUF.empreinte))} pour un repas avec du bœuf −{' '}
+          {direCo2(formaterEmpreinte(REPAS_VEGETARIEN.empreinte))} pour un repas végétarien) ={' '}
+          {direCo2(formaterEmpreinte(ECONOMIE_VEGETARIENNE))} de moins par an
         </p>
         <p>
-          Le conseil l'arrondit (« environ {formaterEmpreinte(Math.round(ECONOMIE_VEGETARIENNE / 10) * 10)} ») et
+          Le conseil l'arrondit (« environ {direCo2(formaterEmpreinte(Math.round(ECONOMIE_VEGETARIENNE / 10) * 10))} ») et
           renvoie vers une page de l'ADEME pour aller plus loin : une action de Nos Gestes Climat, ou les questions
-          fréquentes d'Impact CO2. Les liens vers les actions de Nos Gestes Climat sont faits avec l'accord de l'ADEME.
+          fréquentes d'Impact <CO2 />. Les liens vers les actions de Nos Gestes Climat sont faits avec l'accord de l'ADEME.
         </p>
       </>
     ),
@@ -240,7 +242,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Touche un geste découvert pour revoir sa fiche, avec son empreinte, d'où viennent ses émissions et sa page sur
-          Impact CO2. Les autres restent en ombre. Certains ne sortent que dans les duels ★, il faudra de la patience
+          Impact <CO2 />. Les autres restent en ombre. Certains ne sortent que dans les duels ★, il faudra de la patience
           pour tout voir.
         </p>
         <p>
@@ -296,23 +298,23 @@ const PARTIES: PartieDeLecture[] = [
           (<a href={ADEME}>les missions de l'ADEME</a>).
         </p>
         <p>
-          Parmi ses outils, <a href={IMPACT_CO2}>Impact CO2</a> mesure l'empreinte des objets et des gestes du
+          Parmi ses outils, <a href={IMPACT_CO2}>Impact <CO2 /></a> mesure l'empreinte des objets et des gestes du
           quotidien tout au long de leur cycle de vie.
         </p>
         <p>
           Le jeu en garde une copie datée, mise à jour à la main : {NOMBRE_DE_GESTES} gestes (dont {NOMBRE_DE_RESERVES}{' '}
           réservés aux duels ★), construits à partir de {NOMBRE_DE_FICHES} fiches de l'ADEME.
         </p>
-        <p className="lecture__citation">Source : ADEME, Impact CO2, données du {DATE_INSTANTANE}.</p>
+        <p className="lecture__citation">Source : ADEME, Impact <CO2 />, données du {DATE_INSTANTANE}.</p>
         <p>
           L'ADEME autorise la réutilisation non commerciale et pédagogique de ses informations, à condition d'en
           respecter le sens et d'en citer l'origine et la date (<a href={MENTIONS_LEGALES_ADEME}>mentions légales
-          d'Impact CO2</a>). Les données restent la propriété de l'ADEME. Duel Carbone est un projet indépendant : il
+          d'Impact <CO2 /></a>). Les données restent la propriété de l'ADEME. Duel Carbone est un projet indépendant : il
           n'est pas édité par l'ADEME.
         </p>
         {/* En texte seul : les logos de l'ADEME et d'Impact CO2 ne se reproduisent pas sans son accord écrit. */}
         <p>
-          Duel Carbone figure dans la <a href={GALERIE_IMPACT_CO2}>galerie des exemples d'Impact CO2</a> (ADEME),
+          Duel Carbone figure dans la <a href={GALERIE_IMPACT_CO2}>galerie des exemples d'Impact <CO2 /></a> (ADEME),
           catégorie Associations, parmi les sites qui utilisent ses données. Ce n'est pas un partenariat avec l'ADEME.
         </p>
       </>
@@ -331,7 +333,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p className="lecture__formule">
           {STEAK.titre} ({STEAK.sousTitre}) = {nombre(STEAK.quantite)} {UNITE_DU_STEAK} ×{' '}
-          {formaterEmpreinte(STEAK.equivalent.valeur)} par {UNITE_DU_STEAK} = {formaterEmpreinte(STEAK.empreinte)}
+          {direCo2(formaterEmpreinte(STEAK.equivalent.valeur))} par {UNITE_DU_STEAK} = {direCo2(formaterEmpreinte(STEAK.empreinte))}
         </p>
         <p>
           La valeur par unité est toujours celle de l'ADEME, sans retouche : seule la quantité est notre choix, et
@@ -361,7 +363,7 @@ const PARTIES: PartieDeLecture[] = [
     contenu: (
       <>
         <p>
-          Impact CO2 permet d'ajuster certains calculs, comme le nombre de passagers d'une voiture ou l'effet des
+          Impact <CO2 /> permet d'ajuster certains calculs, comme le nombre de passagers d'une voiture ou l'effet des
           traînées de condensation des avions. Le jeu garde toujours les réglages par défaut de l'ADEME : l'avion
           compte donc l'effet de ses traînées
           {PART_DES_TRAINEES !== null && ` (${PART_DES_TRAINEES} % de l'empreinte d'un Paris–New York)`}. Un trajet
@@ -369,7 +371,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Une seule exception, pour comparer un film en streaming et un film téléchargé : le streaming est compté sans
-          la construction de l'écran, comme le permet le calculateur d'Impact CO2, car l'ADEME ne la compte pas non
+          la construction de l'écran, comme le permet le calculateur d'Impact <CO2 />, car l'ADEME ne la compte pas non
           plus pour le téléchargement.
         </p>
         <p>
@@ -454,9 +456,9 @@ const PARTIES: PartieDeLecture[] = [
           et l'explique. Cela consomme de l'électricité, dans les data-centers qui font tourner le modèle.
         </p>
         <p className="lecture__citation">
-          Estimation au {formaterDate(DATE_DU_DECOMPTE)} : environ {kgIa('centrale')} kg CO2e, entre{' '}
+          Estimation au {formaterDate(DATE_DU_DECOMPTE)} : environ {kgIa('centrale')} kg <CO2e />, entre{' '}
           {kgIa('basse')} et {kgIa('haute')} kg selon les hypothèses. C'est à peu près autant qu'un jean acheté et porté{' '}
-          {JEAN.usage?.dureeAns} ans : {formaterEmpreinte(JEAN.empreinte)} selon l'ADEME.
+          {JEAN.usage?.dureeAns} ans : {direCo2(formaterEmpreinte(JEAN.empreinte))} selon l'ADEME.
         </p>
         <p>
           Ce chiffre-là ne vient pas de l'ADEME : aucune source publique ne donne l'énergie consommée par ce modèle.

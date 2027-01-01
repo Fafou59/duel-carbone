@@ -315,6 +315,15 @@ html:has(.duel__suite) {
   white-space: nowrap;
 }
 
+/* Ce que la voix dit en plus d'un sigle (SigleCo2.tsx) : sans largeur, et absent d'une copie. Pas « visuellement-cache »,
+   qui sort le texte de sa ligne : NVDA le lirait à part. */
+.a-la-voix {
+  font-size: 0;
+  /* Sans quoi un de ces espaces laisserait « CO2e » se couper en fin de ligne. */
+  white-space: nowrap;
+  user-select: none;
+}
+
 .bouton:focus-visible {
   outline: 3px solid var(--marque);
   outline-offset: 3px;

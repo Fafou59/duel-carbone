@@ -12,6 +12,7 @@ import { useProtectionDoubleAppui } from './double-appui.ts'
 import { EcranDuel } from './EcranDuel.tsx'
 import { useEntreePourContinuer } from './entree-pour-continuer.ts'
 import { EcranFin, type PropsFin } from './EcranFin.tsx'
+import { useRepartirDuHaut } from './repartir-du-haut.ts'
 import './EcranPartie.css'
 
 type Props = {
@@ -111,19 +112,11 @@ export function EcranPartie({
     onEcranDeFin?.()
   }, [etat.phase, onEcranDeFin])
 
-  // À chaque nouveau Duel (et à la fin), on remonte en haut de page et on place le focus
+  // Au lancement, à chaque nouveau Duel et à la fin, on remonte en haut de page et on place le focus
   // sur la position (« Duel 3/10 »), pour que clavier et lecteur d'écran repartent du bon endroit.
   const position = useRef<HTMLElement>(null)
   const etape = etat.phase === 'fin' ? 'fin' : etat.index
-  const premierAffichage = useRef(true)
-  useEffect(() => {
-    if (premierAffichage.current) {
-      premierAffichage.current = false
-      return
-    }
-    window.scrollTo({ top: 0 })
-    position.current?.focus()
-  }, [etape])
+  useRepartirDuHaut(etape, position)
 
   // Raccourci clavier : une fois le choix fait, Entrée passe au Duel suivant (ou au score).
   useEntreePourContinuer(etat.phase === 'revelation', () => envoyer({ type: 'suivant' }))

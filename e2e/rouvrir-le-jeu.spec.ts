@@ -36,7 +36,7 @@ test.describe('Rouvrir le jeu', () => {
     await jouerDuels(page, 5, 10)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { level: 2, name: 'Duel du jour n° 7' })).toBeVisible()
-    await expect(page.getByText("Série : 1 jour d'affilée")).toBeVisible()
+    await expect(page.locator('.fin__complement').getByText("Série : 1 jour d'affilée")).toBeVisible()
     await expect(page.getByText('Prochain Duel du jour dans')).toHaveCount(0)
 
     // De retour à l'accueil : le nouveau Duel du jour, et la Série de la veille.

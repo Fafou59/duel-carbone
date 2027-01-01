@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnnonceDeFin } from '../composants/AnnonceDeFin.tsx'
 import { CompteARebours } from '../composants/CompteARebours.tsx'
 import { Conseil } from '../composants/Conseil.tsx'
 import { lancerEclat } from '../composants/eclat.ts'
@@ -98,6 +99,9 @@ const PARTAGE_IMAGE_DU_NAVIGATEUR: PartageImage = {
   fabriquer: fabriquerImageDePartage,
   partager: (image, nom) => partagerImage(image, nom),
 }
+
+/** Les emojis du message ne se lisent pas bien à voix haute (« trophée »). */
+const sansEmoji = (texte: string) => texte.replace(/\p{Extended_Pictographic}/gu, '').trim()
 
 const jours = (n: number) => `${n} jour${n > 1 ? 's' : ''}`
 
@@ -204,8 +208,17 @@ export function EcranFin({
   // Le Duel du jour reste à jouer (ou à finir) : il passe devant « Rejouer ».
   const inviterAuDuJour = !partieDuJour && duJour && duJour.situation !== 'joue' ? duJour : null
 
+  const serie = partieDuJour && partieDuJour.serie > 0 ? ` Série : ${jours(partieDuJour.serie)} d'affilée.` : ''
+  let record = ''
+  if (!partieDuJour && ancienRecord !== null) {
+    record = score > ancienRecord ? ` Nouveau record ! L'ancien : ${ancienRecord} sur ${total}.` : ` Ton record : ${ancienRecord} sur ${total}.`
+  }
+
   return (
     <section className={anime ? 'fin fin--anime' : 'fin'} aria-labelledby="fin-titre">
+      <AnnonceDeFin
+        texte={`${score} sur ${total}. ${sansEmoji(messageDeScore(score, total))}${serie}${record} Plus bas : partager ton score, puis revoir les ${total} duels.`}
+      />
       <h2 id="fin-titre" ref={refTitre} tabIndex={-1}>
         {partieDuJour ? `Duel du jour n° ${partieDuJour.numero}` : 'Partie terminée !'}
       </h2>

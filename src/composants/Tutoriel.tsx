@@ -1,3 +1,4 @@
+import { CO2e } from './SigleCo2.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { gesteCalcule } from '../donnees/index.ts'
 import { moinsEmetteur, plusEmetteur, rapport, type Duel } from '../domaine/duel.ts'
@@ -73,7 +74,7 @@ function Diaporama({ onJouer, onSources }: { onJouer: () => void; onSources: () 
       titre: "Deux gestes s'affrontent",
       texte: (
         <>
-          Touche celui qui émet le plus de CO2e sur toute sa vie : fabrication, transport, usage, fin de vie. Prends ton temps, ce n'est pas chronométré.
+          Touche celui qui émet le plus de <CO2e /> sur toute sa vie : fabrication, transport, usage, fin de vie. Prends ton temps, ce n'est pas chronométré.
           <br />
           Lis bien <b>la précision sous chaque geste</b> (un poids, une durée d'utilisation, un nombre de passagers), elle
           peut tout changer. Ici, un jean porté 5 ans, et un aller simple pour un passager.
@@ -126,11 +127,11 @@ function Diaporama({ onJouer, onSources }: { onJouer: () => void; onSources: () 
   const derniere = etape === etapes.length - 1
   return (
     <div className="diaporama">
-      {/* Les points ne sont qu'un dessin : un texte caché dit l'étape aux lecteurs d'écran
-          (un aria-label sur un paragraphe serait ignoré). */}
+      {/* Les points ne sont qu'un dessin : un texte caché annonce l'étape aux lecteurs d'écran à chaque changement,
+          comme dans le carrousel du Mode animation (un aria-label sur un paragraphe serait ignoré). */}
       <p className="diaporama__points">
-        <span className="visuellement-cache">
-          Étape {etape + 1} sur {etapes.length}
+        <span className="visuellement-cache" aria-live="polite">
+          Étape {etape + 1} sur {etapes.length} : {titre}
         </span>
         {etapes.map((_, i) => (
           <span key={i} className={`diaporama__point${i === etape ? ' actif' : ''}`} aria-hidden="true" />

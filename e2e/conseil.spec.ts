@@ -27,7 +27,7 @@ for (const theme of ['light', 'dark'] as const) {
 
       // Le lien s'atteint au clavier, avec un focus visible, et s'ouvre dans un nouvel onglet sur une page de l'ADEME.
       await page.getByRole('heading', { level: 2, name: 'Partie terminée !' }).focus()
-      await tabulerJusqua(page, /^En savoir plus sur (Nos Gestes Climat|Impact CO2)$/)
+      await tabulerJusqua(page, /^En savoir plus sur (Nos Gestes Climat|Impact C O 2)$/)
       const lien = conseil.getByRole('link')
       await expect(lien).toHaveAttribute('href', /^https:\/\/(nosgestesclimat\.fr\/actions\/|impactco2\.fr\/)/)
       await expect(lien).toHaveAttribute('target', '_blank')
