@@ -96,7 +96,9 @@ describe('Page Mentions légales et vie privée', () => {
     expect(partie).toHaveTextContent(/garde alors quelques données qui te concernent, pour 24 heures au plus/)
     expect(partie).not.toHaveTextContent(/seul moment/)
     // Les durées sont lues dans les règles (REGLES.seance), jamais écrites à la main.
-    expect(partie).toHaveTextContent(/La séance se ferme 3 heures après sa création, et tout est effacé au bout de 24 heures/)
+    expect(partie).toHaveTextContent(/La séance se ferme 3 heures après sa création, et tout est effacé du serveur au bout de 24 heures/)
+    // L'effacement ne vide pas l'historique de 30 jours que Cloudflare garde de la base de l'objet (ADR 0007).
+    expect(partie).toHaveTextContent(/Les copies de sécurité de Cloudflare disparaissent ensuite en 30 jours au plus/)
     expect(partie).toHaveTextContent(/dans l'Union européenne/)
     expect(partie).toHaveTextContent(/Le responsable de ces données est l'éditeur du jeu, pas l'animateur/)
     expect(partie).toHaveTextContent(/strictement nécessaires/)
