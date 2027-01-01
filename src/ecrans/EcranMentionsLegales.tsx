@@ -117,8 +117,8 @@ const PARTIES: PartieDeLecture[] = [
         </ul>
         <p>
           GoatCounter ne donne que des chiffres agrégés. Il ne peut pas te suivre d'un site à l'autre et n'enregistre
-          pas ton adresse IP. Le jeu ne lui envoie ni ton adresse mail, ni tes réponses, ni ton score, sauf celui d'une
-          Survie. Si ton navigateur le bloque, le jeu marche tout autant.
+          pas ton adresse IP. Il reçoit aussi la taille de ton écran. Le jeu ne lui envoie ni ton adresse mail,
+          ni tes réponses, ni ton score, sauf celui d'une Survie. Si ton navigateur le bloque, le jeu marche tout autant.
         </p>
         <p>
           Si tu arrives par un lien marqué, comme le QR code ou un rappel du matin, le nom de ce lien est compté avec
