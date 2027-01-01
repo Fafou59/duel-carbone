@@ -20,6 +20,7 @@ import type { RangDuJour as Rang } from '../domaine/rang-du-jour.ts'
 import { REGLES } from '../domaine/regles.ts'
 import { texteDuRecord } from '../domaine/survie-phrases.ts'
 import { CommeToi } from '../composants/CommeToi.tsx'
+import { lancerHorloge } from '../navigateur/horloge-des-animations.ts'
 import { fabriquerImageDePartage } from '../navigateur/image-de-partage.ts'
 import { useInvitationAuCompte } from '../navigateur/invitation-compte.ts'
 import { mouvementReduit } from '../navigateur/mouvement.ts'
@@ -194,13 +195,14 @@ export function EcranFin({
   const blocScore = useRef<HTMLParagraphElement>(null)
   const fete = score >= SCORE_FETE || (!partieDuJour && ancienRecord !== null && score > ancienRecord)
   useEffect(() => {
-    if (!fete) return
+    const bloc = blocScore.current
+    if (!fete || !bloc) return
     let arreter = () => {}
-    const minuteur = window.setTimeout(() => {
-      if (blocScore.current) arreter = lancerEclat(blocScore.current.getBoundingClientRect(), 'salle')
-    }, DEPART_DU_SCORE_MS + MONTEE_DU_SCORE_MS)
+    const horloge = lancerHorloge(bloc, DEPART_DU_SCORE_MS + MONTEE_DU_SCORE_MS, () => {
+      arreter = lancerEclat(bloc.getBoundingClientRect(), 'salle')
+    })
     return () => {
-      window.clearTimeout(minuteur)
+      horloge.arreter()
       arreter()
     }
   }, [fete])
