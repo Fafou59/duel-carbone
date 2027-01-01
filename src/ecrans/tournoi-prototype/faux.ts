@@ -14,6 +14,13 @@ const PSEUDOS = [
   'Mehdi', 'Alice', 'Bruno', 'Zoé', 'Antoine', 'Fatou', 'Simon', 'Clara', 'Théo', 'Louise', 'Omar', 'Emma', 'Jules', 'Tata Sylvie', 'Victor',
 ]
 
+/** Des pseudos de 18 à 20 caractères (20 est le maximum), avec et sans espace : le pire cas pour le podium. */
+const PSEUDOS_LONGS = [
+  'Marie-Charlotte 2000', 'Le grand Jacques 1er', 'xXCarboneKiller974Xx', 'Anne-Sophie et Louis', 'Mamie Jo du Finistère'.slice(0, 20), 'Jean-Christophe Duc',
+  'MAXIMILIENNEDUBOURG', 'Tata Sylvie la vraie',
+]
+const MOI_LONG = 'Samuel-Alexandre 75'
+
 export type PlaceVoulue = 'premier' | 'egalite' | 'podium' | 'milieu' | 'manque'
 export type Medaille = 'or' | 'argent' | 'bronze'
 export type Case = { sorte: 'compte' | 'libre'; score: number } | { sorte: 'manque' | 'cache' | 'avenir' | 'attente' }
@@ -68,9 +75,9 @@ function totalDuMilieu(totaux: number[]): number {
   return total
 }
 
-function semaine(n: number, place: PlaceVoulue) {
+function semaine(n: number, place: PlaceVoulue, longs: boolean) {
   const tirer = hasard(4242)
-  const autres = PSEUDOS.slice(0, n - 1).map((pseudo, i) => {
+  const autres = (longs ? [...PSEUDOS_LONGS, ...PSEUDOS] : PSEUDOS).slice(0, n - 1).map((pseudo, i) => {
     const niveau = 3.6 + tirer() * 4.6
     const scores = JOURS.map(() => (tirer() < 0.14 ? null : Math.max(2, Math.min(9, Math.round(niveau + (tirer() - 0.5) * 4)))))
     return { id: i + 1, pseudo, scores: scores as (number | null)[] }
@@ -87,16 +94,16 @@ function semaine(n: number, place: PlaceVoulue) {
           : place === 'milieu'
             ? scoresPour(totalDuMilieu(totaux))
             : [7, null, 8, 6, null, null, 7]
-  return [...autres.slice(0, 1), { id: 0, pseudo: MOI, scores: miens }, ...autres.slice(1)]
+  return [...autres.slice(0, 1), { id: 0, pseudo: longs ? MOI_LONG : MOI, scores: miens }, ...autres.slice(1)]
 }
 
 export type Vue = { lignes: Ligne[]; moi: Ligne; n: number; jour: number; joue: boolean; sansRang: boolean; ontJoue: number }
 
 /** Ce que voit Sam, au jour `jour`, selon que Sam a joué ou non. */
-export function vue({ n, place, jour, joue, parti = false }: { n: number; place: PlaceVoulue; jour: number; joue: boolean; parti?: boolean }): Vue {
+export function vue({ n, place, jour, joue, parti = false, longs = false }: { n: number; place: PlaceVoulue; jour: number; joue: boolean; parti?: boolean; longs?: boolean }): Vue {
   const fini = jour >= 8
   const scoresDuJourVisibles = fini || (joue && jour < 7)
-  const brut = semaine(n, place).map((joueur) => {
+  const brut = semaine(n, place, longs).map((joueur) => {
     const moi = joueur.id === 0
     // Un joueur sur quatre n'a pas encore joué aujourd'hui ; un jour manqué ne se sait qu'à minuit.
     const scoreDuJour = jour >= 1 && jour <= 7 ? joueur.scores[jour - 1] : null
@@ -129,10 +136,10 @@ export const MEDAILLES: Record<Medaille, string> = { or: '🥇', argent: '🥈',
 export const enOrdinal = (rang: number) => (rang === 1 ? '1er' : `${rang}e`)
 export const rangDe = (l: Ligne) => `${enOrdinal(l.rang)}${l.exAequo ? ' ex aequo' : ''}`
 
-/** La phrase de fin qui va avec une place. « Podium » à partir de 4 joueurs, comme en Séance. */
+/** La phrase de fin qui va avec une place. « Podium » pour le 2e dès 3 joueurs, pour le 3e dès 4 : jamais pour le dernier (Fabien, 01/01). */
 export function phraseDeFin(v: Vue): 'seulEnTete' | 'enTeteAEgalite' | 'podium' | 'manque' | 'milieu' {
   const { moi, n } = v
   if (moi.rang === 1) return moi.exAequo ? 'enTeteAEgalite' : 'seulEnTete'
-  if (moi.rang <= 3 && n >= 4) return 'podium'
+  if (moi.rang <= 3 && n > moi.rang) return 'podium'
   return moi.cases.filter((c) => 'score' in c).length < 5 ? 'manque' : 'milieu'
 }

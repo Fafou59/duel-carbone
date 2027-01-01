@@ -39,8 +39,10 @@ const FORME: Reglage = { nom: 'forme', libelle: 'Classement', forme: true, valeu
 const VISIBLES: Reglage = { nom: 'lignes', libelle: 'Lignes (forme A)', valeurs: [['5', '5'], ['7', '7'], ['9', '9']] }
 const JOUR: Reglage = { nom: 'jour', libelle: 'Jour', valeurs: [['4', '4 (jeudi)'], ['0', 'avant le départ'], ['1', '1 (lundi)'], ['2', '2 (mardi)'], ['6', '6 (samedi)'], ['7', '7 (dimanche)']] }
 
+const PSEUDOS: Reglage = { nom: 'pseudos', libelle: 'Pseudos', valeurs: [['courts', 'courts'], ['longs', 'très longs']] }
+
 const vueDe = (r: Reglages, jour = Number(r.jour ?? 4), joue = r.joue !== 'non'): Vue =>
-  vue({ n: Number(r.joueurs ?? 8), place: (r.place ?? 'milieu') as PlaceVoulue, jour, joue: jour === 0 ? false : joue, parti: r.parti === 'oui' })
+  vue({ n: Number(r.joueurs ?? 8), place: (r.place ?? 'milieu') as PlaceVoulue, jour, joue: jour === 0 ? false : joue, parti: r.parti === 'oui', longs: r.pseudos === 'longs' })
 
 /** Mon score du jour, pour que l'écran de fin et le Classement disent la même chose. */
 const scoreDuJour = (v: Vue) => {
@@ -123,7 +125,7 @@ function AccueilDuTournoi({ r, aller }: { r: Reglages; aller: Aller }) {
   const liste = tournoisDe(v, r.tournois === 'trois')
   const ouvrir = (i: number) => () => (i === 0 ? aller('tournoi', { jour: String(jour), joue: joue ? 'oui' : 'non' }) : aller('mes-tournois'))
   const enCours = !sans && !lendemain
-  const haut =
+  const bandeau =
     enCours && r.forme === 'C' ? (
       <div className="tp-bandeau" role="group" aria-label={dire('cartePlusieurs')}>
         {liste.map((t, i) => (
@@ -155,7 +157,6 @@ function AccueilDuTournoi({ r, aller }: { r: Reglages; aller: Aller }) {
       tournoi={{
         haut: (
           <>
-            {haut}
             {['attente', 'tard', 'resultat', 'relance'].includes(r.etat) && <Annonce etat={r.etat} aller={aller} />}
           </>
         ),
@@ -181,7 +182,9 @@ function AccueilDuTournoi({ r, aller }: { r: Reglages; aller: Aller }) {
                 <LigneDeTournoi key={t.nom} t={t} onOuvrir={ouvrir(i)} />
               ))}
             </section>
-          ) : null,
+          ) : (
+            bandeau
+          ),
         aPlusieurs: sans ? (
           <div className="accueil__seance">
             <button type="button" className="bouton bouton--secondaire" onClick={() => aller('choix')}>
@@ -317,9 +320,9 @@ function TousLesTextes() {
 const SCENES: Scene[] = [
   {
     cle: 'accueil', groupe: 'Pendant la semaine', titre: "L'accueil",
-    note: 'Où vit le tournoi sur l\'accueil ? A : une carte sous le Duel du jour. B : une ligne dans la carte du jour. C : un bandeau tout en haut. « État » montre aussi le 7e jour, le score en attente et le matin du résultat.',
+    note: 'Choisi : le bandeau (C), sous la carte du Duel du jour. A et B restent là pour comparer. « État » montre aussi le 7e jour, le score en attente et le matin du résultat.',
     reglages: [
-      { nom: 'forme', libelle: 'Accueil', forme: true, valeurs: [['A', 'A Carte'], ['B', 'B Ligne'], ['C', 'C Bandeau']] },
+      { nom: 'forme', libelle: 'Accueil', forme: true, valeurs: [['C', 'C Bandeau ✓'], ['A', 'A Carte'], ['B', 'B Ligne']] },
       { nom: 'etat', libelle: 'État', valeurs: [['apres', "j'ai joué"], ['avant', "je n'ai pas joué"], ['depart', 'avant le départ'], ['sept', '7e jour'], ['attente', 'score pas envoyé'], ['tard', 'score trop tard'], ['resultat', 'résultat tombé'], ['relance', 'Paul relance'], ['sans', 'aucun tournoi']] },
       { nom: 'tournois', libelle: 'Tournois', valeurs: [['un', '1'], ['trois', '3']] },
       JOUEURS,
@@ -328,7 +331,7 @@ const SCENES: Scene[] = [
   },
   {
     cle: 'fin', groupe: 'Pendant la semaine', titre: 'La fin du Duel du jour',
-    note: 'A : un simple bouton qui dit déjà la place (ta préférence). B : une carte avec les voisins de classement. C : les tournois que l\'on fait glisser. À regarder aussi avec 3 tournois, et le 7e jour.',
+    note: 'Choisi : A, un simple bouton qui dit déjà la place. B : une carte avec les voisins de classement. C : les tournois que l\'on fait glisser. À regarder aussi avec 3 tournois, et le 7e jour.',
     reglages: [
       { nom: 'forme', libelle: 'Fin', forme: true, valeurs: [['A', 'A Bouton'], ['B', 'B Carte'], ['C', 'C À glisser']] },
       { nom: 'tournois', libelle: 'Tournois', valeurs: [['un', '1'], ['trois', '3']] },
@@ -339,8 +342,8 @@ const SCENES: Scene[] = [
   },
   {
     cle: 'tournoi', groupe: 'Pendant la semaine', titre: 'Le classement',
-    note: 'A : une fenêtre de quelques lignes, centrée sur toi, qui défile à part. B : toute la liste dans la page, et ta ligne reste collée au bord. C : comme B, avec les 7 jours de chacun sous les yeux. À essayer avec 30 joueurs. Touche un joueur pour voir sa semaine.',
-    reglages: [FORME, JOUEURS, JOUR, { nom: 'joue', libelle: "J'ai joué", valeurs: OUI_NON }, VISIBLES, PLACE, { nom: 'organise', libelle: 'Organisé par', valeurs: [['lea', 'Léa'], ['moi', 'moi'], ['reprise', 'moi, après Léa']] }],
+    note: 'Choisi : A, une fenêtre de quelques lignes, centrée sur toi, qui défile à part. B : toute la liste dans la page, et ta ligne reste collée au bord. C : comme B, avec les 7 jours de chacun sous les yeux. À essayer avec 30 joueurs. Touche un joueur pour voir sa semaine.',
+    reglages: [FORME, JOUEURS, PSEUDOS, JOUR, { nom: 'joue', libelle: "J'ai joué", valeurs: OUI_NON }, VISIBLES, PLACE, { nom: 'organise', libelle: 'Organisé par', valeurs: [['lea', 'Léa'], ['moi', 'moi'], ['reprise', 'moi, après Léa']] }],
     rendu: (r, aller) => <Tournoi v={vueDe(r)} forme={r.forme as FormeDuClassement} visibles={Number(r.lignes)} organisation={r.organise as Organisation} aller={aller} />,
   },
   {
@@ -381,8 +384,8 @@ const SCENES: Scene[] = [
   { cle: 'code-mail', groupe: 'Rejoindre', titre: 'Le compte : code reçu', note: 'Jamais « code » seul : ici, c\'est « le code reçu par mail ».', reglages: [], rendu: (_, aller) => <CompteDuTournoi etape="code" aller={aller} /> },
   {
     cle: 'pseudo', groupe: 'Rejoindre', titre: 'Le pseudo',
-    note: 'Essaie « Léa » ou « Paul » (pris) et « nul » (refusé). Faut-il la phrase sur la confiance ? Compare avec et sans.',
-    reglages: [{ nom: 'confiance', libelle: 'Phrase sur la confiance', forme: true, valeurs: [['oui', 'Avec'], ['non', 'Sans']] }, { nom: 'propose', libelle: 'Dernier pseudo proposé', valeurs: [['non', 'non'], ['oui', 'oui']] }],
+    note: 'Essaie « Léa » ou « Paul » (pris) et « nul » (refusé). Choisi : sans la phrase sur la confiance.',
+    reglages: [{ nom: 'confiance', libelle: 'Phrase sur la confiance', forme: true, valeurs: [['non', 'Sans ✓'], ['oui', 'Avec']] }, { nom: 'propose', libelle: 'Dernier pseudo proposé', valeurs: [['non', 'non'], ['oui', 'oui']] }],
     rendu: (r, aller) => <Pseudo propose={r.propose === 'oui'} confiance={r.confiance === 'oui'} aller={aller} />,
   },
   {
@@ -411,9 +414,9 @@ const SCENES: Scene[] = [
   },
   {
     cle: 'resultat', groupe: 'La fin et la suite', titre: 'Le podium et le résultat',
-    note: 'A : des marches, qui restent en haut du résultat. B : des lignes comme en séance, qui laissent la place. « Ma place » change la phrase. Regarde aussi l\'égalité en tête, et un joueur parti.',
+    note: 'Choisi : A, des marches, qui restent en haut du résultat. « Pseudos » montre le pire cas, 20 caractères. B : des lignes comme en séance, qui laissent la place. « Ma place » change la phrase. Regarde aussi l\'égalité en tête, et un joueur parti.',
     reglages: [
-      { nom: 'podium', libelle: 'Podium', forme: true, valeurs: [['A', 'A Marches'], ['B', 'B Lignes']] }, PLACE, JOUEURS,
+      { nom: 'podium', libelle: 'Podium', forme: true, valeurs: [['A', 'A Marches'], ['B', 'B Lignes']] }, PLACE, JOUEURS, PSEUDOS,
       { nom: 'devoiler', libelle: 'Animation', valeurs: OUI_NON }, { nom: 'parti', libelle: 'Un joueur parti', valeurs: [['non', 'non'], ['oui', 'oui']] },
       { nom: 'relance', libelle: 'Relance', valeurs: [['personne', 'personne'], ['paul', 'Paul a relancé']] }, { ...FORME, forme: false }, VISIBLES,
     ],

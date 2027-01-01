@@ -1,5 +1,5 @@
 /** PROTOTYPE JETABLE : les trois formes du Classement, la fiche d'un joueur et le podium. */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { mouvementReduit } from '../../navigateur/mouvement.ts'
 import { momentsDuPodium, useConfettis } from '../animation/animations.ts'
 import { JOURS, MEDAILLES, rangDe, type Case, type Ligne, type Medaille, type Vue } from './faux.ts'
@@ -137,6 +137,18 @@ const ORDRE: Medaille[] = ['argent', 'or', 'bronze']
 const LECTURE_MS = 2600
 
 /** Le podium, dévoilé du bronze à l'or : en marches (A), ou en lignes comme en Séance (B). */
+/** Un pseudo long sans espace ni trait d'union se coupe en son milieu s'il le faut, plutôt que de laisser une lettre seule à la ligne. */
+const coupable = (pseudo: string) =>
+  pseudo.split(' ').map((mot, i) => {
+    const milieu = Math.ceil(mot.length / 2)
+    return (
+      <Fragment key={i}>
+        {i > 0 && ' '}
+        {mot.length > 12 && !mot.includes('-') ? <>{mot.slice(0, milieu)}<wbr />{mot.slice(milieu)}</> : mot}
+      </Fragment>
+    )
+  })
+
 export function Podium({ v, forme, anime, onFini }: { v: Vue; forme: 'A' | 'B'; anime: boolean; onFini: () => void }) {
   const medailles = v.lignes.filter((l) => l.medaille)
   const moments = momentsDuPodium(medailles.map((l) => l.medaille))
@@ -164,8 +176,8 @@ export function Podium({ v, forme, anime, onFini }: { v: Vue; forme: 'A' | 'B'; 
               {MEDAILLES[m]}
             </span>
             {noms(m).map((l) => (
-              <b key={l.id} className={l.moi ? 'tp-podium__moi' : undefined}>
-                {nom(l)}
+              <b key={l.id} className={`${l.moi ? 'tp-podium__moi' : ''}${nom(l).length > 10 ? ' tp-podium__long' : ''}`}>
+                {coupable(nom(l))}
               </b>
             ))}
             {!noms(m)[0].parti && <small>{noms(m)[0].total} points</small>}
