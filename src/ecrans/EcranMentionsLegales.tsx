@@ -36,7 +36,8 @@ const { dureeMaxEnHeures, effacementEnHeures, longueurMaxDuPseudo } = REGLES.sea
  * data-privacy : en France, sans pixel ni lien suivi, contenu effacé à la remise, adresse et objet gardés tant que le
  * domaine est actif, sans suppression possible même sur demande ; durée plus courte annoncée pour 2027), Turnstile
  * (cloudflare.com/turnstile-privacy-policy : sous-traitant pour la vérification, responsable de l'amélioration de sa
- * détection) et les copies de sécurité de la base D1 (30 jours au plus). À revoir s'ils changent.
+ * détection) et les copies de sécurité de la base D1 (30 jours au plus). Pour la Séance, vérifié le 01/01/2027 :
+ * Cloudflare garde aussi 30 jours d'historique de la base d'un Durable Object (ADR 0007). À revoir s'ils changent.
  */
 const PARTIES: PartieDeLecture[] = [
   {
@@ -146,10 +147,10 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Ces données restent chez Cloudflare, dans l'Union européenne. La séance se ferme {dureeMaxEnHeures} heures
-          après sa création, et tout est effacé au bout de {effacementEnHeures} heures. Ne restent que des totaux sans
-          nom : tes réponses s'ajoutent à la part des réponses fausses de chaque paire de gestes, comme dans une
-          partie, et la mesure d'audience compte les séances créées, les participants qui les rejoignent et leur
-          nombre à la fin.
+          après sa création, et tout est effacé du serveur au bout de {effacementEnHeures} heures. Les copies de sécurité
+          de Cloudflare disparaissent ensuite en 30 jours au plus. Ne restent que des totaux sans nom : tes réponses
+          s'ajoutent à la part des réponses fausses de chaque paire de gestes, comme dans une partie, et la mesure
+          d'audience compte les séances créées, les participants qui les rejoignent et leur nombre à la fin.
         </p>
         <p>
           Le responsable de ces données est l'éditeur du jeu, pas l'animateur : il se sert d'un outil public et
