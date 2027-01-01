@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { gesteCalcule } from '../donnees/index.ts'
 import { DuelDeTest } from '../test/DuelDeTest.tsx'
+import { texteDit, texteVu } from '../test/texte.ts'
 
 // Un vrai Duel, calculé depuis le catalogue et l'Instantané : steak (≈ 4,2 kg) contre avocat (≈ 311 g).
 const duel = { a: gesteCalcule('steak-boeuf'), b: gesteCalcule('avocat') }
@@ -20,8 +21,10 @@ describe('Écran Duel', () => {
     render(<DuelDeTest duel={duel} />)
     fireEvent.click(carte(/steak/))
     expect(screen.getByText('✓ Bonne réponse !')).toBeInTheDocument()
-    expect(screen.getByText('4,2 kg CO2e')).toBeInTheDocument()
-    expect(screen.getByText('311 g CO2e')).toBeInTheDocument()
+    expect(texteVu(carte(/steak/))).toContain('4,2 kg CO2e')
+    expect(texteVu(carte(/avocat/))).toContain('311 g CO2e')
+    // Un lecteur d'écran entend « C O 2 équivalent », pas « Compagnie deuxième » (#236).
+    expect(texteDit(carte(/steak/))).toContain('4,2 kg C O 2 équivalent')
     expect(screen.getByText('×14')).toBeInTheDocument()
     expect(within(carte(/steak/)).getByText(/Ton choix · émet le plus/)).toBeInTheDocument()
   })
@@ -56,8 +59,8 @@ describe('Écran Duel', () => {
   it('bloque les cartes une fois le choix fait', () => {
     render(<DuelDeTest duel={duel} />)
     fireEvent.click(carte(/avocat/))
-    expect(carte(/steak/)).toBeDisabled()
-    expect(carte(/avocat/)).toBeDisabled()
+    expect(carte(/steak/)).toHaveAttribute('aria-disabled', 'true')
+    expect(carte(/avocat/)).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('se joue au clavier : la touche 1 choisit la première carte', () => {
@@ -76,7 +79,7 @@ describe('Écran Duel', () => {
     render(<DuelDeTest duel={duel} />)
     fireEvent.click(carte(/avocat/))
     fireEvent.click(screen.getByRole('button', { name: 'Rejouer ce duel' }))
-    expect(carte(/steak/)).toBeEnabled()
+    expect(carte(/steak/)).not.toHaveAttribute('aria-disabled')
     expect(screen.queryByText(/Raté/)).not.toBeInTheDocument()
   })
 })

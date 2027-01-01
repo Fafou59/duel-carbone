@@ -1,3 +1,4 @@
+import { direCo2 } from './dire-co2.tsx'
 import { Icone } from './Icone.tsx'
 import { moinsEmetteur, plusEmetteur, rapport } from '../domaine/duel.ts'
 import { formaterMultiple, queDevant } from '../domaine/format.ts'
@@ -31,7 +32,7 @@ export function ExplicationDuel({ duel }: { duel: DuelDePartie }) {
             <span aria-hidden="true">★ </span>
             {duel.thematique.titre}
           </p>
-          <p className="explication-thematique__texte">{duel.thematique.texte}</p>
+          <p className="explication-thematique__texte">{direCo2(duel.thematique.texte)}</p>
         </div>
       )}
       <TableauRepartition duel={duel} />

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
 import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
@@ -54,6 +54,12 @@ describe("La Survie à l'écran : les Duels", () => {
     expect(screen.getByText('Palier 1')).toBeInTheDocument()
     expect(screen.getByText('facile')).toBeInTheDocument()
     expect(screen.getByText(/0 d'affilée/)).toBeInTheDocument()
+  })
+
+  it('place le focus sur la position dès le lancement, comme à chaque nouveau Duel (#236)', async () => {
+    const { duels, tirerSuivant } = survieDeTest()
+    render(<EcranSurvie duels={duels.slice(0, 1)} record={null} tirerSuivant={tirerSuivant} onRejouer={() => {}} />)
+    await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Palier 1/))
   })
 
   it("demande le Duel suivant à chaque Duel gagné, et compte les Duels d'affilée", () => {

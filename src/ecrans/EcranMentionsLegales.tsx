@@ -1,3 +1,4 @@
+import { CO2 } from '../composants/SigleCo2.tsx'
 import { COMPTE } from '../domaine/compte.ts'
 import { REGLES } from '../domaine/regles.ts'
 import { HEURE_DU_RAPPEL, JOURS_DE_CONSERVATION } from '../domaine/rappel.ts'
@@ -344,9 +345,9 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Les empreintes carbone du jeu sont des <a href={IMPACT_CO2_DOC}>chiffres de l'ADEME</a>, publiés sur son site
-          Impact CO2. L'ADEME en autorise la réutilisation non commerciale et pédagogique, à condition d'en respecter
+          Impact <CO2 />. L'ADEME en autorise la réutilisation non commerciale et pédagogique, à condition d'en respecter
           le sens et d'en citer l'origine et la date (
-          <a href={MENTIONS_LEGALES_ADEME}>mentions légales d'Impact CO2</a>). Ils restent sa propriété.
+          <a href={MENTIONS_LEGALES_ADEME}>mentions légales d'Impact <CO2 /></a>). Ils restent sa propriété.
         </p>
         <p>
           Les valeurs affichées sont celles de l'ADEME pour une consommation en France, avec notamment le mix

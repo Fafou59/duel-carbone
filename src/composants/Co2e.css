@@ -2,10 +2,6 @@
   white-space: nowrap;
 }
 
-.co2e abbr {
-  text-decoration: none;
-}
-
 /* La pastille « i » à côté de CO2e : grise et discrète, mais un vrai bouton, avec une zone de toucher agrandie (34 px). */
 .co2e__pastille {
   position: relative;

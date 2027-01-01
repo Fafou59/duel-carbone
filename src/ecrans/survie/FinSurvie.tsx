@@ -6,6 +6,7 @@
  * qui mènent à l'erreur), avec « Voir les 17 Duels ».
  */
 import { useEffect, useRef, useState } from 'react'
+import { AnnonceDeFin } from '../../composants/AnnonceDeFin.tsx'
 import { NouveauxGestes, type EtatDuCarnet } from '../../composants/CartesDuCarnet.tsx'
 import { CommeToi } from '../../composants/CommeToi.tsx'
 import { Conseil } from '../../composants/Conseil.tsx'
@@ -82,8 +83,14 @@ export function FinSurvie({
     if (conseilAffiche) onConseilVu.current?.(conseilAffiche.id)
   }, [conseilAffiche])
 
+  let record = ''
+  if (ancienRecord !== null) record = recordBattu ? ` Nouveau record ! L'ancien : ${enDuels(ancienRecord)}.` : ` Ton record : ${enDuels(ancienRecord)}.`
+
   return (
     <section className="fin" aria-labelledby="fin-titre">
+      <AnnonceDeFin
+        texte={`${enDuels(score)} d'affilée. ${messageDeFinDeSurvie(score)}${record} Plus bas : revoir le duel qui t'a eu, puis partager ton score.`}
+      />
       <h2 id="fin-titre" ref={refTitre} tabIndex={-1}>
         Survie terminée
       </h2>

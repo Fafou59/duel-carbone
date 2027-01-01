@@ -1,3 +1,4 @@
+import { direCo2 } from './dire-co2.tsx'
 import { siteDuLien, type ConseilAffiche } from '../domaine/conseils.ts'
 import { mesurer } from '../navigateur/mesure.ts'
 import './Conseil.css'
@@ -17,13 +18,13 @@ export function Conseil({ conseil, onLien = () => mesurer('conseil/lien') }: { c
       <h3 id="conseil-titre">
         <span aria-hidden="true">💡 </span>Un conseil
       </h3>
-      <p>{conseil.texte}</p>
+      <p>{direCo2(conseil.texte)}</p>
       <p className="conseil__lien">
         {/* Le nom du lien dit où il mène : « En savoir plus sur Nos Gestes Climat », distinct du lien du pied de page. */}
         <a href={conseil.lien.url} target="_blank" rel="noopener noreferrer" onClick={onLien}>
-          En savoir plus sur {site}
+          En savoir plus sur {direCo2(site)}
         </a>
-        <span className="conseil__page"> : {conseil.lien.titre} (ADEME)</span>
+        <span className="conseil__page"> : {direCo2(conseil.lien.titre)} (ADEME)</span>
       </p>
     </aside>
   )

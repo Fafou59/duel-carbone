@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { DUELS_THEMATIQUES } from '../../donnees/duels-thematiques.ts'
 import { CALIBRAGE, GESTES_CALCULES } from '../../donnees/index.ts'
@@ -53,6 +53,19 @@ describe('La fin de la Survie : défier ses proches', () => {
     afficher('echec')
     expect(await screen.findByText("La copie automatique n'a pas fonctionné. Voici le texte à copier :")).toBeInTheDocument()
     expect(screen.getByText(/Sauras-tu faire mieux/)).toBeInTheDocument()
+  })
+})
+
+describe("La fin de la Survie : ce qu'annonce un lecteur d'écran (#236)", () => {
+  it('les duels gagnés, le message, le record, et la suite de la page', async () => {
+    const { container } = render(<FinSurvie refTitre={() => {}} lignes={lignesDeTest()} ancienRecord={5} onRejouer={() => {}} />)
+    const annonce = container.querySelector('.fin > .visuellement-cache[aria-live="polite"]')
+    expect(annonce).toBeEmptyDOMElement()
+    await waitFor(() =>
+      expect(annonce).toHaveTextContent(
+        /^7 duels d'affilée\. .+ Nouveau record ! L'ancien : 5 duels\. Plus bas : revoir le duel qui t'a eu, puis partager ton score\.$/,
+      ),
+    )
   })
 })
 
