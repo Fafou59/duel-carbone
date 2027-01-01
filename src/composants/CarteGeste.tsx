@@ -31,12 +31,15 @@ export function CarteGeste({ geste, etat, choisie, raccourci, envoyee = false, o
   const revelee = etat !== 'question'
   // Le bon choix du joueur : la carte fait un petit bond (voir CarteGeste.css).
   const bonChoix = etat === 'plus-emetteur' && choisie
+  // aria-disabled plutôt que disabled : désactivée, la carte touchée perdrait le focus, et un lecteur d'écran relirait le
+  // titre de la page après chaque réponse (#236).
+  const figee = revelee || envoyee
   return (
     <button
       type="button"
       className={`carte carte--${etat}${bonChoix ? ' carte--bon-choix' : ''}${envoyee ? (choisie ? ' carte--envoyee' : ' carte--ecartee') : ''}`}
-      onClick={onChoisir}
-      disabled={revelee || envoyee}
+      onClick={figee ? undefined : onChoisir}
+      aria-disabled={figee || undefined}
       aria-keyshortcuts={raccourci}
     >
       {etat === 'plus-emetteur' && (

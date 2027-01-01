@@ -43,6 +43,20 @@ describe('Écran de fin de Partie', () => {
     expect(screen.getByText('Très bien joué !')).toBeInTheDocument()
   })
 
+  it("annonce aux lecteurs d'écran le score, le message, le record et la suite de la page (#236)", async () => {
+    const { container } = render(
+      <EcranFin lignes={LIGNES} score={7} total={10} ancienRecord={8} onRejouer={() => {}} onPartager={async () => 'copie'} />,
+    )
+    // Vide à l'arrivée : un lecteur d'écran n'annonce que ce qui change dans la zone.
+    const annonce = container.querySelector('.fin > .visuellement-cache[aria-live="polite"]')
+    expect(annonce).toBeEmptyDOMElement()
+    await waitFor(() =>
+      expect(annonce).toHaveTextContent(
+        '7 sur 10. Très bien joué ! Ton record : 8 sur 10. Plus bas : partager ton score, puis revoir les 10 duels.',
+      ),
+    )
+  })
+
   it("garde le score lisible en entier pendant qu'il monte de 0 à sa valeur, puis ne garde que lui", async () => {
     const { container } = afficher()
     const bloc = container.querySelector('.fin__score')

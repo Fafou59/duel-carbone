@@ -177,7 +177,28 @@ describe('Application : page En savoir plus', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: /Retour au jeu/ }))
     expect(await screen.findByRole('button', { name: "S'entraîner" })).toBeInTheDocument()
-    expect(document.title).toBe(TITRE_ACCUEIL)
+    // Un titre court : un lecteur d'écran le lit à chaque retour à l'accueil (#236).
+    expect(document.title).toBe('Accueil · Duel Carbone')
+  })
+
+  it("dit dans l'onglet à quoi l'on joue, puis qu'on est revenu à l'accueil (#236)", async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: "S'entraîner" }))
+    expect(document.title).toBe('Entraînement · Duel Carbone')
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter la partie' }))
+    await waitFor(() => expect(document.title).toBe('Accueil · Duel Carbone'))
+  })
+
+  it("va droit au titre de la page ouverte, sans passer par le haut de la page, dont le titre serait lu en plus (#236)", async () => {
+    render(<App />)
+    const surLaPage = vi.spyOn(document.body, 'focus')
+    fireEvent.click(screen.getAllByRole('link', { name: 'En savoir plus' })[0])
+    expect(await screen.findByRole('heading', { level: 2, name: 'En savoir plus' })).toHaveFocus()
+    expect(surLaPage).not.toHaveBeenCalled()
+    // L'accueil n'a pas de titre à lui : le clavier repart du haut de la page.
+    fireEvent.click(screen.getByRole('link', { name: /Retour au jeu/ }))
+    expect(surLaPage).toHaveBeenCalledOnce()
+    surLaPage.mockRestore()
   })
 
   it('garde la Partie en cours pendant la lecture des sources', async () => {

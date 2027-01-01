@@ -47,6 +47,8 @@ import {
   TITRE_GROUPE,
   TITRE_INTROUVABLE,
   TITRE_MENTIONS_LEGALES,
+  TITRE_RETOUR_A_L_ACCUEIL,
+  TITRES_DES_PARTIES,
 } from './referencement.ts'
 
 // « Retrouver ma progression » (#compte, ADR 0009) : chargée à part, seulement quand on l'ouvre. Un joueur qui ne se
@@ -440,9 +442,13 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
   const etatDuCarnet = { decouverts: GESTES_CALCULES.filter((g) => idsDuCarnet.has(g.id)).length, total: GESTES_CALCULES.length }
   const nouveauxGestes = { gestes: nouveauxDeLaPartie, carnet: etatDuCarnet }
 
-  // À chaque changement de page : le titre de l'onglet, et retour en haut de l'écran.
-  // Sur l'accueil, celui de index.html, que Google lit aussi une fois le jeu affiché (src/referencement.ts).
+  // Le titre de l'onglet suit la page, et la Partie affichée. À l'ouverture de l'accueil, c'est celui de index.html, que
+  // Google lit aussi une fois le jeu affiché (src/referencement.ts) ; quand on y revient, un titre court.
+  const ecran = page === 'jeu' ? (partie?.mode ?? 'accueil') : page
+  const ecranDOuverture = useRef(ecran)
+  const aChangeDEcran = useRef(false)
   useEffect(() => {
+    if (ecran !== ecranDOuverture.current) aChangeDEcran.current = true
     const titres: Partial<Record<typeof page, string>> = {
       enSavoirPlus: TITRE_EN_SAVOIR_PLUS,
       mentionsLegales: TITRE_MENTIONS_LEGALES,
@@ -453,7 +459,12 @@ export default function App({ memoire: memoireFournie, aujourdhui: jourFourni, s
       carnet: TITRE_CARNET,
       introuvable: TITRE_INTROUVABLE,
     }
-    document.title = titres[page] ?? TITRE_ACCUEIL
+    const titreDuJeu = partie ? TITRES_DES_PARTIES[partie.mode] : aChangeDEcran.current ? TITRE_RETOUR_A_L_ACCUEIL : TITRE_ACCUEIL
+    document.title = titres[page] ?? titreDuJeu
+  }, [ecran, page, partie])
+
+  // À chaque changement de page : retour en haut de l'écran.
+  useEffect(() => {
     // Une page à lire déjà affichée avant le jeu reste là où on en était (#240).
     if (!laPageEtaitDejaLa()) window.scrollTo(0, 0)
   }, [page])

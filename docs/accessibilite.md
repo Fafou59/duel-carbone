@@ -46,6 +46,14 @@ le même modèle que le détail d'un Duel (balise `<dialog>`), qui, lui, est tou
   l'envoi de la réponse est annoncé, une fois ; le nombre se lit toujours dans le bandeau.
 - **Séance, sur l'écran projeté** : la révélation est annoncée, une fois son animation finie.
 
+Après l'écoute de Fabien avec NVDA (01/01/2027) :
+
+- **Le titre de la page, relu sans cesse** : le focus tombait sur la page entière après chaque réponse (la carte touchée se
+  désactivait) et à chaque lien. La carte garde maintenant le focus (`aria-disabled`), et un lien mène droit au titre de
+  la page ouverte. Une fois dans le jeu, le titre de l'onglet est court : « Accueil », « Duel du jour », « Entraînement »,
+  « Survie ».
+- **Fin d'une Partie ou d'une Survie** : le score, le message, la série ou le record et la suite de la page sont annoncés.
+
 ## Information jamais portée par la seule couleur (relu à la main)
 
 | Endroit | La couleur est doublée par… |

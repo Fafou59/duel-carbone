@@ -20,6 +20,17 @@ export const ADRESSE_CANONIQUE = 'https://duelcarbone.fr/'
  */
 export const TITRE_ACCUEIL = "Duel Carbone : le jeu en ligne sur l'empreinte carbone du quotidien"
 
+/**
+ * Les titres de l'onglet une fois dans le jeu. Un lecteur d'écran lit ce titre chaque fois que le clavier repart du haut
+ * de la page : celui de l'accueil, écrit pour Google, serait répété sans rien dire de l'écran affiché (#236).
+ */
+export const TITRE_RETOUR_A_L_ACCUEIL = 'Accueil · Duel Carbone'
+export const TITRES_DES_PARTIES = {
+  jour: 'Duel du jour · Duel Carbone',
+  libre: 'Entraînement · Duel Carbone',
+  survie: 'Survie · Duel Carbone',
+} as const
+
 /** Le titre de l'onglet sur la page En savoir plus. */
 export const TITRE_EN_SAVOIR_PLUS = 'En savoir plus · Duel Carbone'
 

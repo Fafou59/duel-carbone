@@ -137,6 +137,16 @@ describe('Une Partie de 10 Duels', () => {
     await waitFor(() => expect(screen.getByText('Duel 1/10')).toHaveFocus())
   })
 
+  it('garde le focus sur la carte choisie, qui ne fait plus rien, et Entrée passe au Duel suivant (#236)', () => {
+    render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
+    const choisie = screen.getByRole('button', { name: contenant(DUELS[0].a.titre) })
+    choisie.focus()
+    fireEvent.click(choisie)
+    expect(choisie).toHaveFocus()
+    fireEvent.keyDown(choisie, { key: 'Enter' })
+    expect(screen.getByText('Duel 2/10')).toHaveFocus()
+  })
+
   it('remonte en haut de page et place le focus sur la position à chaque nouveau Duel', () => {
     render(<EcranPartie duels={DUELS} onRejouer={() => {}} />)
     jouerDuel(0, true)

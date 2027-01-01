@@ -19,7 +19,7 @@
     transform 0.2s;
 }
 
-.carte:not(:disabled):hover {
+.carte:not([aria-disabled='true']):hover {
   border-color: var(--marque);
   transform: translateY(-2px);
 }
@@ -30,7 +30,7 @@
 }
 
 /* Une carte révélée reste parfaitement lisible : elle n'est simplement plus cliquable. */
-.carte:disabled {
+.carte[aria-disabled='true'] {
   cursor: default;
 }
 
@@ -69,14 +69,14 @@
 
 /* Séance : la réponse est partie et attend la révélation. La carte choisie reste marquée, l'autre s'estompe ;
    ni l'une ni l'autre n'a l'air grisée d'une carte hors d'usage (prototype du 26/11). */
-.carte--envoyee:disabled {
+.carte--envoyee[aria-disabled='true'] {
   border-color: var(--marque);
   box-shadow: 0 0 0 3px var(--marque);
   opacity: 1;
   cursor: default;
 }
 
-.carte--ecartee:disabled {
+.carte--ecartee[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }

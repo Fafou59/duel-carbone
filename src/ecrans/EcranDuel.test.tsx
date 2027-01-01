@@ -56,8 +56,8 @@ describe('Écran Duel', () => {
   it('bloque les cartes une fois le choix fait', () => {
     render(<DuelDeTest duel={duel} />)
     fireEvent.click(carte(/avocat/))
-    expect(carte(/steak/)).toBeDisabled()
-    expect(carte(/avocat/)).toBeDisabled()
+    expect(carte(/steak/)).toHaveAttribute('aria-disabled', 'true')
+    expect(carte(/avocat/)).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('se joue au clavier : la touche 1 choisit la première carte', () => {
@@ -76,7 +76,7 @@ describe('Écran Duel', () => {
     render(<DuelDeTest duel={duel} />)
     fireEvent.click(carte(/avocat/))
     fireEvent.click(screen.getByRole('button', { name: 'Rejouer ce duel' }))
-    expect(carte(/steak/)).toBeEnabled()
+    expect(carte(/steak/)).not.toHaveAttribute('aria-disabled')
     expect(screen.queryByText(/Raté/)).not.toBeInTheDocument()
   })
 })
