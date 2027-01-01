@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+import { ALLUMAGE_MS, DEFILEMENT_DU_RAPPORT_MS } from '../src/ecrans/animations-partie.ts'
+
+/**
+ * La révélation sur un téléphone lent : l'écran se fige un instant juste après le choix. Le navigateur ne fait partir
+ * les animations CSS (le bon Geste qui s'allume) qu'une fois l'écran dessiné. Le ×N et le score, menés par le code,
+ * doivent les attendre : sinon le ×N a déjà fini de défiler quand la réponse arrive.
+ */
+const BLOCAGE_MS = 700
+
+test('écran figé après le choix : la réponse s’allume quand même pendant que le ×N défile', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: "S'entraîner" }).first().click()
+  await expect(page.getByText('Duel 1/10', { exact: true })).toBeVisible()
+  const annonce = page.getByRole('dialog')
+  if (await annonce.isVisible()) await page.keyboard.press('Enter')
+  await expect(annonce).toBeHidden()
+
+  await page.evaluate((blocage) => {
+    const releves: Record<string, number> = {}
+    Object.assign(window, { releves })
+    document.addEventListener(
+      'keydown',
+      () => {
+        // Dans l'image qui suit le choix, avant que l'écran soit dessiné : comme un téléphone débordé.
+        requestAnimationFrame(() => {
+          const fin = performance.now() + blocage
+          while (performance.now() < fin);
+        })
+        const regarder = () => {
+          // Où en est l'étiquette de la réponse, dans sa propre animation (attente comprise).
+          const etiquette = document.querySelector('.carte__etiquette--bon')?.getAnimations()[0]
+          const temps = Number(etiquette?.currentTime ?? 0)
+          if (etiquette && !document.querySelector('.nombre-qui-defile__en-cours')) releves.ratioFini ??= temps
+          requestAnimationFrame(regarder)
+        }
+        requestAnimationFrame(regarder)
+      },
+      { once: true, capture: true },
+    )
+  }, BLOCAGE_MS)
+  await page.keyboard.press('1')
+
+  const ratioFini = () => page.evaluate(() => (window as unknown as { releves: { ratioFini?: number } }).releves.ratioFini ?? null)
+  await expect.poll(ratioFini, { message: 'le ×N a fini de défiler' }).not.toBeNull()
+  // Réglages : la réponse à 450 ms, la fin du ×N à 900 ms. Il en reste l'essentiel, quel que soit le blocage.
+  expect(await ratioFini()).toBeGreaterThan((ALLUMAGE_MS + DEFILEMENT_DU_RAPPORT_MS) / 2)
+})
