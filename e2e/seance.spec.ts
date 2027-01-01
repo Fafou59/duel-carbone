@@ -1,6 +1,6 @@
 import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test'
 import { expect, test } from './essai.ts'
-import { focus, imposerUnePoliceLarge, tabulerJusqua, verifierAccessibilite } from './outils.ts'
+import { focus, imposerUnePoliceLarge, SERVEUR_COMPLET, tabulerJusqua, verifierAccessibilite } from './outils.ts'
 
 /**
  * Une Séance du Mode animation entière, de bout en bout (PRD du Mode animation, section 8) : un Animateur sur un
@@ -14,7 +14,6 @@ import { focus, imposerUnePoliceLarge, tabulerJusqua, verifierAccessibilite } fr
  * Ici, pas de faux serveur : la Séance vit dans son vrai Durable Object, servi en local par `wrangler dev`
  * (le second serveur de playwright.config.ts), avec ses WebSockets.
  */
-const SERVEUR_COMPLET = 'http://localhost:8788'
 
 /** Les écrans déjà passés à axe-core : chacun ne l'est qu'une fois par thème (l'analyse prend quelques secondes). */
 type Ecrans = Set<string>

@@ -5,7 +5,7 @@
 # - « npm run preview » et les tests de bout en bout les appliquent aussi (scripts/en-tetes.ts).
 
 /*
-  Content-Security-Policy-Report-Only: default-src 'none'; script-src 'self' https://gc.zgo.at/count.v5.js https://challenges.cloudflare.com 'sha256-dZaIPEhQrmG6CIx+yTQxmC4V/olVQ+20RUnDypghIe4='; style-src 'self' 'sha256-kxGVmRxNevU9OnRR77EB6K1HikNDh7Ec64/0TnhbEug='; img-src 'self' blob:; connect-src 'self' https://fafou59.goatcounter.com/count; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://gc.zgo.at/count.v5.js https://challenges.cloudflare.com 'sha256-o2S0obKlYCLQCTW7B2KZHn5Y64yEWf76jzQoD6qM9YM='; style-src 'self' 'sha256-sWUjA7ijBjfdU9cuWTJx98ivnytyjfjZl/CkimlQ3eg='; img-src 'self' blob:; connect-src 'self' https://fafou59.goatcounter.com/count; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), display-capture=()
@@ -13,5 +13,7 @@
 
 # Le nom de ces fichiers change avec leur contenu : le navigateur peut les garder un an sans les redemander. Jamais les
 # pages HTML ni le service worker, dont l'adresse ne change pas : gardés, ils cacheraient les nouvelles versions.
+# Le build remplace « /assets/* » par la liste de ces fichiers (scripts/en-tetes.ts) : Cloudflare appliquerait sinon ce
+# cache à une réponse « introuvable » aussi.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

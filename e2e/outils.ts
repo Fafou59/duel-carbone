@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
 
+/** Le site servi avec son Worker : wrangler dev (playwright.config.ts), ou l'aperçu essayé. */
+export const SERVEUR_COMPLET = process.env.APERCU ?? 'http://localhost:8788'
+
 /**
  * Appuie sur Tab jusqu'à atteindre l'élément dont le nom correspond, comme un joueur sans souris.
  * À chaque arrêt, l'élément atteint doit montrer un indicateur de focus (un contour) : sinon, le joueur

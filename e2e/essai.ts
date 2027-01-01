@@ -13,6 +13,9 @@ async function surveillerLaCsp(contexte: BrowserContext, blocages: string[]): Pr
   await contexte.exposeFunction('noterUnBlocage', (blocage: string) => void blocages.push(blocage))
   await contexte.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (b) => {
+      // Ouvrir directement une image ou le plan du site : Chrome fabrique une page autour, avec ses propres styles en
+      // ligne, que la CSP bloque. Ce n'est pas le jeu, et le contenu s'affiche quand même.
+      if (document.contentType !== 'text/html') return
       const { noterUnBlocage } = window as unknown as { noterUnBlocage: (blocage: string) => void }
       noterUnBlocage(`${b.effectiveDirective} bloque ${b.blockedURI} (page ${b.documentURI}, ${b.sourceFile}:${b.lineNumber})`)
     })

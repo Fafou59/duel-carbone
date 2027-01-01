@@ -1,14 +1,13 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './essai.ts'
-import { verifierAccessibilite } from './outils.ts'
+import { SERVEUR_COMPLET, verifierAccessibilite } from './outils.ts'
 
 /**
  * Les pages à lire, chargées à part (#118), sur un réseau lent : on retient leur fichier. Ouvertes par leur adresse,
  * leur texte est déjà dans leur HTML et ne doit jamais disparaître ; ouvertes d'un clic, un cercle fait patienter.
  */
 
-/** Le serveur complet (wrangler dev) : lui seul sert les pages fixes à leur adresse, comme Cloudflare. */
-const SERVEUR_COMPLET = 'http://localhost:8788'
+// SERVEUR_COMPLET : lui seul sert les pages fixes à leur adresse, comme Cloudflare.
 
 const PAGES = [
   { chemin: '/en-savoir-plus', ecran: 'EcranEnSavoirPlus', titre: 'En savoir plus' },

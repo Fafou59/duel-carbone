@@ -10,7 +10,7 @@ Pour les voir : `curl -I https://duelcarbone.fr/`, ou l'onglet « Réseau » des
 |---|---|
 | Les pages, le code, les icônes : tout ce que Cloudflare sert sans appeler le serveur | `public/_headers` |
 | `/api/…` et `/rejoindre`, où répond le serveur | `serveur/en-tetes.ts` : Cloudflare n'applique pas `_headers` à ce que fabrique un Worker ([sa documentation](https://developers.cloudflare.com/workers/static-assets/headers/)) |
-| `npm run preview` et les tests de bout en bout | `scripts/en-tetes.ts`, qui lit `public/_headers` |
+| `npm run preview` et les tests de bout en bout | `scripts/en-tetes.ts`, qui lit `dist/_headers`, le même fichier que Cloudflare |
 
 ## À quoi sert chacun
 
@@ -43,16 +43,16 @@ Les styles que React pose un par un (`style={{ width }}`) passent par le code du
 
 ## Modifier la CSP
 
-1. Un nouveau service, ou un bloc modifié dans `index.html` ? `npx vitest run src/en-tetes-de-securite.test.ts` dit ce qui manque, empreinte comprise.
+1. Un nouveau service, ou un bloc modifié dans `index.html` ? `npx vitest run en-tetes` dit ce qui manque, et le build s'arrête si une page construite contient un bloc que la CSP bloquerait : le message donne l'empreinte à ajouter.
 2. Les tests de bout en bout jouent avec la CSP, et échouent si elle bloque quoi que ce soit (`e2e/essai.ts`).
-3. Pour un grand changement, l'essayer d'abord sur un aperçu sous le nom `Content-Security-Policy-Report-Only` : le navigateur écrit dans sa console ce qu'il aurait bloqué, sans rien bloquer.
+3. Pour un grand changement, l'essayer d'abord sur un aperçu sous le nom `Content-Security-Policy-Report-Only` : le navigateur écrit dans sa console ce qu'il aurait bloqué, sans rien bloquer. Ce mode ne montre pas tout : sans JavaScript, rien n'est relevé. Il faut donc aussi rejouer les parcours une fois la CSP appliquée. `APERCU=https://<adresse de l'aperçu> npx playwright test` y joue tous les parcours et relève ces signalements.
 4. **Le jeu installé garde les en-têtes avec sa copie de la page.** Il ne la reprend que si la page elle-même a changé, donc dès que le code du jeu change ; un changement de `_headers` seul n'atteint que les nouveaux visiteurs.
 
 ## Le cache long de `/assets/`
 
 Le nom de ces fichiers contient l'empreinte de leur contenu (`index-BLhJsYs5.js`) : un contenu différent a un autre nom. Le navigateur peut donc les garder un an sans les redemander. Les pages HTML, `sw.js` et `rappel-sw.js` gardent la même adresse d'une version à l'autre : ils sont revérifiés à chaque visite.
 
-Cloudflare applique aussi cette règle à un fichier **introuvable**. Demandé pendant les quelques secondes d'une mise en ligne, un fichier pourrait rester « introuvable » dans ce navigateur : avant de recharger la page, le jeu le redemande donc au serveur sans passer par le cache (`src/navigateur/rechargement.ts`, et le script de l'écran d'attente).
+Cloudflare appliquerait aussi cette règle à un fichier **introuvable** : demandé pendant les quelques secondes d'une mise en ligne, il resterait introuvable un an dans ce navigateur. Le build remplace donc `/assets/*` par la liste exacte des fichiers de la version (`scripts/en-tetes.ts`, résultat dans `dist/_headers`). Un fichier absent n'a pas de règle, et sera redemandé la fois suivante. Cloudflare lit 100 règles au plus : au-delà, le build s'arrête.
 
 ## GoatCounter
 

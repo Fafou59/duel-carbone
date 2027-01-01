@@ -8,7 +8,6 @@ function navigateur(options: Partial<Navigateur> = {}) {
     siteJoignable: vi.fn(async () => true),
     marquePosee: () => marque,
     poserLaMarque: () => (marque = true),
-    redemanderLesFichiers: vi.fn(async () => {}),
     recharger: vi.fn(),
     ...options,
   }
@@ -60,21 +59,6 @@ describe('Recharger la page à la demande du joueur', () => {
   })
 })
 
-describe('Un fichier introuvable, que le navigateur a pu garder tel quel', () => {
-  it('est redemandé avant de recharger, et seulement si le site répond', async () => {
-    const ordre: string[] = []
-    const n = navigateur({ redemanderLesFichiers: async () => void ordre.push('redemander'), recharger: () => ordre.push('recharger') })
-    await rechargerUneFois(oui, n)
-    await rechargerSiPossible(oui, n)
-    expect(ordre).toEqual(['redemander', 'recharger', 'redemander', 'recharger'])
-
-    const horsLigne = navigateur({ siteJoignable: async () => false })
-    await rechargerUneFois(oui, horsLigne)
-    await rechargerSiPossible(oui, horsLigne)
-    expect(horsLigne.redemanderLesFichiers).not.toHaveBeenCalled()
-  })
-})
-
 describe('Le vrai navigateur', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -89,26 +73,6 @@ describe('Le vrai navigateur', () => {
     fetch.mockRejectedValueOnce(new TypeError('réseau'))
     expect(await rechargerUneFois(oui)).toBe(false)
     expect(sessionStorage.getItem(CLE_RECHARGEMENT)).toBeNull()
-  })
-
-  it('redemande au serveur les fichiers mal reçus du jeu, sans reprendre les autres', async () => {
-    const demande = (name: string, responseStatus?: number) => ({ name, responseStatus }) as PerformanceResourceTiming
-    const demandes = [
-      demande('http://localhost:3000/assets/bon.js', 200),
-      demande('http://localhost:3000/assets/perdu.js', 404),
-      demande('http://localhost:3000/assets/perdu.js', 404),
-      demande('http://localhost:3000/assets/inconnu.js'),
-      demande('http://localhost:3000/api/rang-du-jour', 503),
-      demande('https://gc.zgo.at/count.v5.js', 0),
-    ]
-    // jsdom ne tient pas la liste des demandes de la page.
-    vi.stubGlobal('performance', { getEntriesByType: () => demandes })
-    const fetch = vi.fn(async (_adresse: string, _options: RequestInit) => new Response('', { status: 200 }))
-    vi.stubGlobal('fetch', fetch)
-    // La page de test ne sait pas se recharger : le joueur a commencé une Partie entre-temps, on s'arrête juste avant.
-    expect(await rechargerSiPossible(() => false)).toBe(false)
-    const redemandes = fetch.mock.calls.filter(([, options]) => options.cache === 'reload').map(([adresse]) => adresse)
-    expect(redemandes).toEqual(['http://localhost:3000/assets/perdu.js', 'http://localhost:3000/assets/inconnu.js'])
   })
 
   it('ne redemande rien quand l’onglet a déjà été rechargé', async () => {

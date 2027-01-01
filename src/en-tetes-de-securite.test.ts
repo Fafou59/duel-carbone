@@ -8,7 +8,7 @@ import { SCRIPT as SCRIPT_TURNSTILE } from './navigateur/turnstile.ts'
 
 /**
  * Les en-têtes de sécurité de public/_headers (ticket 116, docs/en-tetes-de-securite.md) : tous là, et à jour avec ce
- * que le jeu charge. Qu'ils ne bloquent rien se vérifie dans un vrai navigateur, à chaque parcours (e2e/essai.ts).
+ * que le jeu charge. Les empreintes d'index.html sont vérifiées dans scripts/empreintes.test.ts. Qu'ils ne bloquent rien se vérifie dans un vrai navigateur, à chaque parcours (e2e/essai.ts).
  */
 const regles = lireLesRegles(contenu)
 const accueil = entetesPour(regles, '/')
@@ -54,21 +54,8 @@ describe('public/_headers : les en-têtes de sécurité (ticket 116)', () => {
   })
 })
 
-describe("index.html : ce qui est écrit dans la page elle-même", () => {
+describe("index.html", () => {
   const page = new DOMParser().parseFromString(html, 'text/html')
-  /** L'empreinte d'un texte, telle que la CSP l'écrit. */
-  const empreinte = async (texte: string) => {
-    const octets = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte)))
-    return `'sha256-${btoa(String.fromCharCode(...octets))}'`
-  }
-  const empreintesDe = (directive: string) => csp.get(directive)?.filter((source) => source.startsWith("'sha256-"))
-
-  it('la CSP a l’empreinte de chaque script et de chaque style écrits dans la page, et aucune de trop', async () => {
-    const scripts = await Promise.all([...page.querySelectorAll('script:not([src])')].map((s) => empreinte(s.textContent ?? '')))
-    const styles = await Promise.all([...page.querySelectorAll('style')].map((s) => empreinte(s.textContent ?? '')))
-    expect(empreintesDe('script-src'), 'script-src de public/_headers').toEqual(scripts)
-    expect(empreintesDe('style-src'), 'style-src de public/_headers').toEqual(styles)
-  })
 
   it("aucun « onclick » ni « style » en attribut : la CSP les bloque, sans rien d'affiché", () => {
     for (const element of page.querySelectorAll('*')) {

@@ -15,7 +15,7 @@ test("l'image du QR code est servie en SVG", async ({ request }) => {
 test("l'arrivée par le QR code ouvre le jeu, et « ?ref=qr-code-pc » disparaît de l'adresse", async ({ page }) => {
   await page.goto('/?ref=qr-code-pc')
   await expect(page.getByRole('button', { name: /^Jouer le Duel du jour/ })).toBeVisible()
-  await expect(page).toHaveURL(/^http:\/\/[^/]+\/$/)
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/)
   // Sans étape de plus dans l'historique : le retour en arrière ramène à la page d'avant (la page vide d'où part
   // Playwright), et non à l'adresse avec sa provenance.
   await page.goBack()

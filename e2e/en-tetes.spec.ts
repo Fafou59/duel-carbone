@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { entetesPour, lireLesRegles } from '../scripts/lire-en-tetes.ts'
 import { expect, test } from './essai.ts'
+import { jouerUnDuel, SERVEUR_COMPLET } from './outils.ts'
 
 /**
  * Les en-têtes de sécurité (ticket 116, docs/en-tetes-de-securite.md), tels qu'ils arrivent au navigateur. Que la CSP
@@ -8,9 +9,8 @@ import { expect, test } from './essai.ts'
  * la CSP protège vraiment, et que GoatCounter marche avec elle.
  */
 
-/** Le site servi par wrangler dev : il lit public/_headers et fait tourner le Worker, comme Cloudflare. */
-const SERVEUR_COMPLET = 'http://localhost:8788'
-const regles = lireLesRegles(readFileSync(new URL('../public/_headers', import.meta.url), 'utf8'))
+/** dist/_headers : public/_headers, où le build a mis la liste des fichiers de /assets/. */
+const regles = lireLesRegles(readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8'))
 
 test('chaque page et chaque fichier portent les en-têtes de public/_headers', async ({ request }) => {
   const accueil = await (await request.get(SERVEUR_COMPLET)).text()
@@ -31,6 +31,8 @@ test('le navigateur ne garde longtemps que les fichiers de /assets/', async ({ r
   for (const adresse of ['/', '/en-savoir-plus', '/sw.js', '/rappel-sw.js', '/manifest.webmanifest']) {
     expect(await cache(adresse), adresse).toBe('public, max-age=0, must-revalidate')
   }
+  // Un fichier pas encore arrivé, pendant une mise en ligne : gardé, il resterait introuvable un an.
+  expect(await cache('/assets/index-absent.js')).toBe('public, max-age=0, must-revalidate')
 })
 
 test('les réponses du serveur, que _headers ne couvre pas, ont aussi les leurs', async ({ request }) => {
@@ -61,6 +63,20 @@ test.describe('la CSP à l’œuvre', () => {
     await expect.poll(() => blocages.map((b) => b.split(' ')[0]).sort()).toEqual(['img-src', 'script-src-elem', 'style-src-elem'])
     expect(await page.evaluate(() => 'scriptInvite' in window)).toBe(false)
   })
+})
+
+test("l'image de partage se fabrique sur l'appareil, icônes comprises", async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: "S'entraîner" }).first().click()
+  for (let n = 1; n <= 10; n++) {
+    await jouerUnDuel(page, n)
+    await page.keyboard.press('Enter')
+  }
+  // Une icône bloquée serait seulement absente de l'image : c'est la surveillance de la CSP (essai.ts) qui le verrait.
+  const telechargement = page.waitForEvent('download')
+  await page.getByRole('button', { name: "Enregistrer l'image" }).click()
+  const octets = readFileSync(await (await telechargement).path())
+  expect([octets.readUInt32BE(16), octets.readUInt32BE(20)]).toEqual([1080, 1920])
 })
 
 test('GoatCounter, dans sa version figée, compte la visite et les parties', async ({ page, baseURL }) => {
@@ -96,7 +112,8 @@ test('GoatCounter, dans sa version figée, compte la visite et les parties', asy
   await page.route('https://gc.zgo.at/count.v5.js', (route) => route.fulfill({ ...script, body: `${copie} ` }))
   await page.goto('https://duelcarbone.fr/?ref=qr-code-pc')
   await expect(page).toHaveURL('https://duelcarbone.fr/')
-  await expect(page.getByRole('button', { name: "S'entraîner" }).first()).toBeEnabled()
+  // Le jeu se rouvre dans la partie commencée plus haut.
+  await expect(page.getByText('Duel 1/10', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => 'goatcounter' in window)).toBe(false)
   expect(recus).toHaveLength(2)
 })

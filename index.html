@@ -56,18 +56,11 @@
         </main>
       </div>
       <!--
-        Le bouton « Recharger la page ». Écrit ici, car il sert quand le code du jeu n'est pas arrivé. La CSP ne le laisse
-        passer que par son empreinte : le modifier demande de la changer dans public/_headers (un test donne la nouvelle).
-        Un fichier introuvable a pu être gardé tel quel par le navigateur : il est redemandé au serveur avant de recharger.
+        Le bouton « Recharger la page ». Écrit ici, car il sert quand le code du jeu n'est pas arrivé. La CSP ne laisse
+        passer ce script que par son empreinte : le modifier demande de la changer dans public/_headers (un test la donne).
       -->
       <script>
-        const introuvables = []
-        window.addEventListener('error', ({ target }) => introuvables.push(target.src || target.href), true)
-        document.querySelector('.attente .bouton').addEventListener('click', async () => {
-          const redemander = (adresse) => fetch(adresse, { cache: 'reload', signal: AbortSignal.timeout(5000) }).then((r) => r.blob())
-          await Promise.allSettled(introuvables.filter(Boolean).map(redemander))
-          window.location.reload()
-        })
+        document.querySelector('.attente .bouton').addEventListener('click', () => window.location.reload())
       </script>
       <!-- Fin de l'écran d'attente -->
     </div>
@@ -76,11 +69,8 @@
       remplace. Avec JavaScript, le navigateur l'ignore entièrement (rien à lire pour un lecteur d'écran).
     -->
     <noscript>
-      <style>
-        .attente {
-          display: none;
-        }
-      </style>
+      <!-- Sur une ligne, comme l'écrit le build : la CSP l'admet par son empreinte, qui change avec le moindre espace. -->
+      <style>.attente{display:none}</style>
       <div class="page">
         <h1>Duel Carbone</h1>
         <h2>Lequel émet le plus ?</h2>

@@ -70,9 +70,9 @@ for (const { appareil, viewport, attendu } of [
   test.describe(`${appareil} (${viewport.width}×${viewport.height})`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true })
 
-    test(`un double appui sur « Duel suivant » laisse le duel d'après intact (dessous : ${attendu})`, async ({ page, context }) => {
-      // Le test ne sort pas de la machine.
-      await context.route((adresse) => adresse.hostname !== 'localhost', (route) => route.abort())
+    test(`un double appui sur « Duel suivant » laisse le duel d'après intact (dessous : ${attendu})`, async ({ page, context, baseURL }) => {
+      // Le test n'appelle aucun autre site que le jeu.
+      await context.route((adresse) => adresse.origin !== baseURL, (route) => route.abort())
 
       await noterLesTouchers(page)
       const ecran = await context.newCDPSession(page)

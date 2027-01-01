@@ -1,6 +1,6 @@
 /**
  * Lit le format de public/_headers, celui de Cloudflare (ticket 116) : à quelle adresse, quels en-têtes. Des fonctions
- * pures, partagées par « vite preview » (en-tetes.ts) et le test des en-têtes (src/en-tetes-de-securite.test.ts).
+ * pures, partagées par le build et « vite preview » (en-tetes.ts) et le test des en-têtes (src/en-tetes-de-securite.test.ts).
  */
 
 /** Un groupe de _headers : une adresse (« /assets/* » vaut pour tout ce qui suit la barre) et ses en-têtes. */
@@ -37,4 +37,20 @@ export function entetesPour(regles: Regle[], chemin: string): Record<string, str
     }
   }
   return entetes
+}
+
+/** Cloudflare lit au plus 100 règles dans _headers, et ignore les suivantes. */
+const REGLES_AU_PLUS = 100
+
+/**
+ * Remplace la règle du dossier `dossier` (« /assets/* ») par la même règle pour chacun de ses fichiers, et rend le texte
+ * de _headers, sans ses commentaires. La raison est en tête de en-tetes.ts.
+ */
+export function detaillerLesFichiers(texte: string, dossier: string, adresses: string[]): string {
+  const concernees = adresses.filter((adresse) => adresse.startsWith(dossier.slice(0, -1))).sort()
+  const regles = lireLesRegles(texte).flatMap((regle) =>
+    regle.adresse === dossier ? concernees.map((adresse) => ({ ...regle, adresse })) : [regle],
+  )
+  if (regles.length > REGLES_AU_PLUS) throw new Error(`_headers : ${regles.length} règles, Cloudflare en lit ${REGLES_AU_PLUS} au plus.`)
+  return regles.map(({ adresse, entetes }) => [adresse, ...entetes.map(([nom, valeur]) => `  ${nom}: ${valeur}`), ''].join('\n')).join('\n')
 }

@@ -1,4 +1,5 @@
 import { expect, test } from './essai.ts'
+import { SERVEUR_COMPLET } from './outils.ts'
 
 /**
  * Ce que reçoivent les robots (moteurs de recherche, aperçus de lien), servi par le site construit.
@@ -6,11 +7,8 @@ import { expect, test } from './essai.ts'
  * servis, sans JavaScript, et que le service worker (le mode hors ligne) ne les remplace pas par le jeu.
  */
 
-/**
- * Le serveur complet (wrangler dev, playwright.config.ts) : il sert dist/ comme Cloudflare en production, avec ses
- * règles (adresses sans « .html », page 404). vite preview, lui, renvoie le jeu pour toute adresse inconnue.
- */
-const SERVEUR_COMPLET = 'http://localhost:8788'
+// SERVEUR_COMPLET sert dist/ comme Cloudflare en production, avec ses règles (adresses sans « .html », page 404). vite
+// preview, lui, renvoie le jeu pour toute adresse inconnue.
 
 /** Les dimensions d'une image PNG, lues dans son en-tête (largeur et hauteur aux octets 16 et 20). */
 const dimensionsPng = (octets: Buffer) => ({ largeur: octets.readUInt32BE(16), hauteur: octets.readUInt32BE(20) })
