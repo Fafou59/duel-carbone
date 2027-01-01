@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './essai.ts'
 
 /**
  * Ce que reçoivent les robots (moteurs de recherche, aperçus de lien), servi par le site construit.

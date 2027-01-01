@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './essai.ts'
 
 /**
  * Le QR code du jeu (#98) : l'image est servie telle quelle, et l'arrivée par le QR code (?ref=qr-code-pc) ouvre le

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { fusionnerProgressions, lireProgression, offrirLeJoker, PROGRESSION_VIDE, type Progression } from '../src/domaine/progression.ts'
 import { focus, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outils.ts'
 

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { calculerGeste } from '../src/domaine/geste.ts'
 import { GESTE_CREATION_IA } from '../src/donnees/geste-ia.ts'
 import { GESTES } from '../src/donnees/gestes.ts'

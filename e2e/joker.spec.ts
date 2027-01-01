@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { decalerJour, jourDeParis } from '../src/domaine/jour.ts'
 import { joursDeSuite } from '../src/domaine/serie.ts'
 import { CLE_MEMOIRE } from '../src/navigateur/memoire.ts'

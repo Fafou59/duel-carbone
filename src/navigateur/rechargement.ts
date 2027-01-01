@@ -13,6 +13,10 @@
  *   deux fois, car le joueur a pu lancer une Partie pendant qu'on attendait le site. Même promesse que pour une nouvelle
  *   version (mise-a-jour.ts) : jamais en pleine Partie ;
  * - **seulement si le site répond** : sans réseau, recharger remplacerait le jeu par la page d'erreur du navigateur.
+ *
+ * Et avant de recharger, les fichiers introuvables sont redemandés au serveur. Cloudflare dit au navigateur de garder un
+ * an ce qui vient de /assets/ (public/_headers), même la réponse « introuvable » : un fichier demandé pendant les
+ * quelques secondes d'une mise en ligne resterait sinon introuvable, rechargement après rechargement (ticket 116).
  */
 
 /** La marque du rechargement automatique (annoncée dans les Mentions légales). */
@@ -27,6 +31,8 @@ export type Navigateur = {
   marquePosee: () => boolean
   /** Faux si le navigateur refuse de garder la marque. */
   poserLaMarque: () => boolean
+  /** Remplace, dans le cache du navigateur, les fichiers qui ne sont pas arrivés. */
+  redemanderLesFichiers: () => Promise<void>
   recharger: () => void
 }
 
@@ -60,19 +66,40 @@ function poserLaMarque(): boolean {
   }
 }
 
-const navigateurReel: Navigateur = { siteJoignable, marquePosee, poserLaMarque, recharger: () => window.location.reload() }
+/**
+ * Les fichiers du jeu demandés par cette page et mal reçus. Le navigateur tient la liste de ses demandes ; certains ne
+ * disent pas comment elles se sont finies (responseStatus absent, ou 0) : dans le doute, on redemande.
+ */
+async function redemanderLesFichiers(): Promise<void> {
+  const dossier = `${window.location.origin}${import.meta.env.BASE_URL}assets/`
+  const demandes = performance.getEntriesByType('resource') as PerformanceResourceTiming[]
+  const aReprendre = demandes.filter(({ name, responseStatus }) => name.startsWith(dossier) && !(responseStatus >= 200 && responseStatus < 300))
+  await Promise.allSettled(
+    [...new Set(aReprendre.map(({ name }) => name))].map(async (adresse) => {
+      // « reload » : va jusqu'au serveur, et garde sa réponse à la place de l'ancienne.
+      const reponse = await fetch(adresse, { cache: 'reload', signal: AbortSignal.timeout(DELAI) })
+      await reponse.blob()
+    }),
+  )
+}
+
+const navigateurReel: Navigateur = { siteJoignable, marquePosee, poserLaMarque, redemanderLesFichiers, recharger: () => window.location.reload() }
 
 /** Sans rien demander au joueur : une seule fois par onglet. Vrai si la page se recharge. */
 export async function rechargerUneFois(permis: () => boolean, navigateur: Navigateur = navigateurReel): Promise<boolean> {
   if (!permis() || navigateur.marquePosee()) return false
-  if (!(await navigateur.siteJoignable()) || !permis() || !navigateur.poserLaMarque()) return false
+  if (!(await navigateur.siteJoignable())) return false
+  await navigateur.redemanderLesFichiers()
+  if (!permis() || !navigateur.poserLaMarque()) return false
   navigateur.recharger()
   return true
 }
 
 /** À la demande du joueur (« Réessayer ») : recharge la page si le site répond. Vrai si elle se recharge. */
 export async function rechargerSiPossible(permis: () => boolean, navigateur: Navigateur = navigateurReel): Promise<boolean> {
-  if (!(await navigateur.siteJoignable()) || !permis()) return false
+  if (!(await navigateur.siteJoignable())) return false
+  await navigateur.redemanderLesFichiers()
+  if (!permis()) return false
   navigateur.recharger()
   return true
 }

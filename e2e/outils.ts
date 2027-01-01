@@ -91,3 +91,14 @@ export async function jouerUnDuel(page: Page, numero: number, touche: '1' | '2' 
   await expect(verdict).toBeVisible()
   return (await verdict.textContent())?.includes('Bonne réponse') ?? false
 }
+
+/**
+ * Impose une police large à toute la page, ou l'enlève : un titre qui tient avec celle de la machine peut déborder avec
+ * une autre. Par une feuille de style fabriquée en JavaScript : la CSP refuse un <style> ajouté à la page (page.addStyleTag).
+ */
+export const imposerUnePoliceLarge = (page: Page, imposer = true): Promise<void> =>
+  page.evaluate((regle) => {
+    const feuille = new CSSStyleSheet()
+    feuille.replaceSync(regle)
+    document.adoptedStyleSheets = [feuille]
+  }, imposer ? "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" : '')

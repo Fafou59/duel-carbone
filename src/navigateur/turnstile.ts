@@ -10,7 +10,8 @@
  * Cloudflare (serveur/compte.ts) : c'est cette vérification qui protège, pas le widget.
  */
 
-const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+/** La CSP l'admet : son adresse est aussi dans public/_headers (script-src et frame-src). */
+export const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 
 /** Le strict nécessaire de l'objet que le script ajoute à la page. */
 type Turnstile = {
