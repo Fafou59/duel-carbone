@@ -141,7 +141,7 @@ La référence visuelle est la variante **A2** du prototype ; le détail et les 
 - **Révélation** :
   - les empreintes s'affichent sur les cartes, toutes les deux en même temps ;
   - le Rapport apparaît dans un gros badge, au même moment, et défile de ×1 à sa valeur (0,9 s) ; le badge garde sa largeur pendant le défilement (le ×N en cours a autant de décimales que sa valeur finale) ;
-  - le bon Geste est encadré en vert, un mauvais choix en rouge, toujours doublé d'un texte ; ce contour, les étiquettes, le verdict, l'explication et le point du score attendent 0,45 s que le bon Geste « s'allume » : rien ne trahit la réponse avant ;
+  - le bon Geste est encadré en vert, un mauvais choix en rouge, toujours doublé d'un texte ; ce contour, les étiquettes, le verdict, l'explication et le point du score attendent 0,2 s que le bon Geste « s'allume », pendant que le ×N défile : rien ne trahit la réponse avant ;
   - un bon choix : la carte fait un petit bond et des confettis en partent ; un mauvais choix : la carte choisie tremble ;
   - à partir de 3 bonnes réponses de suite, « 🔥 3 d'affilée ! » s'affiche près du score, dans l'or de la Survie ;
   - la page descend automatiquement vers l'explication après 2 s (1,5 s si les animations sont réduites).

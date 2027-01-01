@@ -8,9 +8,9 @@
 /**
  * À la révélation, les deux empreintes et le ×N apparaissent dès le choix ; le bon Geste s'allume ce temps-là après
  * (son contour, son étiquette, l'éclat de confettis, puis le verdict et le score de l'en-tête). Même valeur que
- * --allumage dans EcranDuel.css.
+ * --allumage dans EcranDuel.css. Réduit de 450 à 200 ms le 01/01/2027 : la réponse paraissait en retard sur le ×N.
  */
-export const ALLUMAGE_MS = 450
+export const ALLUMAGE_MS = 200
 
 /** Le ×N défile de ×1 à sa valeur, dès le choix. */
 export const DEFILEMENT_DU_RAPPORT_MS = 900
