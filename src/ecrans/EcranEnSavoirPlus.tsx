@@ -215,7 +215,7 @@ const PARTIES: PartieDeLecture[] = [
           duels, pour ne jamais les contredire. Seules les hypothèses sont notre choix (2 repas par semaine, 10 km
           pour aller au travail, 220 jours de travail par an…), et elles sont écrites dans le texte. Par exemple :
         </p>
-        <p className="savoir__formule">
+        <p className="lecture__formule">
           2 repas × 52 semaines × ({formaterEmpreinte(REPAS_BOEUF.empreinte)} pour un repas avec du bœuf −{' '}
           {formaterEmpreinte(REPAS_VEGETARIEN.empreinte)} pour un repas végétarien) ={' '}
           {formaterEmpreinte(ECONOMIE_VEGETARIENNE)} de moins par an
@@ -303,7 +303,7 @@ const PARTIES: PartieDeLecture[] = [
           Le jeu en garde une copie datée, mise à jour à la main : {NOMBRE_DE_GESTES} gestes (dont {NOMBRE_DE_RESERVES}{' '}
           réservés aux duels ★), construits à partir de {NOMBRE_DE_FICHES} fiches de l'ADEME.
         </p>
-        <p className="savoir__citation">Source : ADEME, Impact CO2, données du {DATE_INSTANTANE}.</p>
+        <p className="lecture__citation">Source : ADEME, Impact CO2, données du {DATE_INSTANTANE}.</p>
         <p>
           L'ADEME autorise la réutilisation non commerciale et pédagogique de ses informations, à condition d'en
           respecter le sens et d'en citer l'origine et la date (<a href={MENTIONS_LEGALES_ADEME}>mentions légales
@@ -329,7 +329,7 @@ const PARTIES: PartieDeLecture[] = [
           objet pour un appareil. Pour comparer des choses parlantes, le jeu multiplie cette valeur par une quantité
           réaliste. Par exemple :
         </p>
-        <p className="savoir__formule">
+        <p className="lecture__formule">
           {STEAK.titre} ({STEAK.sousTitre}) = {nombre(STEAK.quantite)} {UNITE_DU_STEAK} ×{' '}
           {formaterEmpreinte(STEAK.equivalent.valeur)} par {UNITE_DU_STEAK} = {formaterEmpreinte(STEAK.empreinte)}
         </p>
@@ -453,7 +453,7 @@ const PARTIES: PartieDeLecture[] = [
           Ce jeu a été codé avec l'aide d'une IA, Claude (d'Anthropic) : un humain pilote et valide, l'IA écrit le code
           et l'explique. Cela consomme de l'électricité, dans les data-centers qui font tourner le modèle.
         </p>
-        <p className="savoir__citation">
+        <p className="lecture__citation">
           Estimation au {formaterDate(DATE_DU_DECOMPTE)} : environ {kgIa('centrale')} kg CO2e, entre{' '}
           {kgIa('basse')} et {kgIa('haute')} kg selon les hypothèses. C'est à peu près autant qu'un jean acheté et porté{' '}
           {JEAN.usage?.dureeAns} ans : {formaterEmpreinte(JEAN.empreinte)} selon l'ADEME.
