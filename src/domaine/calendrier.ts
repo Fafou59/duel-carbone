@@ -5,7 +5,7 @@
  *
  * Pourquoi à l'avance, plutôt que tirer la Partie à l'ouverture du jeu avec la date pour graine ?
  * Parce que le catalogue et les règles évoluent : tirée à la volée, la Partie du jour changerait
- * en cours de journée à chaque mise à jour. Ici, le jour en cours et les jours passés ne bougent jamais.
+ * en cours de journée à chaque mise à jour. Ici, les jours passés, le jour en cours et le lendemain ne bougent jamais.
  */
 import { cleDePaire, cleDuCode, codeDuDuel, gestesDuCode, type Duel } from './duel.ts'
 import { genererPartie, type Coefficients } from './generateur.ts'
@@ -51,13 +51,21 @@ type Sources = {
 export const MEMOIRE_DU_CALENDRIER = 10
 
 /**
- * Garde le jour en cours et les jours passés tels quels, et tire à nouveau tous les jours suivants,
+ * Le dernier jour dont les Duels sont fixés : demain. Pas seulement aujourd'hui, parce qu'une version préparée le soir
+ * peut être publiée après minuit. Le calcul du calendrier et le contrôle de la CI (scripts/verifier-calendrier.ts)
+ * lisent tous deux cette règle ici : si le premier gardait moins de jours que le second, la CI refuserait un calendrier
+ * qu'aucune commande ne saurait corriger (vu le 1er janvier 2027).
+ */
+export const dernierJourFixe = (aujourdhui: string): string => decalerJour(aujourdhui, 1)
+
+/**
+ * Garde tels quels les jours déjà fixés (jusqu'à `dernierJourFixe`), et tire à nouveau tous les jours suivants,
  * jusqu'à `horizon` jours après aujourd'hui. Fonction pure et reproductible : chaque jour a sa propre
  * source de hasard, tirée de sa date.
  */
 export function prolongerCalendrier(existant: Calendrier | null, aujourdhui: string, sources: Sources): Calendrier {
   const debut = existant?.debut ?? aujourdhui
-  const figes = existant ? existant.jours.slice(0, Math.max(0, joursEntre(debut, aujourdhui) + 1)) : []
+  const figes = existant ? existant.jours.slice(0, Math.max(0, joursEntre(debut, dernierJourFixe(aujourdhui)) + 1)) : []
   const jours = [...figes]
   const dernier = decalerJour(aujourdhui, sources.horizon ?? 365)
   for (let jour = decalerJour(debut, jours.length); joursEntre(jour, dernier) >= 0; jour = decalerJour(jour, 1)) {
