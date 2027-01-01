@@ -74,7 +74,8 @@ test("l'image de partage se fabrique sur l'appareil, icônes comprises", async (
   }
   // Une icône bloquée serait seulement absente de l'image : c'est la surveillance de la CSP (essai.ts) qui le verrait.
   const telechargement = page.waitForEvent('download')
-  await page.getByRole('button', { name: "Enregistrer l'image" }).click()
+  // Au clavier : un clic si tôt après l'arrivée de l'écran serait pris pour un double appui (src/ecrans/double-appui.ts).
+  await page.getByRole('button', { name: "Enregistrer l'image" }).press('Enter')
   const octets = readFileSync(await (await telechargement).path())
   expect([octets.readUInt32BE(16), octets.readUInt32BE(20)]).toEqual([1080, 1920])
 })
