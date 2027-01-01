@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { ALLUMAGE_MS, DEFILEMENT_DU_RAPPORT_MS } from '../src/ecrans/animations-partie.ts'
 
 /**
