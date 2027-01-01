@@ -185,6 +185,36 @@ describe('les connexions', () => {
     expect((await ecran.etat<VueAnimateur>()).participants).toEqual([{ numero: 1, pseudo: 'Camille' }])
   })
 
+  it("gardent la même identité jusqu'au bout : un seul Participant par connexion", async () => {
+    const { code, jetonAnimateur } = await creerUneSeance()
+    const ecran = await animateur(code, jetonAnimateur)
+    const camille = await participant(code, 'Camille')
+    expect(await camille.etat<VueParticipant>()).toMatchObject({ moi: { numero: 1, pseudo: 'Camille' } })
+
+    // Se présenter à nouveau avec son propre jeton ne gêne pas : l'écran est simplement remis à jour.
+    camille.envoyer({ type: 'bonjour', role: 'participant', jeton: camille.jeton, pseudo: 'Camille' })
+    expect(await camille.prochain()).toMatchObject({ type: 'etat', vue: { moi: { numero: 1 } } })
+
+    // Avec un autre jeton, personne n'arrive, et la connexion se ferme.
+    camille.envoyer({ type: 'bonjour', role: 'participant', jeton: nouveauJeton(), pseudo: 'Léo' })
+    expect(await camille.prochain()).toEqual({ type: 'refus', raison: 'message' })
+    expect(await camille.fermeture).toBe(4003)
+
+    // Camille retrouve sa place par une nouvelle connexion ; Léo n'existe pas.
+    const retour = await participant(code, null, camille.jeton)
+    expect(await retour.etat<VueParticipant>()).toMatchObject({ moi: { numero: 1, pseudo: 'Camille' } })
+    const controle = await animateur(code, jetonAnimateur)
+    expect((await controle.etat<VueAnimateur>()).participants).toEqual([{ numero: 1, pseudo: 'Camille' }])
+
+    // La connexion de l'Animateur ne devient pas celle d'un Participant, ni l'inverse.
+    ecran.envoyer({ type: 'bonjour', role: 'participant', jeton: nouveauJeton(), pseudo: 'Inès' })
+    expect(await ecran.fermeture).toBe(4003)
+    retour.envoyer({ type: 'bonjour', role: 'animateur', jeton: jetonAnimateur })
+    expect(await retour.fermeture).toBe(4003)
+    const fin = await animateur(code, jetonAnimateur)
+    expect((await fin.etat<VueAnimateur>()).participants).toHaveLength(1)
+  })
+
   it("refusent un faux jeton d'Animateur, et un pseudo manquant", async () => {
     const { code } = await creerUneSeance()
     const intrus = await animateur(code, 'un-faux-jeton-d-animateur-tres-long')
