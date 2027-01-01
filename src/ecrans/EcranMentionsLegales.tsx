@@ -20,10 +20,10 @@ const { dureeMaxEnHeures, effacementEnHeures, longueurMaxDuPseudo } = REGLES.sea
 /**
  * Les parties de la page, dans l'ordre : ce que le jeu garde de toi d'abord (c'est ce qu'on vient chercher), puis
  * pourquoi il en a le droit, ce que tu peux demander, qui l'édite, et à quelles conditions il reprend les données de
- * l'ADEME (décision de l'issue 111, variante A). Juste après « Ta vie privée », la Séance du Mode animation, seul
- * moment où le serveur garde des données personnelles, et pour 24 heures au plus (ADR 0007, lot 4 : issue 137).
- * Puis le Rappel du matin (ADR 0008) : la seule donnée personnelle que le serveur garde dans la durée, et seulement
- * si le joueur la demande (90 jours au plus après sa dernière visite). Enfin le compte facultatif (ADR 0009), avec ses
+ * l'ADEME (décision de l'issue 111, variante A). Juste après « Ta vie privée », la Séance du Mode animation : le
+ * serveur y garde des données personnelles, pour 24 heures au plus (ADR 0007, lot 4 : issue 137).
+ * Puis le Rappel du matin (ADR 0008) : un abonnement que le serveur garde dans la durée, et seulement si le joueur le
+ * demande (90 jours au plus après sa dernière visite). Enfin le compte facultatif (ADR 0009), avec ses
  * « Conditions du compte » : la base légale y est le contrat. Chaque phrase de cette partie a été vérifiée dans le code
  * le 12/12/2026 (serveur/compte.ts, serveur/progression.ts, migrations 0004 à 0006, navigateur/memoire.ts) : à revoir
  * si ce que garde le compte change.
@@ -71,7 +71,7 @@ const PARTIES: PartieDeLecture[] = [
         </p>
         <p>
           Pour que le jeu marche sans réseau (et s'installe sur ton écran d'accueil), ton navigateur garde aussi une
-          copie de ses fichiers, moins d'1 Mo : le code, les icônes et le calendrier des Duels du jour. Une nouvelle
+          copie de ses fichiers, environ 1,5 Mo : le code, les icônes et le calendrier des Duels du jour. Une nouvelle
           version du jeu la remplace d'elle-même, jamais en pleine partie. S'il manque un fichier, le jeu recharge la
           page une seule fois, et ton navigateur retient qu'il l'a fait jusqu'à ce que tu fermes l'onglet.
         </p>
@@ -86,12 +86,37 @@ const PARTIES: PartieDeLecture[] = [
           adresse IP) pour t'envoyer les pages du jeu.
         </p>
         <p>
-          Pour savoir si le jeu plaît, nous comptons les visites et quelques moments de jeu (une partie lancée, terminée
-          et sa durée approximative, la longueur de ta série quand tu lances le Duel du jour, « Rejouer », un partage en texte ou en image, le lien « En savoir plus » d'un conseil, l'invitation à installer le jeu et sa réponse, l'ouverture du QR code sur ordinateur, la proposition du rappel du matin et sa réponse (acceptée, refusée ou bloquée par le navigateur), l'ouverture du jeu depuis un rappel, les séances du mode animation créées, rejointes et terminées, avec leur nombre de participants, une Survie lancée et terminée, avec son nombre de duels gagnés d'affilée, et les plantages du jeu, sans leur détail) avec{' '}
-          <a href={GOATCOUNTER}>GoatCounter</a>, une mesure
-          d'audience sans cookie ni identifiant. Elle ne donne que des chiffres agrégés : elle ne peut pas te suivre
-          d'un site à l'autre, n'enregistre pas ton adresse IP, et ni le score de tes parties ni tes réponses ne lui sont envoyés. Si
-          ton navigateur la bloque, le jeu marche tout autant.
+          Pour savoir si le jeu plaît, nous comptons les visites et quelques moments de jeu avec{' '}
+          <a href={GOATCOUNTER}>GoatCounter</a>, une mesure d'audience sans cookie ni identifiant :
+        </p>
+        {/* Chaque événement de mesure.ts a sa ligne ici : EcranMentionsLegales.test.tsx le vérifie (issue 235). */}
+        <ul className="lecture__liste" aria-label="Les moments comptés">
+          <li>les parties lancées et terminées, leur durée approximative et « Rejouer » ;</li>
+          <li>
+            la longueur de ta série quand tu lances le Duel du jour, les jokers gagnés et le nombre de jours qu'ils ont
+            protégés ;
+          </li>
+          <li>les Survies lancées et terminées, avec le nombre de duels gagnés d'affilée ;</li>
+          <li>l'ouverture du carnet ;</li>
+          <li>les partages, en texte ou en image, et le lien « En savoir plus » d'un conseil ;</li>
+          <li>
+            les invitations à installer le jeu, à activer le rappel du matin ou à créer un compte, et la réponse donnée
+            (pour le rappel, aussi le blocage par le navigateur) ;
+          </li>
+          <li>l'ouverture du QR code sur ordinateur, et celle du jeu depuis un rappel ;</li>
+          <li>
+            les étapes du compte : formulaire affiché, code demandé, limite d'envois du jour atteinte, création,
+            connexion, déconnexion, changement d'adresse, téléchargement et suppression ;
+          </li>
+          <li>
+            les séances du mode animation créées, rejointes et terminées, avec leur nombre de participants ;
+          </li>
+          <li>les plantages du jeu, sans leur détail.</li>
+        </ul>
+        <p>
+          GoatCounter ne donne que des chiffres agrégés. Il ne peut pas te suivre d'un site à l'autre et n'enregistre
+          pas ton adresse IP. Le jeu ne lui envoie ni ton adresse mail, ni tes réponses, ni ton score, sauf celui d'une
+          Survie. Si ton navigateur le bloque, le jeu marche tout autant.
         </p>
         <p>
           Si tu arrives par un lien marqué, comme le QR code ou un rappel du matin, le nom de ce lien est compté avec
@@ -107,8 +132,8 @@ const PARTIES: PartieDeLecture[] = [
       <>
         <p>
           Une séance fait jouer toute une salle en direct : l'animateur projette les duels, chacun répond sur son
-          téléphone. C'est le seul moment où le serveur du jeu garde des données qui te concernent, et seulement le
-          temps de la séance.
+          téléphone. Le serveur du jeu garde alors quelques données qui te concernent, pour {effacementEnHeures} heures
+          au plus.
         </p>
         <p>
           Quand tu rejoins une séance, ton téléphone tire au hasard un jeton, qu'il garde dans ton navigateur et envoie

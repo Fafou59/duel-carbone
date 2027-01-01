@@ -7,26 +7,26 @@ import type { Hypothese, Jetons } from '../domaine/empreinte-ia.ts'
  */
 
 /** Le jour du dernier décompte des jetons. */
-export const DATE_DU_DECOMPTE = '2026-11-23'
+export const DATE_DU_DECOMPTE = '2026-12-31'
 
 /** Le premier jour de travail sur le projet. */
 export const DEBUT_DU_PROJET = '2026-11-08'
 
-/** Le nombre d'appels au modèle (Claude Opus 5.5) depuis le début du projet. */
-export const APPELS = 4039
+/** Le nombre d'appels au modèle (Claude Opus 5.5, puis 5.6) depuis le début du projet, sous-agents compris. */
+export const APPELS = 11_294
 
 /**
  * Les jetons consommés depuis le début du projet : les journaux de cet ordinateur (npm run empreinte-ia), plus ceux
- * des sessions cloud, relevés avant la fin de leur conteneur (leur journal disparaît avec lui). Au 23/11 : 3 820 appels
- * sur cet ordinateur, plus la session cloud des corrections d'avant le lancement (#77), 219 appels relevés le 14/11 :
+ * des sessions cloud, relevés avant la fin de leur conteneur (leur journal disparaît avec lui). Au 31/12 : 11 075
+ * appels sur cet ordinateur, sous-agents compris (oubliés par les décomptes d'avant), plus la session cloud des corrections d'avant le lancement (#77), 219 appels relevés le 14/11 :
  * 492 jetons lus, 651 563 mis en mémoire, 59 098 955 relus et 139 689 écrits (retrouvés par différence avec le
  * décompte du 17/11, qui s'arrêtait au 2 645e appel de cet ordinateur).
  */
 export const JETONS: Jetons = {
-  entree: 455_405,
-  ecritureCache: 15_870_916,
-  lectureCache: 1_193_838_226,
-  sortie: 3_680_856,
+  entree: 471_451,
+  ecritureCache: 64_471_573,
+  lectureCache: 2_775_853_514,
+  sortie: 11_175_023,
 }
 
 /**

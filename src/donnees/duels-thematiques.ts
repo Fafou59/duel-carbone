@@ -409,12 +409,12 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
       "D'après notre estimation (hors ADEME), coder Duel Carbone avec une IA a émis environ {a}, surtout l'électricité des serveurs pendant des milliers d'échanges. C'est une estimation large, dont la méthode est détaillée dans « En savoir plus ». Le steak, lui, est chiffré par l'ADEME.",
   },
   {
-    a: 'jean',
+    a: 'manteau',
     b: 'creer-duel-carbone',
-    relu: '0a9f80ec',
-    titre: "Le jean ou l'IA ?",
-    accroche: 'Tout un jeu codé avec une IA, ou un seul jean porté 5 ans ?',
+    relu: 'cf441ed9',
+    titre: "Le manteau ou l'IA ?",
+    accroche: 'Tout un jeu codé avec une IA, ou un seul manteau porté 5 ans ?',
     texte:
-      "Selon l'ADEME, un jean émet surtout à sa fabrication : 9,9 kg pour la mise en forme du tissu, 6,7 kg pour les matières premières. La création de ce jeu avec une IA est, elle, une estimation hors ADEME, détaillée dans « En savoir plus ».",
+      "Selon l'ADEME, un manteau porté 5 ans émet {a}, dont 44,5 kg pour ses matières premières. Coder ce jeu avec une IA a émis environ {b}. Cette estimation-là est la nôtre, et sa méthode est dans « En savoir plus ».",
   },
 ]
