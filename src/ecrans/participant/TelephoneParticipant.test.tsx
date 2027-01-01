@@ -138,7 +138,7 @@ describe('rejoindre la Séance', () => {
     expect(screen.getByRole('heading', { name: 'Rejoindre la séance' })).toBeInTheDocument()
     expect(screen.getByLabelText('Code de la séance')).toHaveValue(CODE)
     const pseudo = await screen.findByLabelText('Ton pseudo (affiché au classement)')
-    expect(screen.getByText('20 caractères au plus (0/20). Il est effacé à la fin de la séance.')).toBeInTheDocument()
+    expect(screen.getByText('20 caractères au plus (0/20). Il est effacé sous 24 heures.')).toBeInTheDocument()
     expect(frise()).toBeInTheDocument()
 
     fireEvent.change(pseudo, { target: { value: '  Camille ' } })
