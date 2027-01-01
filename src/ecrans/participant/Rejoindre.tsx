@@ -125,7 +125,7 @@ export function Rejoindre({ codeInitial, pseudoInitial = '', message = null, ser
             <p id={`${id}-aide-pseudo`} className={erreurPseudo ? 'telephone__aide telephone__aide--erreur' : 'telephone__aide'}>
               {erreurPseudo
                 ? `Choisis un pseudo, de ${maximum} caractères au plus.`
-                : `${maximum} caractères au plus (${[...pseudo].length}/${maximum}). Il est effacé à la fin de la séance.`}
+                : `${maximum} caractères au plus (${[...pseudo].length}/${maximum}). Il est effacé sous ${REGLES.seance.effacementEnHeures} heures.`}
             </p>
           </>
         )}
