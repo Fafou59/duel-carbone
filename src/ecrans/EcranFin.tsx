@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnnonceDeFin } from '../composants/AnnonceDeFin.tsx'
 import { CompteARebours } from '../composants/CompteARebours.tsx'
 import { Conseil } from '../composants/Conseil.tsx'
@@ -82,6 +82,8 @@ export type PropsFin = {
   onPartager?: (texte: string) => Promise<ResultatPartage>
   /** Comment partager le score en image (remplaçable dans les tests) : par défaut, avec les outils du navigateur. */
   partageImage?: PartageImage
+  /** PROTOTYPE du Tournoi : ce qui s'ajoute sous les boutons de partage. */
+  tournoi?: ReactNode
 }
 
 /** Le partage en image, pour les Stories (#79). */
@@ -128,6 +130,7 @@ export function EcranFin({
   nouveauxGestes,
   onPartager = partager,
   partageImage = PARTAGE_IMAGE_DU_NAVIGATEUR,
+  tournoi,
 }: PropsFin) {
   // Le texte partagé : celui du jour (accroche, score, grille) ou celui de la Partie libre.
   const texte = partieDuJour
@@ -305,6 +308,7 @@ export function EcranFin({
           <p>L'image n'a pas pu être créée sur cet appareil : partage plutôt ton score en texte.</p>
         )}
       </div>
+      {tournoi}
       {/* Le Conseil, sous les boutons de partage (prototype du 22/11, variante A : le Rang reste sous le score,
           le partage à portée de pouce). */}
       {conseilAffiche && <Conseil conseil={conseilAffiche} />}

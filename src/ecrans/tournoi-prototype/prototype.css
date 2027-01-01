@@ -1,0 +1,170 @@
+/* PROTOTYPE JETABLE des écrans du Tournoi. */
+.tp-page { padding-bottom: 210px; max-width: 620px; }
+.tp-ecran { gap: 14px; }
+.tp-ecran h2 { margin-top: 0; }
+.tp-surtitre { margin: 0 0 -10px; color: var(--marque); font-size: 14px; font-weight: 800; }
+.tp-discret { color: var(--discret); font-size: 15px; }
+.tp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-actions--centre { justify-content: center; }
+.tp-retour { padding: 4px 0; text-align: left; }
+.tp-statut { display: contents; font-weight: 700; }
+.tp-faits { display: grid; gap: 4px; margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--carte); border: 1px solid var(--ligne); list-style: none; font-weight: 700; }
+.tp-erreur { margin: 0; color: var(--mauvais); font-weight: 700; }
+.tp-erreur:empty { display: none; }
+.tp-danger { color: var(--mauvais); }
+.bouton.tp-bouton-danger { background: var(--mauvais); color: var(--fond); }
+
+/* Champs et départ */
+.tp-champ { display: grid; gap: 6px; width: 100%; }
+.tp-champ input { width: 100%; padding: 10px 12px; border: 2px solid var(--ligne); border-radius: 12px; background: var(--fond); color: var(--encre); font: inherit; font-size: 18px; }
+.tp-champ input:focus-visible { outline: 3px solid var(--marque); outline-offset: 2px; }
+.tp-champ input[aria-invalid='true'] { border-color: var(--mauvais); }
+.tp-champ .tp-champ__code { font: 800 22px/1.2 ui-monospace, monospace; letter-spacing: 0.15em; }
+.tp-departs { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; border: 0; }
+.tp-departs legend { margin-bottom: 6px; padding: 0; font-weight: 700; }
+.compte__carte .tp-depart { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid var(--ligne); border-radius: 14px; font-weight: 400; cursor: pointer; }
+.compte__carte .tp-depart--choisi { border-color: var(--marque); }
+.tp-depart input { width: 20px; height: 20px; margin: 0; accent-color: var(--marque); }
+.tp-depart span { display: grid; }
+.tp-depart small { color: var(--discret); font-size: 15px; }
+.tp-qr { justify-items: center; text-align: center; }
+.compte .tp-code { margin: 0 auto; color: var(--marque); font: 800 34px/1.2 ui-monospace, monospace; letter-spacing: 0.14em; }
+
+/* Le Classement */
+.tp-maplace { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; }
+.tp-maplace b { font-size: 26px; font-weight: 900; }
+.tp-maplace span { color: var(--discret); font-weight: 700; }
+.tp-resultat-demain { margin: 0; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--difficile) 16%, var(--carte)); font-size: 20px; font-weight: 900; }
+.tp-classement { --ligne-h: 58px; position: relative; border: 2px solid var(--ligne); border-radius: 18px; background: var(--carte); }
+.tp-classement ol { margin: 0; padding: 0; list-style: none; }
+.tp-classement--A { overflow: hidden; }
+.tp-classement--A ol { position: relative; max-height: calc(var(--ligne-h) * var(--visibles)); overflow-y: auto; overscroll-behavior: contain; }
+/* Un voile en haut ou en bas : il reste des joueurs de ce côté. */
+.tp-classement--A::before, .tp-classement--A::after { content: ''; position: absolute; right: 0; left: 0; z-index: 2; height: 26px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.tp-classement--A::before { top: 0; background: linear-gradient(var(--carte), transparent); }
+.tp-classement--A::after { bottom: 0; background: linear-gradient(transparent, var(--carte)); }
+.tp-classement--haut::before, .tp-classement--bas::after { opacity: 0.92; }
+.tp-ligne button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--ligne-h); padding: 6px 14px; border: 0; border-bottom: 1px solid var(--ligne); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tp-ligne:last-child button { border-bottom: 0; }
+.tp-ligne button:focus-visible { outline: 3px solid var(--marque); outline-offset: -3px; border-radius: 14px; }
+.tp-ligne button:disabled { cursor: default; }
+.tp-ligne__rang { flex: none; width: 1.7em; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; }
+.tp-ligne__nom { flex: 1; min-width: 0; line-height: 1.25; }
+.tp-ligne__nom b { overflow-wrap: anywhere; }
+.tp-ligne__nom small { display: block; color: var(--discret); font-size: 13px; }
+.tp-ligne em, .tp-fiche em { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--marque); color: var(--sur-marque); font-size: 12px; font-style: normal; font-weight: 700; vertical-align: 2px; }
+.tp-ligne__total { flex: none; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tp-ligne--moi { background: color-mix(in srgb, var(--marque) 14%, var(--carte)); }
+.tp-ligne--parti { color: var(--discret); font-style: italic; }
+/* B et C : sa ligne reste au bord de l'écran quand la liste défile (au-dessus de la barre du prototype). */
+.tp-classement--B .tp-ligne--moi, .tp-classement--C .tp-ligne--moi { position: sticky; top: 0; bottom: var(--barre, 120px); z-index: 1; box-shadow: 0 0 0 2px var(--marque); border-radius: 12px; }
+
+/* Les 7 jours */
+.tp-sept { display: flex; gap: 4px; margin-top: 4px; }
+.tp-sept__jour { display: grid; justify-items: center; gap: 2px; }
+.tp-sept__jour small { display: block; color: var(--discret); font-weight: 700; }
+.tp-case { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid transparent; border-radius: 6px; font-size: 13px; font-style: normal; font-weight: 800; }
+.tp-case--compte { background: var(--bon); color: var(--fond); }
+.tp-case--libre { border-color: var(--ligne); color: var(--discret); }
+.tp-case--manque { color: var(--discret); }
+.tp-case--cache { border: 2px dashed var(--discret); color: var(--discret); }
+.tp-case--avenir, .tp-case--attente { background: color-mix(in srgb, var(--ligne) 45%, transparent); }
+.tp-sept--grand { justify-content: space-between; margin: 0; }
+.tp-sept--grand .tp-case { width: 38px; height: 38px; border-radius: 10px; font-size: 18px; }
+.tp-fiche { width: min(380px, calc(100vw - 24px)); }
+.tp-fiche[open] { display: grid; gap: 12px; }
+.tp-fiche p, .tp-fiche h3 { margin: 0; }
+.tp-fiche h3 { font-size: 22px; }
+.tp-fiche__tete { display: flex; align-items: center; justify-content: space-between; }
+.tp-fiche > .lien-bouton { justify-self: start; }
+
+/* Gérer */
+.tp-joueurs { display: grid; width: 100%; margin: 0; padding: 0; list-style: none; }
+.tp-joueurs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 0; border-bottom: 1px solid var(--ligne); }
+.tp-joueurs li:last-child { border-bottom: 0; }
+.tp-confirmation { display: grid; gap: 8px; width: 100%; padding: 14px; border: 2px solid var(--mauvais); border-radius: 14px; background: var(--carte); }
+.tp-confirmation[role='status'] { border-color: var(--marque); justify-items: start; }
+.tp-sorties { display: grid; justify-items: start; gap: 8px; }
+
+/* Accueil et fin */
+.tp-carte-tournoi { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tp-carte-tournoi > span:first-child { display: grid; }
+.tp-carte-tournoi small { color: var(--discret); font-size: 15px; font-weight: 700; }
+.tp-carte-tournoi > span:last-child { color: var(--marque); font-size: 26px; font-weight: 700; line-height: 1; }
+.tp-accueil-carte { gap: 2px; }
+.tp-accueil-carte .tp-carte-tournoi + .tp-carte-tournoi { border-top: 1px solid var(--ligne); }
+.tp-cartes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-cartes .tp-carte-tournoi { padding: 12px 16px; border: 1px solid var(--ligne); border-radius: 16px; background: var(--carte); }
+.tp-ligne-accueil { width: 100%; padding: 10px 0 2px; border: 0; border-top: 1px solid var(--ligne); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tp-bandeau { display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; }
+.tp-bandeau button { flex: 1 0 auto; padding: 10px 16px; border: 0; border-radius: 14px; background: var(--marque); color: var(--sur-marque); font: inherit; text-align: left; scroll-snap-align: start; cursor: pointer; }
+.tp-annonce { display: grid; justify-items: start; gap: 10px; margin: 0; padding: 14px; border: 3px solid var(--marque); border-radius: 20px; background: var(--carte); font-size: 17px; }
+.tp-annonce p { margin: 0; }
+.accueil .tp-annonce--info, .fin .tp-annonce--info { border: 0; border-radius: 12px; border-left: 5px solid var(--difficile); font-size: 16px; }
+.tp-fin-bouton { margin: 4px 0; }
+.tp-fin-carte { display: grid; justify-items: start; gap: 10px; min-width: 0; margin: 4px 0; padding: 14px; border: 3px solid var(--marque); border-radius: 20px; background: var(--carte); }
+.tp-fin-carte p { margin: 0; }
+.tp-fin-carte .tp-classement { width: 100%; }
+.tp-glisse { display: grid; grid-auto-columns: 88%; grid-auto-flow: column; gap: 10px; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; }
+.tp-glisse > * { align-content: start; scroll-snap-align: start; }
+
+/* Le podium */
+.tp-scene { display: grid; align-content: center; justify-items: center; gap: 24px; min-height: calc(100svh - 260px); text-align: center; cursor: pointer; }
+.tp-scene h2 { margin: 0; font-size: 30px; font-weight: 900; }
+.tp-podium--A { display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 100%; }
+.tp-podium--A .tp-podium__place { flex: 1 1 0; min-width: 0; max-width: 150px; }
+.tp-podium__noms { display: grid; justify-items: center; gap: 2px; padding-bottom: 8px; text-align: center; }
+.tp-podium__noms b { max-width: 100%; font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+.tp-podium__noms small { color: var(--discret); font-weight: 700; }
+.tp-podium__medaille { font-size: 40px; line-height: 1.1; }
+.tp-podium__moi { color: var(--marque); }
+.tp-podium__marche { display: grid; place-items: start center; padding-top: 8px; border-radius: 12px 12px 0 0; background: var(--marque); color: var(--sur-marque); font-size: 28px; font-weight: 900; }
+.tp-podium__place--or .tp-podium__marche { height: 130px; }
+.tp-podium__place--argent .tp-podium__marche { height: 92px; }
+.tp-podium__place--bronze .tp-podium__marche { height: 62px; }
+.tp-resultat .tp-podium__place--or .tp-podium__marche { height: 84px; }
+.tp-resultat .tp-podium__place--argent .tp-podium__marche { height: 60px; }
+.tp-resultat .tp-podium__place--bronze .tp-podium__marche { height: 42px; }
+.tp-podium--B { display: grid; gap: 22px; }
+.tp-podium--B .tp-podium__noms { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 12px; padding: 0; text-align: left; }
+.tp-podium--B .tp-podium__noms b { font-size: 26px; }
+.tp-podium--anime .tp-podium__noms { animation: tp-surgit 0.5s var(--moment) cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+.tp-podium--anime .tp-podium__marche { transform-origin: bottom; animation: tp-monte 0.5s calc(var(--moment) - 0.25s) ease-out both; }
+@keyframes tp-surgit { from { transform: scale(0.4); opacity: 0; } }
+@keyframes tp-monte { from { transform: scaleY(0); } }
+.tp-resultat { text-align: center; }
+.tp-resultat .tp-classement { text-align: left; }
+.compte .tp-resultat__place { margin: 4px 0 -8px; font-size: 30px; font-weight: 900; }
+.tp-resultat__total { font-size: 18px; font-weight: 700; }
+.tp-resultat__phrase { font-size: 19px; text-wrap: balance; }
+.tp-lien-discret { color: var(--discret); font-weight: 400; }
+
+/* La notification, sur un écran de veille */
+.tp-veille { display: grid; align-content: start; justify-items: center; gap: 4px; min-height: 60svh; padding: 40px 14px; border-radius: 28px; background: linear-gradient(#24404a, #1b2b2a); color: #fff; }
+.tp-veille p { margin: 0; }
+.tp-veille__heure { font-size: 64px; font-weight: 300; line-height: 1; }
+.tp-notification { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 32px; padding: 14px; border: 0; border-radius: 20px; background: rgb(255 255 255 / 92%); color: #1d2320; font: inherit; text-align: left; cursor: pointer; }
+.tp-notification span { display: grid; }
+
+/* Tous les textes */
+.tp-textes dl { display: grid; gap: 10px; margin: 8px 0 20px; }
+.tp-textes dl div { display: grid; grid-template-columns: 40px 1fr; gap: 8px; }
+.tp-textes dt { color: var(--marque); font-weight: 800; }
+.tp-textes dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.tp-textes dd small { display: block; margin-top: 2px; color: var(--discret); font-size: 15px; }
+
+/* La barre du prototype : volontairement étrangère au jeu. */
+.tp-barre { position: fixed; right: 8px; bottom: 8px; left: 8px; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 600px; margin: 0 auto; padding: 8px; border-radius: 16px; background: #111; color: #fff; box-shadow: 0 4px 24px rgb(0 0 0 / 45%); font-size: 14px; }
+.tp-barre button, .tp-barre select { min-height: 34px; padding: 4px 10px; border: 1px solid #555; border-radius: 10px; background: #2a2a2a; color: #fff; font: inherit; cursor: pointer; }
+.tp-barre__ligne { display: flex; gap: 6px; }
+.tp-barre .tp-barre__titre { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.tp-barre__note { color: #ddd; }
+.tp-barre__note summary { color: #ffd76a; cursor: pointer; }
+.tp-barre__reglages { display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+.tp-barre__reglages label { display: flex; flex: none; align-items: center; gap: 4px; color: #bbb; }
+.tp-barre__formes { display: flex; flex: none; gap: 4px; }
+.tp-barre button[aria-pressed='true'], .tp-barre button[aria-current] { border-color: #ffd76a; background: #ffd76a; color: #111; font-weight: 700; }
+.tp-barre__menu { display: grid; gap: 8px; max-height: 60svh; overflow-y: auto; }
+.tp-barre__menu section { display: flex; flex-wrap: wrap; gap: 6px; }
+.tp-barre__menu h4 { width: 100%; margin: 0; color: #bbb; font-size: 13px; }
+button.tp-barre--repliee { right: 8px; left: auto; padding: 8px 14px; border: 0; color: #ffd76a; font: inherit; font-weight: 700; cursor: pointer; }

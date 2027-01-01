@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BoutonDuJour } from '../composants/BoutonDuJour.tsx'
 import { Co2e } from '../composants/Co2e.tsx'
 import { RangDuJour } from '../composants/RangDuJour.tsx'
@@ -64,6 +64,8 @@ export type PropsAccueil = {
   termineAilleurs?: boolean
   /** Le Carnet des Gestes (issue 208) : son entrée apparaît dès le premier Geste découvert. */
   carnet?: EtatDuCarnet
+  /** PROTOTYPE du Tournoi : ce qui s'ajoute en haut, dans la carte du jour, sous elle, et près de la Séance à plusieurs. */
+  tournoi?: { haut?: ReactNode; carte?: ReactNode; apres?: ReactNode; aPlusieurs?: ReactNode }
 }
 
 // Espace insécable entre le nombre et l'unité : « 2 t » ne se coupe jamais en fin de ligne.
@@ -200,7 +202,8 @@ function AccueilNouveau(props: PropsAccueil) {
         {survie && <RecordSurvie survie={survie} />}
         {/* Le Carnet, après le bloc de jeu : il est la suite d'une partie, pas une façon de jouer (issue 208). */}
         {carnet && <EntreeDuCarnet carnet={carnet} />}
-        <SeanceAPlusieurs />
+        {props.tournoi?.aPlusieurs}
+      <SeanceAPlusieurs />
       </section>
     </div>
   )
@@ -224,6 +227,7 @@ function TableauDeBord(props: PropsAccueil) {
 
   return (
     <div className="accueil accueil--retour">
+      {props.tournoi?.haut}
       {/* La vitrine en petit, à côté de la date : le jeu garde son visage sans prendre de place. */}
       <div className="accueil__entete">
         <p className="accueil__date">
@@ -284,7 +288,9 @@ function TableauDeBord(props: PropsAccueil) {
                 <small>avant le prochain duel</small>
               </span>
             </p>
+            {props.tournoi?.carte}
           </section>
+          {props.tournoi?.apres}
           {survie ? (
             /* Le Duel du jour est joué : la Survie passe au premier plan, dans sa couleur ; l'Entraînement en dessous. */
             <section className="accueil__carte accueil__libre accueil__survie">
@@ -368,7 +374,9 @@ function TableauDeBord(props: PropsAccueil) {
                 <small>pour le jouer</small>
               </span>
             </p>
+            {props.tournoi?.carte}
           </section>
+          {props.tournoi?.apres}
           {/* La Partie libre et la Survie, en retrait : on préfère que le joueur fasse d'abord son Duel du jour. */}
           <p className="accueil__libre-discret">
             ou{' '}
@@ -390,6 +398,7 @@ function TableauDeBord(props: PropsAccueil) {
 
       {/* Le Carnet, après le bloc de jeu : il est la suite d'une partie, pas une façon de jouer (issue 208). */}
       {props.carnet && <EntreeDuCarnet carnet={props.carnet} />}
+      {props.tournoi?.aPlusieurs}
       <SeanceAPlusieurs />
 
       {/* Après la Partie libre : le principe du jeu, comme pour un nouveau joueur. */}

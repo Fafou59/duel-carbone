@@ -246,6 +246,9 @@ export function usePage(): Page {
   return useSyncExternalStore(surveiller, pageActuelle)
 }
 
+/** PROTOTYPE du Tournoi : l'ancre telle quelle, tenue à jour. */
+export const useAncre = (): string => useSyncExternalStore(surveiller, () => window.location.hash)
+
 /** Le Geste dont la fiche est ouverte dans le Carnet, tenu à jour quand l'adresse change. */
 export function useFicheOuverte(): string {
   return useSyncExternalStore(surveiller, () => ficheDeLAdresse())
