@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { gesteCalcule } from '../donnees/index.ts'
 import { DuelDeTest } from '../test/DuelDeTest.tsx'
+import { texteVu } from '../test/texte.ts'
 
 // Un vrai Duel, calculé depuis le catalogue et l'Instantané : steak (≈ 4,2 kg) contre avocat (≈ 311 g).
 const duel = { a: gesteCalcule('steak-boeuf'), b: gesteCalcule('avocat') }
@@ -20,8 +21,10 @@ describe('Écran Duel', () => {
     render(<DuelDeTest duel={duel} />)
     fireEvent.click(carte(/steak/))
     expect(screen.getByText('✓ Bonne réponse !')).toBeInTheDocument()
-    expect(screen.getByText('4,2 kg CO2e')).toBeInTheDocument()
-    expect(screen.getByText('311 g CO2e')).toBeInTheDocument()
+    expect(texteVu(carte(/steak/))).toContain('4,2 kg CO2e')
+    expect(texteVu(carte(/avocat/))).toContain('311 g CO2e')
+    // Un lecteur d'écran entend « C O 2 équivalent », pas « Compagnie deuxième » (#236).
+    expect(carte(/steak/)).toHaveAccessibleName(/4,2\skg C O 2 équivalent/)
     expect(screen.getByText('×14')).toBeInTheDocument()
     expect(within(carte(/steak/)).getByText(/Ton choix · émet le plus/)).toBeInTheDocument()
   })

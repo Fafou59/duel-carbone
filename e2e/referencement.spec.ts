@@ -78,7 +78,7 @@ test.describe('sans JavaScript', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: 'Duel Carbone' })).toBeVisible()
     await expect(page.getByText(/Lequel émet le plus/).first()).toBeVisible()
-    await expect(page.getByRole('link', { name: /Impact CO2/ })).toHaveAttribute('href', 'https://impactco2.fr')
+    await expect(page.getByRole('link', { name: /Impact C O 2/ })).toHaveAttribute('href', 'https://impactco2.fr')
     await expect(page.getByText(/active JavaScript/)).toBeVisible()
     await expect(page.getByRole('link', { name: 'En savoir plus sur le jeu et ses chiffres' })).toHaveAttribute(
       'href',

@@ -1,3 +1,4 @@
+import { CO2e } from './SigleCo2.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { gesteCalcule } from '../donnees/index.ts'
 import { moinsEmetteur, plusEmetteur, rapport, type Duel } from '../domaine/duel.ts'
@@ -73,7 +74,7 @@ function Diaporama({ onJouer, onSources }: { onJouer: () => void; onSources: () 
       titre: "Deux gestes s'affrontent",
       texte: (
         <>
-          Touche celui qui émet le plus de CO2e sur toute sa vie : fabrication, transport, usage, fin de vie. Prends ton temps, ce n'est pas chronométré.
+          Touche celui qui émet le plus de <CO2e /> sur toute sa vie : fabrication, transport, usage, fin de vie. Prends ton temps, ce n'est pas chronométré.
           <br />
           Lis bien <b>la précision sous chaque geste</b> (un poids, une durée d'utilisation, un nombre de passagers), elle
           peut tout changer. Ici, un jean porté 5 ans, et un aller simple pour un passager.

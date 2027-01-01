@@ -1,3 +1,4 @@
+import { CO2 } from '../composants/SigleCo2.tsx'
 import { REGLES } from '../domaine/regles.ts'
 import { IMPACT_CO2 } from '../liens.ts'
 import { ADRESSES } from '../navigateur/adresse.ts'
@@ -134,7 +135,7 @@ const PARTIES: PartieDeLecture[] = [
     titre: "D'où viennent les chiffres",
     contenu: (
       <p>
-        Tous les chiffres viennent d'<a href={IMPACT_CO2}>Impact CO2</a>, le site de l'ADEME, l'Agence de la transition
+        Tous les chiffres viennent d'<a href={IMPACT_CO2}>Impact <CO2 /></a>, le site de l'ADEME, l'Agence de la transition
         écologique. Ils comptent tout le cycle de vie d'un geste, de la fabrication à la fin de vie.
       </p>
     ),

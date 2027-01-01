@@ -315,6 +315,11 @@ html:has(.duel__suite) {
   white-space: nowrap;
 }
 
+/* Le texte dit à la place d'un sigle (SigleCo2.tsx) : une copie ne garde que le sigle affiché. */
+.a-la-voix {
+  user-select: none;
+}
+
 .bouton:focus-visible {
   outline: 3px solid var(--marque);
   outline-offset: 3px;

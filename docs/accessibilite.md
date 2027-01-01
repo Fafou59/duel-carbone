@@ -53,6 +53,9 @@ Après l'écoute de Fabien avec NVDA (01/01/2027) :
   la page ouverte. Une fois dans le jeu, le titre de l'onglet est court : « Accueil », « Duel du jour », « Entraînement »,
   « Survie ».
 - **Fin d'une Partie ou d'une Survie** : le score, le message, la série ou le record et la suite de la page sont annoncés.
+- **« CO2e »** : les voix françaises de Windows prenaient « CO » pour « Compagnie » et lisaient « Compagnie deuxième ».
+  L'écran ne change pas, mais la voix reçoit « C O 2 équivalent » (et « C O 2 » pour « Impact CO2 »). Dans un écran, écrire
+  `<CO2e />` ou `<CO2 />` (`SigleCo2.tsx`) ; pour un texte déjà écrit, `direCo2(texte)` (`dire-co2.tsx`).
 
 ## Information jamais portée par la seule couleur (relu à la main)
 

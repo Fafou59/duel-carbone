@@ -1,3 +1,4 @@
+import { direCo2 } from '../../composants/dire-co2.tsx'
 import { Icone } from '../../composants/Icone.tsx'
 import { INSTANTANE } from '../../donnees/index.ts'
 import { THEMATIQUES } from '../../donnees/referentiel.ts'
@@ -46,7 +47,7 @@ export function FicheDuGeste({ geste, nouveau, idTitre }: Props) {
       </div>
       <p className="fiche__empreinte">
         <span>Empreinte carbone</span>
-        <b>{formaterEmpreinte(geste.empreinte)}</b>
+        <b>{direCo2(formaterEmpreinte(geste.empreinte))}</b>
       </p>
       <section className="fiche__repartition" aria-labelledby={`${idTitre}-repartition`}>
         <h4 id={`${idTitre}-repartition`}>D'où viennent ces émissions ?</h4>
@@ -81,7 +82,7 @@ export function FicheDuGeste({ geste, nouveau, idTitre }: Props) {
         <a href={geste.equivalent.url} target="_blank" rel="noopener noreferrer">
           {geste.horsAdeme
             ? "Lire la méthode de l'estimation"
-            : `Voir « ${geste.equivalent.nom} » sur Impact CO2 (ADEME)`}
+            : direCo2(`Voir « ${geste.equivalent.nom} » sur Impact CO2 (ADEME)`)}
         </a>
       </p>
     </div>

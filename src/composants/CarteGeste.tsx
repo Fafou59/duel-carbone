@@ -1,3 +1,4 @@
+import { direCo2 } from './dire-co2.tsx'
 import { Icone } from './Icone.tsx'
 import { formaterEmpreinte } from '../domaine/format.ts'
 import type { GesteCalcule } from '../domaine/geste.ts'
@@ -52,7 +53,7 @@ export function CarteGeste({ geste, etat, choisie, raccourci, envoyee = false, o
       </span>
       <span className="carte__titre">{geste.titre}</span>
       <span className="carte__sous-titre">{geste.sousTitre}</span>
-      {revelee && <span className="carte__valeur">{formaterEmpreinte(geste.empreinte)}</span>}
+      {revelee && <span className="carte__valeur">{direCo2(formaterEmpreinte(geste.empreinte))}</span>}
     </button>
   )
 }

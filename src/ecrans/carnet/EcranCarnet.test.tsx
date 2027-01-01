@@ -77,7 +77,7 @@ describe('Le Carnet des Gestes (#carnet)', () => {
     expect(within(fiche).getByText('Empreinte carbone')).toBeVisible()
     expect(within(fiche).getByText('2 / 3')).toBeVisible()
     // Pas de Conseil sur la fiche (prototype de l'issue 165), mais le lien vers l'ADEME.
-    expect(within(fiche).getByRole('link', { name: /Impact CO2|méthode/ })).toHaveAttribute(
+    expect(within(fiche).getByRole('link', { name: /Impact C O 2|méthode/ })).toHaveAttribute(
       'href',
       deuxieme.equivalent.url,
     )

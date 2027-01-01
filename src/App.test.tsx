@@ -5,7 +5,7 @@ import { redigerConseil, valeursDe } from './domaine/conseils.ts'
 import { CONSEILS } from './donnees/conseils.ts'
 import { chargerCalendrier, GESTES_CALCULES, INSTANTANE } from './donnees/index.ts'
 import { moinsEmetteur, plusEmetteur } from './domaine/duel.ts'
-import { contenant } from './test/texte.ts'
+import { contenant, texteVu } from './test/texte.ts'
 import { codesDuCalendrier, pairesDesDerniersJours } from './domaine/calendrier.ts'
 import { genererPartie } from './domaine/generateur.ts'
 import type { ComptesDesPaires } from './domaine/taux-d-erreur.ts'
@@ -930,12 +930,12 @@ describe('Application : le Conseil de fin de Partie', () => {
     const id = memoire.partieDuJour(JOUR)?.conseil
     expect(id).toBeDefined()
     expect(memoire.conseilsRecents()).toEqual([id])
-    expect(conseilAffiche()).toHaveTextContent(texteDu(id!))
+    expect(texteVu(conseilAffiche())).toContain(texteDu(id!))
     premier.unmount()
 
     render(<App memoire={creerMemoire(s)} aujourdhui={JOUR} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Revoir mon récapitulatif' }))
-    expect(conseilAffiche()).toHaveTextContent(texteDu(id!))
+    expect(texteVu(conseilAffiche())).toContain(texteDu(id!))
     // Revu, il n'est pas compté une seconde fois.
     expect(creerMemoire(s).conseilsRecents()).toEqual([id])
   })
@@ -950,7 +950,7 @@ describe('Application : le Conseil de fin de Partie', () => {
     jouerDixDuels()
     const nouveau = creerMemoire(s).conseilsRecents().at(-1)!
     expect(dejaVus).not.toContain(nouveau)
-    expect(conseilAffiche()).toHaveTextContent(texteDu(nouveau))
+    expect(texteVu(conseilAffiche())).toContain(texteDu(nouveau))
   })
 })
 

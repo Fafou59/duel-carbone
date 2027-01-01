@@ -5,6 +5,7 @@ import { formaterDate, formaterEmpreinte } from '../domaine/format.ts'
 import { REGLES } from '../domaine/regles.ts'
 import { empreinteDeLaCreation } from '../domaine/empreinte-ia.ts'
 import { HYPOTHESES, JETONS } from '../donnees/empreinte-ia.ts'
+import { texteVu } from '../test/texte.ts'
 import { EcranEnSavoirPlus } from './EcranEnSavoirPlus.tsx'
 
 describe('Page En savoir plus', () => {
@@ -41,9 +42,9 @@ describe('Page En savoir plus', () => {
     const estimation = screen.getByText(/Estimation au/)
     // Les chiffres sont calculés depuis les données (donnees/empreinte-ia.ts), arrondis au kilo.
     const kg = (h: keyof typeof HYPOTHESES) => Math.round(empreinteDeLaCreation(JETONS, HYPOTHESES[h]).kgCo2e)
-    expect(estimation).toHaveTextContent(new RegExp(`environ ${kg('centrale')} kg CO2e`))
+    expect(texteVu(estimation)).toContain(`environ ${kg('centrale')} kg CO2e`)
     expect(estimation).toHaveTextContent(new RegExp(`entre ${kg('basse')} et ${kg('haute')} kg`))
-    expect(estimation).toHaveTextContent(/à peu près autant qu'un jean acheté et porté 5 ans : 25,1\skg CO2e selon l'ADEME/)
+    expect(texteVu(estimation)).toContain("à peu près autant qu'un jean acheté et porté 5 ans : 25,1 kg CO2e selon l'ADEME")
     expect(screen.getByRole('link', { name: /méthode détaillée/ })).toHaveAttribute(
       'href',
       'https://github.com/Fafou59/duel-carbone/blob/main/docs/empreinte-ia.md',
@@ -95,13 +96,13 @@ describe('Page En savoir plus', () => {
   it("cite l'ADEME avec la date de l'Instantané, lue dans les données (jamais écrite à la main)", () => {
     render(<EcranEnSavoirPlus />)
     const date = formaterDate(INSTANTANE.dateImport)
-    expect(screen.getByText(new RegExp(`Source : ADEME, Impact CO2, données du ${date}`))).toBeInTheDocument()
+    expect(texteVu(screen.getByText(/Source : ADEME/))).toBe(`Source : ADEME, Impact CO2, données du ${date}.`)
   })
 
   it("renvoie vers Impact CO2 et vers ses conditions de réutilisation", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getAllByRole('link', { name: /Impact CO2/ })[0]).toHaveAttribute('href', 'https://impactco2.fr')
-    expect(screen.getByRole('link', { name: /mentions légales d'Impact CO2/i })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: /Impact C O 2/ })[0]).toHaveAttribute('href', 'https://impactco2.fr')
+    expect(screen.getByRole('link', { name: /mentions légales d'Impact C O 2/i })).toHaveAttribute(
       'href',
       'https://impactco2.fr/mentions-legales',
     )
@@ -111,7 +112,7 @@ describe('Page En savoir plus', () => {
   it("mentionne la galerie des exemples d'Impact CO2, en texte seul et sans parler de partenariat", () => {
     const { container } = render(<EcranEnSavoirPlus />)
     // La vue filtrée sur les associations : la vue par défaut de la galerie ne montre pas Duel Carbone.
-    expect(screen.getByRole('link', { name: "galerie des exemples d'Impact CO2" })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: "galerie des exemples d'Impact C O 2" })).toHaveAttribute(
       'href',
       'https://impactco2.fr/doc/exemples?activity=Association&tool=all',
     )
@@ -134,16 +135,16 @@ describe('Page En savoir plus', () => {
 
   it("définit le CO2e, comme la fenêtre de l'accueil", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByRole('heading', { name: "L'unité : le CO2e" })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 4, name: "Le CO2e, c'est quoi ?" })).toBeInTheDocument()
-    expect(screen.getByText(/1 kg de méthane réchauffe autant qu'environ 30 kg de CO2/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: "L'unité : le C O 2 équivalent" })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 4, name: "Le C O 2 équivalent, c'est quoi ?" })).toBeInTheDocument()
+    expect(texteVu(screen.getByText(/1 kg de méthane réchauffe/))).toContain("autant qu'environ 30 kg de CO2 : il compte pour 30 kg CO2e.")
   })
 
   it('explique le calcul Geste = Équivalent × Quantité sur un exemple tiré du catalogue', () => {
     render(<EcranEnSavoirPlus />)
     const steak = gesteCalcule('steak-boeuf')
     expect(screen.getByRole('heading', { name: /geste = équivalent × quantité/ })).toBeInTheDocument()
-    expect(screen.getByText(new RegExp(formaterEmpreinte(steak.empreinte)))).toBeInTheDocument()
+    expect(texteVu(screen.getByText(new RegExp(`\\(${steak.sousTitre}\\) =`)))).toContain(`= ${formaterEmpreinte(steak.empreinte).replace(/\s/g, ' ')}`)
     expect(screen.getByRole('link', { name: /fiche ADEME du bœuf/i })).toHaveAttribute('href', steak.equivalent.url)
   })
 
@@ -240,7 +241,7 @@ describe('Page En savoir plus', () => {
 
   it("suit l'ordre décidé : le jeu, puis ses chiffres, ce qu'il a coûté et le projet", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    expect(screen.getAllByRole('heading', { level: 3 }).map(texteVu)).toEqual([
       'Pourquoi Duel Carbone ?',
       'Les règles du jeu',
       'La Survie',

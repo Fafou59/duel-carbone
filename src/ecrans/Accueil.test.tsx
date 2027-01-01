@@ -53,9 +53,9 @@ describe('Accueil : le nouveau joueur (la vitrine)', () => {
 
   it('explique le CO2e dans une fenêtre, ouverte par la pastille « i »', () => {
     afficher()
-    fireEvent.click(screen.getByRole('button', { name: "Qu'est-ce que le CO2e ?" }))
-    const fenetre = screen.getByRole('dialog', { name: 'Définition du CO2e' })
-    expect(within(fenetre).getByRole('heading', { name: "Le CO2e, c'est quoi ?" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: "Qu'est-ce que le C O 2 équivalent ?" }))
+    const fenetre = screen.getByRole('dialog', { name: 'Définition du C O 2 équivalent' })
+    expect(within(fenetre).getByRole('heading', { name: "Le C O 2 équivalent, c'est quoi ?" })).toBeInTheDocument()
     expect(within(fenetre).getByRole('heading', { name: 'Par exemple' })).toBeInTheDocument()
   })
 })
