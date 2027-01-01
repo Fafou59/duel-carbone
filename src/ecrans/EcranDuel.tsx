@@ -9,6 +9,7 @@ import type { GesteCalcule } from '../domaine/geste.ts'
 import type { DuelDePartie } from '../domaine/partie.ts'
 import { CommeToi } from '../composants/CommeToi.tsx'
 import { mouvementReduit } from '../navigateur/mouvement.ts'
+import { lancerHorloge } from '../navigateur/horloge-des-animations.ts'
 import { ALLUMAGE_MS, DEFILEMENT_DU_RAPPORT_MS, DELAI_DEFILEMENT_ANIME_MS } from './animations-partie.ts'
 import './EcranDuel.css'
 
@@ -47,12 +48,12 @@ export function EcranDuel({ duel, choix, onChoisir, suite, tauxDErreur = null }:
     const gagnante = cartes.current?.querySelector('.carte--plus-emetteur')
     if (!gagnante) return
     let arreter = () => {}
-    const minuteur = window.setTimeout(() => {
+    const horloge = lancerHorloge(gagnante, ALLUMAGE_MS, () => {
       arreter = lancerEclat(gagnante.getBoundingClientRect())
-    }, ALLUMAGE_MS)
+    })
     // En quittant le Duel, on annule l'éclat, ou on l'arrête s'il est en cours.
     return () => {
-      window.clearTimeout(minuteur)
+      horloge.arreter()
       arreter()
     }
   }, [bonChoix])

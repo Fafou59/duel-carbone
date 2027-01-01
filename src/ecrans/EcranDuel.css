@@ -214,7 +214,7 @@
  */
 .duel {
   /* Même valeur que ALLUMAGE_MS (animations-partie.ts). */
-  --allumage: 0.45s;
+  --allumage: 0.2s;
 }
 
 /*
@@ -271,8 +271,19 @@
     animation: duel-apparait 0.4s calc(var(--allumage) + 0.3s) both;
   }
 
+  /*
+   * L'explication arrive quand le ×N a fini de défiler, et le navigateur ne calcule sa mise en page qu'à ce moment-là
+   * (content-visibility) : faite dès le choix, elle doublait le temps que met un téléphone lent à montrer la réponse.
+   */
   .duel__explication {
-    animation: duel-apparait 0.5s calc(var(--allumage) + 0.5s) both;
+    animation: duel-explique 0.5s calc(var(--allumage) + 0.7s) both;
+  }
+}
+
+@keyframes duel-explique {
+  from {
+    content-visibility: hidden;
+    opacity: 0;
   }
 }
 

@@ -7,6 +7,7 @@ import { avancer, estThematique, NOMBRE_DE_DUELS, reprendrePartie, score, type D
 import { recapitulatif } from '../domaine/recapitulatif.ts'
 import { mesurer, useMesureDePartie, type Mode } from '../navigateur/mesure.ts'
 import { mouvementReduit } from '../navigateur/mouvement.ts'
+import { lancerHorloge } from '../navigateur/horloge-des-animations.ts'
 import { AFFILEE_MINIMUM, ALLUMAGE_MS, DERNIER_DUEL_MS } from './animations-partie.ts'
 import { useProtectionDoubleAppui } from './double-appui.ts'
 import { EcranDuel } from './EcranDuel.tsx'
@@ -264,16 +265,16 @@ function ScoreDeLaPartie({
   const anime = !mouvementReduit()
   // Le Duel dont le bon Geste s'est allumé.
   const [allume, setAllume] = useState<number | null>(null)
+  const ligne = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
-    if (revele === null || !anime) return
-    const minuteur = window.setTimeout(() => setAllume(revele), ALLUMAGE_MS)
-    return () => window.clearTimeout(minuteur)
+    if (revele === null || !anime || !ligne.current) return
+    return lancerHorloge(ligne.current, ALLUMAGE_MS, () => setAllume(revele)).arreter
   }, [revele, anime])
   const enAttente = anime && revele !== null && allume !== revele
   const affiche = enAttente && bonne ? score - 1 : score
   const encourager = revele !== null && bonne && !enAttente && affilee >= AFFILEE_MINIMUM
   return (
-    <p className="partie__score">
+    <p ref={ligne} className="partie__score">
       {/* key : un nouveau nombre à chaque point gagné, dont le bond se joue (EcranPartie.css). */}
       Score : <span key={affiche} className={affiche > 0 ? 'partie__points' : undefined}>{affiche}</span>
       {encourager && (
