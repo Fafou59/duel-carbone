@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { chargerMesure, compterLaVisite, compterPlantage, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, provenanceSure, scoreDeSurvieMesure, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
+import { EMPREINTE_DU_SCRIPT, chargerMesure, compterLaVisite, compterPlantage, ecouterLesPlantages, effacerProvenance, estAdresseMesuree, mesurer, provenanceSure, scoreDeSurvieMesure, serieMesuree, trancheDeDuree, type Environnement } from './mesure.ts'
 
 const PRODUCTION = 'duelcarbone.fr'
 /** L'ancienne adresse publique chez Cloudflare, et la base des aperçus des branches. */
@@ -181,8 +181,15 @@ describe('Charger GoatCounter', () => {
   it("ajoute son script sur l'adresse publique, en https", () => {
     chargerMesure(PRODUCTION)
     expect(script()).toHaveAttribute('data-goatcounter', 'https://fafou59.goatcounter.com/count')
-    expect(script()).toHaveAttribute('src', 'https://gc.zgo.at/count.js')
+    expect(script()).toHaveAttribute('src', 'https://gc.zgo.at/count.v5.js')
     expect(script()).toHaveProperty('async', true)
+  })
+
+  it("fige sa version : le navigateur refuse un fichier qui n'a pas l'empreinte publiée", () => {
+    chargerMesure(PRODUCTION)
+    expect(script()).toHaveAttribute('integrity', EMPREINTE_DU_SCRIPT)
+    // Sans « anonymous », le navigateur ne peut pas vérifier l'empreinte et refuse le fichier.
+    expect(script()).toHaveAttribute('crossorigin', 'anonymous')
   })
 
   it("ne le charge pas en local, ni sur l'aperçu d'une branche : aucune demande ne part", () => {

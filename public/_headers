@@ -1,0 +1,19 @@
+# Les en-têtes que Cloudflare ajoute aux fichiers du jeu : des consignes pour le navigateur, que le joueur ne voit pas
+# (ticket 116). L'explication de chacun est dans docs/en-tetes-de-securite.md.
+#
+# - Les réponses du serveur (/api/…, /rejoindre) ne passent pas par ce fichier : serveur/en-tetes.ts s'en charge.
+# - « npm run preview » et les tests de bout en bout les appliquent aussi (scripts/en-tetes.ts).
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://gc.zgo.at/count.v5.js https://challenges.cloudflare.com 'sha256-o2S0obKlYCLQCTW7B2KZHn5Y64yEWf76jzQoD6qM9YM='; style-src 'self' 'sha256-sWUjA7ijBjfdU9cuWTJx98ivnytyjfjZl/CkimlQ3eg='; img-src 'self' blob:; connect-src 'self' https://fafou59.goatcounter.com/count; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), display-capture=()
+  X-Content-Type-Options: nosniff
+
+# Le nom de ces fichiers change avec leur contenu : le navigateur peut les garder un an sans les redemander. Jamais les
+# pages HTML ni le service worker, dont l'adresse ne change pas : gardés, ils cacheraient les nouvelles versions.
+# Le build remplace « /assets/* » par la liste de ces fichiers (scripts/en-tetes.ts) : Cloudflare appliquerait sinon ce
+# cache à une réponse « introuvable » aussi.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

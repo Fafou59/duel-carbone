@@ -71,7 +71,7 @@ describe("index.html : l'écran d'attente, avant l'arrivée du code du jeu (#118
   })
 
   it("s'efface sans JavaScript, où le jeu n'arrivera jamais", () => {
-    expect(page.querySelector('noscript style')?.textContent).toMatch(/\.attente\s*\{\s*display: none;/)
+    expect(page.querySelector('noscript style')?.textContent).toMatch(/\.attente\s*\{\s*display:\s*none/)
   })
 })
 

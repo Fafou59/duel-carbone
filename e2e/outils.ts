@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
 
+/** Le site servi avec son Worker : wrangler dev (playwright.config.ts), ou l'aperçu essayé. */
+export const SERVEUR_COMPLET = process.env.APERCU ?? 'http://localhost:8788'
+
 /**
  * Appuie sur Tab jusqu'à atteindre l'élément dont le nom correspond, comme un joueur sans souris.
  * À chaque arrêt, l'élément atteint doit montrer un indicateur de focus (un contour) : sinon, le joueur
@@ -102,3 +105,14 @@ export async function jouerUnDuel(page: Page, numero: number, touche: '1' | '2' 
   await expect(verdict).toBeVisible()
   return (await verdict.textContent())?.includes('Bonne réponse') ?? false
 }
+
+/**
+ * Impose une police large à toute la page, ou l'enlève : un titre qui tient avec celle de la machine peut déborder avec
+ * une autre. Par une feuille de style fabriquée en JavaScript : la CSP refuse un <style> ajouté à la page (page.addStyleTag).
+ */
+export const imposerUnePoliceLarge = (page: Page, imposer = true): Promise<void> =>
+  page.evaluate((regle) => {
+    const feuille = new CSSStyleSheet()
+    feuille.replaceSync(regle)
+    document.adoptedStyleSheets = [feuille]
+  }, imposer ? "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" : '')

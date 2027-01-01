@@ -16,9 +16,15 @@
 import { useEffect, useRef } from 'react'
 import { ADRESSE_DU_JEU } from '../domaine/partage.ts'
 
-/** Le compteur du site sur GoatCounter, et son script (toujours en https). */
-const COMPTEUR = 'https://fafou59.goatcounter.com/count'
-const SCRIPT = 'https://gc.zgo.at/count.js'
+/** Le compteur du site sur GoatCounter. La CSP n'admet que lui et le script ci-dessous (public/_headers). */
+export const COMPTEUR = 'https://fafou59.goatcounter.com/count'
+/**
+ * Le script de GoatCounter, dans une version figée : son contenu ne change jamais. L'empreinte est celle que
+ * GoatCounter publie (goatcounter.com/help/countjs-versions) ; si le fichier reçu ne lui correspond pas, le navigateur
+ * refuse de le lancer, et le jeu continue sans mesure.
+ */
+export const SCRIPT = 'https://gc.zgo.at/count.v5.js'
+export const EMPREINTE_DU_SCRIPT = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ'
 
 /**
  * Les adresses où l'on compte : l'adresse publique du jeu (avec ou sans www), et son ancienne adresse chez
@@ -154,6 +160,9 @@ export function chargerMesure(hote: string = window.location.hostname): void {
   script.dataset.goatcounter = COMPTEUR
   script.dataset.goatcounterSettings = JSON.stringify({ no_onload: true })
   script.async = true
+  // L'empreinte d'un fichier d'un autre site n'est vérifiée que si on le demande sans cookie (« anonymous »).
+  script.crossOrigin = 'anonymous'
+  script.setAttribute('integrity', EMPREINTE_DU_SCRIPT)
   script.src = SCRIPT
   script.addEventListener('load', () => compterLaVisite())
   script.addEventListener('error', () => effacerProvenance())

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { decalerJour, jourDeParis } from '../src/domaine/jour.ts'
 import { joursDeSuite } from '../src/domaine/serie.ts'
 import { CLE_MEMOIRE } from '../src/navigateur/memoire.ts'
@@ -14,6 +15,8 @@ import { focus, jouerUnDuel, tabulerJusqua, verifierAccessibilite } from './outi
  * de Paris, comme le jeu), un Joker en réserve, pas encore expliqué.
  */
 async function revenirApresUnJourManque(page: Page): Promise<void> {
+  // Sans le Compte (ouvert sur un aperçu) : son bouton s'ajouterait à l'en-tête, entre le titre et le logo.
+  await page.route('**/api/compte', (route) => route.fulfill({ status: 503, json: {} }))
   const aujourdhui = jourDeParis(new Date())
   const memoire = {
     version: 3,

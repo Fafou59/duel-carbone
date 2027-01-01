@@ -51,10 +51,17 @@
           <p>Le jeu arrive…</p>
           <div class="attente__secours">
             <p>Il met du temps à arriver. Vérifie ta connexion, puis recharge la page.</p>
-            <button type="button" class="bouton" onclick="window.location.reload()">Recharger la page</button>
+            <button type="button" class="bouton">Recharger la page</button>
           </div>
         </main>
       </div>
+      <!--
+        Le bouton « Recharger la page ». Écrit ici, car il sert quand le code du jeu n'est pas arrivé. La CSP ne laisse
+        passer ce script que par son empreinte : le modifier demande de la changer dans public/_headers (un test la donne).
+      -->
+      <script>
+        document.querySelector('.attente .bouton').addEventListener('click', () => window.location.reload())
+      </script>
       <!-- Fin de l'écran d'attente -->
     </div>
     <!--
@@ -62,11 +69,8 @@
       remplace. Avec JavaScript, le navigateur l'ignore entièrement (rien à lire pour un lecteur d'écran).
     -->
     <noscript>
-      <style>
-        .attente {
-          display: none;
-        }
-      </style>
+      <!-- Sur une ligne, comme l'écrit le build : la CSP l'admet par son empreinte, qui change avec le moindre espace. -->
+      <style>.attente{display:none}</style>
       <div class="page">
         <h1>Duel Carbone</h1>
         <h2>Lequel émet le plus ?</h2>

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './essai.ts'
 import { jouerUnDuel } from './outils.ts'
 
 /**

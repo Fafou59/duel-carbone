@@ -16,6 +16,7 @@
 import { ancreDuCheminCourt } from '../src/domaine/adresse-courte.ts'
 import { traiterRequete, type Environnement } from './api.ts'
 import { nettoyerLesComptes, traiterLeCompte, traiterLesComptesInactifs, type EnvironnementDuCompte } from './compte.ts'
+import { avecEntetesDeSecurite } from './en-tetes.ts'
 import { envoyerLesLots, planifierLeRappel, traiterLeRappel, type EnvironnementDuRappel, type Lot } from './rappel.ts'
 import { traiterUneSeance, type EnvironnementDesSeances } from './seance-api.ts'
 
@@ -36,11 +37,13 @@ function redirigerLAdresseCourte(requete: Request): Response | null {
 
 export default {
   fetch: async (requete: Request, env: Tout, ctx: ExecutionContext): Promise<Response> =>
-    redirigerLAdresseCourte(requete) ??
-    (await traiterLeRappel(requete, env, ctx)) ??
-    (await traiterLeCompte(requete, env, ctx)) ??
-    (await traiterUneSeance(requete, env)) ??
-    traiterRequete(requete, env),
+    avecEntetesDeSecurite(
+      redirigerLAdresseCourte(requete) ??
+        (await traiterLeRappel(requete, env, ctx)) ??
+        (await traiterLeCompte(requete, env, ctx)) ??
+        (await traiterUneSeance(requete, env)) ??
+        (await traiterRequete(requete, env)),
+    ),
 
   // L'heure prévue de la tâche (et non l'heure exacte du lancement) : un Cron parti avec un peu de retard reste
   // celui de 7 h.
