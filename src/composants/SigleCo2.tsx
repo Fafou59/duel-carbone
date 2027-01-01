@@ -7,10 +7,11 @@ const A_LA_VOIX = { CO2: 'C O 2', CO2e: 'C O 2 équivalent' } as const
  * L'écran ne change pas ; le lecteur d'écran reçoit un autre texte, que ni Google (data-nosnippet) ni une copie
  * (index.css) ne reprennent.
  */
-export function Sigle({ sigle }: { sigle: keyof typeof A_LA_VOIX }) {
+export function Sigle({ sigle, infobulle }: { sigle: keyof typeof A_LA_VOIX; infobulle?: string }) {
   return (
     <>
-      <span aria-hidden="true">{sigle}</span>
+      {/* L'infobulle est cachée à la voix avec le sigle : elle aussi contient « CO2 ». */}
+      <span aria-hidden="true">{infobulle ? <abbr title={infobulle}>{sigle}</abbr> : sigle}</span>
       <span className="visuellement-cache a-la-voix" data-nosnippet="">
         {A_LA_VOIX[sigle]}
       </span>
