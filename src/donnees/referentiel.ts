@@ -94,10 +94,10 @@ export const UNITES_PARTICULIERES: Record<string, string> = {
   rechercheweb: 'recherche',
   stockagedonnee: 'Go stocké pendant 1 an',
   telechargement: 'Go téléchargé',
-  // Vérifié le 2026-11-10 sur le calculateur d'Impact CO2 (« Heures de streaming ») : sans la construction,
-  // 7 h de streaming (télévision, haute définition, wifi) = 222 g, soit 31,7 g/h ; l'Instantané donne 31 g/h.
+  // Vérifié le 2027-01-02 sur la page d'Impact CO2 : « 13,8 g CO₂e » pour « 1 heure de streaming vidéo »
+  // (télévision, haute définition, wifi, sans la construction : les réglages par défaut).
   streamingvideo: 'heure',
-  // Vérifié le 2026-11-20 sur la page d'Impact CO2 : « 57,1 g CO₂e » pour « 1 heure de visioconférence » (issue 93).
+  // Vérifié le 2027-01-02 sur la page d'Impact CO2 : « 17,2 g CO₂e » pour « 1 heure de visioconférence ».
   visioconference: 'heure',
 }
 

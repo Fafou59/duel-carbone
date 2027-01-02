@@ -45,7 +45,7 @@ La décomposition de l'Empreinte carbone d'un Équivalent entre les étapes de s
 _À éviter_ : détail, ventilation
 
 **Durée d'usage** :
-Le nombre d'années d'utilisation retenu par l'ADEME pour inclure l'usage dans l'Empreinte carbone d'un objet (par exemple 8 ans pour une télévision).
+Le nombre d'années d'utilisation retenu par l'ADEME pour inclure l'usage dans l'Empreinte carbone d'un objet (par exemple 7 ans pour une télévision).
 _À éviter_ : durée de vie
 
 ## Jeux

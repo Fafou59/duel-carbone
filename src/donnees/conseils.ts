@@ -205,7 +205,7 @@ export const CONSEILS: Conseil[] = [
         arrondi: 10,
       },
     },
-    relu: { economie: '580' },
+    relu: { economie: '1 080' },
     lien: {
       url: `${NGC}/transport/mobilite-decarbonee-entreprise`,
       titre: 'Salarié⋅e ? Incite ton employeur à la mobilité durable',
@@ -223,7 +223,7 @@ export const CONSEILS: Conseil[] = [
         arrondi: 10,
       },
     },
-    relu: { economie: '330' },
+    relu: { economie: '610' },
     lien: {
       url: `${NGC}/transport/voiture-electrique`,
       titre: "Acquérir un véhicule électrique : qu'est-ce que tu y gagnes ?",
@@ -236,7 +236,7 @@ export const CONSEILS: Conseil[] = [
     texte:
       'Quand on va au travail en voiture (10 km), un jour de télétravail par semaine évite environ {economie} kg de CO2e par an.',
     chiffres: { economie: { calcul: (v) => 46 * 20 * v.valeur('voiturethermique'), arrondi: 10 } },
-    relu: { economie: '130' },
+    relu: { economie: '240' },
     lien: {
       url: FAQ_IMPACT_CO2,
       titre: "Est-ce que le télétravail permet de diminuer l'impact carbone de mes déplacements ?",
@@ -251,7 +251,7 @@ export const CONSEILS: Conseil[] = [
       seul: { calcul: (v) => 2 * 775 * v.valeur('voiturethermique'), arrondi: 10 },
       aQuatre: { calcul: (v) => (2 * 775 * v.valeur('voiturethermique')) / 4, arrondi: 5 },
     },
-    relu: { seul: '220', aQuatre: '55' },
+    relu: { seul: '400', aQuatre: '100' },
     lien: {
       url: `${NGC}/transport/covoiturage-vacances`,
       titre: 'Covoiturer sur de longs trajets : astuces et précautions',
@@ -267,7 +267,7 @@ export const CONSEILS: Conseil[] = [
       ter: { calcul: (v) => 100 * v.valeur('ter'), arrondi: 0.1 },
       tgv: { calcul: (v) => 100 * v.valeur('tgv'), arrondi: 0.1 },
     },
-    relu: { voiture: '14', ter: '2,8', tgv: '0,3' },
+    relu: { voiture: '26', ter: '2,8', tgv: '0,3' },
     lien: {
       url: `${NGC}/transport/vacances-en-train`,
       titre: "Partir en train, qu'est-ce que tu vas y gagner ?",
@@ -282,7 +282,7 @@ export const CONSEILS: Conseil[] = [
     chiffres: {
       economie: { calcul: (v) => 3 * 2 * 3 * SEMAINES * (v.valeur('voiturethermique') - v.valeur('velo')), arrondi: 1 },
     },
-    relu: { economie: '133' },
+    relu: { economie: '239' },
     lien: {
       url: `${NGC}/transport/petits-trajets-sans-voiture`,
       titre: 'Laisser la voiture au garage pour les petits trajets',
@@ -297,7 +297,7 @@ export const CONSEILS: Conseil[] = [
     chiffres: {
       economie: { calcul: (v) => 8 * 180 * (v.valeur('voiturethermique') - v.valeur('velo')), arrondi: 10 },
     },
-    relu: { economie: '200' },
+    relu: { economie: '370' },
     lien: {
       url: `${NGC}/transport/emmener-enfants-ecole`,
       titre: "Parent ? Emmener les enfants à l'école sans voiture",
@@ -309,7 +309,7 @@ export const CONSEILS: Conseil[] = [
     texte:
       'Covoiturer à 2 pour aller au travail (10 km) divise ta part par deux : environ {economie} kg de CO2e de moins par an.',
     chiffres: { economie: { calcul: (v) => (TRAJETS_TRAVAIL_KM * v.valeur('voiturethermique')) / 2, arrondi: 10 } },
-    relu: { economie: '310' },
+    relu: { economie: '560' },
     lien: {
       url: `${NGC}/transport/covoiturage-quotidien`,
       titre: "Covoiturer au quotidien : comment s'y prendre ?",
@@ -323,7 +323,7 @@ export const CONSEILS: Conseil[] = [
     chiffres: {
       economie: { calcul: (v) => TRAJETS_TRAVAIL_KM * (v.valeur('voiturethermique') - v.valeur('metro')), arrondi: 100 },
     },
-    relu: { economie: '600' },
+    relu: { economie: '1 100' },
     lien: {
       url: `${NGC}/transport/transports-en-commun`,
       titre: 'Découvrir les lignes de transports en commun à proximité',
@@ -339,7 +339,7 @@ export const CONSEILS: Conseil[] = [
     chiffres: {
       part: { calcul: (v) => (100 * v.etape('smartphone', 'Construction')) / v.valeur('smartphone'), arrondi: 1 },
     },
-    relu: { part: '96' },
+    relu: { part: '95' },
     lien: { url: `${NGC}/consommation/reparer-objet`, titre: 'Réparer ou faire réparer : est-ce bien rentable ?' },
     // Les autres objets numériques l'amènent aussi (issue 126) : pour eux aussi, la fabrication pèse le plus.
     declencheurs: ['smartphone', 'tablette', 'box', 'enceinte-connectee', 'cle-usb'],
@@ -352,7 +352,7 @@ export const CONSEILS: Conseil[] = [
       total: { calcul: (v) => v.valeur('television'), arrondi: 10 },
       part: { calcul: (v) => (100 * v.etape('television', 'Construction')) / v.valeur('television'), arrondi: 1 },
     },
-    relu: { total: '370', part: '88' },
+    relu: { total: '770', part: '89' },
     lien: { url: `${NGC}/consommation/reparer-objet`, titre: 'Réparer ou faire réparer : est-ce bien rentable ?' },
     declencheurs: ['television', 'ecran'],
   },
@@ -423,7 +423,7 @@ export const CONSEILS: Conseil[] = [
       gaz: { calcul: (v) => 40 * (v.valeur('chauffagegaz') - v.valeur('pompeachaleur')), arrondi: 5 },
       fioul: { calcul: (v) => 40 * (v.valeur('chauffagefioul') - v.valeur('pompeachaleur')), arrondi: 10 },
     },
-    relu: { gaz: '665', fioul: '1 350' },
+    relu: { gaz: '790', fioul: '1 370' },
     lien: {
       // « renouvables » : c'est bien l'adresse de Nos Gestes Climat (« renouvelables » mène à une page 404, vérifié le 25/11).
       url: `${NGC}/logement/chauffage-energies-renouvables`,
@@ -449,7 +449,7 @@ export const CONSEILS: Conseil[] = [
     texte:
       "Un ordinateur portable reconditionné plutôt que neuf, c'est {fabrication} kg de CO2e de fabrication en moins.",
     chiffres: { fabrication: { calcul: (v) => v.etape('ordinateurportable', 'Construction'), arrondi: 10 } },
-    relu: { fabrication: '170' },
+    relu: { fabrication: '140' },
     lien: {
       url: `${NGC}/consommation/achat-reconditionne`,
       titre: 'Produits reconditionnés : des bons plans pour bien acheter',

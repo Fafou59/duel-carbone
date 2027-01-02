@@ -77,7 +77,7 @@ const formaterJour = (jour: string) =>
     new Date(`${jour}T00:00:00Z`),
   )
 
-/** Le « pourquoi » du jeu, sur tous les accueils : le titre, puis l'accroche avec les repères 9,1 t et 2 t (ADEME). */
+/** Le « pourquoi » du jeu, sur tous les accueils : le titre, puis l'accroche avec les repères 8,2 t et 2 t (ADEME). */
 function Presentation() {
   return (
     <>
