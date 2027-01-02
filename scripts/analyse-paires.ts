@@ -22,6 +22,7 @@ import {
   estCombinaisonInterdite,
   genererPartie,
   pairesJouables,
+  estPaireInterdite,
   sontDeParcoursDifferents,
   type NiveauDeTirage,
 } from '../src/domaine/generateur.ts'
@@ -46,12 +47,14 @@ const nombre = (n: number) => String(n).padStart(5)
 const jouables = pairesJouables(gestes)
 const tirables = gestes.filter((g) => !g.seulementEnDuelThematique)
 let interdites = 0
+let pairesInterdites = 0
 let parcoursDifferents = 0
 let sousLePlancher = 0
 for (let i = 0; i < tirables.length; i++) {
   for (let j = i + 1; j < tirables.length; j++) {
     const duel = { a: tirables[i], b: tirables[j] }
     if (estCombinaisonInterdite(duel)) interdites++
+    else if (estPaireInterdite(duel)) pairesInterdites++
     else if (sontDeParcoursDifferents(duel)) parcoursDifferents++
     else if (rapport(duel) < REGLES.plancher) sousLePlancher++
   }
@@ -64,6 +67,7 @@ REGLES.tranchesParDuel.forEach(({ min, max }, i) => {
 })
 console.log(`  ${`au-delà du plafond (×${REGLES.plafond})`.padEnd(40)}${nombre(jouables.filter((c) => c.rapport >= REGLES.plafond).length)} paires`)
 console.log(`  ${'combinaisons interdites'.padEnd(40)}${nombre(interdites)} paires`)
+console.log(`  ${'paires interdites'.padEnd(40)}${nombre(pairesInterdites)} paires`)
 console.log(`  ${'parcours différents'.padEnd(40)}${nombre(parcoursDifferents)} paires`)
 console.log(`  ${'sous le plancher'.padEnd(40)}${nombre(sousLePlancher)} paires`)
 

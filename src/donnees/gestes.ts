@@ -617,7 +617,7 @@ export const GESTES: Geste[] = [
   {
     id: 'ecran',
     titre: "Acheter un écran d'ordinateur",
-    sousTitre: "et l'utiliser 6 ans",
+    sousTitre: "et l'utiliser 7 ans",
     equivalent: 'ecran',
     quantite: 1,
     justification: UN_APPAREIL,
@@ -626,7 +626,7 @@ export const GESTES: Geste[] = [
   {
     id: 'television',
     titre: 'Acheter une télévision',
-    sousTitre: "et l'utiliser 8 ans",
+    sousTitre: "et l'utiliser 7 ans",
     equivalent: 'television',
     quantite: 1,
     justification: UN_APPAREIL,
@@ -688,9 +688,8 @@ export const GESTES: Geste[] = [
     equivalent: 'streamingvideo',
     quantite: 2,
     justification:
-      "Durée d'un film. Sans la construction de l'écran, comme le permet le calculateur d'Impact CO2 : on compare la diffusion du film, pas l'appareil (le téléchargement ne compte pas l'écran non plus).",
+      "Durée d'un film. Sans la construction de l'écran, le réglage par défaut d'Impact CO2 depuis fin 2026 : on compare la diffusion du film, pas l'appareil (le téléchargement ne compte pas l'écran non plus).",
     nature: 'usage',
-    etapesExclues: ['Construction des terminaux'],
   },
   {
     id: 'visioconference',
@@ -699,7 +698,7 @@ export const GESTES: Geste[] = [
     equivalent: 'visioconference',
     quantite: 1,
     justification:
-      "Une réunion d'une heure, avec les réglages par défaut d'Impact CO2 (construction de l'appareil comprise).",
+      "Une réunion d'une heure, avec les réglages par défaut d'Impact CO2 (sans la construction de l'appareil).",
     nature: 'usage',
   },
 
@@ -1234,7 +1233,8 @@ export const GESTES: Geste[] = [
     equivalent: 'rechercheweb',
     quantite: 10,
     justification:
-      "Autant de recherches que de mails dans le Geste d'en face (10), pour comparer à nombre égal. Réservé à ce Duel thématique (issue 93).",
+      "Autant de recherches que de mails dans le Geste d'en face (10), pour comparer à nombre égal. Sans la construction des appareils : l'ADEME ne la compte pas par défaut pour les mails. Réservé à ce Duel thématique (issue 93).",
+    etapesExclues: ['Construction des terminaux'],
     nature: 'usage',
     seulementEnDuelThematique: true,
   },

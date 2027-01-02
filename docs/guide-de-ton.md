@@ -45,7 +45,7 @@ Des phrases entières, une idée chacune, de longueurs inégales.
 Pour le proche curieux, « 4,7 kg de CO2e » ne veut rien dire tout seul.
 
 1. **La valeur d'abord**, puis **un rapport ou un équivalent du quotidien, un seul des deux.**
-2. **La part** (« 98 % ») seulement quand elle est le sujet : « la fabrication fait 99 % de l'empreinte du smartphone ». Pas de pourcentage entre parenthèses à chaque phrase.
+2. **La part** (« 98 % ») seulement quand elle est le sujet : « la fabrication fait 97 % de l'empreinte du smartphone ». Pas de pourcentage entre parenthèses à chaque phrase.
 3. **Trois chiffres au plus** par explication, sans compter ceux du titre.
 4. **Des chiffres arrondis** : « 16 fois », « près de 5 kg ».
 5. **Des équivalents pris dans le jeu** (kilomètres seul en voiture, repas au bœuf), que le joueur reconnaît d'un duel à l'autre.
@@ -54,7 +54,7 @@ Pour le proche curieux, « 4,7 kg de CO2e » ne veut rien dire tout seul.
 >
 > **Après** : « Par avion, une mangue émet 4,7 kg, 16 fois plus que par bateau. »
 >
-> **Ou** : « Par avion, une mangue émet 4,7 kg, autant que 33 km seul en voiture. »
+> **Ou** : « Par avion, une mangue émet 4,7 kg, autant que 18 km seul en voiture. »
 
 Les chiffres d'un texte viennent de l'ADEME et restent justes après un import : voir les règles en tête de `src/donnees/duels-thematiques.ts` et de `src/donnees/conseils.ts`.
 
@@ -69,7 +69,7 @@ On montre ce que change un geste, le joueur conclut seul.
 
 > **Avant** : « 96 % de l'empreinte d'un smartphone vient de sa fabrication : le garder plus longtemps ou le faire réparer, c'est le geste numérique qui compte vraiment. »
 >
-> **Après** : « 96 % de l'empreinte d'un smartphone vient de sa fabrication. Le garder 4 ans au lieu de 2 divise presque par deux son empreinte par an. »
+> **Après** : « 95 % de l'empreinte d'un smartphone vient de sa fabrication. Le garder 4 ans au lieu de 2 divise presque par deux son empreinte par an. »
 >
 > **Variantes** : « Et si ton téléphone faisait une ou deux années de plus ? » ; « Ton téléphone marche encore ? Garde-le. »
 
@@ -155,7 +155,7 @@ Textes écrits ou gardés par Fabien, à imiter pour le ton :
 - « Le grand clash de l'eau. Cette fois, sous l'angle écologique. »
 - « Le même fruit, arrivé à toi par l'eau ou par les airs ? »
 - « Ce qui émet, c'est l'emballage et le transport. »
-- « Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50. »
+- « Seul au volant, le trajet émet 198 kg : pour égaler le train, il faudrait partager la voiture à 90. »
 - « En tête, mais en bonne compagnie. » (séance)
 - Survie : « Tu transpires un peu, non ? », « Prêt à enlever les petites roues ? », « Trop facile ? Profites-en, ça ne va pas durer. »
 

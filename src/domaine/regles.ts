@@ -32,6 +32,18 @@ export const REGLES = {
   combinaisonsInterdites: [['repas', 'aliment']] as [Nature, Nature][],
 
   /**
+   * Paires de Gestes que le tirage au hasard n'oppose jamais, par leurs identifiants : l'ADEME ne les calcule pas avec
+   * la même méthode, et la réponse serait trompeuse. Le streaming, la visio et les mails ont été recalculés (étude de
+   * 2024) ; le téléchargement est resté sur l'ancien calcul, bien plus élevé pour le réseau. À retirer quand l'ADEME
+   * l'aura recalculé : l'Instantané dira alors « Data-centers », et non plus « Construction des data-centers ».
+   */
+  pairesInterdites: [
+    ['telecharger-film', 'streaming-film'],
+    ['telecharger-film', 'visioconference'],
+    ['telecharger-film', 'emails'],
+  ] as [string, string][],
+
+  /**
    * Aucun Duel tiré au hasard au-delà de ce Rapport : à ×1 000, personne ne se trompe.
    * Les Duels thématiques, choisis à la main, ne sont pas concernés.
    */
@@ -54,7 +66,7 @@ export const REGLES = {
    * La Partie du jour a ses propres réglages : c'est le Duel dont les joueurs parlent entre eux (bilan J+7, issue 93).
    * Un Duel thématique 2 jours sur 3, forcé si les 2 jours précédents n'en avaient pas : 9/13 ≈ 69 % des jours.
    * Et chaque Duel thématique passe une fois avant qu'un autre ne revienne, dans un ordre tiré au hasard
-   * (thematiquesDuCycle) : avec 41 Duels, chacun revient 6 ou 7 fois par an.
+   * (thematiquesDuCycle) : avec 39 Duels, chacun revient 6 ou 7 fois par an.
    * La Partie libre garde les deux réglages ci-dessus.
    */
   duelDuJour: {

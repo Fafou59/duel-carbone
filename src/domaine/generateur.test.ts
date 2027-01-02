@@ -3,7 +3,7 @@ import { GESTES_CALCULES } from '../donnees/index.ts'
 import { difficulteAttendue } from './difficulte.ts'
 import { rapport } from './duel.ts'
 import { formaterMultiple } from './format.ts'
-import { cleDePaire, genererPartie, tirerPaire, type Candidat } from './generateur.ts'
+import { cleDePaire, estPaireExclue, genererPartie, tirerPaire, type Candidat } from './generateur.ts'
 import type { GesteCalcule, Nature } from './geste.ts'
 import { hasardReproductible } from './hasard.ts'
 import { REGLES } from './regles.ts'
@@ -281,6 +281,20 @@ describe('Générateur de Partie : les paires exclues du tirage', () => {
     for (const graine of graines) {
       const duels = genererPartie({ gestes: melange, hasard: hasardReproductible(graine) })
       expect(duels.filter(interdite)).toEqual([])
+    }
+  })
+
+  it("n'oppose jamais deux Gestes calculés avec des méthodes différentes (le téléchargement et le streaming)", () => {
+    const [[x, y]] = REGLES.pairesInterdites
+    // g3 et g10 (Rapport ×1,9, jouable) prennent leurs identifiants : la paire est exclue dans les deux sens
+    const renommes = RICHE.map((g) => (g.id === 'g3' ? { ...g, id: x } : g.id === 'g10' ? { ...g, id: y } : g))
+    const [a, b] = [x, y].map((id) => renommes.find((g) => g.id === id)!)
+    expect(estPaireExclue({ a, b })).toBe(true)
+    expect(estPaireExclue({ a: b, b: a })).toBe(true)
+    expect(estPaireExclue({ a, b: renommes[0] })).toBe(false)
+    for (const graine of graines) {
+      const duels = genererPartie({ gestes: renommes, hasard: hasardReproductible(graine) })
+      expect(duels.filter((d) => cleDePaire(d.a.id, d.b.id) === cleDePaire(x, y))).toEqual([])
     }
   })
 

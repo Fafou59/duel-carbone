@@ -168,9 +168,9 @@ describe('Page En savoir plus', () => {
     expect(screen.getByText(/réservés aux duels ★/)).toBeInTheDocument()
   })
 
-  it("signale le streaming compté sans la construction de l'écran, et le périmètre des grands secteurs", () => {
+  it("signale les usages numériques comptés sans la fabrication des appareils, et le périmètre des grands secteurs", () => {
     render(<EcranEnSavoirPlus />)
-    expect(screen.getByText(/streaming est compté sans la construction de l'écran/)).toBeInTheDocument()
+    expect(screen.getByText(/le streaming et la visio, ces réglages ne comptent pas la fabrication des appareils/)).toBeInTheDocument()
     expect(screen.getByText(/ne sont pas tous mesurés de la même façon/)).toBeInTheDocument()
   })
 

@@ -196,7 +196,12 @@ export function pairesJouables(gestes: GesteCalcule[]): Candidat[] {
 }
 
 /** Une paire que le tirage au hasard n'oppose jamais. */
-export const estPaireExclue = (duel: Duel): boolean => estCombinaisonInterdite(duel) || sontDeParcoursDifferents(duel)
+export const estPaireExclue = (duel: Duel): boolean =>
+  estCombinaisonInterdite(duel) || estPaireInterdite(duel) || sontDeParcoursDifferents(duel)
+
+/** Ces deux Gestes sont-ils calculés avec des méthodes différentes (dans un sens ou dans l'autre) ? */
+export const estPaireInterdite = ({ a, b }: Duel): boolean =>
+  REGLES.pairesInterdites.some(([x, y]) => cleDePaire(x, y) === cleDePaire(a.id, b.id))
 
 /** Deux trajets qui ne font pas le même chemin : on comparerait des distances, pas des modes de transport. */
 export const sontDeParcoursDifferents = ({ a, b }: Duel): boolean =>

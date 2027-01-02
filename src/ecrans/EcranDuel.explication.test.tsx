@@ -50,7 +50,7 @@ describe("Explication après un Duel : le tableau comparatif", () => {
     render(<DuelDeTest duel={duel('chauffage-gaz', 'smartphone')} />)
     choisir(/gaz/)
     expect(screen.getByText(/ne publie pas le détail pour : se chauffer 1 an au gaz/i)).toBeInTheDocument()
-    expect(within(within(tableau()).getByRole('row', { name: /Total/ })).getByText('713 kg')).toBeInTheDocument()
+    expect(within(within(tableau()).getByRole('row', { name: /Total/ })).getByText('826 kg')).toBeInTheDocument()
   })
 
   it("garde la majuscule des titres et des noms propres dans cette note (« l'intégrale de Friends »)", () => {

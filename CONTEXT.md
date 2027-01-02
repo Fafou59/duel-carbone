@@ -45,7 +45,7 @@ La décomposition de l'Empreinte carbone d'un Équivalent entre les étapes de s
 _À éviter_ : détail, ventilation
 
 **Durée d'usage** :
-Le nombre d'années d'utilisation retenu par l'ADEME pour inclure l'usage dans l'Empreinte carbone d'un objet (par exemple 8 ans pour une télévision).
+Le nombre d'années d'utilisation retenu par l'ADEME pour inclure l'usage dans l'Empreinte carbone d'un objet (par exemple 7 ans pour une télévision).
 _À éviter_ : durée de vie
 
 ## Jeux
@@ -60,7 +60,11 @@ _À éviter_ : itinéraire, distance, trajet (le trajet est le Geste, le Parcour
 
 **Combinaison interdite** :
 Deux Natures qui ne s'affrontent jamais dans un Duel tiré au hasard, parce que la comparaison n'aurait pas de sens : un repas face à un aliment (« Repas avec du bœuf » contre « 150 g de bœuf »). Un Duel thématique, écrit à la main, n'est pas concerné.
-_À éviter_ : paire interdite, exclusion
+_À éviter_ : exclusion
+
+**Paire interdite** :
+Deux Gestes précis qui ne s'affrontent jamais dans un Duel tiré au hasard, parce que l'ADEME ne les calcule pas avec la même méthode et que la réponse serait trompeuse : télécharger un film face à le regarder en streaming. Une Combinaison interdite écarte deux Natures, une Paire interdite deux Gestes.
+_À éviter_ : doublon, exclusion
 
 **Geste réservé** :
 Un Geste qui n'est jamais tiré au hasard et n'apparaît que dans un Duel thématique, avec un texte qui l'explique. C'est obligatoire pour un Geste dont l'Empreinte carbone est nulle ou quasi nulle (l'eau du robinet), car son Rapport avec presque tout le reste serait démesuré, et pour un agrégat national. Un Geste peut aussi être réservé parce qu'il a été ajouté pour un Duel thématique (10 recherches sur le web face à 10 e-mails). Un Geste réservé peut passer au tirage s'il trouve assez d'adversaires : il garde alors son Duel thématique (le pain au chocolat face au croissant).

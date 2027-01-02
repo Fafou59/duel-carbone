@@ -370,9 +370,9 @@ const PARTIES: PartieDeLecture[] = [
           compte toujours la part d'une seule personne : en covoiturage à 4, ta part est un quart du trajet.
         </p>
         <p>
-          Une seule exception, pour comparer un film en streaming et un film téléchargé : le streaming est compté sans
-          la construction de l'écran, comme le permet le calculateur d'Impact <CO2 />, car l'ADEME ne la compte pas non
-          plus pour le téléchargement.
+          Pour les mails, le streaming et la visio, ces réglages ne comptent pas la fabrication des appareils. Pour une
+          recherche sur le web, l'ADEME la compte. Le jeu la retire, pour comparer les recherches et les mails sur la
+          même base.
         </p>
         <p>
           L'électricité, enfin, est celle de la France. Pour tout ce qui en consomme pendant son usage (appareils,

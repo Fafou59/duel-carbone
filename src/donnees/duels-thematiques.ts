@@ -127,42 +127,32 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
   {
     a: 'paris-marseille-covoiturage',
     b: 'paris-marseille-tgv',
-    relu: '014852db',
+    relu: '77a7d529',
     cites: ['paris-marseille-voiture'],
     titre: "Covoit' ou TGV ?",
     accroche: "À quatre dans la voiture, on partage l'essence et les émissions. Assez pour battre le train ?",
     texte:
-      "À quatre, ta part tombe à {a}. Le TGV, qui roule à l'électricité, émet bien moins encore, {b} par passager. Seul au volant, le trajet émet 110 kg : pour égaler le train, il faudrait partager la voiture à 50.",
+      "À quatre, ta part tombe à {a}. Le TGV, qui roule à l'électricité, émet bien moins encore, {b} par passager. Seul au volant, le trajet émet 198 kg : pour égaler le train, il faudrait partager la voiture à 90.",
   },
   {
     a: 'paris-marseille-avion',
     b: 'paris-marseille-voiture',
-    relu: 'da235a5d',
+    relu: '063a3903',
     cites: ['paris-marseille-covoiturage', 'paris-marseille-tgv'],
     titre: 'Ciel ou autoroute ?',
     accroche: 'Paris–Marseille, aller simple : en avion, ou seul au volant de ta voiture ?',
     texte:
-      "Près de la moitié de l'empreinte de l'avion vient des traînées de condensation, que l'ADEME compte en plus du carburant. Sans elles, il passerait derrière la voiture (82 kg). En TGV, le même trajet émet 2,2 kg.",
+      "Seul au volant, le trajet émet {b}, un tiers de plus que l'avion. Près de la moitié de l'empreinte de l'avion vient pourtant des traînées de condensation, que l'ADEME compte en plus du carburant. En TGV, le même trajet émet 2,2 kg.",
   },
   {
     a: 'velo-electrique-10km',
     b: 'metro-10km',
-    relu: '91c3f736',
+    relu: '1d05fa7b',
     cites: ['voiture-10km'],
     titre: 'Deux-roues contre souterrain',
     accroche: "10 km pour aller au travail : vélo électrique ou métro ?",
     texte:
-      "Le vélo électrique émet surtout à sa fabrication (80 %), et un seul cycliste l'utilise. Le métro roule à l'électricité et partage ses rames entre des milliers de voyageurs : {b} pour 10 km. Les deux restent très loin de la voiture (1,4 kg).",
-  },
-  {
-    a: 'bus-10km',
-    b: 'voiture-electrique-10km',
-    relu: 'cc520d27',
-    cites: ['bus-electrique-10km'],
-    titre: 'Bus ou voiture électrique ?',
-    accroche: "10 km en bus avec les autres passagers, ou seul au volant d'une voiture électrique ?",
-    texte:
-      "Le bus thermique roule au gazole : ta part émet {a} pour 10 km, avec le remplissage moyen retenu par l'ADEME. La voiture électrique émet surtout à sa fabrication (82 %). Un bus électrique, lui, n'émet que 217 g.",
+      "Le vélo électrique émet surtout à sa fabrication (80 %), et un seul cycliste l'utilise. Le métro roule à l'électricité et partage ses rames entre des milliers de voyageurs : {b} pour 10 km. Les deux restent très loin de la voiture (2,6 kg).",
   },
   {
     a: 'trottinette-10km',
@@ -185,22 +175,22 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
   {
     a: 'ter-100km',
     b: 'tgv-100km',
-    relu: 'a9dab441',
+    relu: 'cede3c9a',
     cites: ['voiture-10km'],
     titre: 'Train contre train',
     accroche: '100 km en train : en TER ou en TGV ?',
     texte:
-      "Sur 100 km, l'énergie qui fait rouler le TER émet 2,3 kg, contre 230 g pour le TGV. Même le TER reste cinq fois moins émetteur que la voiture seul au volant.",
+      "Sur 100 km, l'énergie qui fait rouler le TER émet 2,3 kg, contre 230 g pour le TGV. Même le TER reste neuf fois moins émetteur que la voiture seul au volant.",
   },
   {
     a: 'autocar-100km',
     b: 'ter-100km',
-    relu: '4a6a61a8',
+    relu: '520433ad',
     cites: ['voiture-10km'],
     titre: 'Car ou TER ?',
     accroche: '100 km : en autocar ou en TER ?',
     texte:
-      "Car ou TER, l'écart est mince. Seul au volant, les mêmes 100 km émettent 14,2 kg, près de quatre fois plus qu'en autocar thermique.",
+      "Car ou TER, l'écart est mince. Seul au volant, les mêmes 100 km émettent 25,6 kg, près de sept fois plus qu'en autocar thermique.",
   },
 
   // ─── Livraison ───
@@ -237,17 +227,17 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
   {
     a: 'smartphone',
     b: 'chauffage-pac',
-    relu: 'db5d85e8',
+    relu: '7d87fe4a',
     titre: 'Smartphone contre chauffage',
     accroche:
       'Un smartphone utilisé 2 ans et demi, ou une année entière de chauffage à la pompe à chaleur pour ta part du logement ?',
     texte:
-      "La fabrication fait 99 % de l'empreinte du smartphone, 79 kg de CO2e. Le recharger pendant 2 ans et demi n'émet que 0,6 kg.",
+      "La fabrication fait 97 % de l'empreinte du smartphone, 55 kg de CO2e. Le recharger pendant 2 ans et demi n'émet que 1 kg.",
   },
   {
     a: 'chauffage-gaz',
     b: 'chauffage-pac',
-    relu: 'bec97b3c',
+    relu: 'a1767bd1',
     titre: 'Bien au chaud',
     accroche: "L'hiver arrive. Chaudière au gaz ou pompe à chaleur ?",
     texte:
@@ -256,20 +246,11 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
   {
     a: 'emails',
     b: 'the',
-    relu: '3471c21c',
+    relu: 'd7389257',
     titre: 'Une matinée de bureau',
     accroche: "Un mug de thé d'un côté, dix mails envoyés de l'autre.",
     texte:
-      "Un mail émet surtout par la fabrication des appareils et des data-centers qui servent à l'écrire, l'envoyer et le stocker. L'électricité pour les faire fonctionner ne compte que pour 10 %.",
-  },
-  {
-    a: 'streaming-film',
-    b: 'telecharger-film',
-    relu: 'b4bd62b6',
-    titre: 'En direct ou en différé ?',
-    accroche: 'Ce soir, un film de 2 h : en streaming, ou téléchargé avant de le regarder ?',
-    texte:
-      "Des deux côtés, presque tout vient de la transmission des données. Regarder ensuite le film téléchargé ajoute environ 6 g pour l'électricité de l'écran, et le streaming reste devant.",
+      "Dix mails émettent {a}, presque tout pour l'électricité de l'appareil qui sert à les écrire. Ici, l'ADEME ne compte pas sa fabrication.",
   },
 
   // ─── Les géants : une année d'émissions en France ───
@@ -331,30 +312,30 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
   {
     a: 'visioconference',
     b: 'voiture-10km',
-    relu: 'f05c8b96',
+    relu: 'ec099af5',
     titre: 'Le télétravail',
     accroche: "Une heure de réunion en visio depuis chez toi, ou 10 km en voiture jusqu'au bureau ?",
     texte:
-      "Une heure de visioconférence émet {a}, surtout par la fabrication de l'appareil et la transmission des données. Un seul trajet de 10 km seul en voiture émet autant que près de 25 heures de visio.",
+      "Une heure de visioconférence émet {a}, dont plus de la moitié pour la transmission des données. Un seul trajet de 10 km seul en voiture émet autant que près de 150 heures de visio.",
   },
   {
     a: 'nuit-camping',
     b: 'nuit-hotel',
-    relu: 'a468315c',
+    relu: '845c3021',
     cites: ['paris-marseille-voiture'],
     titre: 'Tente ou chambre ?',
     accroche: "Pour les vacances : une nuit au camping, ou une nuit à l'hôtel ?",
     texte:
-      "Une nuit à l'hôtel émet {b}, surtout pour l'énergie qu'il consomme et son entretien. Au camping, la nuit n'émet que {a}. Le trajet compte souvent bien plus : Paris–Marseille seul en voiture émet 110 kg, plus que 25 nuits à l'hôtel.",
+      "Une nuit à l'hôtel émet {b}, surtout pour l'énergie qu'il consomme et son entretien. Au camping, la nuit n'émet que {a}. Le trajet compte souvent bien plus : Paris–Marseille seul en voiture émet 198 kg, plus que 45 nuits à l'hôtel.",
   },
   {
     a: 'recherches-web',
     b: 'emails',
-    relu: '20cf9ab3',
+    relu: '83ec118c',
     titre: 'Chercher ou écrire ?',
     accroche: 'Dix recherches sur le web, ou dix mails envoyés ?',
     texte:
-      "Pour les recherches comme pour les mails, ce qui émet le plus, c'est la fabrication du matériel : appareils, data-centers et réseaux. Elle fait 60 % de l'empreinte des recherches, et 90 % de celle des mails.",
+      "Dix recherches émettent {a}, dix mails {b}. Pour les mails, presque tout vient de l'électricité de l'appareil. Pour les recherches, les data-centers font les deux tiers de l'empreinte.",
   },
   // Sa dernière phrase, sur la santé, sort des données ADEME à la demande de Fabien :
   // elle ne donne aucun chiffre et renvoie aux recommandations de santé publique.
@@ -389,12 +370,12 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
   {
     a: 'paris-marseille-avion',
     b: 'paris-marseille-camping-car',
-    relu: '2b533ab3',
+    relu: '0c0a1ec4',
     cites: ['paris-marseille-tgv'],
     titre: 'Les vacances dans le Sud',
     accroche: 'Paris–Marseille, aller simple : en avion, ou à deux en camping-car ?',
     texte:
-      "Le camping-car émet 494 g de CO2e par kilomètre, surtout pour le carburant. Même à deux, ta part dépasse l'avion, pourtant alourdi par ses traînées de condensation. En TGV, le même trajet n'émet que 2,2 kg.",
+      "Le camping-car émet 512 g de CO2e par kilomètre, surtout pour le carburant. Même à deux, ta part dépasse l'avion, pourtant alourdi par ses traînées de condensation. En TGV, le même trajet n'émet que 2,2 kg.",
   },
 
   // ─── L'Easter Egg (#63) : la création de ce jeu avec une IA, estimée hors ADEME (ADR 0004) ───
