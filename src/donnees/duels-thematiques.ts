@@ -378,6 +378,44 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
       "Le camping-car émet 512 g de CO2e par kilomètre, surtout pour le carburant. Même à deux, ta part dépasse l'avion, pourtant alourdi par ses traînées de condensation. En TGV, le même trajet n'émet que 2,2 kg.",
   },
 
+  // ─── Nés des valeurs ADEME de janvier 2027 (voitures et numérique recalculés), validés par Fabien le 02/01/2027 ───
+  {
+    a: 'pizza',
+    b: 'voiture-10km',
+    relu: '14324187',
+    titre: 'La pizza à emporter',
+    accroche: "La pizzeria est à 5 km, et tu y vas en voiture. Qui émet le plus, la pizza ou l'aller-retour ?",
+    texte:
+      "Les 10 km seul en voiture émettent {b}, surtout pour le carburant. La pizza quatre fromages émet {a}, dont les trois quarts pour l'agriculture.",
+  },
+  {
+    a: 'television',
+    b: 'refrigerateur',
+    relu: 'f808a122',
+    titre: 'La télé ou le frigo ?',
+    accroche: 'Le frigo tourne jour et nuit pendant 10 ans. La télé se repose de temps en temps.',
+    texte:
+      "La télévision émet {a}, dont 685 kg pour la fabriquer. Le frigo émet {b}. Ses 10 ans d'électricité n'en font que 88 kg.",
+  },
+  {
+    a: 'ordinateur-fixe',
+    b: 'ordinateur-portable',
+    relu: 'f09e70c2',
+    titre: 'Tour ou portable ?',
+    accroche: "Pour travailler ou pour jouer : un ordinateur fixe, sans compter l'écran, ou un portable ?",
+    texte:
+      "L'ordinateur fixe émet {a} sans son écran, dont 384 kg pour le fabriquer. Pour le portable, la fabrication émet 143 kg. Il consomme aussi bien moins d'électricité.",
+  },
+  {
+    a: 'voiture-10km',
+    b: 'voiture-electrique-10km',
+    relu: 'ddbf6860',
+    titre: 'À la pompe ou à la prise ?',
+    accroche: '10 km seul au volant : en voiture thermique, ou en voiture électrique ?',
+    texte:
+      "En électrique, 10 km émettent {b}, dont 958 g pour fabriquer la voiture. En thermique, c'est {a}, surtout à cause du carburant.",
+  },
+
   // ─── L'Easter Egg (#63) : la création de ce jeu avec une IA, estimée hors ADEME (ADR 0004) ───
   // Son empreinte n'est chiffrée que par {a} ou {b} : les textes suivent chaque nouveau décompte.
   {

@@ -14,8 +14,8 @@ describe('Catalogue des Duels thématiques', () => {
     expect(() => validerDuelsThematiques(DUELS_THEMATIQUES, GESTES_CALCULES)).not.toThrow()
   })
 
-  it("compte 39 Duels : 32 du lancement (dont les 2 de l'Easter Egg) et 7 de l'issue 93", () => {
-    expect(DUELS_THEMATIQUES).toHaveLength(39)
+  it("compte 43 Duels : 32 du lancement (dont les 2 de l'Easter Egg), 7 de l'issue 93 et 4 de janvier 2027", () => {
+    expect(DUELS_THEMATIQUES).toHaveLength(43)
   })
 
   it('utilise chaque Geste réservé dans au moins un Duel thématique (sinon il ne sortirait jamais)', () => {
