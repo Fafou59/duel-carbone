@@ -252,15 +252,6 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
     texte:
       "Dix mails émettent {a}, presque tout pour l'électricité de l'appareil qui sert à les écrire. Ici, l'ADEME ne compte pas sa fabrication.",
   },
-  {
-    a: 'streaming-film',
-    b: 'telecharger-film',
-    relu: '3d9a330f',
-    titre: 'En direct ou en différé ?',
-    accroche: 'Ce soir, un film de 2 h : en streaming, ou téléchargé avant de le regarder ?',
-    texte:
-      "Le film téléchargé émet {b}, presque tout pour la transmission des données. Le regarder ensuite ajoute environ 14 g pour l'électricité de l'écran. En streaming, cette électricité est déjà comptée, et le total reste plus bas.",
-  },
 
   // ─── Les géants : une année d'émissions en France ───
   {
@@ -340,11 +331,11 @@ export const DUELS_THEMATIQUES: DuelThematique[] = [
   {
     a: 'recherches-web',
     b: 'emails',
-    relu: '20cf9ab3',
+    relu: '83ec118c',
     titre: 'Chercher ou écrire ?',
     accroche: 'Dix recherches sur le web, ou dix mails envoyés ?',
     texte:
-      "Pour les recherches comme pour les mails, ce qui émet le plus, c'est la fabrication du matériel : appareils, data-centers et réseaux. Elle fait 60 % de l'empreinte des recherches, et 90 % de celle des mails.",
+      "Dix recherches émettent {a}, dix mails {b}. Pour les mails, presque tout vient de l'électricité de l'appareil. Pour les recherches, les data-centers font les deux tiers de l'empreinte.",
   },
   // Sa dernière phrase, sur la santé, sort des données ADEME à la demande de Fabien :
   // elle ne donne aucun chiffre et renvoie aux recommandations de santé publique.
