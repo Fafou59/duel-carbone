@@ -690,7 +690,6 @@ export const GESTES: Geste[] = [
     justification:
       "Durée d'un film. Sans la construction de l'écran, comme le permet le calculateur d'Impact CO2 : on compare la diffusion du film, pas l'appareil (le téléchargement ne compte pas l'écran non plus).",
     nature: 'usage',
-    etapesExclues: ['Construction des terminaux'],
   },
   {
     id: 'visioconference',

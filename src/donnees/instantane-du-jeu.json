@@ -1,14 +1,14 @@
 {
   "source": "ADEME — Impact CO2",
   "api": "https://impactco2.fr/api/v1",
-  "dateImport": "2026-11-13",
+  "dateImport": "2027-01-02",
   "equivalents": [
     {
       "slug": "box",
       "nom": "Box",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 81.22576,
+      "valeur": 79.19344,
       "etapes": [
         {
           "id": 4,
@@ -23,9 +23,9 @@
       ],
       "url": "https://impactco2.fr/outils/numerique/box",
       "usage": {
-        "parAn": 3.6371520000000004,
+        "parAn": 3.2306880000000002,
         "dureeAns": 5,
-        "total": 18.185760000000002
+        "total": 16.15344
       },
       "finDeVie": 1.63
     },
@@ -34,7 +34,7 @@
       "nom": "Clef usb",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 5.217427,
+      "valeur": 5.213193,
       "etapes": [
         {
           "id": 4,
@@ -49,9 +49,9 @@
       ],
       "url": "https://impactco2.fr/outils/numerique/clefusb",
       "usage": {
-        "parAn": 0.0075774,
+        "parAn": 0.0067306,
         "dureeAns": 5,
-        "total": 0.037887
+        "total": 0.033653
       },
       "finDeVie": 0.015300000000000001
     },
@@ -60,182 +60,182 @@
       "nom": "Écran d'ordinateur",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 92.5722,
+      "valeur": 83.91315922499999,
       "etapes": [
         {
           "id": 4,
           "libelle": "Assemblage et distribution",
-          "valeur": 1.29
+          "valeur": 1.353
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 64.6
+          "valeur": 65.065
         }
       ],
       "url": "https://impactco2.fr/outils/numerique/ecran",
       "usage": {
-        "parAn": 3.7886999999999995,
-        "dureeAns": 6,
-        "total": 22.7322
+        "parAn": 1.799594175,
+        "dureeAns": 7,
+        "total": 12.597159225
       },
-      "finDeVie": 3.95
+      "finDeVie": 4.898
     },
     {
       "slug": "enceintebluetooth",
       "nom": "Enceinte connectée",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 26.183049999999998,
+      "valeur": 82.12895,
       "etapes": [
         {
           "id": 4,
           "libelle": "Assemblage et distribution",
-          "valeur": 0.3
+          "valeur": 0.223
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 19.5
+          "valeur": 75.552
         }
       ],
       "url": "https://impactco2.fr/outils/numerique/enceintebluetooth",
       "usage": {
-        "parAn": 1.13661,
+        "parAn": 1.00959,
         "dureeAns": 5,
-        "total": 5.68305
+        "total": 5.04795
       },
-      "finDeVie": 0.7
+      "finDeVie": 1.306
     },
     {
       "slug": "ordinateurfixeparticulier",
       "nom": "Ordinateur fixe sans écran (particulier)",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 300.37508,
+      "valeur": 473.898250885,
       "etapes": [
         {
           "id": 4,
           "libelle": "Assemblage et distribution",
-          "valeur": 2.94
+          "valeur": 2.517
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 259
+          "valeur": 384.036
         }
       ],
       "url": "https://impactco2.fr/outils/numerique/ordinateurfixeparticulier",
       "usage": {
-        "parAn": 5.304180000000001,
+        "parAn": 13.8568751475,
         "dureeAns": 6,
-        "total": 31.825080000000003
+        "total": 83.141250885
       },
-      "finDeVie": 6.61
+      "finDeVie": 4.204
     },
     {
       "slug": "ordinateurportable",
       "nom": "Ordinateur portable",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 192.62004125,
+      "valeur": 160.431222425,
       "etapes": [
         {
           "id": 4,
           "libelle": "Assemblage et distribution",
-          "valeur": 12.3
+          "valeur": 8.309
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 170
+          "valeur": 142.892
         }
       ],
       "url": "https://impactco2.fr/outils/numerique/ordinateurportable",
       "usage": {
-        "parAn": 1.50600825,
+        "parAn": 1.4048444849999997,
         "dureeAns": 5,
-        "total": 7.53004125
+        "total": 7.024222424999999
       },
-      "finDeVie": 2.79
+      "finDeVie": 2.206
     },
     {
       "slug": "smartphone",
       "nom": "Smartphone",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 80.15534312499999,
+      "valeur": 57.3159736,
       "etapes": [
         {
           "id": 4,
           "libelle": "Assemblage et distribution",
-          "valeur": 2.27
+          "valeur": 1.071
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 77
+          "valeur": 54.33
         }
       ],
       "url": "https://impactco2.fr/outils/numerique/smartphone",
       "usage": {
-        "parAn": 0.25573725,
+        "parAn": 0.4199894400000001,
         "dureeAns": 2.5,
-        "total": 0.6393431250000001
+        "total": 1.0499736000000002
       },
-      "finDeVie": 0.246
+      "finDeVie": 0.865
     },
     {
       "slug": "tabletteclassique",
       "nom": "Tablette",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 87.13552500000002,
+      "valeur": 62.3196977125,
       "etapes": [
         {
           "id": 4,
           "libelle": "Assemblage et distribution",
-          "valeur": 3.43
+          "valeur": 3.006
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 80.5
+          "valeur": 55.853
         }
       ],
       "url": "https://impactco2.fr/outils/numerique/tabletteclassique",
       "usage": {
-        "parAn": 0.9471749999999999,
+        "parAn": 0.2788992375000001,
         "dureeAns": 3,
-        "total": 2.841525
+        "total": 0.8366977125000004
       },
-      "finDeVie": 0.364
+      "finDeVie": 2.624
     },
     {
       "slug": "television",
       "nom": "Télévision",
       "thematique": "numerique",
       "unite": "unité",
-      "valeur": 369.71185999999994,
+      "valeur": 772.6413,
       "etapes": [
         {
           "id": 4,
           "libelle": "Assemblage et distribution",
-          "valeur": 3.26
+          "valeur": 2.909
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 325
+          "valeur": 685.013
         }
       ],
       "url": "https://impactco2.fr/outils/numerique/television",
       "usage": {
-        "parAn": 3.6939825,
-        "dureeAns": 8,
-        "total": 29.55186
+        "parAn": 10.0959,
+        "dureeAns": 7,
+        "total": 70.6713
       },
-      "finDeVie": 11.9
+      "finDeVie": 14.048
     },
     {
       "slug": "baguette",
@@ -1823,20 +1823,20 @@
     },
     {
       "slug": "campingcar",
-      "nom": "Camping-car",
+      "nom": "Camping-car thermique",
       "thematique": "transport",
       "unite": "km parcouru par passager",
-      "valeur": 0.49383327166930846,
+      "valeur": 0.5120574832222503,
       "etapes": [
         {
           "id": 6,
           "libelle": "Carburant",
-          "valeur": 0.3771932716693085
+          "valeur": 0.4235774832222503
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 0.11664
+          "valeur": 0.08848
         }
       ],
       "url": "https://impactco2.fr/outils/transport/campingcar"
@@ -2001,17 +2001,17 @@
       "nom": "Voiture électrique",
       "thematique": "transport",
       "unite": "km parcouru par passager",
-      "valeur": 0.06736526222954337,
+      "valeur": 0.11716633322225031,
       "etapes": [
         {
           "id": 6,
           "libelle": "Carburant",
-          "valeur": 0.01208836005563031
+          "valeur": 0.0213350832222503
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 0.05527690217391306
+          "valeur": 0.09583125
         }
       ],
       "url": "https://impactco2.fr/outils/transport/voitureelectrique"
@@ -2021,17 +2021,17 @@
       "nom": "Voiture thermique",
       "thematique": "transport",
       "unite": "km parcouru par passager",
-      "valeur": 0.14225341222954335,
+      "valeur": 0.2556524832222503,
       "etapes": [
         {
           "id": 6,
           "libelle": "Carburant",
-          "valeur": 0.1105577600556303
+          "valeur": 0.2141774832222503
         },
         {
           "id": 5,
           "libelle": "Construction",
-          "valeur": 0.03169565217391306
+          "valeur": 0.041475
         }
       ],
       "url": "https://impactco2.fr/outils/transport/voiturethermique"
@@ -2875,7 +2875,7 @@
       "nom": "Chaudière au fioul",
       "thematique": "chauffage",
       "unite": "m² chauffé pendant 1 an",
-      "valeur": 34.97117557474335,
+      "valeur": 35.106253356894776,
       "etapes": [],
       "url": "https://impactco2.fr/outils/chauffage/chauffagefioul"
     },
@@ -2884,7 +2884,7 @@
       "nom": "Chaudière à gaz",
       "thematique": "chauffage",
       "unite": "m² chauffé pendant 1 an",
-      "valeur": 17.837078297821858,
+      "valeur": 20.648824151700428,
       "etapes": [],
       "url": "https://impactco2.fr/outils/chauffage/chauffagegaz"
     },
@@ -2893,7 +2893,7 @@
       "nom": "Pompe à chaleur",
       "thematique": "chauffage",
       "unite": "m² chauffé pendant 1 an",
-      "valeur": 1.2087042251822928,
+      "valeur": 0.9183404504008973,
       "etapes": [],
       "url": "https://impactco2.fr/outils/chauffage/pompeachaleur"
     },
@@ -3382,32 +3382,22 @@
       "nom": "Email",
       "thematique": "usagenumerique",
       "unite": "email",
-      "valeur": 0.00246181262,
+      "valeur": 0.0006876305826106473,
       "etapes": [
         {
-          "id": 13,
-          "libelle": "Construction des terminaux",
-          "valeur": 0.001286218
-        },
-        {
-          "id": 14,
+          "id": 41,
           "libelle": "Usage des terminaux",
-          "valeur": 0.00008684837
+          "valeur": 0.000656885815
         },
         {
-          "id": 15,
+          "id": 42,
           "libelle": "Transmission",
-          "valeur": 0.00003580927
+          "valeur": 0.0000013419446779144
         },
         {
-          "id": 16,
-          "libelle": "Construction des data-centers",
-          "valeur": 0.00093525547
-        },
-        {
-          "id": 17,
-          "libelle": "Usage des data-centers",
-          "valeur": 0.00011768151
+          "id": 43,
+          "libelle": "Data-centers",
+          "valeur": 0.0000294028229327329
         }
       ],
       "url": "https://impactco2.fr/outils/usagenumerique/email"
@@ -3457,32 +3447,22 @@
       "nom": "Streaming vidéo",
       "thematique": "usagenumerique",
       "unite": "heure",
-      "valeur": 0.06401675291000002,
+      "valeur": 0.013806117492013246,
       "etapes": [
         {
-          "id": 13,
-          "libelle": "Construction des terminaux",
-          "valeur": 0.0327361035
-        },
-        {
-          "id": 14,
+          "id": 41,
           "libelle": "Usage des terminaux",
-          "valeur": 0.002903607
+          "valeur": 0.006915
         },
         {
-          "id": 15,
+          "id": 42,
           "libelle": "Transmission",
-          "valeur": 0.02780804
+          "valeur": 0.004679344343263336
         },
         {
-          "id": 16,
-          "libelle": "Construction des data-centers",
-          "valeur": 0.000236636
-        },
-        {
-          "id": 17,
-          "libelle": "Usage des data-centers",
-          "valeur": 0.00033236641
+          "id": 43,
+          "libelle": "Data-centers",
+          "valeur": 0.0022117731487499084
         }
       ],
       "url": "https://impactco2.fr/outils/usagenumerique/streamingvideo"
@@ -3517,32 +3497,22 @@
       "nom": "Visioconférence",
       "thematique": "usagenumerique",
       "unite": "heure",
-      "valeur": 0.05706336546216,
+      "valeur": 0.01719586966065377,
       "etapes": [
         {
-          "id": 13,
-          "libelle": "Construction des terminaux",
-          "valeur": 0.04100456621
-        },
-        {
-          "id": 14,
+          "id": 41,
           "libelle": "Usage des terminaux",
-          "valeur": 0.002845
+          "valeur": 0.0031809000000000004
         },
         {
-          "id": 15,
+          "id": 42,
           "libelle": "Transmission",
-          "valeur": 0.0129770857
+          "valeur": 0.009358688686526673
         },
         {
-          "id": 16,
-          "libelle": "Construction des data-centers",
-          "valeur": 0.000236636
-        },
-        {
-          "id": 17,
-          "libelle": "Usage des data-centers",
-          "valeur": 7.755216e-8
+          "id": 43,
+          "libelle": "Data-centers",
+          "valeur": 0.004656280974127096
         }
       ],
       "url": "https://impactco2.fr/outils/usagenumerique/visioconference"
@@ -3688,7 +3658,7 @@
       "nom": "Empreinte carbone d'un citoyen français",
       "thematique": "caspratiques",
       "unite": "an",
-      "valeur": 9100,
+      "valeur": 8200,
       "etapes": [],
       "url": "https://impactco2.fr/outils/caspratiques/francais"
     },
@@ -3697,7 +3667,7 @@
       "nom": "Intégrale de Friends en streaming",
       "thematique": "caspratiques",
       "unite": "intégrale",
-      "valeur": 7.86,
+      "valeur": 1.1946893669755454,
       "etapes": [],
       "url": "https://impactco2.fr/outils/caspratiques/friends"
     },
